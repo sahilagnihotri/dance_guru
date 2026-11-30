@@ -2,6 +2,7 @@
 
 ## 2026-11-30
 
+- DG-17 Project regenerated with synced folders (Sahil ran `scripts/dev/gen-project.sh`). Plan task 10 Learn screen (a43414a plus the UI test change in the next commit) builds for iOS, and `xcodebuild test` on iPhone 17 passes every unit test and both UI tests. `testLearnScreenSwitchesRoleWithoutLosingThePlace` falsified three ways: role picker ignored, role switch restarting playback, review badge inverted; each failed, restored it passes. The test now pauses past count 1 so a restart cannot hide.
 - DG-14 Xcode project generated (Sahil ran `scripts/dev/gen-project.sh`). App builds for the iOS simulator, and `xcodebuild test` on iPhone 17 (iOS 26.5) runs 12 unit tests and the UI test `testFirstLaunchAsksForRole`, all passing, 0 skipped. UI test falsified: with the role tap not saving, it fails; restored, it passes. Code at 5ec0fb5.
 - Plan task 5: couple pose solver with two-bone leg IK (423fd30), after the validator rule that every step ends in its start shape plus cruzada and ochos fixes (8c59a35). Plan task 6: playback clock with speed clamp, count loops within the current phrase and tracker sync (c161673). 71 DanceGuruKit tests green, 0 skipped; every solver and clock behaviour falsified by mutation.
 - DG-8 Tap correction: Sahil confirmed 2026-11-30 that taps keep a lasting tempo hint until the next tap correction. No code change, the tracker already does this.

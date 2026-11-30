@@ -21,11 +21,14 @@ final class LearnScreenUITests: XCTestCase {
         let play = app.buttons["learn.play"]
         XCTAssertTrue(play.waitForExistence(timeout: 5))
         XCTAssertEqual(play.label, "Pause", "the step starts playing")
+        // Pause past count 1, so a role switch that restarts playback would show a different count.
+        let count = app.staticTexts["learn.count"]
+        let pastOne = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != 'Count 1'"), object: count)
+        XCTAssertEqual(XCTWaiter.wait(for: [pastOne], timeout: 20), .completed, "playback should move past count 1")
         play.tap()
         XCTAssertEqual(play.label, "Play")
 
         let cue = app.staticTexts["learn.cue"]
-        let count = app.staticTexts["learn.count"]
         let leaderCue = cue.label
         let pausedCount = count.label
         XCTAssertFalse(leaderCue.isEmpty)
