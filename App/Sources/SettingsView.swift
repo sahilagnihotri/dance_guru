@@ -4,6 +4,11 @@ import DanceGuruStore
 
 struct SettingsView: View {
     @Bindable var settings: UserSettings
+    @State private var versionTaps = 0
+    @State private var showAnnotate = false
+
+    /// Tapping the version this many times opens the hidden annotate tool.
+    static let annotateTaps = 7
 
     private var role: Binding<Role> {
         Binding(get: { settings.role ?? .leader }, set: { settings.role = $0 })
@@ -34,11 +39,21 @@ struct SettingsView: View {
                 }
                 Section {
                     LabeledContent("Version", value: Bundle.main.versionLabel)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            versionTaps += 1
+                            if versionTaps >= Self.annotateTaps {
+                                versionTaps = 0
+                                showAnnotate = true
+                            }
+                        }
+                        .accessibilityIdentifier("settings.version")
                 } footer: {
                     Text("Progress syncs through your private iCloud. Videos stay on this phone.")
                 }
             }
             .navigationTitle("Settings")
+            .navigationDestination(isPresented: $showAnnotate) { AnnotateView() }
         }
     }
 }
