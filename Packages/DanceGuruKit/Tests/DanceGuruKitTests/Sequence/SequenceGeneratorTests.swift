@@ -1,0 +1,178 @@
+import Testing
+@testable import DanceGuruKit
+
+/// Synthetic milonga steps (one movement per count) whose end weight differs from their start weight,
+/// so a generator that ignores weight would break continuity. Real content always ends where it starts.
+enum SwitchLibrary {
+    static let cue = Cue(leader: "", follower: "")
+
+    static func make(id: String, startOnLeft: Bool, counts: Int, endOnLeft: Bool, level: Level = .beginner) -> Step {
+        let lw: Foot = startOnLeft ? .left : .right
+        let start = CouplePose(leader: Fixture.leader((-0.06, 0), (0.06, 0), lw),
+                               follower: Fixture.follower((0.06, 0.35), (-0.06, 0.35), lw.other))
+        var movements: [Movement] = []
+        var w = lw
+        let perCount = Style.milonga.meter.beatsPerCount
+        for i in 0..<counts {
+            if i == counts - 1 { w = endOnLeft ? .left : .right } else { w = w.other }
+            movements.append(Movement(startBeat: Double(i) * perCount, beats: perCount,
+                                      leader: Fixture.leader((-0.06, 0), (0.06, 0), w),
+                                      follower: Fixture.follower((0.06, 0.35), (-0.06, 0.35), w.other),
+                                      cue: cue))
+        }
+        return Step(schemaVersion: 1, id: id, dance: .tango, style: .milonga, level: level, name: id,
+                    embrace: .close, reviewed: false, start: start, movements: movements, teachingNotes: [])
+    }
+
+    static let steps: [Step] = [
+        make(id: "s.leftToRight", startOnLeft: true, counts: 1, endOnLeft: false),
+        make(id: "s.rightToLeft", startOnLeft: false, counts: 1, endOnLeft: true),
+        make(id: "s.leftToLeft3", startOnLeft: true, counts: 3, endOnLeft: true),
+        make(id: "s.rightToRight2", startOnLeft: false, counts: 2, endOnLeft: false),
+    ]
+}
+
+@Suite("Sequence generator")
+struct SequenceGeneratorTests {
+    static let library = (try? StepLibrary.loadBundled()) ?? []
+
+    func request(_ style: Style, _ level: Level, phrases: Int = 3, focus: String? = nil, seed: UInt64) -> SequenceRequest {
+        SequenceRequest(style: style, level: level, phrases: phrases, focusStepId: focus, seed: seed)
+    }
+
+    func ids(_ s: PracticeSequence) -> [String] { s.placed.map(\.step.id) }
+
+    @Test func sameSeedSameSequence() throws {
+        let a = try SequenceGenerator.generate(request(.tango, .intermediate, seed: 42), library: Self.library)
+        let b = try SequenceGenerator.generate(request(.tango, .intermediate, seed: 42), library: Self.library)
+        #expect(a == b)
+        let others = try (1...10).map { try ids(SequenceGenerator.generate(request(.tango, .intermediate, seed: $0), library: Self.library)) }
+        #expect(Set(others).count > 1, "every seed gave the same sequence")
+    }
+
+    @Test func respectsLevel() throws {
+        for seed in UInt64(0)..<200 {
+            for style in Style.allCases {
+                let s = try SequenceGenerator.generate(request(style, .beginner, seed: seed), library: Self.library)
+                for p in s.placed {
+                    #expect(p.step.level == .beginner, "\(p.step.id) at seed \(seed)")
+                    #expect(p.step.style == style)
+                }
+            }
+        }
+    }
+
+    @Test func intermediateUsesIntermediateSteps() throws {
+        var seen = Set<String>()
+        for seed in UInt64(0)..<200 {
+            let s = try SequenceGenerator.generate(request(.tango, .intermediate, seed: seed), library: Self.library)
+            seen.formUnion(s.placed.filter { $0.step.level == .intermediate }.map(\.step.id))
+        }
+        #expect(seen == ["tango.giro.left", "tango.ochos.back", "tango.ochos.forward"])
+    }
+
+    @Test func fillsWholePhrases() throws {
+        for style in Style.allCases {
+            let perPhrase = style.meter.beatsPerPhrase
+            for level in [Level.beginner, .intermediate] {
+                for seed in UInt64(0)..<200 {
+                    let s = try SequenceGenerator.generate(request(style, level, phrases: 3, seed: seed), library: Self.library)
+                    #expect(abs(s.durationBeats - 3 * perPhrase) < 1e-9)
+                    var beat = 0.0
+                    for p in s.placed {
+                        #expect(abs(p.startBeat - beat) < 1e-9, "gap or overlap at \(p.step.id)")
+                        let end = beat + p.step.durationBeats
+                        let phraseOfStart = (beat / perPhrase + 1e-9).rounded(.down)
+                        let phraseOfLastBeat = ((end - 1e-9) / perPhrase).rounded(.down)
+                        #expect(phraseOfStart == phraseOfLastBeat, "\(p.step.id) crosses a phrase boundary at seed \(seed)")
+                        beat = end
+                    }
+                    #expect(abs(beat - s.durationBeats) < 1e-9)
+                }
+            }
+        }
+    }
+
+    @Test func weightIsContinuous() throws {
+        for seed in UInt64(0)..<200 {
+            for library in [Self.library, SwitchLibrary.steps] {
+                let s = try SequenceGenerator.generate(request(.milonga, .beginner, phrases: 4, seed: seed), library: library)
+                for (prev, next) in zip(s.placed, s.placed.dropFirst()) {
+                    #expect(prev.step.end.leader.weight == next.step.start.leader.weight, "seed \(seed): \(prev.step.id) to \(next.step.id)")
+                    #expect(prev.step.end.follower.weight == next.step.start.follower.weight)
+                }
+            }
+        }
+    }
+
+    @Test func switchLibraryActuallySwitches() throws {
+        // Guard on the fixture: without the switching steps the weight test above would be vacuous.
+        var used = Set<String>()
+        for seed in UInt64(0)..<50 {
+            used.formUnion(try ids(SequenceGenerator.generate(request(.milonga, .beginner, phrases: 4, seed: seed), library: SwitchLibrary.steps)))
+        }
+        #expect(used.contains("s.leftToRight") && used.contains("s.rightToLeft"))
+    }
+
+    @Test func centreIsContinuous() throws {
+        for seed in UInt64(0)..<200 {
+            let s = try SequenceGenerator.generate(request(.tango, .intermediate, seed: seed), library: Self.library)
+            #expect(s.placed.first?.offset == SIMD2(0, 0))
+            for (prev, next) in zip(s.placed, s.placed.dropFirst()) {
+                let ended = prev.offset + SequenceGenerator.centre(prev.step.end)
+                let starts = next.offset + SequenceGenerator.centre(next.step.start)
+                #expect(StepValidator.distance(ended, starts) < 1e-9, "seed \(seed): \(prev.step.id) to \(next.step.id)")
+            }
+        }
+    }
+
+    @Test func fillsPhraseWithPausesWhenFewSteps() throws {
+        let pausesOnly = Self.library.filter { $0.id == "milonga.pause" }
+        let s = try SequenceGenerator.generate(request(.milonga, .beginner, phrases: 2, seed: 7), library: pausesOnly)
+        #expect(ids(s) == Array(repeating: "milonga.pause", count: 16))
+
+        var seen = Set<String>()
+        for seed in UInt64(0)..<100 {
+            seen.formUnion(try ids(SequenceGenerator.generate(request(.milonga, .beginner, seed: seed), library: Self.library)))
+        }
+        #expect(seen == ["milonga.pause", "milonga.walk"])
+    }
+
+    @Test func focusStepRepeatsAtBeginner() throws {
+        func count(_ focus: String?) throws -> Int {
+            var total = 0
+            for seed in UInt64(0)..<100 {
+                let s = try SequenceGenerator.generate(request(.tango, .beginner, phrases: 2, focus: focus, seed: seed), library: Self.library)
+                total += ids(s).filter { $0 == "tango.rock" }.count
+            }
+            return total
+        }
+        let without = try count(nil)
+        let with = try count("tango.rock")
+        #expect(with > 2 * without, "focus \(with) vs without \(without)")
+    }
+
+    @Test func throwsWhenNoSteps() {
+        let tangoOnly = Self.library.filter { $0.style == .tango }
+        #expect(throws: SequenceError.noStepsForStyle(.vals)) {
+            try SequenceGenerator.generate(request(.vals, .advanced, seed: 1), library: tangoOnly)
+        }
+        let intermediateOnly = Self.library.filter { $0.level == .intermediate && $0.style == .tango }
+        #expect(throws: SequenceError.noStepsForStyle(.tango)) {
+            try SequenceGenerator.generate(request(.tango, .beginner, seed: 1), library: intermediateOnly)
+        }
+    }
+
+    @Test func throwsWhenPhraseCannotBeFilled() {
+        // Three count steps can never fill an eight count phrase.
+        let threes = [SwitchLibrary.make(id: "s.three", startOnLeft: true, counts: 3, endOnLeft: true)]
+        #expect(throws: SequenceError.cannotFillPhrase(.milonga)) {
+            try SequenceGenerator.generate(request(.milonga, .beginner, seed: 1), library: threes)
+        }
+    }
+
+    @Test func zeroPhrasesIsEmpty() throws {
+        let s = try SequenceGenerator.generate(request(.tango, .beginner, phrases: 0, seed: 1), library: Self.library)
+        #expect(s.placed.isEmpty && s.durationBeats == 0)
+    }
+}
