@@ -9,12 +9,14 @@ Live version: none (nothing built yet)
 - Done in DanceGuruKit: plan tasks 1 to 6.
 - Milonga meter changed to 2 beats per count (one 2/4 bar), commit 2ad6525. The old 1 beat count filled only half a phrase; the old meter test encoded that bug. See DG-5.
 - Plan tasks 5 and 6 done: pose solver 423fd30, playback clock c161673, steps end in their start shape 8c59a35. 71 DanceGuruKit tests green, 0 skipped, each falsified.
-- Next: Phase B (plan tasks 8 to 16, the app). Blocked on Sahil's Apple Developer Team ID for signing and the CloudKit container. Plan task 7 (rhythms, beat tracker) is verified done: 32 tests green in debug and release, rerun by the main session with one spot falsification. See Fixed.md.
+- Phase B started. Signing: team 5W67TF3579 (Agnihotri AS), read from Xcode. Bundle id `se.agnihotri.danceguru`, container `iCloud.se.agnihotri.danceguru`, following SleepScope's `se.agnihotri` prefix; cheap to change until the id is registered. Store package DanceGuruStore done (fe0bca6, 8 tests, falsified). App shell sources committed in 3d2d710 but NOT YET COMPILED (DG-14).
+- Plan task 7 (rhythms, beat tracker) is verified done: 32 tests green in debug and release, rerun by the main session with one spot falsification. See Fixed.md.
 - Running tests inside the Claude Code sandbox: only the bare `swift test --package-path Packages/<name>` works. `scripts/dev/test.sh` hits "Operation not permitted" on `.build` there, so it is for a normal terminal.
 - Backend decided: CloudKit (Sahil's call).
 
 ## P1: Project 1, Tango basics
 
+- [ ] DG-14 Generate the Xcode project and build the app shell. `xcodegen` cannot run in the Claude Code sandbox: Foundation saves through `/var/folders/.../T` whatever `TMPDIR` says, and that path is not writable. Sahil runs `scripts/dev/gen-project.sh` once in a terminal (or adds `xcodegen *` to the sandbox excluded commands), then `xcodebuild` works from the session. Also run the `testFirstLaunchAsksForRole` UI test on a simulator.
 - [ ] DG-2 Spike: two figures doing the basic 8 from a hand-written step JSON (biggest technical unknown).
 - [ ] DG-3 Build an annotated test set of tango, milonga and vals recordings for beat tracker accuracy.
 - [ ] DG-4 Find a qualified tango teacher to review all authored step content before release. Specific question for the basic 8: it is authored with the leader walking in line with the follower on counts 3, 4 and 6, not outside partner. Confirm or correct the foot positions.

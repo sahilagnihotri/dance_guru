@@ -242,6 +242,6 @@ App tasks build with `xcodebuild -project DanceGuru.xcodeproj -scheme DanceGuru 
 
 ## Open items needing Sahil
 
-- Apple Developer Team ID and agreement on the bundle id `com.sahilagnihotri.danceguru` (needed from Task 8).
+- Confirm the bundle id `se.agnihotri.danceguru` (team 5W67TF3579 found in Xcode; the prefix follows SleepScope).
 - Teacher review of all steps (DG-4) before release.
 - About 20 tango, milonga and vals recordings to annotate (DG-3), for measuring the tracker on real music.
