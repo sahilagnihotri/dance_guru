@@ -1,0 +1,51 @@
+import Testing
+@testable import DanceGuruAudio
+
+struct RhythmSynthTests {
+    @Test func synthBeatTimesMatchTempo() {
+        for pattern in RhythmPattern.allCases {
+            let r = RhythmSynth.render(pattern: pattern, bpm: 120, bars: 4, sampleRate: 44100)
+            #expect(r.beatTimes.count == 4 * pattern.beatsPerBar)
+            for (a, b) in zip(r.beatTimes, r.beatTimes.dropFirst()) {
+                #expect(abs((b - a) - 0.5) < 1e-9)
+            }
+            #expect(r.downbeatTimes.count == 4)
+            #expect(r.downbeatTimes == stride(from: 0, to: r.beatTimes.count, by: pattern.beatsPerBar).map { r.beatTimes[$0] })
+            #expect(Double(r.samples.count) / 44100 > r.beatTimes.last!)
+        }
+    }
+
+    private func peak(_ r: RenderedRhythm, at t: Double) -> Float {
+        let s = Int(t * 44100)
+        return r.samples[s..<(s + 2000)].map { abs($0) }.max() ?? 0
+    }
+
+    @Test func tangoAccentsBeatsOneAndThree() {
+        let r = RhythmSynth.render(pattern: .tango, bpm: 120, bars: 2)
+        let p = r.beatTimes.prefix(4).map { peak(r, at: $0) }
+        #expect(p[0] > p[1] * 1.5)
+        #expect(p[2] > p[3] * 1.5)
+    }
+
+    @Test func valsAccentsOnlyBeatOne() {
+        let r = RhythmSynth.render(pattern: .vals, bpm: 160, bars: 2)
+        let p = r.beatTimes.prefix(3).map { peak(r, at: $0) }
+        #expect(p[0] > p[1] * 1.5)
+        #expect(p[0] > p[2] * 1.5)
+    }
+
+    @Test func milongaHasHabaneraOnsetBetweenBeats() {
+        let r = RhythmSynth.render(pattern: .milonga, bpm: 100, bars: 2)
+        // Sixteenth after the dotted eighth: 0.75 beat after beat 1.
+        let t = r.beatTimes[0] + 0.75 * 0.6
+        #expect(peak(r, at: t) > 0.1)
+        // Between the first click's decay and the 0.75 onset the signal is quiet.
+        let quietStart = Int((r.beatTimes[0] + 0.3 * 0.6) * 44100)
+        #expect(r.samples[quietStart..<(quietStart + 2000)].allSatisfy { abs($0) < 0.01 })
+    }
+
+    @Test func silentBeforeFirstBeat() {
+        let r = RhythmSynth.render(pattern: .tango, bpm: 120, bars: 1)
+        #expect(r.samples[0..<Int(0.4 * 44100)].allSatisfy { $0 == 0 })
+    }
+}
