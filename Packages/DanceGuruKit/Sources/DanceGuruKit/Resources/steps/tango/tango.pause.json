@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "tango.pause",
+  "dance": "tango",
+  "style": "tango",
+  "level": "beginner",
+  "name": "Pause",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Nothing moves. Stay on the standing foot and listen to the music."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Pause on your left and listen", "follower": "Wait on your right"}}
+  ]
+}

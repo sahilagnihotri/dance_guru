@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "vals.walk",
+  "dance": "tango",
+  "style": "vals",
+  "level": "beginner",
+  "name": "Vals walk",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Three walking steps and a close. Leader walks forward, follower walks back.",
+    "Arrive fully on each foot before the next one leaves."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 3,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.35], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.7], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Walk forward with your right", "follower": "Walk back with your left"}},
+    {"start_beat": 3, "beats": 3,
+     "leader":   {"left": {"pos": [-0.06, 0.7], "angle": 0.0}, "right": {"pos": [0.06, 0.35], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.7], "angle": 180}, "right": {"pos": [-0.06, 1.05], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Walk forward with your left", "follower": "Walk back with your right"}},
+    {"start_beat": 6, "beats": 3,
+     "leader":   {"left": {"pos": [-0.06, 0.7], "angle": 0.0}, "right": {"pos": [0.06, 1.05], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 1.4], "angle": 180}, "right": {"pos": [-0.06, 1.05], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Walk forward with your right", "follower": "Walk back with your left"}},
+    {"start_beat": 9, "beats": 3,
+     "leader":   {"left": {"pos": [-0.06, 1.05], "angle": 0.0}, "right": {"pos": [0.06, 1.05], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 1.4], "angle": 180}, "right": {"pos": [-0.06, 1.4], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Close your left foot to your right and change weight", "follower": "Close your right foot to your left and change weight"}}
+  ]
+}

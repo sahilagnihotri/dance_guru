@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "vals.turn",
+  "dance": "tango",
+  "style": "vals",
+  "level": "intermediate",
+  "name": "Vals turn",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "One step on every beat while the follower walks once around the leader.",
+    "Two bars for the whole turn."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 72.0}, "right": {"pos": [-0.023, 0.114], "angle": 72.0}, "weight": "left", "torso": 72.0, "pivot": 72.0},
+     "follower": {"left": {"pos": [-0.314, 0.165], "angle": 252.0}, "right": {"pos": [-0.06, 0.35], "angle": 252.0}, "weight": "left", "torso": 252.0, "pivot": 72.0},
+     "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Forward around your partner with your left"}},
+    {"start_beat": 1, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 144.0}, "right": {"pos": [-0.157, 0.071], "angle": 144.0}, "weight": "left", "torso": 144.0, "pivot": 72.0},
+     "follower": {"left": {"pos": [-0.314, 0.165], "angle": 324.0}, "right": {"pos": [-0.157, -0.318], "angle": 324.0}, "weight": "right", "torso": 324.0, "pivot": 72.0},
+     "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Side step with your right"}},
+    {"start_beat": 2, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 216.0}, "right": {"pos": [-0.157, -0.071], "angle": 216.0}, "weight": "left", "torso": 216.0, "pivot": 72.0},
+     "follower": {"left": {"pos": [0.157, -0.318], "angle": 396.0}, "right": {"pos": [-0.157, -0.318], "angle": 396.0}, "weight": "left", "torso": 396.0, "pivot": 72.0},
+     "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Back around your partner with your left"}},
+    {"start_beat": 3, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 288.0}, "right": {"pos": [-0.023, -0.114], "angle": 288.0}, "weight": "left", "torso": 288.0, "pivot": 72.0},
+     "follower": {"left": {"pos": [0.157, -0.318], "angle": 468.0}, "right": {"pos": [0.314, 0.165], "angle": 468.0}, "weight": "right", "torso": 468.0, "pivot": 72.0},
+     "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Side step with your right"}},
+    {"start_beat": 4, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 360.0}, "right": {"pos": [0.06, 0.0], "angle": 360.0}, "weight": "left", "torso": 360.0, "pivot": 72.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 540.0}, "right": {"pos": [0.314, 0.165], "angle": 540.0}, "weight": "left", "torso": 540.0, "pivot": 72.0},
+     "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Forward around your partner with your left"}},
+    {"start_beat": 5, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 360}, "right": {"pos": [0.06, 0.0], "angle": 360}, "weight": "left", "torso": 360, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 540.0}, "right": {"pos": [-0.06, 0.35], "angle": 540}, "weight": "right", "torso": 540, "pivot": 0.0},
+     "cue": {"leader": "Finish facing your partner, weight still on your left", "follower": "Close your right foot to your left and change weight"}}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "tango.rock",
+  "dance": "tango",
+  "style": "tango",
+  "level": "beginner",
+  "name": "Rock step (cadencia)",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Rock forward and back in place, then bring the free foot home without weight.",
+    "Useful to wait for the music or to change direction."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.25], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Rock forward onto your right", "follower": "Rock back onto your left"}},
+    {"start_beat": 2, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.25], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Rock back onto your left without moving your feet", "follower": "Rock forward onto your right without moving your feet"}},
+    {"start_beat": 4, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Bring your right foot home without weight", "follower": "Bring your left foot home without weight"}}
+  ]
+}
