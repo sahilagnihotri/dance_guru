@@ -16,7 +16,7 @@
 - No GPL, AGPL or non-commercial licensed code or models. No third-party audio library at all in release 1.
 - Nothing recorded (audio or video) leaves the device. No network calls except CloudKit private database sync.
 - Everything in project 1 works offline.
-- Musical time per style is exactly the design's table: Tango 4/4, count = 2 beats, strong beats 1 and 3, phrase 4 bars = 8 counts. Milonga 2/4, count = 1 beat, strong beat 1, phrase 8 bars = 8 counts. Vals 3/4, count = 3 beats, strong beat 1, phrase 8 bars = 8 counts.
+- Musical time per style is exactly the design's table: Tango 4/4, count = 2 beats, strong beats 1 and 3, phrase 4 bars = 8 counts. Milonga 2/4, count = 2 beats (one bar), strong beat 1, phrase 8 bars = 8 counts. (Changed from 1 beat on 2026-11-30: 1 beat per count gave only 8 of the phrase's 16 beats. Open question DG-5.) Vals 3/4, count = 3 beats, strong beat 1, phrase 8 bars = 8 counts.
 - Step movements are measured in beats (`start_beat`, `beats`), never in count numbers.
 - Release 1 content: Beginner and Intermediate only. `Level.advanced` exists in code with no content.
 - Every authored step is marked `"reviewed": false` until a tango teacher has checked it. The app shows an "awaiting teacher review" badge on unreviewed steps.
@@ -69,7 +69,7 @@ scripts/dev/test.sh                          runs swift test (and app build when
   - `struct Meter: Equatable { beatsPerBar: Int; beatsPerCount: Double; strongBeatsInBar: [Int] /* 0-based */; barsPerPhrase: Int; countsPerPhrase: Int /* always 8 */; var beatsPerPhrase: Double; func position(atBeat: Double) -> CountPosition; func isStrong(beatIndex: Int) -> Bool }`
   - `struct CountPosition: Equatable { count: Int /* 1...8 */; fraction: Double /* 0..<1 */; phrase: Int /* 0-based */ }`
 
-- [ ] **Step 1: Write failing tests** `tangoMeterMatchesDesign` (beatsPerBar 4, beatsPerCount 2, strong [0, 2], beatsPerPhrase 16), `milongaMeterMatchesDesign` (2, 1, [0], 16), `valsMeterMatchesDesign` (3, 3, [0], 24), `positionWrapsIntoNextPhrase` (tango beat 17 gives count 1, fraction 0.5, phrase 1), `strongBeats` (tango beat indices 0, 2, 4 strong; 1, 3 weak).
+- [ ] **Step 1: Write failing tests** `tangoMeterMatchesDesign` (beatsPerBar 4, beatsPerCount 2, strong [0, 2], beatsPerPhrase 16), `milongaMeterMatchesDesign` (2, 2, [0], 16), `valsMeterMatchesDesign` (3, 3, [0], 24), `positionWrapsIntoNextPhrase` (tango beat 17 gives count 1, fraction 0.5, phrase 1), `strongBeats` (tango beat indices 0, 2, 4 strong; 1, 3 weak).
 - [ ] **Step 2: Run** `scripts/dev/test.sh`. Expected: FAIL, types missing.
 - [ ] **Step 3: Implement** the types above. `scripts/dev/test.sh` runs `swift test --package-path Packages/DanceGuruKit` and exits with its status.
 - [ ] **Step 4: Run** `scripts/dev/test.sh`. Expected: PASS.
@@ -128,8 +128,8 @@ Content for release 1 (all `reviewed: false`): tango `tango.walk` (3 steps and c
 
 Rules: only steps with matching style and `level <= request.level`. The next step must start with each dancer's weight on the foot the previous step ended on, and its `offset` is the previous step's end centre. Every phrase is filled exactly (8 counts), with no step crossing a phrase boundary. Use a seeded generator (SplitMix64) and backtracking over counts. Beginner: a 50 percent chance at each choice to repeat `focusStepId` when it fits.
 
-- [ ] **Step 1: Write failing tests** `sameSeedSameSequence`, `respectsLevel` (beginner never contains intermediate), `fillsWholePhrases` (for 200 seeds, every phrase boundary lands on a step boundary and total = phrases × beatsPerPhrase), `weightIsContinuous` (200 seeds), `fillsPhraseWithPausesWhenFewSteps` (milonga beginner), `throwsWhenNoSteps`.
-- [ ] **Step 2 to 4:** fail, implement, pass. **Step 5: Commit** content and generator as two commits.
+- [x] **Step 1: Write failing tests** `sameSeedSameSequence`, `respectsLevel` (beginner never contains intermediate), `fillsWholePhrases` (for 200 seeds, every phrase boundary lands on a step boundary and total = phrases × beatsPerPhrase), `weightIsContinuous` (200 seeds), `fillsPhraseWithPausesWhenFewSteps` (milonga beginner), `throwsWhenNoSteps`.
+- [x] **Step 2 to 4:** fail, implement, pass. **Step 5: Commit** content and generator as two commits. Done: 14cc7a7 (content), 2ad6525 (milonga meter), 83abf0c (generator). Added beyond the plan: `SequenceError.cannotFillPhrase(Style)` and tests `centreIsContinuous`, `focusStepRepeatsAtBeginner`, `throwsWhenPhraseCannotBeFilled`, `zeroPhrasesIsEmpty`.
 
 ### Task 5: Couple pose solver (feet to body)
 
