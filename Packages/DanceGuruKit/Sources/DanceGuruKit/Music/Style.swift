@@ -13,7 +13,7 @@ public enum Style: String, Codable, Sendable, CaseIterable {
     public var meter: Meter {
         switch self {
         case .tango:   Meter(beatsPerBar: 4, beatsPerCount: 2, strongBeatsInBar: [0, 2], barsPerPhrase: 4)
-        case .milonga: Meter(beatsPerBar: 2, beatsPerCount: 1, strongBeatsInBar: [0], barsPerPhrase: 8)
+        case .milonga: Meter(beatsPerBar: 2, beatsPerCount: 2, strongBeatsInBar: [0], barsPerPhrase: 8)
         case .vals:    Meter(beatsPerBar: 3, beatsPerCount: 3, strongBeatsInBar: [0], barsPerPhrase: 8)
         }
     }

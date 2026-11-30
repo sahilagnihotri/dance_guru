@@ -68,7 +68,7 @@ Everything (schema, count bar, tracker, generator) uses one definition, set per 
 | Style | Meter | Beats the tracker reports | One "count" (a slow step) | Strong beats | Phrase |
 |-------|-------|--------------------------|---------------------------|--------------|--------|
 | Tango | 4/4 | every beat | 2 beats (half a bar) | 1 and 3 of the bar | 4 bars = 8 counts |
-| Milonga | 2/4 | every beat | 1 beat | 1 of the bar | 8 bars = 8 counts |
+| Milonga | 2/4 | every beat | 1 bar (2 beats); walking on every beat is quick steps | 1 of the bar | 8 bars = 8 counts |
 | Vals | 3/4 | every beat | 1 bar (3 beats) | 1 of the bar | 8 bars = 8 counts |
 
 - A slow step (S) takes one count. A quick step (Q) takes half a count, so a QQ pair fills one count ("3 and"). In milonga a traspié puts three weight changes into two beats.

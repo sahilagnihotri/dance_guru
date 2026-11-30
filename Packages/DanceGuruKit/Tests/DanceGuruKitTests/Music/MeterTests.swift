@@ -16,7 +16,7 @@ struct MeterTests {
     @Test func milongaMeterMatchesDesign() {
         let m = Style.milonga.meter
         #expect(m.beatsPerBar == 2)
-        #expect(m.beatsPerCount == 1)
+        #expect(m.beatsPerCount == 2)
         #expect(m.strongBeatsInBar == [0])
         #expect(m.barsPerPhrase == 8)
         #expect(m.beatsPerPhrase == 16)
@@ -29,6 +29,19 @@ struct MeterTests {
         #expect(m.strongBeatsInBar == [0])
         #expect(m.barsPerPhrase == 8)
         #expect(m.beatsPerPhrase == 24)
+    }
+
+    @Test func countsFillPhraseExactlyInEveryStyle() {
+        for style in Style.allCases {
+            let m = style.meter
+            #expect(m.beatsPerCount * Double(m.countsPerPhrase) == m.beatsPerPhrase, "\(style)")
+        }
+    }
+
+    @Test func positionLastCountOfMilonga() {
+        // Milonga: 2 beats per count, so count 8 starts at beat 14 and beat 9 is in count 5.
+        #expect(Style.milonga.meter.position(atBeat: 15) == CountPosition(count: 8, fraction: 0.5, phrase: 0))
+        #expect(Style.milonga.meter.position(atBeat: 9) == CountPosition(count: 5, fraction: 0.5, phrase: 0))
     }
 
     @Test func positionAtStartIsCountOne() {
