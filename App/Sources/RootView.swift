@@ -66,7 +66,7 @@ struct MainTabs: View {
                 StepListView(settings: settings)
             }
             Tab("Practice", systemImage: "metronome") {
-                ComingSoon(title: "Practice", detail: "Listening to music arrives in a later build.")
+                PracticeView(settings: settings)
             }
             Tab("Library", systemImage: "film.stack") {
                 ComingSoon(title: "Library", detail: "Saved practice videos will appear here.")

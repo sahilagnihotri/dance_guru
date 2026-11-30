@@ -26,6 +26,18 @@ public enum RhythmSynth {
         return render(pattern: pattern, beatTimes: beats, sampleRate: sampleRate)
     }
 
+    /// A seamless loop for the built-in rhythm: beat 0 at sample 0, no lead-in, and exactly `bars` bars long,
+    /// so the buffer can repeat with every beat in place. Beat times cover one pass.
+    public static func renderLoop(pattern: RhythmPattern, bpm: Double, bars: Int, sampleRate: Double = 44100) -> RenderedRhythm {
+        let beatLen = 60.0 / bpm
+        let count = max(1, bars) * pattern.beatsPerBar
+        let beats = (0..<count).map { Double($0) * beatLen }
+        var r = render(pattern: pattern, beatTimes: beats, sampleRate: sampleRate)
+        let length = Int((Double(count) * beatLen * sampleRate).rounded())
+        r.samples = Array(r.samples.prefix(length)) + [Float](repeating: 0, count: max(0, length - r.samples.count))
+        return r
+    }
+
     /// Renders the pattern on an arbitrary (possibly drifting) beat grid.
     static func render(pattern: RhythmPattern, beatTimes beats: [Double], sampleRate: Double) -> RenderedRhythm {
         let bar = pattern.beatsPerBar

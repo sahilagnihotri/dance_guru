@@ -1,0 +1,114 @@
+import AVFoundation
+import DanceGuruAudio
+import DanceGuruKit
+import Foundation
+
+/// The beat tracker behind a lock, so the audio thread feeds it and the main actor can send tap corrections.
+/// Audio time is seconds since the first sample the tracker heard.
+private final class TrackerBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var tracker: BeatTracker?
+    private var samplesSeen = 0
+    private var sampleRate = 44100.0
+
+    func reset(sampleRate: Double, pattern: RhythmPattern) {
+        lock.withLock {
+            tracker = BeatTracker(sampleRate: sampleRate, pattern: pattern)
+            self.sampleRate = sampleRate
+            samplesSeen = 0
+        }
+    }
+
+    /// Feeds samples and returns what the tracker knows afterwards, nil until it has an estimate.
+    func process(_ samples: [Float]) -> TrackerReading? {
+        lock.withLock {
+            guard let tracker else { return nil }
+            tracker.process(samples)
+            samplesSeen += samples.count
+            guard let e = tracker.estimate else { return nil }
+            return TrackerReading(time: Double(samplesSeen) / sampleRate, bpm: e.bpm, beatTimes: e.beatTimes,
+                                  downbeatTimes: e.downbeatTimes, confidence: e.confidence)
+        }
+    }
+
+    func correct(withTaps taps: [Double]) {
+        lock.withLock { tracker?.correct(withTaps: taps) }
+    }
+}
+
+/// Listens to the music in the room through the microphone and reports the tracker's readings.
+/// Audio is set to measurement mode (no voice processing) and mixes with other apps, so music
+/// playing from another app on the same phone keeps going.
+@MainActor
+final class MicListener {
+    enum Permission { case undetermined, granted, denied }
+
+    private let engine = AVAudioEngine()
+    private let box = TrackerBox()
+    /// Host time, in seconds, of the first sample heard: audio time 0.
+    private var originHostSeconds: Double?
+    private(set) var running = false
+
+    static var permission: Permission {
+        switch AVAudioApplication.shared.recordPermission {
+        case .granted: .granted
+        case .denied: .denied
+        default: .undetermined
+        }
+    }
+
+    static func requestPermission() async -> Bool {
+        await AVAudioApplication.requestRecordPermission()
+    }
+
+    /// Starts listening. `onReading` runs on the main actor for each tracker update.
+    func start(style: Style, onReading: @escaping @MainActor (TrackerReading) -> Void) throws {
+        stop()
+        #if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playAndRecord, mode: .measurement,
+                                options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
+        try session.setActive(true)
+        #endif
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else { throw ListenError.noInput }
+        box.reset(sampleRate: format.sampleRate, pattern: PracticeTimeline.pattern(for: style))
+        originHostSeconds = nil
+        let box = self.box
+        input.installTap(onBus: 0, bufferSize: 4096, format: format) { [weak self] buffer, when in
+            guard let channel = buffer.floatChannelData?[0] else { return }
+            let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
+            let hostSeconds = AVAudioTime.seconds(forHostTime: when.hostTime)
+            let reading = box.process(samples)
+            Task { @MainActor in
+                guard let self else { return }
+                if self.originHostSeconds == nil { self.originHostSeconds = hostSeconds }
+                if let reading { onReading(reading) }
+            }
+        }
+        engine.prepare()
+        try engine.start()
+        running = true
+    }
+
+    func stop() {
+        guard running else { return }
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        running = false
+        originHostSeconds = nil
+    }
+
+    /// The audio clock now, in the tracker's seconds; nil before the first buffer arrives.
+    func audioTime(atHostSeconds now: Double = AVAudioTime.seconds(forHostTime: mach_absolute_time())) -> Double? {
+        originHostSeconds.map { now - $0 }
+    }
+
+    /// Tap-to-correct, with tap times on the audio clock.
+    func correct(withTaps taps: [Double]) {
+        box.correct(withTaps: taps)
+    }
+
+    enum ListenError: Error { case noInput }
+}

@@ -49,4 +49,14 @@ struct RhythmSynthTests {
         let r = RhythmSynth.render(pattern: .tango, bpm: 120, bars: 1)
         #expect(r.samples[0..<Int(0.4 * 44100)].allSatisfy { $0 == 0 })
     }
+
+    @Test func loopIsExactlyWholeBarsWithBeatZeroAtTheStart() {
+        // Tango at 120 BPM, 2 bars: 8 beats of 0.5 s is 4 s, 176400 samples, so repeating it keeps time.
+        let r = RhythmSynth.renderLoop(pattern: .tango, bpm: 120, bars: 2)
+        #expect(r.samples.count == 176_400)
+        #expect(r.beatTimes.first == 0 && r.beatTimes.count == 8)
+        #expect(r.downbeatTimes == [0, 2])
+        let first = r.samples.prefix(441).map { abs($0) }.max() ?? 0
+        #expect(first > 0.1, "the downbeat sounds at once, no lead-in")
+    }
 }
