@@ -36,7 +36,8 @@ struct LearnSession: Equatable {
     var beat: Double { clock.beat }
     var position: CountPosition { meter.position(atBeat: beat) }
 
-    private var loopBeats: Range<Double> {
+    /// The beats the loop plays, start inclusive, end exclusive.
+    var loopBeats: Range<Double> {
         let perCount = meter.beatsPerCount
         let start = Double(loopCounts.lowerBound - 1) * perCount
         let end = min(Double(loopCounts.upperBound) * perCount, max(step.durationBeats, perCount))

@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 import DanceGuruKit
 
 /// Learn one step: the couple or the footprint map, the count bar, the cue for your part, and controls
@@ -9,6 +12,9 @@ struct LearnView: View {
     @State private var showFootprints = false
     @State private var showMarks = true
     @State private var lastTick: Date?
+    @State private var aids = CountingAids()
+    @AppStorage("learn.speakCounts") private var speakCounts = true
+    @AppStorage("learn.hapticTaps") private var hapticTaps = true
 
     private let solver = CouplePoseSolver()
     private let layout: CountBarLayout
@@ -60,6 +66,11 @@ struct LearnView: View {
             .padding()
         }
         .navigationTitle(step.name)
+        .onAppear { keepAwake(true) }
+        .onDisappear {
+            keepAwake(false)
+            aids.reset()
+        }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -97,6 +108,7 @@ struct LearnView: View {
             Button {
                 session.playing.toggle()
                 lastTick = nil
+                aids.reset()
             } label: {
                 Image(systemName: session.playing ? "pause.fill" : "play.fill").frame(width: 28)
             }
@@ -111,23 +123,38 @@ struct LearnView: View {
 
         Stepper("Loop from count \(session.loopCounts.lowerBound)",
                 value: Binding(get: { session.loopCounts.lowerBound },
-                               set: { session.setLoop($0...max($0, session.loopCounts.upperBound)) }),
+                               set: { session.setLoop($0...max($0, session.loopCounts.upperBound)); aids.reset() }),
                 in: 1...session.stepCounts)
             .accessibilityIdentifier("learn.loopFrom")
         Stepper("Loop to count \(session.loopCounts.upperBound)",
                 value: Binding(get: { session.loopCounts.upperBound },
-                               set: { session.setLoop(min($0, session.loopCounts.lowerBound)...$0) }),
+                               set: { session.setLoop(min($0, session.loopCounts.lowerBound)...$0); aids.reset() }),
                 in: 1...session.stepCounts)
             .accessibilityIdentifier("learn.loopTo")
         Toggle("Mirror", isOn: $session.clock.mirrored)
             .accessibilityIdentifier("learn.mirror")
         Toggle("Torso arrow and axis", isOn: $showMarks)
             .accessibilityIdentifier("learn.marks")
+        Toggle("Say the counts", isOn: $speakCounts)
+            .accessibilityIdentifier("learn.speakCounts")
+        Toggle("Tap on strong beats", isOn: $hapticTaps)
+            .accessibilityIdentifier("learn.hapticTaps")
     }
 
     private func tick(_ now: Date) {
         defer { lastTick = now }
         guard session.playing, let last = lastTick else { return }
         session.advance(seconds: now.timeIntervalSince(last))
+        aids.speakCounts = speakCounts
+        aids.hapticTaps = hapticTaps
+        aids.tick(beat: session.beat, beatsPerSecond: session.clock.tempoBPM / 60 * session.clock.speed,
+                  meter: session.meter, loop: session.loopBeats)
+    }
+
+    /// Practising is hands-free, so the screen must not lock while this screen is open.
+    private func keepAwake(_ on: Bool) {
+        #if canImport(UIKit)
+        UIApplication.shared.isIdleTimerDisabled = on
+        #endif
     }
 }

@@ -9,7 +9,7 @@ Live version: none (nothing built yet)
 - Done in DanceGuruKit: plan tasks 1 to 6.
 - Milonga meter changed to 2 beats per count (one 2/4 bar), commit 2ad6525. The old 1 beat count filled only half a phrase; the old meter test encoded that bug. See DG-5.
 - Plan tasks 5 and 6 done: pose solver 423fd30, playback clock c161673, steps end in their start shape 8c59a35. 71 DanceGuruKit tests green, 0 skipped, each falsified.
-- Plan task 10 done: Learn screen on the iPhone 17 simulator, unit and UI tests green (see Fixed.md DG-17). Next: plan task 11, counting aids.
+- Plan tasks 10 and 11 done. Task 11: counting schedule in DanceGuruKit (ab496f3, 3 tests, 4 mutations caught), spoken counts ahead by the measured speech latency, haptic taps on strong beats, screen kept awake on the Learn screen; CountingCursor 7 tests, 4 mutations caught. 45 app unit tests on the macOS app-check and the full simulator run green. Next: plan task 12, practice flow with mic.
 - Phase B started. Signing: team 5W67TF3579 (Agnihotri AS), read from Xcode. Bundle id `se.agnihotri.danceguru`, container `iCloud.se.agnihotri.danceguru`, following SleepScope's `se.agnihotri` prefix; cheap to change until the id is registered. Store package DanceGuruStore done (fe0bca6, 8 tests, falsified). App shell sources (3d2d710) compile on macOS and their 2 unit tests pass, falsified, through `scripts/dev/app-check.sh`; iOS build and simulator tests now done (see Fixed.md).
 - Plan task 9 code done: RealityKit couple view, Learn step list, looping preview at 50% speed (7e1d49c). 12 app unit tests, each falsified. One mutation showed a dead branch in the bone code, now removed. Tasks 10 to 15 wait for the checkpoint: Sahil watches the basic 8 (Learn > Basic 8) and agrees it reads as tango (DG-15).
 - Plan task 7 (rhythms, beat tracker) is verified done: 32 tests green in debug and release, rerun by the main session with one spot falsification. See Fixed.md.
@@ -18,6 +18,7 @@ Live version: none (nothing built yet)
 
 ## P1: Project 1, Tango basics
 
+- [ ] DG-18 On a real iPhone, Learn > Basic 8 at 100%: check the spoken count lands on the beat (not late) and the taps fire on counts 1 and 3 of each bar. The simulator has no haptics and its speech latency is not a phone's. If speech is late, the smoothing in `CountingAids.recordStart` is where to look.
 - [ ] DG-16 Check CloudKit sync with a signed in iCloud account (simulator or device): change a setting on one, see it on the other. The simulator test runs had no account: the log shows `CKAccountStatusNoAccount`, mirroring setup failed, and the app kept working on the same store. Whether it starts syncing after sign in is unverified.
 - [ ] DG-15 Task 9 checkpoint: run the app (Xcode, iPhone 17 simulator), open Learn > the basic 8, try all four cameras, and say whether it reads as tango. If not, revisit the pose solver before Tasks 10 to 15.
 - [ ] DG-2 Spike: two figures doing the basic 8 from a hand-written step JSON (biggest technical unknown).
