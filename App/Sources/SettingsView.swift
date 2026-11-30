@@ -27,11 +27,13 @@ struct SettingsView: View {
                         Text("Beginner").tag(Level.beginner)
                         Text("Intermediate").tag(Level.intermediate)
                     }
+                    .accessibilityIdentifier("settings.level")
                     Picker("Style", selection: $settings.style) {
                         Text("Tango").tag(Style.tango)
                         Text("Milonga").tag(Style.milonga)
                         Text("Vals").tag(Style.vals)
                     }
+                    .accessibilityIdentifier("settings.style")
                 }
                 Section("Counting aids") {
                     Toggle("Spoken count", isOn: $settings.spokenCount)

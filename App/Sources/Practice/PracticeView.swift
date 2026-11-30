@@ -134,6 +134,7 @@ private struct PracticeContent: View {
                     Text(beat.map { "Count \(model.style.meter.position(atBeat: $0).count)" } ?? "Waiting")
                         .monospacedDigit()
                         .accessibilityIdentifier("practice.count")
+                        .accessibilityValue(beat.map { "Phrase \(model.style.meter.position(atBeat: $0).phrase + 1)" } ?? "")
                 }
                 if let sequence = model.sequence {
                     CoupleView(sequence: sequence, beat: beat ?? 0, me: role)
