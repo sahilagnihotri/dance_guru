@@ -40,3 +40,9 @@
 - Measured: tango at 120 BPM, locked at 120 (control without taps stays 120 within 3 %). Taps at 60 BPM on the soft beats (1.0 s, 2.0 s, ...) at t = 17 to 20 s: after 10 more seconds the estimate is within 3 % of 60 and every recent beat is within 70 ms of a whole second (the tapped phase, not the louder half-second clicks).
 - Falsified: (a) tap gap reset disabled: `longGapStartsOver` failed (bpm 24). (b) hint not stored: `correctWithTapsOverridesTempo` failed (error 100 %, and phase). (c) phase boost factor 0: `correctWithTapsOverridesTempo` failed on the phase assertion only. (d) bpm formula 120/period: `tapTempoFromFourTaps`, `jitteredTapsStayWithinThreePercent`, `longGapStartsOver`, `tapsBeforeAnyAudioStillGiveAnEstimate` failed. All restored, 31 tests pass.
 - Weak spot, not fixed: `tooFewTapsLeaveEstimateUnchanged` second half passes through the 50..200 BPM guard, not through the gap rule, so the gap rule is only pinned by `longGapStartsOver`.
+
+### Component 7: realtime speed
+- `processingIsRealtimeFast`: 10 s of tango audio in 4096-sample chunks (like a mic tap, includes the 0.5 s re-estimates). Measured: release 0.0026 s (first run), 0.0017 s (second run); debug 0.083 s. Bar 0.5 s, asserted only under `#if !DEBUG`; the test also asserts an estimate exists so the loop cannot be optimised away unnoticed.
+- Falsified: threshold 0.5 -> 0.001 in release failed with 0.00173 s, so the assertion is live in release. Restored.
+- Full suite: debug 32 tests passed, `swift test -c release` 32 tests passed (0 skipped, no env-gated tests). All accuracy bars hold in the optimised build too (the release run is the one that crosses the vDSP/unsafe-pointer boundary, so it was worth running).
+- Final state: package has no dependencies beyond Foundation and Accelerate; no files, processes or network used by tests.
