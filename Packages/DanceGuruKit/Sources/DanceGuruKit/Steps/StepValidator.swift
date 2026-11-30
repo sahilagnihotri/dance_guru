@@ -1,0 +1,93 @@
+import Foundation
+
+public enum StepIssue: Equatable, Sendable {
+    case movementsNotContiguous(index: Int)
+    case durationNotWholeCounts
+    /// The movement's length is zero, negative, or not a multiple of half a beat.
+    case durationNotHalfBeat(index: Int)
+    case weightedFootMoved(role: Role, index: Int)
+    case stepTooLong(role: Role, foot: Foot, index: Int, metres: Double)
+    case notCollected(role: Role, atEnd: Bool)
+    case duplicateId(String)
+}
+
+/// Checks that authored step content is physically and musically possible.
+public enum StepValidator {
+    public static let maxStepMetres = 0.9
+    public static let collectedMetres = 0.15
+    /// Below this, two positions or beat values count as equal (authoring rounding).
+    static let tolerance = 1e-6
+
+    public static func issues(in step: Step) -> [StepIssue] {
+        var found: [StepIssue] = []
+        let meter = step.style.meter
+
+        var expectedStart = 0.0
+        for (i, m) in step.movements.enumerated() {
+            if abs(m.startBeat - expectedStart) > tolerance {
+                found.append(.movementsNotContiguous(index: i))
+            }
+            if m.beats <= tolerance || !isMultiple(m.beats, of: 0.5) {
+                found.append(.durationNotHalfBeat(index: i))
+            }
+            expectedStart = m.endBeat
+        }
+
+        let counts = step.durationBeats / meter.beatsPerCount
+        if step.movements.isEmpty || counts < 1 - tolerance || !isMultiple(counts, of: 1) {
+            found.append(.durationNotWholeCounts)
+        }
+
+        for role in Role.allCases {
+            var before = step.start.pose(for: role)
+            for (i, m) in step.movements.enumerated() {
+                let after = m.end.pose(for: role)
+                let standing = before.weight
+                if distance(before.placement(standing).pos, after.placement(standing).pos) > tolerance {
+                    found.append(.weightedFootMoved(role: role, index: i))
+                }
+                for foot in Foot.allCases {
+                    let metres = distance(before.placement(foot).pos, after.placement(foot).pos)
+                    if metres > maxStepMetres + tolerance {
+                        found.append(.stepTooLong(role: role, foot: foot, index: i, metres: metres))
+                    }
+                }
+                before = after
+            }
+            if !isCollected(step.start.pose(for: role)) {
+                found.append(.notCollected(role: role, atEnd: false))
+            }
+            if !isCollected(step.end.pose(for: role)) {
+                found.append(.notCollected(role: role, atEnd: true))
+            }
+        }
+        return found
+    }
+
+    /// Issues in every step, plus any id used more than once (reported once per id, in first-seen order).
+    public static func issues(in steps: [Step]) -> [StepIssue] {
+        var found = steps.flatMap { issues(in: $0) }
+        var seen = Set<String>()
+        var reported = Set<String>()
+        for step in steps {
+            if !seen.insert(step.id).inserted, reported.insert(step.id).inserted {
+                found.append(.duplicateId(step.id))
+            }
+        }
+        return found
+    }
+
+    static func isCollected(_ pose: DancerPose) -> Bool {
+        distance(pose.left.pos, pose.right.pos) <= collectedMetres + tolerance
+    }
+
+    static func distance(_ a: SIMD2<Double>, _ b: SIMD2<Double>) -> Double {
+        let d = a - b
+        return (d * d).sum().squareRoot()
+    }
+
+    static func isMultiple(_ value: Double, of unit: Double) -> Bool {
+        let q = value / unit
+        return abs(q - q.rounded()) < tolerance
+    }
+}
