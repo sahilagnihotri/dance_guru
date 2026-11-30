@@ -142,8 +142,8 @@ Rules: only steps with matching style and `level <= request.level`. The next ste
 
 Inside a movement: the moving foot travels on a low arc (`footLift` at mid-movement) and passes beside the weighted foot (collection) at 40 percent of the movement. The pelvis follows the weight: it is over the weighted foot at the start and the end, and moves across smoothly (smoothstep) between 30 and 90 percent. Knees come from two-bone IK in the leg plane, bending forward.
 
-- [ ] **Step 1: Write failing tests** `pelvisOverWeightedFootAtMovementEnd`, `movingFootLiftsMidway` (y = footLift at 50 percent), `collectsAtFortyPercent` (moving foot within 0.15 m of weighted foot), `kneeLengthsPreserved` (thigh and shin lengths within 1 mm), `continuousAcrossStepBoundaries` (no jump bigger than 5 cm between beat b and b + 0.01 over a whole sequence).
-- [ ] **Step 2 to 4:** fail, implement, pass. **Step 5: Commit.**
+- [x] **Step 1: Write failing tests** `pelvisOverWeightedFootAtMovementEnd`, `movingFootLiftsMidway` (y = footLift at 50 percent), `collectsAtFortyPercent` (moving foot within 0.15 m of weighted foot), `kneeLengthsPreserved` (thigh and shin lengths within 1 mm), `continuousAcrossStepBoundaries` (no jump bigger than 5 cm between beat b and b + 0.01 over a whole sequence).
+- [x] **Step 2 to 4:** fail, implement, pass. **Step 5: Commit.** Done in 423fd30. As built, `BodyPose` keeps `leftFootYaw` and `rightFootYaw` as separate fields (a tuple breaks `Equatable`) and adds `leftHip` and `rightHip`; `BodyDimensions` adds `ankleHeight`, `hipHalfWidth` and `collectGap`. Extra tests: `feetStayOnTheirMarksAtMovementEnd`, `beatOutsideSequenceIsClamped`, `emptySequenceStandsFacingPartner`. A validator rule (8c59a35) now makes every step end in its start shape, which is what keeps sequences continuous.
 
 ### Task 6: Playback clock
 
@@ -152,7 +152,7 @@ Inside a movement: the moving foot travels on a low arc (`footLift` at mid-movem
 **Interfaces:**
 - Produces: `struct PlaybackClock { var tempoBPM: Double; var speed: Double /* 0.25...1 */; var loop: ClosedRange<Int>? /* counts, 1-based, within a phrase */; var mirrored: Bool; mutating func advance(seconds: Double, meter: Meter) ; private(set) var beat: Double; mutating func sync(toBeat: Double) }`.
 
-- [ ] Tests: `advancesAtTempoTimesSpeed`, `loopsBackToLoopStart` (tango loop 3...5 wraps from beat 10 to beat 4), `speedIsClamped`, `syncJumpsToTrackerBeat`. Fail, implement, pass, commit.
+- [x] Tests: `advancesAtTempoTimesSpeed`, `loopsBackToLoopStart` (tango loop 3...5 wraps from beat 10 to beat 4), `speedIsClamped`, `syncJumpsToTrackerBeat`. Fail, implement, pass, commit. Done in c161673, with `loopStaysInsideTheCurrentPhrase`, `loopUsesTheMeterCountLength`, `beatBeforeLoopPlaysIntoIt`, `pastLoopPlaysOnToNextPhrase` and `neverRunsBackward`. A beat after the loop's end (after a sync) plays on and loops in the next phrase.
 
 ### Task 7: Practice rhythms and beat tracker
 
