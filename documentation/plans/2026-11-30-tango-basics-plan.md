@@ -172,9 +172,9 @@ The audio code is its own package, `Packages/DanceGuruAudio`, with no dependency
   - `struct BeatAnnotation: Codable { recording: String; pattern: RhythmPattern; beats: [Double]; downbeats: [Double]; phraseStarts: [Double] }`
   - `enum BeatEvaluation { static func fMeasure(estimated: [Double], reference: [Double], tolerance: Double = 0.07) -> Double }`
 
-- [ ] **Step 1: Write failing tests** `fMeasurePerfectIsOne`, `fMeasureKnownCase` (hand-computed), `synthBeatTimesMatchTempo`, `tracksSynthTango` (F ≥ 0.9 at 120 BPM), `tracksTempoAcrossRange` (each style at its slowest and fastest plausible tempo: tango 100 and 140 BPM, milonga 80 and 120, vals 140 and 200 beats per minute, estimate within 3 percent and never half or double), `findsDownbeatOnSynth`, `reportsLowConfidenceOnSilence` (confidence < 0.3 within 2 seconds of silence), `tapTempoFromFourTaps`, `correctWithTapsOverridesTempo`, `processingIsRealtimeFast` (10 s of audio in under 0.5 s in release builds).
-- [ ] **Step 2 to 4:** fail, implement, pass. Run the speed test with `swift test -c release` too.
-- [ ] **Step 5: Commit** per file pair (synth, evaluation, tracker, taps).
+- [x] **Step 1: Write failing tests** `fMeasurePerfectIsOne`, `fMeasureKnownCase` (hand-computed), `synthBeatTimesMatchTempo`, `tracksSynthTango` (F ≥ 0.9 at 120 BPM), `tracksTempoAcrossRange` (each style at its slowest and fastest plausible tempo: tango 100 and 140 BPM, milonga 80 and 120, vals 140 and 200 beats per minute, estimate within 3 percent and never half or double), `findsDownbeatOnSynth`, `reportsLowConfidenceOnSilence` (confidence < 0.3 within 2 seconds of silence), `tapTempoFromFourTaps`, `correctWithTapsOverridesTempo`, `processingIsRealtimeFast` (10 s of audio in under 0.5 s in release builds).
+- [x] **Step 2 to 4:** fail, implement, pass. Run the speed test with `swift test -c release` too.
+- [x] **Step 5: Commit** per file pair (synth, evaluation, tracker, taps).
 
 ## Phase B: the app
 
