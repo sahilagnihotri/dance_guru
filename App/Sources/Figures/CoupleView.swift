@@ -8,6 +8,8 @@ struct CoupleView: View {
     let beat: Double
     let me: Role
     var camera: CameraMode = .orbit
+    var mirrored = false
+    var showMarks = true
 
     @State private var scene: CoupleScene?
     @State private var orbitDegrees = 35.0
@@ -21,9 +23,11 @@ struct CoupleView: View {
             content.camera = .virtual
             #endif
             scene = made
-            made.update(sequence: sequence, beat: beat, camera: camera, orbitDegrees: orbitDegrees)
+            made.update(sequence: sequence, beat: beat, me: me, camera: camera, orbitDegrees: orbitDegrees,
+                        mirrored: mirrored, showMarks: showMarks)
         } update: { _ in
-            scene?.update(sequence: sequence, beat: beat, camera: camera, orbitDegrees: orbitDegrees)
+            scene?.update(sequence: sequence, beat: beat, me: me, camera: camera, orbitDegrees: orbitDegrees,
+                          mirrored: mirrored, showMarks: showMarks)
         }
         .gesture(
             DragGesture()
@@ -44,10 +48,10 @@ struct CoupleView: View {
 @MainActor
 final class CoupleScene {
     let root = Entity()
-    private let leader: Mannequin
-    private let follower: Mannequin
+    let leader: Mannequin
+    let follower: Mannequin
     private let camera = PerspectiveCamera()
-    private let me: Role
+    private var me: Role
     private let solver = CouplePoseSolver()
 
     init(me: Role) {
@@ -68,9 +72,21 @@ final class CoupleScene {
         root.addChild(light)
     }
 
-    func update(sequence: PracticeSequence, beat: Double, camera mode: CameraMode, orbitDegrees: Double) {
-        let lead = solver.pose(sequence: sequence, atBeat: beat, role: .leader)
-        let follow = solver.pose(sequence: sequence, atBeat: beat, role: .follower)
+    func update(sequence: PracticeSequence, beat: Double, me: Role, camera mode: CameraMode, orbitDegrees: Double,
+                mirrored: Bool = false, showMarks: Bool = true) {
+        if me != self.me {
+            self.me = me
+            leader.setHighlighted(me == .leader)
+            follower.setHighlighted(me == .follower)
+        }
+        var lead = solver.pose(sequence: sequence, atBeat: beat, role: .leader)
+        var follow = solver.pose(sequence: sequence, atBeat: beat, role: .follower)
+        if mirrored {
+            lead = FigureGeometry.mirrored(lead)
+            follow = FigureGeometry.mirrored(follow)
+        }
+        leader.showMarks(showMarks)
+        follower.showMarks(showMarks)
         leader.apply(lead)
         follower.apply(follow)
         let cam = FigureGeometry.camera(mode, orbitDegrees: orbitDegrees, me: me, leader: lead, follower: follow)

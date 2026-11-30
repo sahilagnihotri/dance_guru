@@ -85,6 +85,36 @@ enum FigureGeometry {
                          leftShoulder: chest - across, rightShoulder: chest + across)
     }
 
+    /// Points the chest's way: from the chest, `torsoArrowLength` along the torso yaw.
+    static let torsoArrowLength: Float = 0.3
+
+    static func torsoArrow(_ pose: BodyPose) -> (from: SIMD3<Float>, to: SIMD3<Float>) {
+        let chest = upperBody(pose).chest
+        return (chest, chest + forward(pose.torsoYaw) * torsoArrowLength)
+    }
+
+    /// The dancer's axis: a plumb line from the pelvis to the floor beneath it.
+    static func axis(_ pose: BodyPose) -> (from: SIMD3<Float>, to: SIMD3<Float>) {
+        let top = float(pose.pelvis)
+        return (top, SIMD3(top.x, 0, top.z))
+    }
+
+    /// The pose seen in a mirror standing along the line of dance: x flips, height and depth stay, and
+    /// every yaw turns the other way. Feet keep their names, as the footprint map does, so the mirrored
+    /// figure dances the step on the other side.
+    static func mirrored(_ pose: BodyPose) -> BodyPose {
+        func flip(_ p: SIMD3<Double>) -> SIMD3<Double> { SIMD3(-p.x, p.y, p.z) }
+        func turn(_ yaw: Double) -> Double {
+            let y = -yaw
+            return y >= 180 ? y - 360 : y
+        }
+        return BodyPose(pelvis: flip(pose.pelvis), torsoYaw: turn(pose.torsoYaw),
+                        leftHip: flip(pose.leftHip), rightHip: flip(pose.rightHip),
+                        leftKnee: flip(pose.leftKnee), rightKnee: flip(pose.rightKnee),
+                        leftFoot: flip(pose.leftFoot), rightFoot: flip(pose.rightFoot),
+                        leftFootYaw: turn(pose.leftFootYaw), rightFootYaw: turn(pose.rightFootYaw))
+    }
+
     static func camera(_ mode: CameraMode, orbitDegrees: Double, me: Role, leader: BodyPose,
                        follower: BodyPose) -> Camera {
         var centre = (float(leader.pelvis) + float(follower.pelvis)) / 2

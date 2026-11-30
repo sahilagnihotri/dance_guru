@@ -14,18 +14,27 @@ typealias PlatformColor = NSColor
 @MainActor
 final class Mannequin {
     let root = Entity()
-    private var limbs: [Limb: ModelEntity] = [:]
-    private var joints: [Joint: ModelEntity] = [:]
+    private(set) var limbs: [Limb: ModelEntity] = [:]
+    private(set) var joints: [Joint: ModelEntity] = [:]
 
-    enum Limb: CaseIterable { case leftThigh, rightThigh, leftShin, rightShin, spine, neck, shoulders, leftFoot, rightFoot }
+    enum Limb: CaseIterable {
+        case leftThigh, rightThigh, leftShin, rightShin, spine, neck, shoulders, leftFoot, rightFoot
+        /// Teaching marks: where the chest faces, and the plumb line of the dancer's axis.
+        case torsoArrow, axis
+    }
     enum Joint: CaseIterable { case head, pelvis, leftKnee, rightKnee, leftAnkle, rightAnkle }
 
     /// Warm for the viewer's own role, grey for the partner.
     static let mineColour = PlatformColor(red: 0.93, green: 0.45, blue: 0.22, alpha: 1)
     static let partnerColour = PlatformColor(white: 0.62, alpha: 1)
 
+    static let axisColour = PlatformColor(red: 0.35, green: 0.75, blue: 0.95, alpha: 1)
+
+    private(set) var highlighted: Bool
+
     init(highlighted: Bool) {
-        let material = SimpleMaterial(color: highlighted ? Self.mineColour : Self.partnerColour, isMetallic: false)
+        self.highlighted = highlighted
+        let material = Self.bodyMaterial(highlighted)
         for limb in Limb.allCases {
             let mesh: MeshResource
             switch limb {
@@ -35,10 +44,14 @@ final class Mannequin {
                 mesh = .generateCylinder(height: 1, radius: 0.11)
             case .shoulders:
                 mesh = .generateCylinder(height: 1, radius: 0.05)
+            case .torsoArrow:
+                mesh = .generateCylinder(height: 1, radius: 0.02)
+            case .axis:
+                mesh = .generateCylinder(height: 1, radius: 0.008)
             default:
                 mesh = .generateCylinder(height: 1, radius: 0.045)
             }
-            let entity = ModelEntity(mesh: mesh, materials: [material])
+            let entity = ModelEntity(mesh: mesh, materials: [limb == .axis ? Self.axisMaterial : material])
             root.addChild(entity)
             limbs[limb] = entity
         }
@@ -48,6 +61,27 @@ final class Mannequin {
             root.addChild(entity)
             joints[joint] = entity
         }
+    }
+
+    private static func bodyMaterial(_ highlighted: Bool) -> SimpleMaterial {
+        SimpleMaterial(color: highlighted ? mineColour : partnerColour, isMetallic: false)
+    }
+
+    private static let axisMaterial = SimpleMaterial(color: axisColour, isMetallic: false)
+
+    /// Recolour when the viewer switches role, without rebuilding the figure.
+    func setHighlighted(_ on: Bool) {
+        guard on != highlighted else { return }
+        highlighted = on
+        let material = Self.bodyMaterial(on)
+        for (limb, entity) in limbs where limb != .axis { entity.model?.materials = [material] }
+        for entity in joints.values { entity.model?.materials = [material] }
+    }
+
+    /// Show or hide the torso arrow and axis line.
+    func showMarks(_ on: Bool) {
+        limbs[.torsoArrow]?.isEnabled = on
+        limbs[.axis]?.isEnabled = on
     }
 
     func apply(_ pose: BodyPose) {
@@ -62,6 +96,9 @@ final class Mannequin {
         place(.shoulders, from: upper.leftShoulder, to: upper.rightShoulder)
         place(.leftFoot, from: f(pose.leftFoot), to: FigureGeometry.toe(ankle: f(pose.leftFoot), yaw: pose.leftFootYaw))
         place(.rightFoot, from: f(pose.rightFoot), to: FigureGeometry.toe(ankle: f(pose.rightFoot), yaw: pose.rightFootYaw))
+        let arrow = FigureGeometry.torsoArrow(pose), axis = FigureGeometry.axis(pose)
+        place(.torsoArrow, from: arrow.from, to: arrow.to)
+        place(.axis, from: axis.from, to: axis.to)
         joints[.head]?.position = upper.head
         joints[.pelvis]?.position = f(pose.pelvis)
         joints[.leftKnee]?.position = f(pose.leftKnee)

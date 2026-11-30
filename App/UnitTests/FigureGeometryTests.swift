@@ -76,4 +76,37 @@ struct FigureGeometryTests {
         #expect(abs(simd_length(ra) - simd_length(rb)) < 1e-3)
         #expect(abs(simd_dot(ra, rb)) < 1e-3, "90 degrees of orbit should be a quarter turn")
     }
+
+    @Test func torsoArrowPointsWhereTheChestFaces() {
+        // Yaw 90 faces the floor plan's -x, which is the scene's -x.
+        let arrow = FigureGeometry.torsoArrow(standing(x: 0.5, yaw: 90))
+        #expect(close(arrow.from, SIMD3(0.5, 0.9 + FigureGeometry.chestAbovePelvis, 0)))
+        #expect(close(arrow.to - arrow.from, SIMD3(-FigureGeometry.torsoArrowLength, 0, 0)))
+    }
+
+    @Test func axisDropsFromThePelvisToTheFloor() {
+        let axis = FigureGeometry.axis(standing(x: 0.3, z: -0.4))
+        #expect(close(axis.from, SIMD3(0.3, 0.9, -0.4)) && close(axis.to, SIMD3(0.3, 0, -0.4)))
+    }
+
+    @Test func mirrorFlipsSidewaysAndTurnsTheOtherWay() {
+        var pose = standing(x: 0.4, z: -0.2, yaw: 30)
+        pose.leftKnee = SIMD3(0.2, 0.5, -0.1)
+        pose.rightFootYaw = -60
+        let m = FigureGeometry.mirrored(pose)
+        #expect(m.pelvis == SIMD3(-0.4, 0.9, -0.2))
+        #expect(m.leftKnee == SIMD3(-0.2, 0.5, -0.1))
+        #expect(m.leftFoot.x == -pose.leftFoot.x && m.rightFoot.x == -pose.rightFoot.x)
+        #expect(m.leftHip.x == -pose.leftHip.x && m.rightHip.x == -pose.rightHip.x && m.rightKnee.x == -pose.rightKnee.x)
+        #expect(m.torsoYaw == -30 && m.leftFootYaw == -30 && m.rightFootYaw == 60)
+        // The figure's toe lands where the original toe's reflection is.
+        let toe = FigureGeometry.toe(ankle: FigureGeometry.float(pose.leftFoot), yaw: pose.leftFootYaw)
+        let mirroredToe = FigureGeometry.toe(ankle: FigureGeometry.float(m.leftFoot), yaw: m.leftFootYaw)
+        #expect(close(mirroredToe, SIMD3(-toe.x, toe.y, toe.z)))
+        #expect(FigureGeometry.mirrored(m) == pose)
+    }
+
+    @Test func mirroredYawStaysInRange() {
+        #expect(FigureGeometry.mirrored(standing(yaw: -180)).torsoYaw == -180)
+    }
 }
