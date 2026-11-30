@@ -9,7 +9,7 @@ Live version: none (nothing built yet)
 - Done in DanceGuruKit: plan tasks 1 to 6.
 - Milonga meter changed to 2 beats per count (one 2/4 bar), commit 2ad6525. The old 1 beat count filled only half a phrase; the old meter test encoded that bug. See DG-5.
 - Plan tasks 5 and 6 done: pose solver 423fd30, playback clock c161673, steps end in their start shape 8c59a35. 71 DanceGuruKit tests green, 0 skipped, each falsified.
-- Phase B started. Signing: team 5W67TF3579 (Agnihotri AS), read from Xcode. Bundle id `se.agnihotri.danceguru`, container `iCloud.se.agnihotri.danceguru`, following SleepScope's `se.agnihotri` prefix; cheap to change until the id is registered. Store package DanceGuruStore done (fe0bca6, 8 tests, falsified). App shell sources (3d2d710) compile on macOS and their 2 unit tests pass, falsified, through `scripts/dev/app-check.sh`; the iOS build and the UI test are still owed (DG-14).
+- Phase B started. Signing: team 5W67TF3579 (Agnihotri AS), read from Xcode. Bundle id `se.agnihotri.danceguru`, container `iCloud.se.agnihotri.danceguru`, following SleepScope's `se.agnihotri` prefix; cheap to change until the id is registered. Store package DanceGuruStore done (fe0bca6, 8 tests, falsified). App shell sources (3d2d710) compile on macOS and their 2 unit tests pass, falsified, through `scripts/dev/app-check.sh`; iOS build and simulator tests now done (see Fixed.md).
 - Plan task 9 code done: RealityKit couple view, Learn step list, looping preview at 50% speed (7e1d49c). 12 app unit tests, each falsified. One mutation showed a dead branch in the bone code, now removed. Tasks 10 to 15 wait for the checkpoint: Sahil watches the basic 8 (Learn > Basic 8) and agrees it reads as tango (DG-15).
 - Plan task 7 (rhythms, beat tracker) is verified done: 32 tests green in debug and release, rerun by the main session with one spot falsification. See Fixed.md.
 - Running tests inside the Claude Code sandbox: only the bare `swift test --package-path Packages/<name>` works. `scripts/dev/test.sh` hits "Operation not permitted" on `.build` there, so it is for a normal terminal.
@@ -17,8 +17,8 @@ Live version: none (nothing built yet)
 
 ## P1: Project 1, Tango basics
 
-- [ ] DG-14 Generate the Xcode project and build the app shell. `xcodegen` cannot run in the Claude Code sandbox: Foundation saves through `/var/folders/.../T` whatever `TMPDIR` says, and that path is not writable. Sahil runs `scripts/dev/gen-project.sh` once in a terminal (or adds `xcodegen *` to the sandbox excluded commands), then `xcodebuild` works from the session. Also run the `testFirstLaunchAsksForRole` UI test on a simulator.
-- [ ] DG-15 Task 9 checkpoint: run the app (after DG-14), open Learn > the basic 8, try all four cameras, and say whether it reads as tango. If not, revisit the pose solver before Tasks 10 to 15.
+- [ ] DG-16 Check CloudKit sync with a signed in iCloud account (simulator or device): change a setting on one, see it on the other. The simulator test runs had no account: the log shows `CKAccountStatusNoAccount`, mirroring setup failed, and the app kept working on the same store. Whether it starts syncing after sign in is unverified.
+- [ ] DG-15 Task 9 checkpoint: run the app (Xcode, iPhone 17 simulator), open Learn > the basic 8, try all four cameras, and say whether it reads as tango. If not, revisit the pose solver before Tasks 10 to 15.
 - [ ] DG-2 Spike: two figures doing the basic 8 from a hand-written step JSON (biggest technical unknown).
 - [ ] DG-3 Build an annotated test set of tango, milonga and vals recordings for beat tracker accuracy.
 - [ ] DG-4 Find a qualified tango teacher to review all authored step content before release. Specific question for the basic 8: it is authored with the leader walking in line with the follower on counts 3, 4 and 6, not outside partner. Confirm or correct the foot positions.
