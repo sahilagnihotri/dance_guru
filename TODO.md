@@ -9,6 +9,7 @@ Live version: none (nothing built yet)
 - Done in DanceGuruKit: plan tasks 1 to 6.
 - Milonga meter changed to 2 beats per count (one 2/4 bar), commit 2ad6525. The old 1 beat count filled only half a phrase; the old meter test encoded that bug. See DG-5.
 - Plan tasks 5 and 6 done: pose solver 423fd30, playback clock c161673, steps end in their start shape 8c59a35. 71 DanceGuruKit tests green, 0 skipped, each falsified.
+- Task 10 in progress: LearnSession cc07d4c, synced folders in project.yml (same commit; Sahil regenerates once more, then new files need no regeneration). Count bar and footprint layouts done, 12 tests, 10 mutations each caught. 31 app unit tests green on the macOS app-check.
 - Phase B started. Signing: team 5W67TF3579 (Agnihotri AS), read from Xcode. Bundle id `se.agnihotri.danceguru`, container `iCloud.se.agnihotri.danceguru`, following SleepScope's `se.agnihotri` prefix; cheap to change until the id is registered. Store package DanceGuruStore done (fe0bca6, 8 tests, falsified). App shell sources (3d2d710) compile on macOS and their 2 unit tests pass, falsified, through `scripts/dev/app-check.sh`; iOS build and simulator tests now done (see Fixed.md).
 - Plan task 9 code done: RealityKit couple view, Learn step list, looping preview at 50% speed (7e1d49c). 12 app unit tests, each falsified. One mutation showed a dead branch in the bone code, now removed. Tasks 10 to 15 wait for the checkpoint: Sahil watches the basic 8 (Learn > Basic 8) and agrees it reads as tango (DG-15).
 - Plan task 7 (rhythms, beat tracker) is verified done: 32 tests green in debug and release, rerun by the main session with one spot falsification. See Fixed.md.
@@ -23,7 +24,7 @@ Live version: none (nothing built yet)
 - [ ] DG-3 Build an annotated test set of tango, milonga and vals recordings for beat tracker accuracy.
 - [ ] DG-4 Find a qualified tango teacher to review all authored step content before release. Specific question for the basic 8: it is authored with the leader walking in line with the follower on counts 3, 4 and 6, not outside partner. Confirm or correct the foot positions.
 
-- [ ] DG-5 Confirm with Sahil and the teacher how a milonga "count" is spoken in class. The app now assumes one count per 2/4 bar (2 beats), so walking on every beat is quick steps of half a count. Cheap to reverse: `Style.swift` meter plus `milonga.pause` in `author_steps.py`.
+- [ ] DG-5 Confirm with Sahil and the teacher how a milonga "count" is spoken in class. The app now assumes one count per 2/4 bar (2 beats), so walking on every beat is quick steps of half a count. Cheap to reverse: `Style.swift` meter plus `milonga.pause` in `author_steps.py`. The Learn count bar also labels a 1 beat milonga step S and a half beat step Q (`CountBarLayout.slowBeats`), so traspie reads Q Q S; change it with the meter.
 
 - [ ] DG-6 App rule from the beat tracker: pause the figures on `confidence` dropping, never on beat count. When music stops the tracker can place one tentative beat after the last onset (`agent-notes/audio.md`). Pin it in the plan task that wires the tracker to playback.
 - [ ] DG-7 Tune the tracker's downbeat templates on real recordings once DG-3 exists. The synth uses tango beat 3 at 0.75 of beat 1 and milonga beat 2 at 0.6, a deviation from the plan's "accented 1 and 3" so the downbeat can be decided at all.
