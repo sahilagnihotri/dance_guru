@@ -9,12 +9,18 @@ public enum StepIssue: Equatable, Sendable {
     case stepTooLong(role: Role, foot: Foot, index: Int, metres: Double)
     case notCollected(role: Role, atEnd: Bool)
     case duplicateId(String)
+    /// Relative to the leader's centre, this dancer ends in a different place, facing or weight than at
+    /// the start, so the next step in a sequence would make them jump.
+    case endShapeDiffers(role: Role)
 }
 
 /// Checks that authored step content is physically and musically possible.
 public enum StepValidator {
     public static let maxStepMetres = 0.9
     public static let collectedMetres = 0.15
+    /// Authored positions are rounded to the millimetre, so shapes match within 2 mm and half a degree.
+    static let shapeMetres = 0.002
+    static let shapeDegrees = 0.5
     /// Below this, two positions or beat values count as equal (authoring rounding).
     static let tolerance = 1e-6
 
@@ -61,7 +67,30 @@ public enum StepValidator {
                 found.append(.notCollected(role: role, atEnd: true))
             }
         }
+        for role in rolesWithDifferentShape(step.start, step.end) {
+            found.append(.endShapeDiffers(role: role))
+        }
         return found
+    }
+
+    /// Roles whose pose differs between `a` and `b` once both are measured from the leader's centre:
+    /// foot positions, foot and torso angles (modulo a full turn) and the weighted foot.
+    static func rolesWithDifferentShape(_ a: CouplePose, _ b: CouplePose) -> [Role] {
+        let ca = (a.leader.left.pos + a.leader.right.pos) / 2
+        let cb = (b.leader.left.pos + b.leader.right.pos) / 2
+        return Role.allCases.filter { role in
+            let pa = a.pose(for: role), pb = b.pose(for: role)
+            if pa.weight != pb.weight || !sameAngle(pa.torso, pb.torso) { return true }
+            return Foot.allCases.contains { foot in
+                let fa = pa.placement(foot), fb = pb.placement(foot)
+                return distance(fa.pos - ca, fb.pos - cb) > shapeMetres || !sameAngle(fa.angle, fb.angle)
+            }
+        }
+    }
+
+    static func sameAngle(_ a: Double, _ b: Double) -> Bool {
+        let d = (a - b).truncatingRemainder(dividingBy: 360)
+        return min(abs(d), 360 - abs(d)) <= shapeDegrees
     }
 
     /// Issues in every step, plus any id used more than once (reported once per id, in first-seen order).

@@ -30,4 +30,13 @@ struct BundledStepsTests {
             #expect(url.deletingLastPathComponent().lastPathComponent == step.style.rawValue)
         }
     }
+
+    @Test func allStepsStartInTheSameShape() throws {
+        // With every step ending in its start shape (validator), this makes any two steps chain without a jump.
+        let steps = try StepLibrary.loadBundled()
+        guard let first = steps.first else { Issue.record("no steps"); return }
+        for step in steps {
+            #expect(StepValidator.rolesWithDifferentShape(first.start, step.start) == [], "\(step.id)")
+        }
+    }
 }

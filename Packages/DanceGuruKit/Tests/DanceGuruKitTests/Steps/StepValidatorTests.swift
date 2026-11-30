@@ -146,4 +146,37 @@ struct StepValidatorTests {
         s.movements[0].leader.left.pos = SIMD2(-0.06 + 1e-12, 0)
         #expect(StepValidator.issues(in: s) == [])
     }
+
+    @Test func mustEndInStartShape() {
+        // Sequences chain steps by the leader's centre only, so a step that ends in another shape makes a dancer jump.
+        var s = Fixture.step()
+        s.movements[1].follower.right.pos = SIMD2(-0.16, 0.65)
+        s.movements[1].follower.left.pos = SIMD2(-0.04, 0.65)
+        #expect(StepValidator.issues(in: s).contains(.endShapeDiffers(role: .follower)))
+        #expect(!StepValidator.issues(in: s).contains(.endShapeDiffers(role: .leader)))
+    }
+
+    @Test func endTurnedDiffersFromStart() {
+        var s = Fixture.step()
+        s.movements[1].leader.torso = 90
+        #expect(StepValidator.issues(in: s).contains(.endShapeDiffers(role: .leader)))
+    }
+
+    @Test func fullTurnEndsInStartShape() {
+        var s = Fixture.step()
+        for role in Role.allCases {
+            var p = s.movements[1].end.pose(for: role)
+            p.torso += 360
+            p.left.angle += 360
+            p.right.angle += 360
+            if role == .leader { s.movements[1].leader = p } else { s.movements[1].follower = p }
+        }
+        #expect(StepValidator.issues(in: s) == [])
+    }
+
+    @Test func endWeightMustMatchStart() {
+        var s = Fixture.step()
+        s.movements[1].leader.weight = .right
+        #expect(StepValidator.issues(in: s).contains(.endShapeDiffers(role: .leader)))
+    }
 }
