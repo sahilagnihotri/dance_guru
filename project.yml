@@ -1,0 +1,72 @@
+# Source of truth for the Xcode project. DanceGuru.xcodeproj is generated from this file and not tracked:
+# run scripts/dev/gen-project.sh (scripts/dev/test.sh and build.sh run it when the project is missing).
+name: DanceGuru
+options:
+  bundleIdPrefix: se.agnihotri
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 5W67TF3579
+    CODE_SIGN_STYLE: Automatic
+
+packages:
+  DanceGuruKit:
+    path: Packages/DanceGuruKit
+  DanceGuruAudio:
+    path: Packages/DanceGuruAudio
+  DanceGuruStore:
+    path: Packages/DanceGuruStore
+
+targets:
+  DanceGuru:
+    type: application
+    platform: iOS
+    sources:
+      - App/Sources
+      - App/Resources
+    dependencies:
+      - package: DanceGuruKit
+      - package: DanceGuruAudio
+      - package: DanceGuruStore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: se.agnihotri.danceguru
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/DanceGuru.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+  DanceGuruTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [App/UnitTests]
+    dependencies:
+      - target: DanceGuru
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+  DanceGuruUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [App/UITests]
+    dependencies:
+      - target: DanceGuru
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: DanceGuru
+
+schemes:
+  DanceGuru:
+    build:
+      targets:
+        DanceGuru: all
+    test:
+      targets: [DanceGuruTests, DanceGuruUITests]
