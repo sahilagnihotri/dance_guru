@@ -1,0 +1,133 @@
+import SwiftUI
+import DanceGuruKit
+
+/// Learn one step: the couple or the footprint map, the count bar, the cue for your part, and controls
+/// for speed, loop range, mirror, camera and which role to show.
+struct LearnView: View {
+    @State private var session: LearnSession
+    @State private var camera: CameraMode = .orbit
+    @State private var showFootprints = false
+    @State private var showMarks = true
+    @State private var lastTick: Date?
+
+    private let solver = CouplePoseSolver()
+    private let layout: CountBarLayout
+
+    init(step: Step, role: Role) {
+        _session = State(initialValue: LearnSession(step: step, role: role))
+        layout = CountBarLayout(step: step)
+    }
+
+    private var step: Step { session.step }
+    private var sequence: PracticeSequence { .single(step) }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                if !step.reviewed {
+                    Label("Awaiting teacher review", systemImage: "hourglass")
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(.yellow.opacity(0.25), in: Capsule())
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("learn.reviewBadge")
+                }
+                TimelineView(.animation(paused: !session.playing)) { context in
+                    stage.onChange(of: context.date) { _, now in tick(now) }
+                }
+                .frame(height: 320)
+
+                Picker("View", selection: $showFootprints) {
+                    Text("Figures").tag(false)
+                    Text("Footprints").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("learn.viewPicker")
+
+                CountBarView(layout: layout, beat: session.beat)
+                HStack {
+                    Text("Count \(session.position.count)").font(.headline.monospacedDigit())
+                        .accessibilityIdentifier("learn.count")
+                    Spacer()
+                }
+                Text(session.cue)
+                    .font(.title3.weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("learn.cue")
+
+                controls
+            }
+            .padding()
+        }
+        .navigationTitle(step.name)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
+
+    @ViewBuilder private var stage: some View {
+        if showFootprints {
+            let mirrored = session.clock.mirrored
+            let body = solver.pose(sequence: sequence, atBeat: session.beat, role: session.role)
+            FootprintMapView(prints: FootprintLayout.prints(step: step, role: session.role, mirrored: mirrored),
+                             live: FootprintLayout.live(body, mirrored: mirrored))
+        } else {
+            CoupleView(sequence: sequence, beat: session.beat, me: session.role, camera: camera,
+                       mirrored: session.clock.mirrored, showMarks: showMarks)
+        }
+    }
+
+    @ViewBuilder private var controls: some View {
+        Picker("Show part", selection: $session.role) {
+            Text("Leader").tag(Role.leader)
+            Text("Follower").tag(Role.follower)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("learn.role")
+
+        if !showFootprints {
+            Picker("Camera", selection: $camera) {
+                ForEach(CameraMode.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("learn.camera")
+        }
+
+        HStack {
+            Button {
+                session.playing.toggle()
+                lastTick = nil
+            } label: {
+                Image(systemName: session.playing ? "pause.fill" : "play.fill").frame(width: 28)
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityLabel(session.playing ? "Pause" : "Play")
+            .accessibilityIdentifier("learn.play")
+            Slider(value: $session.clock.speed, in: PlaybackClock.speedRange, step: 0.05)
+                .accessibilityLabel("Speed")
+                .accessibilityIdentifier("learn.speed")
+            Text("\(Int((session.clock.speed * 100).rounded()))%").monospacedDigit().frame(width: 48)
+        }
+
+        Stepper("Loop from count \(session.loopCounts.lowerBound)",
+                value: Binding(get: { session.loopCounts.lowerBound },
+                               set: { session.setLoop($0...max($0, session.loopCounts.upperBound)) }),
+                in: 1...session.stepCounts)
+            .accessibilityIdentifier("learn.loopFrom")
+        Stepper("Loop to count \(session.loopCounts.upperBound)",
+                value: Binding(get: { session.loopCounts.upperBound },
+                               set: { session.setLoop(min($0, session.loopCounts.lowerBound)...$0) }),
+                in: 1...session.stepCounts)
+            .accessibilityIdentifier("learn.loopTo")
+        Toggle("Mirror", isOn: $session.clock.mirrored)
+            .accessibilityIdentifier("learn.mirror")
+        Toggle("Torso arrow and axis", isOn: $showMarks)
+            .accessibilityIdentifier("learn.marks")
+    }
+
+    private func tick(_ now: Date) {
+        defer { lastTick = now }
+        guard session.playing, let last = lastTick else { return }
+        session.advance(seconds: now.timeIntervalSince(last))
+    }
+}

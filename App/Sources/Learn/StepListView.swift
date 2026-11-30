@@ -12,7 +12,7 @@ enum StepCatalog {
     }
 }
 
-/// The steps for the chosen style, up to the chosen level, each opening the couple preview.
+/// The steps for the chosen style, up to the chosen level, each opening the Learn screen.
 struct StepListView: View {
     @Bindable var settings: UserSettings
 
@@ -21,7 +21,7 @@ struct StepListView: View {
             let steps = StepCatalog.steps(style: settings.style, level: settings.level)
             List(steps) { step in
                 NavigationLink {
-                    CouplePreview(step: step, me: settings.role ?? .leader)
+                    LearnView(step: step, role: settings.role ?? .leader)
                 } label: {
                     VStack(alignment: .leading) {
                         Text(step.name)
