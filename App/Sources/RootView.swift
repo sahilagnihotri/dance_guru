@@ -63,7 +63,7 @@ struct MainTabs: View {
     var body: some View {
         TabView {
             Tab("Learn", systemImage: "figure.dance") {
-                ComingSoon(title: "Learn", detail: "Step figures arrive in the next build.")
+                StepListView(settings: settings)
             }
             Tab("Practice", systemImage: "metronome") {
                 ComingSoon(title: "Practice", detail: "Listening to music arrives in a later build.")

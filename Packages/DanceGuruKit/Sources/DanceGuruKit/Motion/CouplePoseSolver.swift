@@ -43,6 +43,21 @@ public struct BodyPose: Equatable, Sendable {
     public var rightFoot: SIMD3<Double>
     public var leftFootYaw: Double
     public var rightFootYaw: Double
+
+    public init(pelvis: SIMD3<Double>, torsoYaw: Double, leftHip: SIMD3<Double>, rightHip: SIMD3<Double>,
+                leftKnee: SIMD3<Double>, rightKnee: SIMD3<Double>, leftFoot: SIMD3<Double>, rightFoot: SIMD3<Double>,
+                leftFootYaw: Double, rightFootYaw: Double) {
+        self.pelvis = pelvis
+        self.torsoYaw = torsoYaw
+        self.leftHip = leftHip
+        self.rightHip = rightHip
+        self.leftKnee = leftKnee
+        self.rightKnee = rightKnee
+        self.leftFoot = leftFoot
+        self.rightFoot = rightFoot
+        self.leftFootYaw = leftFootYaw
+        self.rightFootYaw = rightFootYaw
+    }
 }
 
 /// Turns the authored foot placements of a practice sequence into a full leg skeleton at any beat.
