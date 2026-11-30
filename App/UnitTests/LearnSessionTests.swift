@@ -1,0 +1,70 @@
+import Testing
+import DanceGuruKit
+@testable import DanceGuru
+
+struct LearnSessionTests {
+    /// Basic 8: tango, 8 movements of 2 beats, a count is 2 beats. At 120 BPM and half speed one
+    /// second of playback is one beat.
+    static func basic8() throws -> Step {
+        try #require(StepCatalog.library.first { $0.id == "tango.basic8" })
+    }
+
+    @Test func playsAtHalfSpeedByDefault() throws {
+        var session = LearnSession(step: try Self.basic8(), role: .leader)
+        session.advance(seconds: 1)
+        #expect(abs(session.beat - 1) < 1e-9)
+    }
+
+    @Test func switchingRoleKeepsPlaybackTime() throws {
+        let step = try Self.basic8()
+        var session = LearnSession(step: step, role: .leader)
+        session.advance(seconds: 3.3)
+        let before = session.beat
+        #expect(session.cue == step.movements[1].cue.leader)
+        session.role = .follower
+        #expect(session.beat == before)
+        #expect(session.playing)
+        #expect(session.cue == step.movements[1].cue.follower)
+    }
+
+    @Test func wholeStepLoopsBackToTheStart() throws {
+        var session = LearnSession(step: try Self.basic8(), role: .leader)
+        session.advance(seconds: 17)
+        #expect(abs(session.beat - 1) < 1e-9)
+        #expect(session.position.count == 1)
+    }
+
+    @Test func loopRangeRepeatsOnlyThoseCounts() throws {
+        var session = LearnSession(step: try Self.basic8(), role: .leader)
+        session.setLoop(3...4)
+        #expect(session.beat == 4, "a beat outside the new loop jumps to its start")
+        session.advance(seconds: 4.5)
+        #expect(abs(session.beat - 4.5) < 1e-9)
+        #expect(session.position.count == 3)
+    }
+
+    @Test func loopOutsideTheStepIsClamped() throws {
+        var session = LearnSession(step: try Self.basic8(), role: .leader)
+        session.setLoop(0...20)
+        #expect(session.loopCounts == 1...8)
+        session.setLoop(9...12)
+        #expect(session.loopCounts == 8...8)
+    }
+
+    @Test func pausedSessionStaysPut() throws {
+        var session = LearnSession(step: try Self.basic8(), role: .leader)
+        session.advance(seconds: 2)
+        session.playing = false
+        session.advance(seconds: 5)
+        #expect(abs(session.beat - 2) < 1e-9)
+    }
+
+    @Test func cueFollowsTheMovement() throws {
+        let step = try Self.basic8()
+        var session = LearnSession(step: step, role: .follower)
+        #expect(session.cue == step.movements[0].cue.follower)
+        session.advance(seconds: 6.5)
+        #expect(session.movementIndex == 3)
+        #expect(session.cue == step.movements[3].cue.follower)
+    }
+}

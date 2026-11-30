@@ -28,7 +28,9 @@ targets:
     type: application
     platform: iOS
     sources:
-      - App/Sources
+      # Synced folders: Xcode picks up new files without regenerating the project.
+      - path: App/Sources
+        type: syncedFolder
       - App/Resources
     dependencies:
       - package: DanceGuruKit
@@ -45,7 +47,9 @@ targets:
   DanceGuruTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [App/UnitTests]
+    sources:
+      - path: App/UnitTests
+        type: syncedFolder
     dependencies:
       - target: DanceGuru
     settings:
@@ -55,7 +59,9 @@ targets:
   DanceGuruUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [App/UITests]
+    sources:
+      - path: App/UITests
+        type: syncedFolder
     dependencies:
       - target: DanceGuru
     settings:

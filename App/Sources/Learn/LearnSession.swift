@@ -1,0 +1,78 @@
+import DanceGuruKit
+
+/// What the Learn screen is showing: one step, whose part is highlighted, and where playback is.
+/// Plain data, so it stays off the main actor and is tested without a screen.
+struct LearnSession: Equatable {
+    let step: Step
+    /// The part being shown. Changing it never touches the clock, so the figures keep their place.
+    var role: Role
+    var clock: PlaybackClock
+    var playing = true
+    /// Counts to repeat, 1-based within the step. Starts as the whole step.
+    private(set) var loopCounts: ClosedRange<Int>
+
+    /// Typical practice tempos, the middle of each style's range in the rhythm synth.
+    static func defaultTempo(_ style: Style) -> Double {
+        switch style {
+        case .tango: 120
+        case .milonga: 100
+        case .vals: 160
+        }
+    }
+
+    init(step: Step, role: Role, speed: Double = 0.5) {
+        self.step = step
+        self.role = role
+        clock = PlaybackClock(tempoBPM: Self.defaultTempo(step.style), speed: speed)
+        loopCounts = 1...Self.counts(in: step)
+    }
+
+    static func counts(in step: Step) -> Int {
+        max(1, Int(step.durationCounts.rounded(.up)))
+    }
+
+    var stepCounts: Int { Self.counts(in: step) }
+    var meter: Meter { step.style.meter }
+    var beat: Double { clock.beat }
+    var position: CountPosition { meter.position(atBeat: beat) }
+
+    private var loopBeats: Range<Double> {
+        let perCount = meter.beatsPerCount
+        let start = Double(loopCounts.lowerBound - 1) * perCount
+        let end = min(Double(loopCounts.upperBound) * perCount, max(step.durationBeats, perCount))
+        return start..<max(end, start + perCount / 2)
+    }
+
+    /// Repeat only these counts. Out of range values are pulled into the step; a beat outside the new
+    /// loop jumps to its start.
+    mutating func setLoop(_ counts: ClosedRange<Int>) {
+        let first = min(max(counts.lowerBound, 1), stepCounts)
+        let last = min(max(counts.upperBound, first), stepCounts)
+        loopCounts = first...last
+        if !loopBeats.contains(beat) { clock.sync(toBeat: loopBeats.lowerBound) }
+    }
+
+    mutating func advance(seconds: Double) {
+        guard playing else { return }
+        clock.advance(seconds: seconds, meter: meter)
+        let loop = loopBeats
+        if beat >= loop.upperBound {
+            let length = loop.upperBound - loop.lowerBound
+            clock.sync(toBeat: loop.lowerBound + (beat - loop.upperBound).truncatingRemainder(dividingBy: length))
+        } else if beat < loop.lowerBound {
+            clock.sync(toBeat: loop.lowerBound)
+        }
+    }
+
+    /// The movement playing now, or nil for a step with none.
+    var movementIndex: Int? {
+        guard !step.movements.isEmpty else { return nil }
+        return step.movements.firstIndex { beat < $0.endBeat } ?? step.movements.count - 1
+    }
+
+    /// What to do now, in words, for the part being shown.
+    var cue: String {
+        guard let index = movementIndex else { return "" }
+        return step.movements[index].cue.text(for: role)
+    }
+}
