@@ -1,0 +1,213 @@
+import Foundation
+
+/// Body measurements the solver works with, in metres.
+public struct BodyDimensions: Equatable, Sendable {
+    public var thigh: Double
+    public var shin: Double
+    /// Hip joint height when standing tall. The solver lowers it only when a leg could not reach.
+    public var pelvisHeight: Double
+    /// How high the moving foot rises at the middle of a step.
+    public var footLift: Double
+    /// Ankle joint height above the floor while the foot is down.
+    public var ankleHeight: Double
+    /// Half the distance between the hip joints.
+    public var hipHalfWidth: Double
+    /// How far beside the standing foot the moving foot passes when it collects.
+    public var collectGap: Double
+
+    public init(thigh: Double = 0.45, shin: Double = 0.43, pelvisHeight: Double = 0.92, footLift: Double = 0.04,
+                ankleHeight: Double = 0.08, hipHalfWidth: Double = 0.09, collectGap: Double = 0.08) {
+        self.thigh = thigh
+        self.shin = shin
+        self.pelvisHeight = pelvisHeight
+        self.footLift = footLift
+        self.ankleHeight = ankleHeight
+        self.hipHalfWidth = hipHalfWidth
+        self.collectGap = collectGap
+    }
+
+    public static let `default` = BodyDimensions()
+}
+
+/// One dancer's skeleton at a moment, in the 3D frame RealityKit uses: y is up, and a point (x, y) on
+/// the couple's floor plan sits at (x, height, -y). Foot points are ankle joints. Yaws are degrees in
+/// the couple frame (0 faces +y on the floor plan, counterclockwise positive), wrapped to -180..<180.
+public struct BodyPose: Equatable, Sendable {
+    public var pelvis: SIMD3<Double>
+    public var torsoYaw: Double
+    public var leftHip: SIMD3<Double>
+    public var rightHip: SIMD3<Double>
+    public var leftKnee: SIMD3<Double>
+    public var rightKnee: SIMD3<Double>
+    public var leftFoot: SIMD3<Double>
+    public var rightFoot: SIMD3<Double>
+    public var leftFootYaw: Double
+    public var rightFootYaw: Double
+}
+
+/// Turns the authored foot placements of a practice sequence into a full leg skeleton at any beat.
+///
+/// Inside a movement the free foot passes beside the standing foot at 40 percent and lifts
+/// `footLift` at the middle. The pelvis stays over the standing foot until 30 percent, then moves
+/// across to the newly weighted foot, arriving at 90 percent. Knees come from two-bone IK and bend the
+/// way the foot points.
+public struct CouplePoseSolver: Sendable {
+    public let dimensions: BodyDimensions
+
+    public init(dimensions: BodyDimensions = .default) {
+        self.dimensions = dimensions
+    }
+
+    /// Below this a foot counts as not moving, so it neither arcs nor detours to collect.
+    static let stillMetres = 0.001
+    static let collectAt = 0.4
+    static let weightStarts = 0.3
+    static let weightArrives = 0.9
+
+    static let neutral = CouplePose(
+        leader: DancerPose(left: FootPlacement(pos: SIMD2(-0.06, 0), angle: 0),
+                           right: FootPlacement(pos: SIMD2(0.06, 0), angle: 0), weight: .left, torso: 0, pivot: 0),
+        follower: DancerPose(left: FootPlacement(pos: SIMD2(0.06, 0.35), angle: 180),
+                             right: FootPlacement(pos: SIMD2(-0.06, 0.35), angle: 180), weight: .right,
+                             torso: 180, pivot: 0))
+
+    public func pose(sequence: PracticeSequence, atBeat beat: Double, role: Role) -> BodyPose {
+        guard let (from, to, t, offset) = locate(sequence, beat: beat) else {
+            let p = Self.neutral.pose(for: role)
+            return solve(from: p, to: p, t: 0, offset: .zero)
+        }
+        return solve(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset)
+    }
+
+    /// The movement under `beat`: the pose it starts from, the pose it ends in, how far through it is,
+    /// and the step's offset. Beats outside the sequence are clamped to its ends.
+    func locate(_ seq: PracticeSequence, beat: Double)
+        -> (from: CouplePose, to: CouplePose, t: Double, offset: SIMD2<Double>)? {
+        guard let first = seq.placed.first else { return nil }
+        let b = min(max(beat, 0), seq.durationBeats)
+        let placed = seq.placed.last { $0.startBeat <= b } ?? first
+        let step = placed.step
+        guard !step.movements.isEmpty else { return (step.start, step.start, 0, placed.offset) }
+        let local = b - placed.startBeat
+        let index = step.movements.firstIndex { local < $0.endBeat } ?? step.movements.count - 1
+        let m = step.movements[index]
+        let from = index == 0 ? step.start : step.movements[index - 1].end
+        let t = min(max((local - m.startBeat) / m.beats, 0), 1)
+        return (from, m.end, t, placed.offset)
+    }
+
+    func solve(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>) -> BodyPose {
+        let d = dimensions
+        let standing = from.weight
+        let moving = standing.other
+        let shift = Self.smoothstep((t - Self.weightStarts) / (Self.weightArrives - Self.weightStarts))
+
+        // Standing foot: stays put, but may pivot.
+        let standFrom = from.placement(standing), standTo = to.placement(standing)
+        let standPos = Self.lerp(standFrom.pos, standTo.pos, shift)
+        let standYaw = Self.lerp(standFrom.angle, standTo.angle, shift)
+
+        // Moving foot: start, past the standing foot, then to its mark, lifting on the way.
+        let moveFrom = from.placement(moving), moveTo = to.placement(moving)
+        var movePos = moveTo.pos
+        var lift = 0.0
+        if StepValidator.distance(moveFrom.pos, moveTo.pos) > Self.stillMetres {
+            let side: Double = moving == .right ? 1 : -1
+            let collect = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
+            if t < Self.collectAt {
+                movePos = Self.lerp(moveFrom.pos, collect, Self.smoothstep(t / Self.collectAt))
+            } else {
+                movePos = Self.lerp(collect, moveTo.pos, Self.smoothstep((t - Self.collectAt) / (1 - Self.collectAt)))
+            }
+            lift = d.footLift * sin(.pi * t)
+        } else {
+            movePos = Self.lerp(moveFrom.pos, moveTo.pos, t)
+        }
+        let moveYaw = Self.lerp(moveFrom.angle, moveTo.angle, Self.smoothstep(t))
+
+        let weightFrom = from.placement(from.weight).pos, weightTo = to.placement(to.weight).pos
+        let pelvisFloor = Self.lerp(weightFrom, weightTo, shift) + offset
+        let torso = Self.lerp(from.torso, to.torso, shift)
+
+        let standAnkle = Self.world(standPos + offset, height: d.ankleHeight)
+        let moveAnkle = Self.world(movePos + offset, height: d.ankleHeight + lift)
+        let (leftAnkle, rightAnkle) = moving == .left ? (moveAnkle, standAnkle) : (standAnkle, moveAnkle)
+        let (leftYaw, rightYaw) = moving == .left ? (moveYaw, standYaw) : (standYaw, moveYaw)
+
+        // Hips sit across the direction the feet face on average.
+        let hipYaw = Self.meanAngle(leftYaw, rightYaw) ?? torso
+        let across = Self.right(hipYaw) * d.hipHalfWidth
+        let leftHipFloor = pelvisFloor - across, rightHipFloor = pelvisFloor + across
+
+        // Stand as tall as both legs allow, never lower than a deep bend.
+        let reach = 0.999 * (d.thigh + d.shin)
+        func tallest(_ hip: SIMD2<Double>, _ ankle: SIMD3<Double>) -> Double {
+            let flat = StepValidator.distance(hip, SIMD2(ankle.x, -ankle.z))
+            return ankle.y + max(0, reach * reach - flat * flat).squareRoot()
+        }
+        let height = max(d.pelvisHeight - 0.3,
+                         min(d.pelvisHeight, tallest(leftHipFloor, leftAnkle), tallest(rightHipFloor, rightAnkle)))
+
+        let leftHip = Self.world(leftHipFloor, height: height)
+        let rightHip = Self.world(rightHipFloor, height: height)
+        let (leftKnee, leftFoot) = knee(hip: leftHip, ankle: leftAnkle, yaw: leftYaw, reach: reach)
+        let (rightKnee, rightFoot) = knee(hip: rightHip, ankle: rightAnkle, yaw: rightYaw, reach: reach)
+
+        return BodyPose(pelvis: Self.world(pelvisFloor, height: height), torsoYaw: Self.wrap(torso),
+                        leftHip: leftHip, rightHip: rightHip, leftKnee: leftKnee, rightKnee: rightKnee,
+                        leftFoot: leftFoot, rightFoot: rightFoot,
+                        leftFootYaw: Self.wrap(leftYaw), rightFootYaw: Self.wrap(rightYaw))
+    }
+
+    /// Two-bone IK. Returns the knee and the ankle, which is pulled toward the hip if out of reach.
+    func knee(hip: SIMD3<Double>, ankle: SIMD3<Double>, yaw: Double, reach: Double)
+        -> (SIMD3<Double>, SIMD3<Double>) {
+        let thigh = dimensions.thigh, shin = dimensions.shin
+        var leg = ankle - hip
+        var length = Self.length(leg)
+        var ankle = ankle
+        if length > reach {
+            leg *= reach / length
+            length = reach
+            ankle = hip + leg
+        }
+        let axis = leg / length
+        let along = (thigh * thigh - shin * shin + length * length) / (2 * length)
+        let out = max(0, thigh * thigh - along * along).squareRoot()
+        let toes = SIMD3(-sin(yaw * .pi / 180), 0, -cos(yaw * .pi / 180))
+        var bend = toes - axis * (toes * axis).sum()
+        if Self.length(bend) < 1e-6 { bend = SIMD3(0, 0, -1) - axis * (-axis.z) }
+        return (hip + axis * along + bend / Self.length(bend) * out, ankle)
+    }
+
+    static func world(_ p: SIMD2<Double>, height: Double) -> SIMD3<Double> {
+        SIMD3(p.x, height, -p.y)
+    }
+
+    /// Floor plan unit vector to the right of a dancer facing `degrees`.
+    static func right(_ degrees: Double) -> SIMD2<Double> {
+        let a = degrees * .pi / 180
+        return SIMD2(cos(a), sin(a))
+    }
+
+    static func meanAngle(_ a: Double, _ b: Double) -> Double? {
+        let ra = a * .pi / 180, rb = b * .pi / 180
+        let s = sin(ra) + sin(rb), c = cos(ra) + cos(rb)
+        guard s * s + c * c > 1e-12 else { return nil }
+        return atan2(s, c) * 180 / .pi
+    }
+
+    static func wrap(_ degrees: Double) -> Double {
+        let r = (degrees + 180).truncatingRemainder(dividingBy: 360)
+        return (r < 0 ? r + 360 : r) - 180
+    }
+
+    static func smoothstep(_ x: Double) -> Double {
+        let c = min(max(x, 0), 1)
+        return c * c * (3 - 2 * c)
+    }
+
+    static func lerp(_ a: Double, _ b: Double, _ t: Double) -> Double { a + (b - a) * t }
+    static func lerp(_ a: SIMD2<Double>, _ b: SIMD2<Double>, _ t: Double) -> SIMD2<Double> { a + (b - a) * t }
+    static func length(_ v: SIMD3<Double>) -> Double { (v * v).sum().squareRoot() }
+}
