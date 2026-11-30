@@ -10,7 +10,7 @@ let package = Package(
     targets: [
         .target(
             name: "DanceGuruKit",
-            resources: [.process("Resources")]
+            resources: [.copy("Resources/steps")]
         ),
         .testTarget(
             name: "DanceGuruKitTests",
