@@ -41,6 +41,8 @@ public final class BeatTracker {
     private var accentSum: [Double]
     private var accentCount: [Double]
     private var cached: BeatEstimate?
+    /// Set by `correct(withTaps:)`: the user's tempo and one beat time.
+    private var hint: (bpm: Double, anchor: Double)?
 
     public var estimate: BeatEstimate? { cached }
 
@@ -69,6 +71,28 @@ public final class BeatTracker {
         }
     }
 
+    /// Tap-to-correct. The tapped tempo replaces the tracker's choice (so a half or double tempo is fixed
+    /// by the user) and the tapped phase steers the beat positions. Later audio still refines both within 8 percent.
+    /// Tap times are in the same clock as the audio fed to `process`, in seconds.
+    public func correct(withTaps taps: [Double]) {
+        var tt = TapTempo()
+        for t in taps.sorted() { tt.tap(at: t) }
+        guard let bpm = tt.bpm, let anchor = tt.taps.last, bpm >= 50, bpm <= 200 else { return }
+        hint = (bpm, anchor)
+        // Beats from the old tempo after the first tap are no longer trusted.
+        if let first = tt.taps.first {
+            while let t = frozen.last, t >= first {
+                frozen.removeLast()
+                frozenIdx.removeLast()
+            }
+            frozenUntil = min(frozenUntil, first)
+        }
+        reestimate()
+        if cached == nil {
+            cached = BeatEstimate(bpm: bpm, beatTimes: tt.taps, downbeatTimes: [], confidence: 0.5)
+        }
+    }
+
     private func frameTime(_ i: Int) -> Double { onset.time(ofFrame: envOffset + i) - Self.onsetDelay }
 
     private func reestimate() {
@@ -85,11 +109,21 @@ public final class BeatTracker {
             cached?.confidence = 0
             return
         }
-        let o = x.map { $0 / sd }
+        var o = x.map { $0 / sd }
 
         let centred = o.map { $0 - mean / sd }
         guard let tempo = tempoPeriodFrames(centred, fps: fps) else { return }
         let period = tempo.period
+        if let h = hint {
+            // Lift onsets that sit on the tapped beat grid so the DP follows the user's phase.
+            let p = 60 / h.bpm
+            for i in 0..<o.count {
+                var d = (frameTime(base + i) - h.anchor).truncatingRemainder(dividingBy: p)
+                if d < 0 { d += p }
+                d = min(d, p - d) / (0.1 * p)
+                o[i] *= Float(1 + 3 * exp(-0.5 * d * d))
+            }
+        }
         let beatFrames = trackBeats(o, period: period)
         guard beatFrames.count >= 2 else { return }
         let fit = fitGrid(beatFrames, period: period)
@@ -193,24 +227,32 @@ public final class BeatTracker {
             }
         }
         let prior = pattern.tempoPrior
+        var lagLow = minLag, lagHigh = min(maxLag, longest)
+        if let h = hint {
+            // A tapped tempo replaces the prior: search within 8 percent of it.
+            let l = 60 * fps / h.bpm
+            lagLow = max(minLag, Int((l * 0.92).rounded(.down)))
+            lagHigh = min(lagHigh, Int((l * 1.08).rounded(.up)))
+            guard lagHigh > lagLow else { return nil }
+        }
         func score(_ lag: Int) -> Double {
             let bpm = 60 * fps / Double(lag)
             let oct = log2(bpm / prior.typical)
-            let w = exp(-0.5 * (oct / 0.4) * (oct / 0.4))
+            let w = hint != nil ? 1.0 : exp(-0.5 * (oct / 0.4) * (oct / 0.4))
             var s = Double(ac[lag])
             if 2 * lag <= longest { s += 0.5 * Double(ac[2 * lag]) }
             return s * w
         }
-        var best = minLag
+        var best = lagLow
         var bestScore = -Double.infinity
-        for l in minLag...min(maxLag, longest) {
+        for l in lagLow...lagHigh {
             let s = score(l)
             if s > bestScore { bestScore = s; best = l }
         }
         guard bestScore > 0 else { return nil }
         // Parabolic interpolation around the best integer lag.
         var lag = Double(best)
-        if best > minLag, best < min(maxLag, longest) {
+        if best > lagLow, best < lagHigh {
             let a = score(best - 1), b = score(best), c = score(best + 1)
             let den = a - 2 * b + c
             if den < 0 { lag += 0.5 * (a - c) / den }
