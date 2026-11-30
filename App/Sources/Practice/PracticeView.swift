@@ -1,5 +1,6 @@
 import DanceGuruKit
 import DanceGuruStore
+import SwiftData
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
@@ -9,12 +10,18 @@ import UIKit
 struct PracticeView: View {
     @Bindable var settings: UserSettings
     @State private var model: PracticeModel?
+    @State private var recording: PracticeRecording = {
+        let launch = LaunchOptions.current
+        return PracticeRecording(recorder: Recorders.make(uiTesting: launch.isUITesting),
+                                 files: .forLaunch(uiTesting: launch.isUITesting))
+    }()
+    @Environment(\.modelContext) private var context
 
     var body: some View {
         NavigationStack {
             Group {
                 if let model {
-                    PracticeContent(model: model, role: settings.role ?? .leader)
+                    PracticeContent(model: model, recording: recording, role: settings.role ?? .leader)
                 } else {
                     ProgressView()
                 }
@@ -29,7 +36,10 @@ struct PracticeView: View {
             keepAwake(true)
         }
         .onDisappear {
-            model?.stop()
+            if let model {
+                Task { await recording.finish(style: model.style, level: model.level, context: context) }
+                model.stop()
+            }
             keepAwake(false)
         }
     }
@@ -43,8 +53,12 @@ struct PracticeView: View {
 
 private struct PracticeContent: View {
     let model: PracticeModel
+    let recording: PracticeRecording
     let role: Role
     @Environment(\.openURL) private var openURL
+    @Environment(\.modelContext) private var context
+    @AppStorage("practice.musicNoteSeen") private var musicNoteSeen = false
+    @State private var showSaved = false
 
     var body: some View {
         VStack(spacing: 16) {
@@ -52,8 +66,11 @@ private struct PracticeContent: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier(model.phase == .micDenied ? "practice.micDenied" : "practice.status")
-            if let error = model.error {
+            if let error = model.error ?? recording.error {
                 Text(error).foregroundStyle(.red).font(.callout).accessibilityIdentifier("practice.error")
+            }
+            if showSaved {
+                savedNote
             }
             switch model.phase {
             case .choosing, .micDenied:
@@ -144,7 +161,66 @@ private struct PracticeContent: View {
                     in: 60...200, step: 4)
                 .accessibilityIdentifier("practice.bpm")
         }
-        Button("Stop", role: .destructive) { model.stop() }
+        HStack {
+            recordButton
+            Button("Stop", role: .destructive) {
+                Task {
+                    await finishRecording()
+                    model.stop()
+                }
+            }
             .accessibilityIdentifier("practice.stop")
+        }
+    }
+
+    @ViewBuilder private var recordButton: some View {
+        switch recording.state {
+        case .idle:
+            Button {
+                Task { await recording.start() }
+            } label: {
+                Label("Record", systemImage: "record.circle")
+            }
+            .accessibilityIdentifier("practice.record")
+        case .recording(let since):
+            Button {
+                Task { await finishRecording() }
+            } label: {
+                HStack {
+                    Image(systemName: "stop.circle.fill").foregroundStyle(.red)
+                    Text(since, style: .timer).monospacedDigit()
+                }
+            }
+            .accessibilityIdentifier("practice.stopRecording")
+        case .saving:
+            ProgressView().accessibilityIdentifier("practice.saving")
+        }
+    }
+
+    private var savedNote: some View {
+        VStack(spacing: 6) {
+            Label("Saved to Library", systemImage: "checkmark.circle")
+                .accessibilityIdentifier("practice.saved")
+            if !musicNoteSeen {
+                Text("If you share a video with commercial music in it, the site you post to may mute or remove it.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("practice.musicNote")
+            }
+            Button("OK") {
+                musicNoteSeen = true
+                showSaved = false
+            }
+            .accessibilityIdentifier("practice.savedOK")
+        }
+        .padding(10)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func finishRecording() async {
+        let before = recording.savedCount
+        await recording.finish(style: model.style, level: model.level, context: context)
+        if recording.savedCount > before { showSaved = true }
     }
 }

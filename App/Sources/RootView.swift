@@ -69,7 +69,7 @@ struct MainTabs: View {
                 PracticeView(settings: settings)
             }
             Tab("Library", systemImage: "film.stack") {
-                ComingSoon(title: "Library", detail: "Saved practice videos will appear here.")
+                LibraryView()
             }
             Tab("Settings", systemImage: "gearshape") {
                 SettingsView(settings: settings)
