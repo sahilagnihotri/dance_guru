@@ -5,12 +5,30 @@ public struct PlacedStep: Equatable, Sendable {
     public var step: Step
     public var startBeat: Double
     public var offset: SIMD2<Double>
+
+    public init(step: Step, startBeat: Double, offset: SIMD2<Double>) {
+        self.step = step
+        self.startBeat = startBeat
+        self.offset = offset
+    }
 }
 
 public struct PracticeSequence: Equatable, Sendable {
     public var style: Style
     public var placed: [PlacedStep]
     public var durationBeats: Double
+
+    public init(style: Style, placed: [PlacedStep], durationBeats: Double) {
+        self.style = style
+        self.placed = placed
+        self.durationBeats = durationBeats
+    }
+
+    /// One step on its own, at the origin, for learning it in isolation.
+    public static func single(_ step: Step) -> PracticeSequence {
+        PracticeSequence(style: step.style, placed: [PlacedStep(step: step, startBeat: 0, offset: .zero)],
+                         durationBeats: step.durationBeats)
+    }
 }
 
 public struct SequenceRequest: Equatable, Sendable {
