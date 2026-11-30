@@ -24,9 +24,22 @@ if [ "${1:-}" = "--no-upload" ]; then
   sed 's#<string>upload</string>#<string>export</string>#' "$root/scripts/release/ExportOptions.plist" > "$options"
 fi
 
-rm -rf "$archive"
-xcodebuild -project "$root/DanceGuru.xcodeproj" -scheme DanceGuru -configuration Release \
+# Full xcodebuild output goes to log files; on failure only the error lines are printed.
+step() {
+  local name="$1"; shift
+  local log="$build/$name.log"
+  mkdir -p "$build"
+  echo "== $name (log: $log)"
+  if ! "$@" > "$log" 2>&1; then
+    echo "!! $name failed. Errors:"
+    grep -iE 'error|failed|no (suitable|account|signing)|not found|exportArchive' "$log" | grep -v '^ *cd ' | tail -25
+    exit 1
+  fi
+}
+
+rm -rf "$archive" "$build/export"
+step archive xcodebuild -project "$root/DanceGuru.xcodeproj" -scheme DanceGuru -configuration Release \
   -destination generic/platform=iOS -archivePath "$archive" -allowProvisioningUpdates archive
-xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" \
+step export xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" \
   -exportPath "$build/export" -allowProvisioningUpdates
 echo "Done. With upload, the build shows in App Store Connect > TestFlight after processing (about 15 min)."
