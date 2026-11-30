@@ -37,6 +37,9 @@ public final class BeatTracker {
     private var sinceUpdate = 0
     private var frozen: [Double] = []
     private var frozenUntil = -Double.infinity
+    private var frozenIdx: [Int] = []
+    private var accentSum: [Double]
+    private var accentCount: [Double]
     private var cached: BeatEstimate?
 
     public var estimate: BeatEstimate? { cached }
@@ -45,6 +48,8 @@ public final class BeatTracker {
         self.sampleRate = sampleRate
         self.pattern = pattern
         self.onset = OnsetStrength(sampleRate: sampleRate)
+        self.accentSum = [Double](repeating: 0, count: pattern.beatsPerBar)
+        self.accentCount = [Double](repeating: 0, count: pattern.beatsPerBar)
     }
 
     public func process(_ samples: [Float]) {
@@ -75,31 +80,105 @@ public final class BeatTracker {
 
         var mean: Float = 0, sd: Float = 0
         vDSP_normalize(x, 1, nil, 1, &mean, &sd, vDSP_Length(n))
-        guard sd > 1e-6 else { return }
+        guard sd > 1e-6 else {
+            // Nothing but silence in the whole window.
+            cached?.confidence = 0
+            return
+        }
         let o = x.map { $0 / sd }
 
-        guard let period = tempoPeriodFrames(o, fps: fps) else { return }
+        let centred = o.map { $0 - mean / sd }
+        guard let tempo = tempoPeriodFrames(centred, fps: fps) else { return }
+        let period = tempo.period
         let beatFrames = trackBeats(o, period: period)
         guard beatFrames.count >= 2 else { return }
         let fit = fitGrid(beatFrames, period: period)
         let bpm = 60.0 * fps / fit
+        let beatLen = 60 / bpm
 
         let times = beatFrames.map { frameTime(base + $0) }
+        let strengths: [Double] = beatFrames.map { f in
+            var m: Float = 0
+            for i in max(0, f - 3)...min(n - 1, f + 3) { m = max(m, o[i]) }
+            return Double(m)
+        }
+        let bar = pattern.beatsPerBar
         let now = frameTime(env.count - 1)
         let cutoff = now - Self.freezeAge
+
+        func nextIndex(afterTime lt: Double?, index li: Int?, time t: Double) -> Int {
+            guard let lt, let li else { return 0 }
+            return li + max(1, Int(((t - lt) / beatLen).rounded()))
+        }
+
         if cutoff > frozenUntil {
-            for t in times where t >= max(frozenUntil, 0) && t < cutoff {
-                if let last = frozen.last, t - last < 0.4 * 60 / bpm { continue }
+            for (t, st) in zip(times, strengths) where t >= max(frozenUntil, 0) && t < cutoff {
+                if let last = frozen.last, t - last < 0.4 * beatLen { continue }
+                let idx = nextIndex(afterTime: frozen.last, index: frozenIdx.last, time: t)
                 frozen.append(t)
+                frozenIdx.append(idx)
+                accentSum[idx % bar] += st
+                accentCount[idx % bar] += 1
             }
             frozenUntil = cutoff
         }
-        let tentative = times.filter { $0 >= frozenUntil && ($0 - (frozen.last ?? -1)) > 0.4 * 60 / bpm }
-        cached = BeatEstimate(bpm: bpm, beatTimes: frozen + tentative, downbeatTimes: [], confidence: 1)
+        var tentative: [Double] = []
+        var tentativeIdx: [Int] = []
+        var tSum = accentSum, tCount = accentCount
+        var lastT = frozen.last, lastI = frozenIdx.last
+        for (t, st) in zip(times, strengths) where t >= frozenUntil {
+            if let lt = lastT, t - lt < 0.4 * beatLen { continue }
+            let idx = nextIndex(afterTime: lastT, index: lastI, time: t)
+            tentative.append(t)
+            tentativeIdx.append(idx)
+            tSum[idx % bar] += st
+            tCount[idx % bar] += 1
+            lastT = t
+            lastI = idx
+        }
+
+        // Downbeat phase: the bar position whose accents best match the pattern's template.
+        let template = Self.accentTemplate(pattern)
+        let means = (0..<bar).map { tCount[$0] > 0 ? tSum[$0] / tCount[$0] : 0 }
+        var phase = 0
+        var bestScore = -Double.infinity
+        for ph in 0..<bar {
+            var sc = 0.0
+            for j in 0..<bar { sc += means[j] * template[(j - ph + bar) % bar] }
+            if sc > bestScore + 1e-9 { bestScore = sc; phase = ph }
+        }
+        let allTimes = frozen + tentative
+        let allIdx = frozenIdx + tentativeIdx
+        let downbeats = zip(allTimes, allIdx).filter { $0.1 % bar == phase }.map(\.0)
+
+        // Confidence: periodicity of the onsets, how recently there was any sound, and tempo plausibility.
+        let periodicity = min(1, max(0, (tempo.strength - 0.15) / 0.35))
+        let recentFrames = min(env.count, Int(fps))
+        let recent = Double(env.suffix(recentFrames).reduce(0, +)) / Double(max(1, recentFrames))
+        let reference = Double(mean)
+        let ratio = reference > 0 ? recent / reference : 0
+        let activity = min(1, max(0, (ratio - 0.1) / 0.4))
+        let r = pattern.tempoPrior.range
+        let plausible = bpm >= r.lowerBound * 0.9 && bpm <= r.upperBound * 1.1
+        let confidence = periodicity * activity * (plausible ? 1 : 0.5)
+
+        cached = BeatEstimate(bpm: bpm, beatTimes: allTimes, downbeatTimes: downbeats, confidence: confidence)
+    }
+
+    /// Relative accent weight of each beat in the bar, centred so a flat pattern scores zero.
+    static func accentTemplate(_ pattern: RhythmPattern) -> [Double] {
+        let raw: [Double]
+        switch pattern {
+        case .tango: raw = [1.0, 0.5, 0.75, 0.5]
+        case .milonga: raw = [1.0, 0.6]
+        case .vals: raw = [1.0, 0.4, 0.4]
+        }
+        let m = raw.reduce(0, +) / Double(raw.count)
+        return raw.map { $0 - m }
     }
 
     /// Tempo period in frames, from autocorrelation weighted by the pattern prior.
-    private func tempoPeriodFrames(_ o: [Float], fps: Double) -> Double? {
+    private func tempoPeriodFrames(_ o: [Float], fps: Double) -> (period: Double, strength: Double)? {
         let n = o.count
         let minLag = Int((60 * fps / 200).rounded(.down))
         let maxLag = Int((60 * fps / 50).rounded(.up))
@@ -136,7 +215,8 @@ public final class BeatTracker {
             let den = a - 2 * b + c
             if den < 0 { lag += 0.5 * (a - c) / den }
         }
-        return lag
+        let norm = max(Double(ac[0]), 1e-9)
+        return (lag, Double(ac[best]) / norm)
     }
 
     /// Dynamic-programming beat tracking (log-tempo-deviation penalty). Returns frame indices.

@@ -17,7 +17,7 @@ public enum RhythmSynth {
     /// Time of the first beat, leaving a short lead-in of silence.
     public static let leadIn = 0.5
 
-    /// Tango: marcato in four, beats 1 and 3 accented. Milonga: habanera in two.
+    /// Tango: marcato in four, beats 1 and 3 accented (3 slightly less than 1). Milonga: habanera in two.
     /// Vals: accented 1, light 2 and 3.
     public static func render(pattern: RhythmPattern, bpm: Double, bars: Int, sampleRate: Double = 44100) -> RenderedRhythm {
         let beatLen = 60.0 / bpm
@@ -37,7 +37,7 @@ public enum RhythmSynth {
             let beatLen = i + 1 < beats.count ? beats[i + 1] - t : (i > 0 ? t - beats[i - 1] : 0.5)
             switch pattern {
             case .tango:
-                hits.append((t, pos == 0 || pos == 2 ? 1.0 : 0.5, pos == 0 || pos == 2 ? 180 : 320))
+                hits.append((t, [1.0, 0.5, 0.75, 0.5][pos], pos == 0 || pos == 2 ? 180 : 320))
             case .vals:
                 hits.append((t, pos == 0 ? 1.0 : 0.4, pos == 0 ? 180 : 360))
             case .milonga:
@@ -46,7 +46,7 @@ public enum RhythmSynth {
                     hits.append((t, 1.0, 180))
                     hits.append((t + 0.75 * beatLen, 0.45, 320))
                 } else {
-                    hits.append((t, 0.8, 220))
+                    hits.append((t, 0.6, 220))
                     hits.append((t + 0.5 * beatLen, 0.5, 320))
                 }
             }

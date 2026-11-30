@@ -24,7 +24,8 @@ struct RhythmSynthTests {
         let r = RhythmSynth.render(pattern: .tango, bpm: 120, bars: 2)
         let p = r.beatTimes.prefix(4).map { peak(r, at: $0) }
         #expect(p[0] > p[1] * 1.5)
-        #expect(p[2] > p[3] * 1.5)
+        #expect(p[2] > p[3] * 1.2)
+        #expect(p[0] > p[2] * 1.15)
     }
 
     @Test func valsAccentsOnlyBeatOne() {
