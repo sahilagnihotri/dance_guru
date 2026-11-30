@@ -90,4 +90,15 @@ struct UserProgressTests {
         #expect(all.count == 1)
         #expect(all.first?.viewedAt == now && all.first?.practisedCount == 2)
     }
+
+    @Test func storageModesPointAtTheRightDatabase() {
+        let cloud = DanceGuruSchema.configuration(storage: .cloudKit)
+        #expect(cloud.cloudKitContainerIdentifier == "iCloud.se.agnihotri.danceguru" && !cloud.isStoredInMemoryOnly)
+        let memory = DanceGuruSchema.configuration(storage: .inMemory)
+        #expect(memory.isStoredInMemoryOnly && memory.cloudKitContainerIdentifier == nil)
+        let local = DanceGuruSchema.configuration(storage: .localOnly)
+        #expect(!local.isStoredInMemoryOnly && local.cloudKitContainerIdentifier == nil)
+        // The fallback must not reuse the CloudKit store's file, or it would fight the mirror over it.
+        #expect(local.url != cloud.url)
+    }
 }

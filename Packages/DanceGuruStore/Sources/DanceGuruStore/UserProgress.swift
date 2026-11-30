@@ -80,18 +80,24 @@ public enum DanceGuruSchema {
         case inMemory
         /// The private CloudKit database, mirrored to a local store.
         case cloudKit
+        /// A separate on-device store, used only if the CloudKit store cannot open.
+        case localOnly
+    }
+
+    public static func configuration(storage: Storage) -> ModelConfiguration {
+        let schema = Schema(models)
+        switch storage {
+        case .inMemory:
+            return ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        case .cloudKit:
+            return ModelConfiguration(schema: schema, cloudKitDatabase: .private(cloudKitContainer))
+        case .localOnly:
+            return ModelConfiguration("local", schema: schema, cloudKitDatabase: .none)
+        }
     }
 
     public static func container(storage: Storage) throws -> ModelContainer {
-        let schema = Schema(models)
-        let config: ModelConfiguration
-        switch storage {
-        case .inMemory:
-            config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-        case .cloudKit:
-            config = ModelConfiguration(schema: schema, cloudKitDatabase: .private(cloudKitContainer))
-        }
-        return try ModelContainer(for: schema, configurations: [config])
+        try ModelContainer(for: Schema(models), configurations: [configuration(storage: storage)])
     }
 }
 
