@@ -40,4 +40,26 @@ final class LearnScreenUITests: XCTestCase {
         app.segmentedControls["learn.viewPicker"].buttons["Footprints"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["learn.footprints"].waitForExistence(timeout: 5))
     }
+
+    /// The simulator has no ARKit world tracking, so this covers the way in and out and the fallback.
+    /// The AR floor itself is a device check (TODO DG-21).
+    @MainActor
+    func testFloorModeOpensAndExplainsWhenThereIsNoCamera() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+        app.buttons["role.leader"].tap()
+        let basic8 = app.buttons["step.tango.basic8"]
+        XCTAssertTrue(basic8.waitForExistence(timeout: 5))
+        basic8.tap()
+
+        let floor = app.buttons["learn.floor"]
+        XCTAssertTrue(floor.waitForExistence(timeout: 5), "Learn offers floor mode")
+        floor.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["floor.unavailable"].waitForExistence(timeout: 5),
+                      "without world tracking the screen says floor mode needs an iPhone camera")
+        app.buttons["floor.done"].tap()
+        XCTAssertTrue(app.staticTexts["learn.cue"].waitForExistence(timeout: 5), "Done returns to the step")
+        XCTAssertFalse(app.descendants(matching: .any)["floor.unavailable"].exists)
+    }
 }

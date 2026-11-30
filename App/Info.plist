@@ -24,6 +24,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Floor mode shows your footprints on the floor through the camera.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Dance Guru listens to the music you are dancing to so the figures move on its beat. Nothing is recorded unless you choose to record a practice.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

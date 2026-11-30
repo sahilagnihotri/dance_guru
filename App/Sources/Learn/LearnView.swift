@@ -11,6 +11,7 @@ struct LearnView: View {
     @State private var camera: CameraMode = .orbit
     @State private var showFootprints = false
     @State private var showMarks = true
+    @State private var onFloor = false
     @State private var lastTick: Date?
     @State private var aids = CountingAids()
     @AppStorage("learn.speakCounts") private var speakCounts = true
@@ -66,6 +67,18 @@ struct LearnView: View {
             .padding()
         }
         .navigationTitle(step.name)
+        .toolbar {
+            Button("On the floor", systemImage: "shoeprints.fill") {
+                session.playing = false
+                onFloor = true
+            }
+            .accessibilityIdentifier("learn.floor")
+        }
+        #if os(iOS)
+        .fullScreenCover(isPresented: $onFloor) { FloorModeView(session: session) }
+        #else
+        .sheet(isPresented: $onFloor) { FloorModeView(session: session) }
+        #endif
         .onAppear { keepAwake(true) }
         .onDisappear {
             keepAwake(false)
