@@ -1,5 +1,9 @@
 # Fixed
 
+## 2026-12-01
+
+- Crash opening a lesson on My Mac (Designed for iPhone): SwiftUI `Stepper` recursed endlessly building its style and overflowed the main thread's stack. Replaced all three Steppers (Learn loop from and loop to, Practice tempo) with `CountStepper`, plain minus and plus buttons. `ScreenHostTests` hosts the first lesson (both roles) and Practice with the built-in rhythm inside the app on My Mac; both fail with `Stepper` back in CountStepper's body and pass restored. 78 unit tests green on My Mac, 0 skipped; full simulator run (unit and UI) green. Sahil's retest on the Mac is DG-23.
+
 ## 2026-11-30
 
 - DG-6 Practice pauses on tracker confidence only, never on beats stopping: `PracticeSession` (DanceGuruKit Playback) pauses below 0.3 confidence, and `neverPausesOnBeatCountAlone` feeds 3 s of frozen beats at 0.8 confidence and expects it to stay locked. Falsified: a rule pausing when the last beat is over 0.6 s old fails that test. The session's other 6 tests caught 4 more mutations (no lock hold, start not on a downbeat, tempo drift extrapolated instead of counted, dip not resetting the hold).

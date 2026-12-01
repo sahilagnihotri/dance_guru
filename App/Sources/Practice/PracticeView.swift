@@ -51,7 +51,7 @@ struct PracticeView: View {
     }
 }
 
-private struct PracticeContent: View {
+struct PracticeContent: View {
     let model: PracticeModel
     let recording: PracticeRecording
     let role: Role
@@ -158,8 +158,9 @@ private struct PracticeContent: View {
             .controlSize(.large)
             .accessibilityIdentifier("practice.tap")
         } else {
-            Stepper("Tempo \(Int(model.bpm.rounded()))", value: Binding(get: { model.bpm }, set: { model.setTempo($0) }),
-                    in: 60...200, step: 4)
+            CountStepper(title: "Tempo \(Int(model.bpm.rounded()))",
+                         value: Binding(get: { model.bpm }, set: { model.setTempo($0) }),
+                         range: 60...200, step: 4)
                 .accessibilityIdentifier("practice.bpm")
         }
         HStack {

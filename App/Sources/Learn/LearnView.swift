@@ -134,15 +134,15 @@ struct LearnView: View {
             Text("\(Int((session.clock.speed * 100).rounded()))%").monospacedDigit().frame(width: 48)
         }
 
-        Stepper("Loop from count \(session.loopCounts.lowerBound)",
-                value: Binding(get: { session.loopCounts.lowerBound },
-                               set: { session.setLoop($0...max($0, session.loopCounts.upperBound)); aids.reset() }),
-                in: 1...session.stepCounts)
+        CountStepper(title: "Loop from count \(session.loopCounts.lowerBound)",
+                     value: Binding(get: { session.loopCounts.lowerBound },
+                                    set: { session.setLoop($0...max($0, session.loopCounts.upperBound)); aids.reset() }),
+                     range: 1...session.stepCounts)
             .accessibilityIdentifier("learn.loopFrom")
-        Stepper("Loop to count \(session.loopCounts.upperBound)",
-                value: Binding(get: { session.loopCounts.upperBound },
-                               set: { session.setLoop(min($0, session.loopCounts.lowerBound)...$0); aids.reset() }),
-                in: 1...session.stepCounts)
+        CountStepper(title: "Loop to count \(session.loopCounts.upperBound)",
+                     value: Binding(get: { session.loopCounts.upperBound },
+                                    set: { session.setLoop(min($0, session.loopCounts.lowerBound)...$0); aids.reset() }),
+                     range: 1...session.stepCounts)
             .accessibilityIdentifier("learn.loopTo")
         Toggle("Mirror", isOn: $session.clock.mirrored)
             .accessibilityIdentifier("learn.mirror")
