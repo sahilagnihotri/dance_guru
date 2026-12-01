@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "tango.weightchange",
+  "dance": "tango",
+  "style": "tango",
+  "level": "beginner",
+  "name": "Change of weight (cambio de peso)",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Both dancers change weight in place twice, and the feet do not move: the weight travels, the feet stay.",
+    "Finish each change fully onto the new foot before the next begins, so the chest and hips go with the weight.",
+    "This version has no stepping: the leader changes onto the right and back, and the follower mirrors."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Change weight onto your right foot without moving it", "follower": "Change weight onto your left foot without moving it"}},
+    {"start_beat": 2, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Change weight back onto your left foot", "follower": "Change weight back onto your right foot"}}
+  ]
+}
