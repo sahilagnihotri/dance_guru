@@ -194,22 +194,27 @@ final class ReplayKitRecorder: PracticeRecorder {
         let w = CaptureWriter(url: url)
         writer = w
         let handler = Self.handler(for: w)
-        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
-            recorder.startCapture(handler: handler) { error in
-                if let error { done.resume(throwing: error) } else { done.resume() }
-            }
-        }
+        // The async forms take no completion closure. A closure written here would be main actor
+        // isolated, and Swift 6 stops the app if ReplayKit calls it from its own queue.
+        try await recorder.startCapture(handler: handler)
     }
 
     func stop() async throws -> URL {
         guard let w = writer else { throw RecorderError.notRecording }
         writer = nil
+        try await Self.stopCapture()
+        return try await w.finish()
+    }
+
+    /// Waits for ReplayKit to stop. The plain `stopCapture()` resolves to the overload with a nil
+    /// completion, which does not wait, so the completion is written here, outside the main actor,
+    /// because ReplayKit may call it from its own queue.
+    nonisolated private static func stopCapture() async throws {
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
             RPScreenRecorder.shared().stopCapture { error in
                 if let error { done.resume(throwing: error) } else { done.resume() }
             }
         }
-        return try await w.finish()
     }
 
     /// Built outside the main actor: ReplayKit calls it on a background queue.

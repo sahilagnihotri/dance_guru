@@ -129,13 +129,21 @@ enum PhotosSaver {
             return "Photos access is off. Turn it on in Settings to save videos there."
         }
         do {
-            try await PHPhotoLibrary.shared().performChanges {
-                _ = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
-            }
+            try await addVideo(url)
             return "Saved to Photos."
         } catch {
             return "Could not save to Photos: \(error.localizedDescription)"
         }
+    }
+
+    /// Photos runs the change block on its own queue, so the block must not be main actor isolated
+    /// (Swift 6 would stop the app when Photos calls it). Built here, outside the main actor.
+    nonisolated static func addVideo(_ url: URL) async throws {
+        try await PHPhotoLibrary.shared().performChanges(changeBlock(for: url))
+    }
+
+    nonisolated static func changeBlock(for url: URL) -> @Sendable () -> Void {
+        { _ = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url) }
     }
 }
 #endif

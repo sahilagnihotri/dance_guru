@@ -76,16 +76,10 @@ final class MicListener {
         box.reset(sampleRate: format.sampleRate, pattern: PracticeTimeline.pattern(for: style))
         originHostSeconds = nil
         let box = self.box
-        input.installTap(onBus: 0, bufferSize: 4096, format: format) { [weak self] buffer, when in
-            guard let channel = buffer.floatChannelData?[0] else { return }
-            let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
-            let hostSeconds = AVAudioTime.seconds(forHostTime: when.hostTime)
-            let reading = box.process(samples)
-            Task { @MainActor in
-                guard let self else { return }
-                if self.originHostSeconds == nil { self.originHostSeconds = hostSeconds }
-                if let reading { onReading(reading) }
-            }
+        Self.installTap(on: input, format: format, process: { box.process($0) }) { [weak self] hostSeconds, reading in
+            guard let self else { return }
+            if self.originHostSeconds == nil { self.originHostSeconds = hostSeconds }
+            if let reading { onReading(reading) }
         }
         engine.prepare()
         try engine.start()
@@ -108,6 +102,25 @@ final class MicListener {
     /// Tap-to-correct, with tap times on the audio clock.
     func correct(withTaps taps: [Double]) {
         box.correct(withTaps: taps)
+    }
+
+    /// Installs the microphone tap. AVAudioEngine calls the tap on its own audio thread, so the tap is
+    /// written outside the main actor: written inside a main actor method it would be main actor
+    /// isolated, and Swift 6 stops the app the moment the audio thread calls it. Each buffer is
+    /// processed on the audio thread, then `onHeard` gets the buffer's host time and the reading on
+    /// the main actor.
+    nonisolated static func installTap(
+        on node: AVAudioNode, format: AVAudioFormat?,
+        process: @escaping @Sendable ([Float]) -> TrackerReading?,
+        onHeard: @escaping @MainActor @Sendable (Double, TrackerReading?) -> Void
+    ) {
+        node.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, when in
+            guard let channel = buffer.floatChannelData?[0] else { return }
+            let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
+            let hostSeconds = AVAudioTime.seconds(forHostTime: when.hostTime)
+            let reading = process(samples)
+            Task { @MainActor in onHeard(hostSeconds, reading) }
+        }
     }
 
     enum ListenError: Error { case noInput }

@@ -1,7 +1,14 @@
 # TODO
 
-Last Updated: 2026-11-30
+Last Updated: 2026-12-01
 Live version: none (nothing built yet)
+
+## 2026-12-01: crash when run on the Mac, Swift 6 audio thread traps
+
+- Sahil ran the app on My Mac (Designed for iPhone) and it crashed with no message and no crash report (Xcode's debugger caught it). The console lines pasted were macOS noise. Cause not confirmed from a stack trace; the strongest candidate, found by reading the code: `MicListener.start` wrote the mic tap closure inside a main actor method, so Swift 6 made it main actor isolated and traps when AVAudioEngine calls it on the audio thread. Practice > Listen to music would hit it on any device.
+- Fixed: the tap is installed from `MicListener.installTap`, which is nonisolated. Test `AudioThreadTests` installs the same tap on an offline AVAudioEngine and renders from a background thread; with `installTap` made main actor again (the old shape) the test host crashes and the test fails, restored it passes. Writing that test hit the same trap in the test's own source node, which confirmed the mechanism.
+- Gap analysis of every closure handed to a system framework: two more of the same kind fixed, not testable in the simulator (DG-23): Photos' `performChanges` block (Save to Photos) and ReplayKit's start and stop completions (Record and Stop on a device). The speech delegate, SwiftUI callbacks and the rhythm player were already safe.
+- DG-22 progress: the archive built and signed (development identity, team 5W67TF3579, build 0.1.0 (1)); the export and upload step failed and its error was cut off. `testflight.sh` now writes `build/release/archive.log` and `export.log` and prints only error lines (b3a1fae).
 
 ## 2026-11-30: project 1 core in progress
 
@@ -20,6 +27,7 @@ Live version: none (nothing built yet)
 
 ## P1: Project 1, Tango basics
 
+- [ ] DG-23 Rerun on My Mac and on the iPhone and confirm the crash is gone: Practice > Listen to music (the mic tap, unit tested), then Record and Stop (ReplayKit completions) and Library > a video > Save to Photos (Photos change block). The last two are not testable in the simulator; a trap there would show as a crash with no message, like the first one. If the Mac still crashes, copy the stack from Xcode's debug navigator (the red thread), since the console never prints the reason for this kind of trap.
 - [ ] DG-22 TestFlight: run `scripts/release/testflight.sh` from a normal terminal, signed in to Xcode. First: confirm the bundle id `se.agnihotri.danceguru`, create the app in App Store Connect with it, and deploy the CloudKit schema to production. Not run by Claude: it registers the id and uploads, both outward facing. The icon is a placeholder (two footprints on red); a designed icon is needed before the App Store, not before TestFlight.
 - [ ] DG-21 On a real iPhone: Learn > Basic 8 > On the floor. Allow the camera, point at the floor until the coaching overlay finishes, tap where you will stand. Check the prints sit flat on the floor at life size (about 22 cm long), that forward points the way the phone looked, that left prints are blue and right orange, that the lit print follows the counts, and that Done returns to the step with the camera off. Not testable in the simulator (no world tracking); only the fallback screen is UI tested. Things to judge there: prints are boxes, not foot shapes; the step does not re-anchor if tracking drifts; the counts start only after the tap, so check they do not jump.
 - [ ] DG-20 On a real iPhone: Practice > built-in rhythm > Record, accept ReplayKit's consent sheet, record 20 s, stop. Check the Library video shows the figures, has the rhythm audible (app audio track) and, on the mic, the room audio (mic track); check the two audio tracks play together in Photos after Save to Photos (add-only prompt) and after sharing. Not testable in the simulator: UI tests swap in SyntheticRecorder. Risks to judge there: the AAC writer is set to 44.1 kHz mono while the mic may deliver 48 kHz; ReplayKit's mic capture alongside the MicListener's AVAudioEngine tap.
