@@ -2,6 +2,8 @@
 
 ## 2026-12-01
 
+- DG-24 More lessons: tango.weightchange edfb614, tango.side 97a7863, tango.rebote d575828, tango.walk.back ef06cf5 (beginner); tango.crosswalk d9f4a14, tango.ocho.cortado 8231dc0 (intermediate); milonga.side 178f598, vals.side cd331b5 (beginner). All `reviewed: false`. Each falsified by the worker (wrong end shape fails `bundledStepsHaveNoIssues`); main session reran the DanceGuruKit suite (82 green, 0 skipped), re-falsified milonga.side (end weight flipped gives `endShapeDiffers(leader)`), and ran the full simulator suite green. Notes in `agent-notes/lessons.md`.
+- DG-25 Step list said "1 counts": `StepListView.countsLabel` (bad2f49), test falsified by dropping the singular case.
 - Crash opening a lesson on My Mac (Designed for iPhone): SwiftUI `Stepper` recursed endlessly building its style and overflowed the main thread's stack. Replaced all three Steppers (Learn loop from and loop to, Practice tempo) with `CountStepper`, plain minus and plus buttons. `ScreenHostTests` hosts the first lesson (both roles) and Practice with the built-in rhythm inside the app on My Mac; both fail with `Stepper` back in CountStepper's body and pass restored. 78 unit tests green on My Mac, 0 skipped; full simulator run (unit and UI) green. Sahil's retest on the Mac is DG-23.
 
 ## 2026-11-30
