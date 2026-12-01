@@ -16,6 +16,12 @@ enum StepCatalog {
 struct StepListView: View {
     @Bindable var settings: UserSettings
 
+    /// "1 count", "4 counts".
+    nonisolated static func countsLabel(_ counts: Double) -> String {
+        let n = Int(counts)
+        return n == 1 ? "1 count" : "\(n) counts"
+    }
+
     var body: some View {
         NavigationStack {
             let steps = StepCatalog.steps(style: settings.style, level: settings.level)
@@ -25,7 +31,7 @@ struct StepListView: View {
                 } label: {
                     VStack(alignment: .leading) {
                         Text(step.name)
-                        Text("\(Int(step.durationCounts)) counts").font(.caption).foregroundStyle(.secondary)
+                        Text(Self.countsLabel(step.durationCounts)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .accessibilityIdentifier("step.\(step.id)")

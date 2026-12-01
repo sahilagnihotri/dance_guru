@@ -18,4 +18,9 @@ struct StepListTests {
         #expect(steps.contains { $0.level == .intermediate } && steps.contains { $0.level == .beginner })
         #expect(steps.map(\.level) == steps.map(\.level).sorted())
     }
+
+    @Test func oneCountIsSingular() {
+        #expect(StepListView.countsLabel(1) == "1 count")
+        #expect(StepListView.countsLabel(4) == "4 counts")
+    }
 }
