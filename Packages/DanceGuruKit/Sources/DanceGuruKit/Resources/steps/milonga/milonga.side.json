@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "milonga.side",
+  "dance": "tango",
+  "style": "milonga",
+  "level": "beginner",
+  "name": "Milonga side step and close",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Four quick steps, one per beat: side, close, side, close, ending where you began.",
+    "The leader steps to the right first, because every figure starts with the leader's weight on the left foot. The follower steps to the left, so both travel the same way.",
+    "The closes draw the free foot in without taking weight, so the next side step can use the same foot. Keep the steps small and light to stay with the faster pulse."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.36, 0], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.36, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Step to the side with your right", "follower": "Step to the side with your left"}},
+    {"start_beat": 1, "beats": 1,
+     "leader":   {"left": {"pos": [0.24, 0], "angle": 0}, "right": {"pos": [0.36, 0], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.36, 0.35], "angle": 180}, "right": {"pos": [0.24, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Draw your left foot to your right, keeping your weight on the right", "follower": "Draw your right foot to your left, keeping your weight on the left"}},
+    {"start_beat": 2, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.36, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.36, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Step to the side with your left, back to where you began", "follower": "Step to the side with your right, back to where you began"}},
+    {"start_beat": 3, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Draw your right foot to your left, keeping your weight on the left", "follower": "Draw your left foot to your right, keeping your weight on the right"}}
+  ]
+}

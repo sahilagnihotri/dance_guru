@@ -135,7 +135,7 @@ struct SequenceGeneratorTests {
         for seed in UInt64(0)..<100 {
             seen.formUnion(try ids(SequenceGenerator.generate(request(.milonga, .beginner, seed: seed), library: Self.library)))
         }
-        #expect(seen == ["milonga.pause", "milonga.walk"])
+        #expect(seen == ["milonga.pause", "milonga.side", "milonga.walk"])
     }
 
     @Test func focusStepRepeatsAtBeginner() throws {

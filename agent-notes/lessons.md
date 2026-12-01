@@ -32,3 +32,8 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 - TECHNIQUE IS AMBIGUOUS, a teacher must check this one. Version authored: count 1 leader steps back right with chest turned, follower pivots and steps forward with the left (same as the first ochos.forward count); count 2 is the cut: leader changes weight onto the left and straightens the chest, follower pivots back square and changes weight onto the right in place; count 3 walk (leader right forward, follower left back); count 4 close with weight. I did not find a way to verify the exact feet from sources in this environment, so this is the outline I believe is most commonly taught, stated as a choice in the step's teaching notes.
 - Test pin: updated the intermediate id list in `SequenceGeneratorTests.swift` again.
 - Falsified: final follower weight set to left. `bundledStepsHaveNoIssues` failed plus 3 generator tests. Restored, 82 tests pass, 0 skipped.
+
+### milonga.side (beginner, 2 counts: four 1 beat steps)
+- Same pattern as tango.side (leader right first, no weight closes), one step per beat so it fits 2 milonga counts (4 beats).
+- Test pin: `fillsPhraseWithPausesWhenFewSteps` pins the milonga beginner ids; added milonga.side to it (`SequenceGeneratorTests.swift`).
+- Falsified: moved the leader's final right foot from x 0.06 to 0.18. The solver tests `feetStayOnTheirMarksAtMovementEnd` and `pelvisOverWeightedFootAtMovementEnd` failed naming milonga.side (the run output was truncated before I could read the `bundledStepsHaveNoIssues` line, but the identical mutation fails it for tango.side). Restored, 82 tests pass, 0 skipped.
