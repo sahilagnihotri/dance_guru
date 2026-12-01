@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "tango.rebote",
+  "dance": "tango",
+  "style": "tango",
+  "level": "beginner",
+  "name": "Rebound (rebote)",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Step forward, rebound back onto the other foot, then close. The follower mirrors: back, then forward, then close.",
+    "The rebound is quick and elastic: the second movement is one beat, not a full count, so it reads as a bounce.",
+    "Choice made: the rebound steps back a little past the start and the couple ends one small step back from where it began. Teachers vary on whether the rebound stays in place or travels."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0.3], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.65], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Step forward with your right", "follower": "Step back with your left"}},
+    {"start_beat": 2, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, -0.15], "angle": 0}, "right": {"pos": [0.06, 0.3], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.65], "angle": 180}, "right": {"pos": [-0.06, 0.2], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Rebound back onto your left", "follower": "Rebound forward onto your right"}},
+    {"start_beat": 3, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, -0.15], "angle": 0}, "right": {"pos": [0.06, -0.15], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.2], "angle": 180}, "right": {"pos": [-0.06, 0.2], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Close your right foot to your left, keeping your weight on the left", "follower": "Close your left foot to your right, keeping your weight on the right"}}
+  ]
+}

@@ -12,3 +12,8 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 - DEVIATION from the brief, forced by the validator: the leader steps to the RIGHT first (right, close, left, close), not left first. Every bundled step starts with leader weight on the left, and a weighted foot cannot move, so a left side step needs a weight change first. The follower steps to her left first, so both travel the same way. A teacher may prefer the left-first version, which needs the step list to allow a different start weight.
 - Choice: the closes draw the free foot in without taking weight, so the next side step can use the same foot. Some teachers close with a weight change instead; that cannot return to the start in four steps.
 - Falsified: moved the leader's final right foot from x 0.06 to 0.18. `bundledStepsHaveNoIssues` failed, and `continuousAcrossStepBoundaries` failed with 36 jumps. Restored, 82 tests pass, 0 skipped.
+
+### tango.rebote (beginner, 2 counts: 2 + 1 + 1 beats)
+- Leader: forward right, rebound back onto left, close right without weight. Follower mirrors (back left, forward right, close left).
+- Choice: the rebound steps back a little past the start (0.15 m), so the couple ends one small step back, same shape. Teachers vary on whether the rebound stays in place or travels. The rebound and the close are one beat each so it reads as a bounce; the forward step is a full count.
+- Falsified: final leader weight set to right. `bundledStepsHaveNoIssues` failed (endShapeDiffers for the leader) and 6 generator tests failed with cannotFillPhrase. Restored, 82 tests pass, 0 skipped.
