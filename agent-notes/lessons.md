@@ -21,3 +21,9 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 ### tango.walk.back (beginner, 4 counts)
 - Leader walks back right, left, right and closes left; follower walks forward left, right, left and closes right. Steps 0.35 m, same as tango.walk reversed.
 - Falsified: final leader weight set to right. `bundledStepsHaveNoIssues` failed plus 10 generator and solver tests. Restored, 82 tests pass, 0 skipped.
+
+### tango.crosswalk (intermediate, 6 counts: 2,1,2,2,2,1,2 beats)
+- Sequence: walk (leader right, follower left), leader closes left with a weight change while the follower stays on her left (both on left foot = cross system), three cross walks (right/right, left/left, right/right), leader closes left with weight while the follower stays on her right (back to parallel), follower closes left without weight.
+- Choices a teacher should check: this is intermediate (set by the brief); the entry and exit weight changes are one beat each; the leader's change is a close (feet together) rather than an in-place change; the follower holds weight on the same foot during each change, which is how this is usually described but not verified with a teacher.
+- A test pins the intermediate ids: `intermediateUsesIntermediateSteps` failed (seen ids included tango.crosswalk) until I updated it in `Packages/DanceGuruKit/Tests/DanceGuruKitTests/Sequence/SequenceGeneratorTests.swift`. Each later intermediate step needs the same one-line update.
+- Falsified: final follower weight set to left. `bundledStepsHaveNoIssues` failed with endShapeDiffers(follower), plus 3 generator tests. Restored, 82 tests pass, 0 skipped.

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "tango.crosswalk",
+  "dance": "tango",
+  "style": "tango",
+  "level": "intermediate",
+  "name": "Cross system walk (caminata cruzada)",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "In parallel system the leader and follower walk on opposite feet. In cross system they walk on the same foot: leader right with follower right, then left with left.",
+    "The leader enters cross system by changing weight while the follower stays on the same foot, and leaves it the same way.",
+    "Choice made: the entry and exit weight changes are one beat each, the walks are a full count each, and the follower closes without weight at the end. Teachers differ on the exact timing."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0.35], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.7], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Walk forward with your right", "follower": "Walk back with your left"}},
+    {"start_beat": 2, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.35], "angle": 0}, "right": {"pos": [0.06, 0.35], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.7], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Bring your left foot to your right and change weight, to enter cross system", "follower": "Stay on your left foot"}},
+    {"start_beat": 3, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.35], "angle": 0}, "right": {"pos": [0.06, 0.7], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.7], "angle": 180}, "right": {"pos": [-0.06, 1.05], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Walk forward with your right, in cross system", "follower": "Walk back with your right"}},
+    {"start_beat": 5, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 1.05], "angle": 0}, "right": {"pos": [0.06, 0.7], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 1.4], "angle": 180}, "right": {"pos": [-0.06, 1.05], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Walk forward with your left", "follower": "Walk back with your left"}},
+    {"start_beat": 7, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 1.05], "angle": 0}, "right": {"pos": [0.06, 1.4], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 1.4], "angle": 180}, "right": {"pos": [-0.06, 1.75], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Walk forward with your right", "follower": "Walk back with your right"}},
+    {"start_beat": 9, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 1.4], "angle": 0}, "right": {"pos": [0.06, 1.4], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 1.4], "angle": 180}, "right": {"pos": [-0.06, 1.75], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Bring your left foot to your right and change weight, to return to parallel system", "follower": "Stay on your right foot"}},
+    {"start_beat": 10, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 1.4], "angle": 0}, "right": {"pos": [0.06, 1.4], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 1.75], "angle": 180}, "right": {"pos": [-0.06, 1.75], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Hold on your left foot", "follower": "Close your left foot to your right without weight"}}
+  ]
+}
