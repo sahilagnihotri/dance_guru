@@ -37,3 +37,13 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 - Same pattern as tango.side (leader right first, no weight closes), one step per beat so it fits 2 milonga counts (4 beats).
 - Test pin: `fillsPhraseWithPausesWhenFewSteps` pins the milonga beginner ids; added milonga.side to it (`SequenceGeneratorTests.swift`).
 - Falsified: moved the leader's final right foot from x 0.06 to 0.18. The solver tests `feetStayOnTheirMarksAtMovementEnd` and `pelvisOverWeightedFootAtMovementEnd` failed naming milonga.side (the run output was truncated before I could read the `bundledStepsHaveNoIssues` line, but the identical mutation fails it for tango.side). Restored, 82 tests pass, 0 skipped.
+
+### vals.side (beginner, 4 counts: four 3 beat steps)
+- Same pattern again, one step per bar like vals.walk (12 beats = 4 counts of 3).
+- Falsified: moved the leader's final right foot from x 0.06 to 0.18. `bundledStepsHaveNoIssues` failed with notCollected and endShapeDiffers for both roles, plus the solver tests naming vals.side. Restored, 82 tests pass, 0 skipped.
+
+### Summary and concerns for a teacher
+- Test count stays 82 throughout, because steps are data. 0 skipped on every clean run. Two tests pin id lists (`intermediateUsesIntermediateSteps`, `fillsPhraseWithPausesWhenFewSteps`) and were updated; the vals and beginner tango lists are not pinned.
+- Validator concern, not changed: the rule that every step ends in the exact start shape including weight (leader left, follower right) makes a leader-left-first side step impossible without an extra weight change. Real tango teaches both. Authoring is possible, but the lesson list cannot express a figure that begins on the other foot.
+- Teacher checks needed: tango.ocho.cortado (technique outline), tango.crosswalk (timing and the leader's closing change), tango.rebote (travel of the rebound), and the closes without weight in all side steps.
+- Technique choices were stated in each step's teaching notes where ambiguous.
