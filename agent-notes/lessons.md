@@ -7,3 +7,8 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 ### tango.weightchange (beginner, 2 counts)
 - Two in-place weight changes, 2 beats each: leader left to right to left, follower right to left to right. Feet never move.
 - Falsified: set the last leader weight to right. `bundledStepsHaveNoIssues` failed (plus 10 generator and solver tests that build sequences from the library), restored, 82 tests pass, 0 skipped.
+
+### tango.side (beginner, 4 counts)
+- DEVIATION from the brief, forced by the validator: the leader steps to the RIGHT first (right, close, left, close), not left first. Every bundled step starts with leader weight on the left, and a weighted foot cannot move, so a left side step needs a weight change first. The follower steps to her left first, so both travel the same way. A teacher may prefer the left-first version, which needs the step list to allow a different start weight.
+- Choice: the closes draw the free foot in without taking weight, so the next side step can use the same foot. Some teachers close with a weight change instead; that cannot return to the start in four steps.
+- Falsified: moved the leader's final right foot from x 0.06 to 0.18. `bundledStepsHaveNoIssues` failed, and `continuousAcrossStepBoundaries` failed with 36 jumps. Restored, 82 tests pass, 0 skipped.
