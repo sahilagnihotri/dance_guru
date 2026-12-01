@@ -68,7 +68,7 @@ struct SequenceGeneratorTests {
             let s = try SequenceGenerator.generate(request(.tango, .intermediate, seed: seed), library: Self.library)
             seen.formUnion(s.placed.filter { $0.step.level == .intermediate }.map(\.step.id))
         }
-        #expect(seen == ["tango.crosswalk", "tango.giro.left", "tango.ochos.back", "tango.ochos.forward"])
+        #expect(seen == ["tango.crosswalk", "tango.giro.left", "tango.ocho.cortado", "tango.ochos.back", "tango.ochos.forward"])
     }
 
     @Test func fillsWholePhrases() throws {

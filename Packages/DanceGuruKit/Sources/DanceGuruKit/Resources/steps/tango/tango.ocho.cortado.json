@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "tango.ocho.cortado",
+  "dance": "tango",
+  "style": "tango",
+  "level": "intermediate",
+  "name": "Ocho cortado",
+  "embrace": "open",
+  "reviewed": false,
+  "teaching_notes": [
+    "A cut ocho: the follower starts a forward ocho, the leader stops it, and the follower turns back square before the couple walks on and closes.",
+    "The cut is the pause and reversal on count 2. The follower's chest stays toward the leader while the hips pivot, as in a normal ocho.",
+    "Choice made: this is the most commonly taught outline, a forward ocho step, a stop that squares the couple, then a walk and close. Teachers differ on the exact feet and on what follows the cut, so a teacher should check it."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, -0.3], "angle": 0}, "weight": "right", "torso": -15, "pivot": 0},
+     "follower": {"left": {"pos": [-0.1, 0.05], "angle": 135}, "right": {"pos": [-0.06, 0.35], "angle": 135}, "weight": "left", "torso": 180, "pivot": -45},
+     "cue": {"leader": "Step back with your right, turning your chest to the right", "follower": "Pivot and step forward with your left"}},
+    {"start_beat": 2, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, -0.3], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [-0.1, 0.05], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 45},
+     "cue": {"leader": "Stop the ocho: change weight onto your left and bring your chest back to the middle", "follower": "Pivot to face your partner and change weight onto your right"}},
+    {"start_beat": 4, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0.3], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.65], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Walk forward with your right", "follower": "Walk back with your left"}},
+    {"start_beat": 6, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.3], "angle": 0}, "right": {"pos": [0.06, 0.3], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.65], "angle": 180}, "right": {"pos": [-0.06, 0.65], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Close your left foot to your right and change weight", "follower": "Close your right foot to your left and change weight"}}
+  ]
+}
