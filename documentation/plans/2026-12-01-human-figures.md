@@ -31,6 +31,13 @@ Sahil's part (DG-26): download the pack (it is his licence decision, and itch.io
 - **Fallback and choice**: with no USDZ bundled, the mannequins show as today. Settings gains "Figures: Human or Mannequin", because the mannequin's torso arrow and axis line are teaching marks. On human figures, those marks are drawn as overlays.
 - **Colour**: the viewer's own role gets a warm outfit tint and the partner a neutral one, as now.
 
+## Built so far (2026-12-01)
+
+- `HumanRetarget.solve` in DanceGuruKit returns world orientations for hips, chest, thighs, shins and feet against a canonical rest pose (facing -z, bones hanging -y). `HumanFigure` composes each joint's rest rotation from the model on top and converts world to local by walking the parent chain.
+- **Mirroring:** `FigureGeometry.mirrored` keeps the foot names, so the mannequin's "left" hip ends up on the figure's right. A rigged body cannot do that: the pelvis would face backwards and the legs would cross. `HumanFigure` must use `HumanRetarget.mirrored`, which also swaps left and right. That is a true mirror image, as in a studio mirror.
+- **Knee twist:** the solver always bends the knee over the toes, so on solver poses "face the bend" and "face the toes" give the same answer. `kneeFollowsTheBendNotTheToes` uses a turned out foot to tell them apart.
+- Arms are not done yet. They wait for the model, because the embrace offsets depend on its rest pose.
+
 ## Tests
 
 - **Forward kinematics check:** apply the retargeted rotations to the rest skeleton. Each knee and ankle must land within 1 cm of the solver's joint, and the foot must point within 2 degrees of the solver's yaw. Run it for every bundled step at 32 sample beats, for both roles, mirrored and not. Falsify by dropping the twist and by swapping left and right.

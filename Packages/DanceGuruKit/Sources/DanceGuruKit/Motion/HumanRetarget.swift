@@ -1,0 +1,89 @@
+import simd
+
+/// World space orientations for a human skeleton, solved from a `BodyPose`.
+///
+/// The orientations are relative to a canonical rest pose: the figure stands facing -z (yaw 0 in the
+/// couple frame), every leg bone hangs straight down (-y), and each foot lies flat pointing forward.
+/// A model whose rest pose differs composes its own rest rotation on top, so this stays independent of
+/// any particular model file.
+public struct HumanSkeletonPose: Equatable, Sendable {
+    public var hipsPosition: SIMD3<Double>
+    /// The pelvis turns with the hip line, which may differ from the chest during dissociation.
+    public var hips: simd_quatd
+    public var chest: simd_quatd
+    public var leftThigh: simd_quatd
+    public var leftShin: simd_quatd
+    public var leftFoot: simd_quatd
+    public var rightThigh: simd_quatd
+    public var rightShin: simd_quatd
+    public var rightFoot: simd_quatd
+}
+
+public enum HumanRetarget {
+    /// The canonical rest directions: down along a bone, and the way the figure faces.
+    public static let restDown = SIMD3<Double>(0, -1, 0)
+    public static let restForward = SIMD3<Double>(0, 0, -1)
+
+    /// Where toes point for a yaw in degrees, matching `BodyPose`'s convention.
+    public static func forward(yaw: Double) -> SIMD3<Double> {
+        let r = yaw * .pi / 180
+        return SIMD3(-sin(r), 0, -cos(r))
+    }
+
+    /// A true mirror image for a human figure: x flips, every yaw turns the other way, and left and right
+    /// swap, so the left leg still hangs from the left side of the pelvis. The mannequin's mirror keeps the
+    /// names instead, which a rigged body cannot do without crossing its legs.
+    public static func mirrored(_ b: BodyPose) -> BodyPose {
+        func flip(_ p: SIMD3<Double>) -> SIMD3<Double> { SIMD3(-p.x, p.y, p.z) }
+        func turn(_ yaw: Double) -> Double {
+            let y = -yaw
+            return y >= 180 ? y - 360 : y
+        }
+        return BodyPose(pelvis: flip(b.pelvis), torsoYaw: turn(b.torsoYaw),
+                        leftHip: flip(b.rightHip), rightHip: flip(b.leftHip),
+                        leftKnee: flip(b.rightKnee), rightKnee: flip(b.leftKnee),
+                        leftFoot: flip(b.rightFoot), rightFoot: flip(b.leftFoot),
+                        leftFootYaw: turn(b.rightFootYaw), rightFootYaw: turn(b.leftFootYaw))
+    }
+
+    /// Expects an anatomical pose, with the left hip on the figure's left. Mirror with `mirrored(_:)`.
+    public static func solve(_ b: BodyPose) -> HumanSkeletonPose {
+        // The figure's right is the rest x axis, so the pelvis faces perpendicular to left hip to right hip.
+        let across = b.rightHip - b.leftHip
+        let hipsFacing = simd_normalize(SIMD3(across.z, 0, -across.x))
+        return HumanSkeletonPose(
+            hipsPosition: b.pelvis,
+            hips: aim(down: restDown, forward: hipsFacing),
+            chest: aim(down: restDown, forward: forward(yaw: b.torsoYaw)),
+            leftThigh: limb(from: b.leftHip, to: b.leftKnee, hip: b.leftHip, knee: b.leftKnee, ankle: b.leftFoot, toes: b.leftFootYaw),
+            leftShin: limb(from: b.leftKnee, to: b.leftFoot, hip: b.leftHip, knee: b.leftKnee, ankle: b.leftFoot, toes: b.leftFootYaw),
+            leftFoot: aim(down: restDown, forward: forward(yaw: b.leftFootYaw)),
+            rightThigh: limb(from: b.rightHip, to: b.rightKnee, hip: b.rightHip, knee: b.rightKnee, ankle: b.rightFoot, toes: b.rightFootYaw),
+            rightShin: limb(from: b.rightKnee, to: b.rightFoot, hip: b.rightHip, knee: b.rightKnee, ankle: b.rightFoot, toes: b.rightFootYaw),
+            rightFoot: aim(down: restDown, forward: forward(yaw: b.rightFootYaw)))
+    }
+
+    /// A leg bone hangs from `from` to `to`, and its front faces the way the knee bends. A straight leg
+    /// has no bend, so it faces the way the toes point.
+    static func limb(from: SIMD3<Double>, to: SIMD3<Double>, hip: SIMD3<Double>, knee: SIMD3<Double>,
+                     ankle: SIMD3<Double>, toes yaw: Double) -> simd_quatd {
+        let axis = simd_normalize(ankle - hip)
+        // The knee's offset from the hip to ankle line is the way the leg bends.
+        let bend = (knee - hip) - axis * simd_dot(knee - hip, axis)
+        let front = simd_length(bend) > 0.002 ? simd_normalize(bend) : forward(yaw: yaw)
+        return aim(down: to - from, forward: front)
+    }
+
+    /// The rotation taking `restDown` onto `down` and `restForward` onto `forward` made perpendicular to
+    /// `down`. When the two are nearly parallel, falls back to the shortest arc.
+    public static func aim(down: SIMD3<Double>, forward: SIMD3<Double>) -> simd_quatd {
+        let d = simd_normalize(down)
+        let f0 = forward - d * simd_dot(forward, d)
+        guard simd_length(f0) > 1e-6 else { return simd_quatd(from: restDown, to: d) }
+        let f = simd_normalize(f0)
+        // Columns are where the rest x, y and z axes go. Rest y is up (-down), rest z is back (-forward).
+        let y = -d, z = -f
+        let x = simd_cross(y, z)
+        return simd_quatd(simd_double3x3(columns: (x, y, z)))
+    }
+}
