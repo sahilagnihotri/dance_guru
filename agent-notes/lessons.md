@@ -17,3 +17,7 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 - Leader: forward right, rebound back onto left, close right without weight. Follower mirrors (back left, forward right, close left).
 - Choice: the rebound steps back a little past the start (0.15 m), so the couple ends one small step back, same shape. Teachers vary on whether the rebound stays in place or travels. The rebound and the close are one beat each so it reads as a bounce; the forward step is a full count.
 - Falsified: final leader weight set to right. `bundledStepsHaveNoIssues` failed (endShapeDiffers for the leader) and 6 generator tests failed with cannotFillPhrase. Restored, 82 tests pass, 0 skipped.
+
+### tango.walk.back (beginner, 4 counts)
+- Leader walks back right, left, right and closes left; follower walks forward left, right, left and closes right. Steps 0.35 m, same as tango.walk reversed.
+- Falsified: final leader weight set to right. `bundledStepsHaveNoIssues` failed plus 10 generator and solver tests. Restored, 82 tests pass, 0 skipped.

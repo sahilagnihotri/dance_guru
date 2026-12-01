@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "tango.walk.back",
+  "dance": "tango",
+  "style": "tango",
+  "level": "beginner",
+  "name": "Leader walks back",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Three walking steps and a close with the roles reversed from the walk: the leader walks backward and the follower walks forward.",
+    "Leader: look over the floor behind you before you start, and keep the chest over the standing foot as you travel back.",
+    "The steps are the same length as in the forward walk."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, -0.35], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Walk back with your right", "follower": "Walk forward with your left"}},
+    {"start_beat": 2, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, -0.7], "angle": 0}, "right": {"pos": [0.06, -0.35], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0], "angle": 180}, "right": {"pos": [-0.06, -0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Walk back with your left", "follower": "Walk forward with your right"}},
+    {"start_beat": 4, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, -0.7], "angle": 0}, "right": {"pos": [0.06, -1.05], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, -0.7], "angle": 180}, "right": {"pos": [-0.06, -0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Walk back with your right", "follower": "Walk forward with your left"}},
+    {"start_beat": 6, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, -1.05], "angle": 0}, "right": {"pos": [0.06, -1.05], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, -0.7], "angle": 180}, "right": {"pos": [-0.06, -0.7], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Close your left foot to your right and change weight", "follower": "Close your right foot to your left and change weight"}}
+  ]
+}
