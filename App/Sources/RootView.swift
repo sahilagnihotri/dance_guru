@@ -75,6 +75,7 @@ struct MainTabs: View {
                 SettingsView(settings: settings)
             }
         }
+        .environment(\.humanFigures, settings.humanFigures)
     }
 }
 

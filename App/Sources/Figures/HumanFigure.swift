@@ -1,0 +1,273 @@
+import Foundation
+import os
+import RealityKit
+import simd
+import DanceGuruKit
+
+/// What `CoupleScene` needs from either kind of dancer.
+@MainActor
+protocol DancerFigure: AnyObject {
+    var root: Entity { get }
+    var highlighted: Bool { get }
+    func setHighlighted(_ on: Bool)
+    func showMarks(_ on: Bool)
+}
+
+extension Mannequin: DancerFigure {}
+
+/// A rigged human model (`HumanLeader.usdz` or `HumanFollower.usdz`) posed from a solved `BodyPose`.
+///
+/// `HumanRetarget` gives orientations against a canonical rest pose that faces -z with the bones hanging
+/// down. The model faces +z and stands in its own A pose, so each driven bone's skeleton space rotation is
+/// `M⁻¹ · Q · A⁻¹ · M · R`: `R` is the bone's rest rotation, `M` turns the model round to face -z, `A` is
+/// where the canonical rest would put the bone, and `Q` is the solved orientation.
+@MainActor
+final class HumanFigure: DancerFigure {
+    let root = Entity()
+    let role: Role
+    /// Measured from the loaded skeleton.
+    let rig: HumanRig
+    private(set) var highlighted: Bool
+    let model: ModelEntity
+    let arrow: ModelEntity, axis: ModelEntity
+
+    private let materials: [any Material]
+    private let names: [String]
+    private let parent: [Int?]
+    private let order: [Int]
+    private let rest: [Transform]
+    private let restRotation: [simd_quatf]
+    private let restPosition: [SIMD3<Float>]
+    private let index: [String: Int]
+    /// `A⁻¹` for each bone driven by a limb direction.
+    private let aimInverse: [Int: simd_quatf]
+
+    /// Turns the model, which faces +z, to face -z like the couple frame's yaw 0.
+    static let turn = simd_quatf(angle: .pi, axis: SIMD3(0, 1, 0))
+
+    static func float(_ q: simd_quatd) -> simd_quatf { simd_quatf(vector: SIMD4<Float>(q.vector)) }
+
+    static func resourceName(_ role: Role) -> String { role == .leader ? "HumanLeader" : "HumanFollower" }
+
+    private static var loaded: [Role: Entity] = [:]
+    private static let log = Logger(subsystem: "DanceGuru", category: "figures")
+
+    /// The bundled model for `role`, or nil when it is missing or does not have the expected skeleton.
+    static func load(role: Role, highlighted: Bool) async -> HumanFigure? {
+        if let prototype = loaded[role] {
+            return HumanFigure(entity: prototype.clone(recursive: true), role: role, highlighted: highlighted)
+        }
+        guard let url = Bundle.main.url(forResource: resourceName(role), withExtension: "usdz") else {
+            log.error("\(resourceName(role), privacy: .public).usdz is not in the bundle")
+            return nil
+        }
+        // One failed load was seen once and never again (DEFER(DG-27)), so log the reason and try once more
+        // before the scene falls back to the mannequins.
+        for attempt in 1...2 {
+            do {
+                let entity = try await Entity(contentsOf: url)
+                guard let figure = HumanFigure(entity: entity.clone(recursive: true), role: role,
+                                               highlighted: highlighted) else {
+                    log.error("\(resourceName(role), privacy: .public) lacks the expected skeleton")
+                    return nil
+                }
+                loaded[role] = entity
+                return figure
+            } catch {
+                log.error("loading \(resourceName(role), privacy: .public) failed, attempt \(attempt): \(error, privacy: .public)")
+            }
+        }
+        return nil
+    }
+
+    init?(entity: Entity, role: Role, highlighted: Bool) {
+        func skinned(_ e: Entity) -> ModelEntity? {
+            if let m = e as? ModelEntity, !m.jointNames.isEmpty { return m }
+            for child in e.children { if let found = skinned(child) { return found } }
+            return nil
+        }
+        guard let model = skinned(entity) else { return nil }
+        self.model = model
+        self.role = role
+        self.highlighted = highlighted
+
+        let paths = model.jointNames
+        let names = paths.map { $0.split(separator: "/").last.map(String.init) ?? $0 }
+        let byPath = Dictionary(paths.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+        let parent: [Int?] = paths.map { path in
+            guard let cut = path.lastIndex(of: "/") else { return nil }
+            return byPath[String(path[..<cut])]
+        }
+        let order = paths.indices.sorted { paths[$0].filter { $0 == "/" }.count < paths[$1].filter { $0 == "/" }.count }
+        let index = Dictionary(names.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+        let rest = model.jointTransforms
+
+        var rotation = [simd_quatf](repeating: simd_quatf(ix: 0, iy: 0, iz: 0, r: 1), count: paths.count)
+        var position = [SIMD3<Float>](repeating: .zero, count: paths.count)
+        for i in order {
+            let pr = parent[i].map { rotation[$0] } ?? simd_quatf(ix: 0, iy: 0, iz: 0, r: 1)
+            let pp = parent[i].map { position[$0] } ?? .zero
+            rotation[i] = pr * rest[i].rotation
+            position[i] = pp + pr.act(rest[i].translation)
+        }
+
+        let needed = ["pelvis", "spine_01", "spine_02", "spine_03", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r",
+                      "foot_r", "upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r"]
+        guard rest.count == paths.count, needed.allSatisfy({ index[$0] != nil }) else { return nil }
+        let at = { (name: String) -> SIMD3<Float> in position[index[name]!] }
+        var aimInverse: [Int: simd_quatf] = [:]
+        for (bone, child) in [("thigh_l", "calf_l"), ("calf_l", "foot_l"), ("thigh_r", "calf_r"), ("calf_r", "foot_r"),
+                              ("upperarm_l", "lowerarm_l"), ("lowerarm_l", "hand_l"),
+                              ("upperarm_r", "lowerarm_r"), ("lowerarm_r", "hand_r")] {
+            let down = Self.turn.act(at(child) - at(bone))
+            let a = HumanRetarget.aim(down: SIMD3<Double>(down), forward: HumanRetarget.restForward)
+            aimInverse[index[bone]!] = Self.float(a).inverse
+        }
+        rig = HumanRig(
+            thigh: Double(simd_distance(at("thigh_l"), at("calf_l"))),
+            shin: Double(simd_distance(at("calf_l"), at("foot_l"))),
+            hipHalfWidth: Double(simd_distance(at("thigh_l"), at("thigh_r")) / 2),
+            ankleHeight: Double(at("foot_l").y),
+            shoulderHeight: Double((at("upperarm_l").y + at("upperarm_r").y - at("thigh_l").y - at("thigh_r").y) / 2),
+            shoulderHalfWidth: Double(simd_distance(at("upperarm_l"), at("upperarm_r")) / 2),
+            upperArm: Double(simd_distance(at("upperarm_l"), at("lowerarm_l"))),
+            forearm: Double(simd_distance(at("lowerarm_l"), at("hand_l"))))
+        self.names = names
+        self.parent = parent
+        self.order = order
+        self.index = index
+        self.rest = rest
+        self.aimInverse = aimInverse
+        restRotation = rotation
+        restPosition = position
+
+        materials = model.model?.materials ?? []
+        arrow = ModelEntity(mesh: .generateCylinder(height: 1, radius: 0.02),
+                            materials: [SimpleMaterial(color: Mannequin.mineColour, isMetallic: false)])
+        axis = ModelEntity(mesh: .generateCylinder(height: 1, radius: 0.008),
+                           materials: [SimpleMaterial(color: Mannequin.axisColour, isMetallic: false)])
+        let holder = Entity()
+        holder.orientation = Self.turn
+        holder.addChild(entity)
+        root.addChild(holder)
+        root.addChild(arrow)
+        root.addChild(axis)
+        tint()
+    }
+
+    // MARK: Colour and marks
+
+    /// The viewer's own role wears a warm tint over the model's textures, the partner a neutral one.
+    static let mineTint = PlatformColor(red: 1, green: 0.66, blue: 0.48, alpha: 1)
+    static let partnerTint = PlatformColor(white: 0.85, alpha: 1)
+
+    private func tint() {
+        let colour = highlighted ? Self.mineTint : Self.partnerTint
+        model.model?.materials = materials.map { material in
+            guard var pbr = material as? PhysicallyBasedMaterial else { return material }
+            pbr.baseColor.tint = colour
+            return pbr
+        }
+    }
+
+    func setHighlighted(_ on: Bool) {
+        guard on != highlighted else { return }
+        highlighted = on
+        tint()
+    }
+
+    func showMarks(_ on: Bool) {
+        arrow.isEnabled = on
+        axis.isEnabled = on
+    }
+
+    // MARK: Posing
+
+    /// Joint world positions in the couple frame after the last `apply`, by joint name.
+    func position(of joint: String) -> SIMD3<Float>? {
+        index[joint].map { Self.turn.act(lastPosition[$0]) }
+    }
+
+    private var lastPosition: [SIMD3<Float>] = []
+
+    /// Poses the figure. `pose` must be fitted to `rig` and anatomical (mirror it with
+    /// `HumanRetarget.mirrored`). Without arm targets the arms hang at the sides.
+    func apply(_ pose: BodyPose, left: EmbraceTargets.Arm? = nil, right: EmbraceTargets.Arm? = nil) {
+        let solved = HumanRetarget.solve(pose)
+        var delta: [Int: simd_quatf] = [:]
+        func skeleton(_ q: simd_quatd, _ bone: String) {
+            guard let i = index[bone] else { return }
+            let world = Self.float(q) * (aimInverse[i] ?? simd_quatf(ix: 0, iy: 0, iz: 0, r: 1))
+            delta[i] = Self.turn.inverse * world * Self.turn
+        }
+        skeleton(solved.hips, "pelvis")
+        skeleton(simd_slerp(solved.hips, solved.chest, 1.0 / 3), "spine_01")
+        skeleton(simd_slerp(solved.hips, solved.chest, 2.0 / 3), "spine_02")
+        skeleton(solved.chest, "spine_03")
+        skeleton(solved.leftThigh, "thigh_l")
+        skeleton(solved.leftShin, "calf_l")
+        skeleton(solved.leftFoot, "foot_l")
+        skeleton(solved.rightThigh, "thigh_r")
+        skeleton(solved.rightShin, "calf_r")
+        skeleton(solved.rightFoot, "foot_r")
+
+        // The pelvis joint sits a little off the hip line; carry its rest offset round with the hips.
+        let hips = (pose.leftHip + pose.rightHip) / 2
+        let restHips = (restPosition[index["thigh_l"]!] + restPosition[index["thigh_r"]!]) / 2
+        let pelvis = index["pelvis"]!
+        let offset = delta[pelvis]!.act(restPosition[pelvis] - restHips)
+        let pelvisAt = Self.turn.inverse.act(SIMD3<Float>(hips)) + offset
+
+        var pose3 = forwardKinematics(delta: delta, pelvis: pelvisAt)
+
+        // Arms: two-bone IK from where the posed chest puts the shoulders.
+        let chestYaw = pose.torsoYaw
+        let facing = HumanRetarget.forward(yaw: chestYaw)
+        for (side, target) in [("l", left), ("r", right)] {
+            let shoulder = SIMD3<Double>(Self.turn.act(pose3.position[index["upperarm_\(side)"]!]))
+            let arm = target ?? EmbraceTargets.Arm(
+                hand: shoulder + SIMD3(0, -0.97 * (rig.upperArm + rig.forearm), 0) + facing * 0.04,
+                pole: -facing)
+            let r = HumanRetarget.twoBone(root: shoulder, target: arm.hand, upper: rig.upperArm, lower: rig.forearm,
+                                          pole: arm.pole)
+            skeleton(HumanRetarget.armBone(from: shoulder, to: r.joint, shoulder: shoulder, elbow: r.joint, hand: r.end,
+                                           chestYaw: chestYaw), "upperarm_\(side)")
+            skeleton(HumanRetarget.armBone(from: r.joint, to: r.end, shoulder: shoulder, elbow: r.joint, hand: r.end,
+                                           chestYaw: chestYaw), "lowerarm_\(side)")
+        }
+        pose3 = forwardKinematics(delta: delta, pelvis: pelvisAt)
+        model.jointTransforms = pose3.local
+        lastPosition = pose3.position
+
+        let arrowAt = FigureGeometry.torsoArrow(pose), axisAt = FigureGeometry.axis(pose)
+        place(arrow, from: arrowAt.from, to: arrowAt.to)
+        place(axis, from: axisAt.from, to: axisAt.to)
+    }
+
+    /// Local transforms and skeleton space positions with each driven bone turned by its delta from rest.
+    private func forwardKinematics(delta: [Int: simd_quatf], pelvis pelvisAt: SIMD3<Float>)
+        -> (local: [Transform], position: [SIMD3<Float>]) {
+        var local = rest
+        var rotation = restRotation, position = restPosition
+        let pelvis = index["pelvis"]
+        for i in order {
+            let pr = parent[i].map { rotation[$0] } ?? simd_quatf(ix: 0, iy: 0, iz: 0, r: 1)
+            let pp = parent[i].map { position[$0] } ?? .zero
+            if let d = delta[i] {
+                rotation[i] = d * restRotation[i]
+                local[i].rotation = pr.inverse * rotation[i]
+            } else {
+                rotation[i] = pr * rest[i].rotation
+            }
+            if i == pelvis { local[i].translation = pr.inverse.act(pelvisAt - pp) }
+            position[i] = pp + pr.act(local[i].translation)
+        }
+        return (local, position)
+    }
+
+    private func place(_ entity: ModelEntity, from a: SIMD3<Float>, to b: SIMD3<Float>) {
+        let bone = FigureGeometry.bone(from: a, to: b)
+        entity.transform = Transform(scale: SIMD3(1, max(bone.length, 0.001), 1), rotation: bone.orientation,
+                                     translation: bone.position)
+    }
+}

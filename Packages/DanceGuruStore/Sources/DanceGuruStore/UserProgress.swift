@@ -14,6 +14,8 @@ public final class UserSettings {
     var styleRaw: String = Style.tango.rawValue
     public var spokenCount: Bool = true
     public var haptics: Bool = true
+    /// Rigged human models on the Learn and Practice stages, or the mannequins with their simpler shapes.
+    public var humanFigures: Bool = true
 
     public init(createdAt: Date = .now) {
         self.createdAt = createdAt

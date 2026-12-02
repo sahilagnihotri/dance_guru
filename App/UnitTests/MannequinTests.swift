@@ -41,12 +41,13 @@ struct MannequinTests {
         #expect(scene.leader.highlighted && !scene.follower.highlighted)
         scene.update(sequence: sequence, beat: 1, me: .follower, camera: .top, orbitDegrees: 0)
         #expect(!scene.leader.highlighted && scene.follower.highlighted)
-        let plain = try #require(scene.leader.joints[.leftAnkle]?.position)
+        let leader = try #require(scene.leader as? Mannequin), follower = try #require(scene.follower as? Mannequin)
+        let plain = try #require(leader.joints[.leftAnkle]?.position)
         scene.update(sequence: sequence, beat: 1, me: .follower, camera: .top, orbitDegrees: 0, mirrored: true)
-        let flipped = try #require(scene.leader.joints[.leftAnkle]?.position)
+        let flipped = try #require(leader.joints[.leftAnkle]?.position)
         #expect(abs(plain.x) > 0.01, "the test needs a foot off the centre line")
         #expect(abs(flipped.x + plain.x) < 1e-5 && abs(flipped.z - plain.z) < 1e-5)
         scene.update(sequence: sequence, beat: 1, me: .follower, camera: .top, orbitDegrees: 0, showMarks: false)
-        #expect(scene.follower.limbs[.axis]?.isEnabled == false)
+        #expect(follower.limbs[.axis]?.isEnabled == false)
     }
 }

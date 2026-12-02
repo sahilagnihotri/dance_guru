@@ -1,0 +1,149 @@
+import Foundation
+import RealityKit
+import simd
+import Testing
+import DanceGuruKit
+@testable import DanceGuru
+
+/// The rigged human figures: the bundled files, and the pose they take from the solver.
+@MainActor
+struct HumanFigureTests {
+    let solver = CouplePoseSolver()
+
+    func figure(_ role: Role) async throws -> HumanFigure {
+        try #require(await HumanFigure.load(role: role, highlighted: role == .leader), "\(role) model not bundled")
+    }
+
+    /// The package tests run on `HumanRig.leader` and `.follower`; the files the app ships must match them.
+    @Test(arguments: [Role.leader, .follower])
+    func bundledRigMatchesThePackage(role: Role) async throws {
+        let rig = try await figure(role).rig, expected = HumanRig.for(role)
+        for (name, got, want) in [("thigh", rig.thigh, expected.thigh), ("shin", rig.shin, expected.shin),
+                                  ("hip half width", rig.hipHalfWidth, expected.hipHalfWidth),
+                                  ("ankle height", rig.ankleHeight, expected.ankleHeight),
+                                  ("shoulder height", rig.shoulderHeight, expected.shoulderHeight),
+                                  ("shoulder half width", rig.shoulderHalfWidth, expected.shoulderHalfWidth),
+                                  ("upper arm", rig.upperArm, expected.upperArm), ("forearm", rig.forearm, expected.forearm)] {
+            #expect(abs(got - want) < 0.001, "\(role) \(name): file \(got), package \(want)")
+        }
+    }
+
+    func degrees(_ a: SIMD3<Float>, _ b: SIMD3<Double>) -> Double {
+        let u = simd_normalize(SIMD3<Double>(Double(a.x), 0, Double(a.z))), v = simd_normalize(SIMD3(b.x, 0, b.z))
+        return acos(min(1, max(-1, simd_dot(u, v)))) * 180 / .pi
+    }
+
+    /// Forward kinematics of the posed skeleton: hips, knees and ankles land on the fitted pose, each foot
+    /// points along its yaw, and the hands reach their embrace targets. Every step, 8 beats, both roles,
+    /// plain and mirrored.
+    @Test(arguments: [false, true])
+    func skeletonLandsOnThePose(mirrored: Bool) async throws {
+        let lead = try await figure(.leader), follow = try await figure(.follower)
+        var checked = 0
+        for step in StepCatalog.library {
+            let sequence = PracticeSequence.single(step)
+            for i in 0..<8 {
+                let beat = sequence.durationBeats * Double(i) / 7
+                var l = HumanRetarget.refit(solver.pose(sequence: sequence, atBeat: beat, role: .leader), to: lead.rig,
+                                            solverAnkleHeight: solver.dimensions.ankleHeight)
+                var f = HumanRetarget.refit(solver.pose(sequence: sequence, atBeat: beat, role: .follower), to: follow.rig,
+                                            solverAnkleHeight: solver.dimensions.ankleHeight)
+                var arms = HumanRetarget.embrace(leader: l, follower: f, leaderRig: lead.rig, followerRig: follow.rig)
+                if mirrored {
+                    func flip(_ a: EmbraceTargets.Arm) -> EmbraceTargets.Arm {
+                        .init(hand: SIMD3(-a.hand.x, a.hand.y, a.hand.z), pole: SIMD3(-a.pole.x, a.pole.y, a.pole.z))
+                    }
+                    l = HumanRetarget.mirrored(l)
+                    f = HumanRetarget.mirrored(f)
+                    arms = EmbraceTargets(leaderLeft: flip(arms.leaderRight), leaderRight: flip(arms.leaderLeft),
+                                          followerLeft: flip(arms.followerRight), followerRight: flip(arms.followerLeft))
+                }
+                lead.apply(l, left: arms.leaderLeft, right: arms.leaderRight)
+                follow.apply(f, left: arms.followerLeft, right: arms.followerRight)
+                for (figure, b, left, right) in [(lead, l, arms.leaderLeft, arms.leaderRight),
+                                                 (follow, f, arms.followerLeft, arms.followerRight)] {
+                    let at = "\(figure.role) \(step.id) beat \(beat) mirrored \(mirrored)"
+                    func joint(_ n: String) throws -> SIMD3<Float> { try #require(figure.position(of: n)) }
+                    for (name, want) in [("thigh_l", b.leftHip), ("thigh_r", b.rightHip), ("calf_l", b.leftKnee),
+                                         ("calf_r", b.rightKnee), ("foot_l", b.leftFoot), ("foot_r", b.rightFoot)] {
+                        let miss = simd_distance(SIMD3<Double>(try joint(name)), want)
+                        #expect(miss < 0.01, "\(name) off by \(miss) m at \(at)")
+                    }
+                    #expect(degrees(try joint("ball_l") - joint("foot_l"), HumanRetarget.forward(yaw: b.leftFootYaw)) < 3,
+                            "left foot points the wrong way at \(at)")
+                    #expect(degrees(try joint("ball_r") - joint("foot_r"), HumanRetarget.forward(yaw: b.rightFootYaw)) < 3,
+                            "right foot points the wrong way at \(at)")
+                    // Each hand reaches its target, or, where the real shoulder is a little further away than
+                    // the package's estimate, the arm is at full stretch pointing straight at it. Feeding the real
+                    // shoulders into the embrace would remove that allowance (DEFER(DG-28)).
+                    for (side, target) in [("l", left), ("r", right)] {
+                        let shoulder = SIMD3<Double>(try joint("upperarm_\(side)")), hand = SIMD3<Double>(try joint("hand_\(side)"))
+                        let miss = simd_distance(hand, target.hand)
+                        let reach = figure.rig.upperArm + figure.rig.forearm
+                        let straight = simd_distance(shoulder, hand) > 0.99 * reach
+                            && simd_dot(simd_normalize(hand - shoulder), simd_normalize(target.hand - shoulder)) > cos(3 * Double.pi / 180)
+                        #expect(miss < 0.01 || (miss < 0.08 && straight), "hand_\(side) misses its target by \(miss) m at \(at)")
+                    }
+                    checked += 1
+                }
+            }
+        }
+        #expect(checked >= 20 * 8 * 2)
+    }
+
+    /// The chest faces the solver's torso yaw: the left shoulder is on the figure's left.
+    @Test func chestFacesTheTorsoYaw() async throws {
+        let lead = try await figure(.leader)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.basic8" })
+        let sequence = PracticeSequence.single(step)
+        let b = HumanRetarget.refit(solver.pose(sequence: sequence, atBeat: 0, role: .leader), to: lead.rig,
+                                    solverAnkleHeight: solver.dimensions.ankleHeight)
+        lead.apply(b)
+        let across = try #require(lead.position(of: "upperarm_r")) - #require(lead.position(of: "upperarm_l"))
+        let right = simd_cross(HumanRetarget.forward(yaw: b.torsoYaw), SIMD3(0, 1, 0))
+        #expect(simd_dot(simd_normalize(SIMD3<Double>(across)), right) > 0.95)
+        // With no targets the arms hang: each hand is nearly straight below its shoulder.
+        for side in ["l", "r"] {
+            let shoulder = try #require(lead.position(of: "upperarm_\(side)")), hand = try #require(lead.position(of: "hand_\(side)"))
+            #expect(Double(shoulder.y - hand.y) > 0.9 * (lead.rig.upperArm + lead.rig.forearm), "\(side) arm is not hanging")
+        }
+    }
+
+    @Test func switchingRoleRetints() async throws {
+        let lead = try await figure(.leader)
+        func tints() -> [PlatformColor] {
+            (lead.model.model?.materials ?? []).compactMap { ($0 as? PhysicallyBasedMaterial)?.baseColor.tint }
+        }
+        let mine = tints()
+        #expect(!mine.isEmpty)
+        lead.setHighlighted(false)
+        #expect(tints() != mine)
+        lead.showMarks(false)
+        #expect(!lead.arrow.isEnabled && !lead.axis.isEnabled)
+    }
+
+    @Test func sceneUsesTheChosenFigures() async throws {
+        let human = await CoupleScene.make(me: .follower, human: true)
+        #expect(human.leader is HumanFigure && human.follower is HumanFigure)
+        #expect(human.follower.highlighted && !human.leader.highlighted)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.basic8" })
+        human.update(sequence: .single(step), beat: 2, me: .leader, camera: .orbit, orbitDegrees: 0)
+        #expect(human.leader.highlighted)
+        // Mirroring the scene swaps each figure's hands across the centre line: the left hand goes where the
+        // right hand's mirror image was, for both partners.
+        let lead = try #require(human.leader as? HumanFigure), follow = try #require(human.follower as? HumanFigure)
+        func hands(_ f: HumanFigure) throws -> (SIMD3<Float>, SIMD3<Float>) {
+            (try #require(f.position(of: "hand_l")), try #require(f.position(of: "hand_r")))
+        }
+        let before = (try hands(lead), try hands(follow))
+        human.update(sequence: .single(step), beat: 2, me: .leader, camera: .orbit, orbitDegrees: 0, mirrored: true)
+        let flipped = (try hands(lead), try hands(follow))
+        func mirror(_ p: SIMD3<Float>) -> SIMD3<Float> { SIMD3(-p.x, p.y, p.z) }
+        #expect(abs(before.0.0.x - before.0.1.x) > 0.1, "the test needs the hands apart")
+        for (was, now) in [(before.0.0, flipped.0.1), (before.0.1, flipped.0.0), (before.1.0, flipped.1.1), (before.1.1, flipped.1.0)] {
+            #expect(simd_distance(mirror(was), now) < 0.005, "mirrored hand at \(now), expected \(mirror(was))")
+        }
+        let plain = await CoupleScene.make(me: .leader, human: false)
+        #expect(plain.leader is Mannequin && plain.follower is Mannequin)
+    }
+}

@@ -34,6 +34,11 @@ struct SettingsView: View {
                         Text("Vals").tag(Style.vals)
                     }
                     .accessibilityIdentifier("settings.style")
+                    Picker("Figures", selection: $settings.humanFigures) {
+                        Text("Human").tag(true)
+                        Text("Mannequin").tag(false)
+                    }
+                    .accessibilityIdentifier("settings.figures")
                 }
                 Section("Counting aids") {
                     Toggle("Spoken count", isOn: $settings.spokenCount)

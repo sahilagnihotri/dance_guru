@@ -10,6 +10,7 @@ struct CoupleView: View {
     var camera: CameraMode = .orbit
     var mirrored = false
     var showMarks = true
+    @Environment(\.humanFigures) private var humanFigures
 
     @State private var scene: CoupleScene?
     @State private var orbitDegrees = 35.0
@@ -17,7 +18,7 @@ struct CoupleView: View {
 
     var body: some View {
         RealityView { content in
-            let made = CoupleScene(me: me)
+            let made = await CoupleScene.make(me: me, human: humanFigures)
             content.add(made.root)
             #if os(iOS)
             content.camera = .virtual
@@ -29,6 +30,7 @@ struct CoupleView: View {
             scene?.update(sequence: sequence, beat: beat, me: me, camera: camera, orbitDegrees: orbitDegrees,
                           mirrored: mirrored, showMarks: showMarks)
         }
+        .id(humanFigures)
         .gesture(
             DragGesture()
                 .onChanged { drag in
@@ -41,6 +43,8 @@ struct CoupleView: View {
         )
         .accessibilityElement()
         .accessibilityLabel("Leader and follower figures")
+        // What is actually on screen, after any fallback: lets a UI test check the Settings choice took effect.
+        .accessibilityValue(scene.map { $0.leader is HumanFigure ? "Human figures" : "Mannequins" } ?? "Loading")
         .accessibilityIdentifier("couple.view")
     }
 }
@@ -48,18 +52,27 @@ struct CoupleView: View {
 @MainActor
 final class CoupleScene {
     let root = Entity()
-    let leader: Mannequin
-    let follower: Mannequin
+    let leader: any DancerFigure
+    let follower: any DancerFigure
     private let camera = PerspectiveCamera()
     private var me: Role
     private let solver = CouplePoseSolver()
 
-    init(me: Role) {
+    /// Human figures when asked for and bundled, otherwise mannequins.
+    static func make(me: Role, human: Bool) async -> CoupleScene {
+        if human, let leader = await HumanFigure.load(role: .leader, highlighted: me == .leader),
+           let follower = await HumanFigure.load(role: .follower, highlighted: me == .follower) {
+            return CoupleScene(me: me, leader: leader, follower: follower)
+        }
+        return CoupleScene(me: me)
+    }
+
+    init(me: Role, leader: (any DancerFigure)? = nil, follower: (any DancerFigure)? = nil) {
         self.me = me
-        leader = Mannequin(highlighted: me == .leader)
-        follower = Mannequin(highlighted: me == .follower)
-        root.addChild(leader.root)
-        root.addChild(follower.root)
+        self.leader = leader ?? Mannequin(highlighted: me == .leader)
+        self.follower = follower ?? Mannequin(highlighted: me == .follower)
+        root.addChild(self.leader.root)
+        root.addChild(self.follower.root)
         root.addChild(camera)
         camera.camera.fieldOfViewInDegrees = 50
 
@@ -81,15 +94,41 @@ final class CoupleScene {
         }
         var lead = solver.pose(sequence: sequence, atBeat: beat, role: .leader)
         var follow = solver.pose(sequence: sequence, atBeat: beat, role: .follower)
-        if mirrored {
-            lead = FigureGeometry.mirrored(lead)
-            follow = FigureGeometry.mirrored(follow)
-        }
         leader.showMarks(showMarks)
         follower.showMarks(showMarks)
-        leader.apply(lead)
-        follower.apply(follow)
+        if let humanLeader = leader as? HumanFigure, let humanFollower = follower as? HumanFigure {
+            let ankle = solver.dimensions.ankleHeight
+            lead = HumanRetarget.refit(lead, to: humanLeader.rig, solverAnkleHeight: ankle)
+            follow = HumanRetarget.refit(follow, to: humanFollower.rig, solverAnkleHeight: ankle)
+            let arms = HumanRetarget.embrace(leader: lead, follower: follow, leaderRig: humanLeader.rig,
+                                             followerRig: humanFollower.rig)
+            if mirrored {
+                // A true mirror image: the figure's left arm does what the right arm did, flipped across x.
+                func flip(_ a: EmbraceTargets.Arm) -> EmbraceTargets.Arm {
+                    .init(hand: SIMD3(-a.hand.x, a.hand.y, a.hand.z), pole: SIMD3(-a.pole.x, a.pole.y, a.pole.z))
+                }
+                lead = HumanRetarget.mirrored(lead)
+                follow = HumanRetarget.mirrored(follow)
+                humanLeader.apply(lead, left: flip(arms.leaderRight), right: flip(arms.leaderLeft))
+                humanFollower.apply(follow, left: flip(arms.followerRight), right: flip(arms.followerLeft))
+            } else {
+                humanLeader.apply(lead, left: arms.leaderLeft, right: arms.leaderRight)
+                humanFollower.apply(follow, left: arms.followerLeft, right: arms.followerRight)
+            }
+        } else if let mannequinLeader = leader as? Mannequin, let mannequinFollower = follower as? Mannequin {
+            if mirrored {
+                lead = FigureGeometry.mirrored(lead)
+                follow = FigureGeometry.mirrored(follow)
+            }
+            mannequinLeader.apply(lead)
+            mannequinFollower.apply(follow)
+        }
         let cam = FigureGeometry.camera(mode, orbitDegrees: orbitDegrees, me: me, leader: lead, follower: follow)
         camera.look(at: cam.target, from: cam.position, relativeTo: nil)
     }
+}
+
+extension EnvironmentValues {
+    /// Human figures or mannequins, from Settings.
+    @Entry var humanFigures = true
 }

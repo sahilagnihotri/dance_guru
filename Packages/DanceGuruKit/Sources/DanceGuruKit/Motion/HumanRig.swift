@@ -46,12 +46,24 @@ public struct EmbraceTargets: Equatable, Sendable {
         public var hand: SIMD3<Double>
         /// The way the elbow points, for the two-bone IK.
         public var pole: SIMD3<Double>
+
+        public init(hand: SIMD3<Double>, pole: SIMD3<Double>) {
+            self.hand = hand
+            self.pole = pole
+        }
     }
 
     public var leaderLeft: Arm
     public var leaderRight: Arm
     public var followerLeft: Arm
     public var followerRight: Arm
+
+    public init(leaderLeft: Arm, leaderRight: Arm, followerLeft: Arm, followerRight: Arm) {
+        self.leaderLeft = leaderLeft
+        self.leaderRight = leaderRight
+        self.followerLeft = followerLeft
+        self.followerRight = followerRight
+    }
 }
 
 extension HumanRetarget {
