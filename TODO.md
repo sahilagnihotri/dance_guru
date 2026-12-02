@@ -3,6 +3,10 @@
 Last Updated: 2026-12-02
 Live version: none (nothing built yet)
 
+## 2026-12-02 (evening): Sahil's look at the human figures
+
+Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smoother movement and an easier speed control. Rendering offscreen (`FigureRenderTests`, My Mac) showed the embrace fault: each wrist lands on the partner's back but the hand carries on straight through the body, the back arms cut through the partner's ribs instead of wrapping round, and the joined hands sit cramped beside the leader's head. The speed slider already exists (25% to 100%) but sits below the fold. In flight: see `tasks.md`.
+
 ## 2026-12-02: human figures on the Learn screen
 
 - DG-26 done (9770c76, see Fixed.md): the Learn screen shows the Quaternius human models by default, posed from the solver, arms in a close embrace, mirror swaps sides. Settings > Figures switches to the mannequins. Plan moved to `documentation/plans/done/2026-12-01-human-figures.md`.
@@ -46,6 +50,12 @@ Live version: none (nothing built yet)
 
 ## P1: Project 1, Tango basics
 
+- [ ] DG-29 Embrace: back arms wrap round the partner, hands lie flat on the back with the fingers toward the spine, joined hands out to the leader's left at shoulder height, palm to palm.
+- [ ] DG-30 Clothes on the human figures, painted into the model textures by `scripts/figures/build-human-figures.sh` (the pack has no outfits): leader shirt, trousers and shoes, follower dress and shoes.
+- [ ] DG-31 Hair on the human figures, from the pack's hair meshes, following the head joint.
+- [ ] DG-32 Smoother movement: the pelvis stops dead at every movement boundary; keep it moving through a step.
+- [ ] DG-33 More steps in the library.
+- [ ] DG-34 Speed control reachable without scrolling, and a slower minimum.
 - [ ] DG-28 Feed each figure's real shoulder positions (from the loaded skeleton) into `HumanRetarget.embrace` instead of the package's estimate from `HumanRig`. Today the hand can stop up to 5 cm short of its target in tango ochos (leader right hand 5.1 cm, follower left 2.2 cm), with the arm straight. `HumanFigureTests.skeletonLandsOnThePose` allows that; tighten it to 1 cm once fixed.
 - [ ] DG-27 A human model load (`Entity(contentsOf:)`, follower) failed once, on the first test run after install, and did not reproduce in 48 concurrent loads. `HumanFigure.load` now logs the error (subsystem DanceGuru, category figures) and retries once; the scene falls back to mannequins if both tries fail. If the log line ever shows up, read the error and fix the cause.
 - [ ] DG-23 Rerun on My Mac and on the iPhone and confirm the crashes are gone: Learn > a lesson (the Stepper crash, unit tested on My Mac), Practice > built-in rhythm (tempo control), Practice > Listen to music (the mic tap, unit tested), then Record and Stop (ReplayKit completions) and Library > a video > Save to Photos (Photos change block). The last two are not testable in the simulator; a trap there would show as a crash with no message, like the first one. If the Mac still crashes, copy the stack from Xcode's debug navigator (the red thread), since the console never prints the reason for this kind of trap.
