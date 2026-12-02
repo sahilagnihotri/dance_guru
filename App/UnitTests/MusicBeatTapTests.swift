@@ -11,6 +11,7 @@ final class FakeSongClock: SongClock {
     var seconds: Double?
     var started: URL?
     var failToStart = false
+    var onFinish: (() -> Void)?
     func begin(_ file: URL) throws {
         if failToStart { throw AudioFileError.unreadable }
         started = file
@@ -42,6 +43,7 @@ struct MusicBeatTapTests {
 
     /// Taps `offset` seconds after eight of the grid's own beats, from `from`.
     func tap(_ model: BeatTapModel, clock: FakeSongClock, grid: BeatGrid, offset: Double, count: Int = 8) {
+        if !model.playing { model.start(URL(fileURLWithPath: "/tmp/x.m4a")) }
         let i = grid.beatTimes.firstIndex { $0 >= 12 }!
         for k in 0..<count {
             clock.seconds = grid.beatTimes[i + k] + offset
@@ -52,6 +54,7 @@ struct MusicBeatTapTests {
     @Test func tapsAreTimedByTheSongAndCounted() {
         let clock = FakeSongClock()
         let model = BeatTapModel(clock: clock)
+        model.start(URL(fileURLWithPath: "/tmp/x.m4a"))
         clock.seconds = nil
         model.tap()
         #expect(model.tapCount == 0, "nothing is heard yet, so a tap means nothing")
@@ -67,6 +70,23 @@ struct MusicBeatTapTests {
         #expect(model.canSave)
         model.reset()
         #expect(model.tapCount == 0 && model.bpm == nil)
+    }
+
+    @Test func whenTheSongEndsPlayingStopsAndTapsAreRefused() {
+        let clock = FakeSongClock()
+        let model = BeatTapModel(clock: clock)
+        model.start(URL(fileURLWithPath: "/tmp/x.m4a"))
+        clock.seconds = 10
+        model.tap()
+        #expect(model.tapCount == 1 && model.playing)
+        clock.onFinish?()
+        #expect(!model.playing, "the sheet shows Play again once the song is over")
+        #expect(clock.started == nil, "the clock is halted")
+        clock.seconds = 41
+        model.tap()
+        #expect(model.tapCount == 1, "a clock running past the end must not count taps")
+        model.start(URL(fileURLWithPath: "/tmp/x.m4a"))
+        #expect(model.playing)
     }
 
     @Test func startingPlaysTheFileAndAFailureIsSaid() {

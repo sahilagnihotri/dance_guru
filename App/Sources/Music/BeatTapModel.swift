@@ -13,6 +13,8 @@ protocol SongClock: AnyObject {
     var seconds: Double? { get }
     func begin(_ file: URL) throws
     func halt()
+    /// Called on the main actor when the whole song has played.
+    var onFinish: (() -> Void)? { get set }
 }
 
 extension SongPlayer: SongClock {
@@ -49,7 +51,17 @@ final class BeatTapModel {
 
     @ObservationIgnored let clock: SongClock
 
-    init(clock: SongClock) { self.clock = clock }
+    init(clock: SongClock) {
+        self.clock = clock
+        clock.onFinish = { [weak self] in self?.songEnded() }
+    }
+
+    /// The song has played to its end: the clock keeps counting past it, so taps stop here and the sheet
+    /// offers Play again.
+    private func songEnded() {
+        clock.halt()
+        playing = false
+    }
 
     var tapCount: Int { tapper.taps.count }
     var bpm: Double? { tapper.bpm }
@@ -70,9 +82,9 @@ final class BeatTapModel {
         playing = false
     }
 
-    /// One tap, at the song's current time. Ignored until the song is playing.
+    /// One tap, at the song's current time. Ignored until the song is playing and after it has ended.
     func tap() {
-        guard let t = clock.seconds else { return }
+        guard playing, let t = clock.seconds else { return }
         tapper.tap(at: t)
         failure = nil
     }
