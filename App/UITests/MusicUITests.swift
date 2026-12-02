@@ -33,7 +33,7 @@ final class MusicUITests: XCTestCase {
         app.buttons["music.record"].firstMatch.tap()
         answerMicAlert(allow: true)
         XCTAssertTrue(app.staticTexts["music.hint"].waitForExistence(timeout: 15), "recording started")
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS '0:12'"),
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label MATCHES '.*0:(1[2-9]|[2-5][0-9]).*'"),
                                              object: app.staticTexts["music.timer"])
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, "the timer runs")
         app.buttons["music.stop"].tap()
@@ -97,7 +97,7 @@ final class MusicUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["music.timer"].exists)
         // Longer than the 10 second minimum.
         let stop = app.buttons["music.stop"]
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS '0:12'"),
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label MATCHES '.*0:(1[2-9]|[2-5][0-9]).*'"),
                                              object: app.staticTexts["music.timer"])
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 20), .completed, "the timer runs")
         stop.tap()
@@ -217,7 +217,7 @@ final class MusicUITests: XCTestCase {
         let heard = app.staticTexts["music.liveName"]
         XCTAssertTrue(heard.waitForExistence(timeout: 20), "named before Stop")
         XCTAssertEqual(heard.label, "Heard: Test Tango by Test Orchestra")
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS '0:12'"),
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label MATCHES '.*0:(1[2-9]|[2-5][0-9]).*'"),
                                              object: app.staticTexts["music.timer"])
         XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed)
         app.buttons["music.stop"].tap()
