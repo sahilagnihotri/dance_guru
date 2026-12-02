@@ -31,9 +31,11 @@ struct BundledStepsTests {
         }
     }
 
-    @Test func allStepsStartInTheSameShape() throws {
-        // With every step ending in its start shape (validator), this makes any two steps chain without a jump.
-        let steps = try StepLibrary.loadBundled()
+    @Test func allFiguresStartInTheSameShape() throws {
+        // With every step ending in its start shape (validator), this makes any two figures chain without a
+        // jump. Lessons are left out: they never chain (the generator skips them) and the open and V embrace
+        // lessons stand the couple differently on purpose.
+        let steps = try StepLibrary.loadBundled().filter { !$0.isLesson }
         guard let first = steps.first else { Issue.record("no steps"); return }
         for step in steps {
             #expect(StepValidator.rolesWithDifferentShape(first.start, step.start) == [], "\(step.id)")

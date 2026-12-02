@@ -171,6 +171,33 @@ struct SequenceGeneratorTests {
         }
     }
 
+    /// Lessons are for Learn only: a lesson copy of a real beginner figure in every style, valid and
+    /// placeable, never appears in a generated sequence, not even when it is the focus step.
+    @Test func neverPlacesLessons() throws {
+        var lessons: [Step] = []
+        for style in Style.allCases {
+            var lesson = try #require(Self.library.first { $0.style == style && $0.level == .beginner && !$0.isLesson })
+            lesson.id = "lesson.\(lesson.id)"
+            lesson.kind = .lesson
+            lessons.append(lesson)
+        }
+        let library = Self.library + lessons
+        var placed = 0
+        for seed in UInt64(0)..<200 {
+            for style in Style.allCases {
+                for level in [Level.beginner, .intermediate] {
+                    for focus in [nil, lessons.first { $0.style == style }?.id] {
+                        let s = try SequenceGenerator.generate(request(style, level, focus: focus, seed: seed), library: library)
+                        placed += s.placed.count
+                        let placedLessons = s.placed.filter(\.step.isLesson).map(\.step.id)
+                        #expect(placedLessons.isEmpty, "lessons placed at seed \(seed)")
+                    }
+                }
+            }
+        }
+        #expect(placed > 0)
+    }
+
     @Test func zeroPhrasesIsEmpty() throws {
         let s = try SequenceGenerator.generate(request(.tango, .beginner, phrases: 0, seed: 1), library: Self.library)
         #expect(s.placed.isEmpty && s.durationBeats == 0)
