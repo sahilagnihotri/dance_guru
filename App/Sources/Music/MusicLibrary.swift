@@ -96,9 +96,21 @@ enum MusicLibrary {
         try apply(g, to: song, files: files, context: context)
     }
 
+    enum DeleteError: Error, Equatable, LocalizedError {
+        case onAnotherDevice
+        var errorDescription: String? { "Delete this song on the device that recorded it." }
+    }
+
+    /// Only the device that holds the audio deletes a song. The record syncs and the audio does not,
+    /// so deleting the record anywhere else would remove the song from that device too and leave its
+    /// only copy of the recording behind, unseen.
+    @MainActor
+    static func canDelete(_ song: SavedSong, files: SongFiles) -> Bool { files.exists(song.audioFileName) }
+
     /// Deletes the audio, its grid and the record.
     @MainActor
     static func delete(_ song: SavedSong, files: SongFiles, context: ModelContext) throws {
+        guard canDelete(song, files: files) else { throw DeleteError.onAnotherDevice }
         try files.remove(song.audioFileName)
         context.delete(song)
         try context.save()

@@ -172,3 +172,13 @@ any tap before installing and removes it again (and closes the box, deletes the 
 throws. Falsified each removal separately: without the catch removal `aFailedStartTakesItsTapOffAgain`
 fails, without the removal before install `startingOverALeftoverTapStillRecords` fails. MusicCaptureThreadTests
 5 passed, 0 skipped, 0 failed with the fix.
+
+### A song on another device could be deleted from here
+Confirmed by execution: with the guard disabled, `aSongOnAnotherDeviceIsNotDeletedFromHere` fails (the
+record is deleted). The old test `deletingASongWhoseFileIsGoneIsNotAnError` asserted that behaviour as
+correct and is replaced. Fix: `MusicLibrary.canDelete` (audio present on this device) guards
+`MusicLibrary.delete`; list rows use `.deleteDisabled`, the detail Delete button shows only when the
+audio is here, and deleting asks for confirmation (`music.confirmDelete`). MusicLibraryTests pass with
+the guard. The UI step in `testRecordNameAndDeleteASong` was not verified: the simulator runner was
+killed twice (once waiting for the dialog, once before connecting) at load averages 64 to 110.
+A record whose recording device is gone for good can no longer be deleted anywhere (deferred).

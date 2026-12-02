@@ -133,12 +133,24 @@ struct MusicLibraryTests {
         #expect(try context.fetchCount(FetchDescriptor<SavedSong>()) == 0)
     }
 
-    @Test func deletingASongWhoseFileIsGoneIsNotAnError() throws {
+    /// The record syncs but the audio stays on the device that recorded it. Deleting the record here
+    /// would delete it there too, by sync, and leave that device's only copy of the recording orphaned.
+    @Test func aSongOnAnotherDeviceIsNotDeletedFromHere() throws {
         let s = SavedSong(createdAt: Self.date)
-        s.audioFileName = "song-gone.m4a"
+        s.audioFileName = "song-elsewhere.m4a"
         context.insert(s)
-        try MusicLibrary.delete(s, files: files, context: context)
-        #expect(try context.fetchCount(FetchDescriptor<SavedSong>()) == 0)
+        try context.save()
+        #expect(!MusicLibrary.canDelete(s, files: files))
+        #expect(throws: MusicLibrary.DeleteError.onAnotherDevice) {
+            try MusicLibrary.delete(s, files: files, context: context)
+        }
+        #expect(try context.fetchCount(FetchDescriptor<SavedSong>()) == 1, "the record is kept")
+    }
+
+    @Test func aSongOnThisDeviceCanBeDeleted() throws {
+        let s = try MusicLibrary.save(try tempSong(), origin: .recorded, style: .tango, duration: 20,
+                                      at: Self.date, files: files, context: context)
+        #expect(MusicLibrary.canDelete(s, files: files))
     }
 
     @Test func readingConvertsToMonoAtTheAskedRate() throws {

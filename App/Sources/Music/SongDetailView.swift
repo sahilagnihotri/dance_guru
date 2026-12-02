@@ -12,6 +12,7 @@ struct SongDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppNavigation.self) private var navigation: AppNavigation?
     @State private var renaming = false
+    @State private var confirmingDelete = false
     @State private var working = false
     @State private var message: String?
 
@@ -35,7 +36,7 @@ struct SongDetailView: View {
                     }
                 }
                 if !here {
-                    Text("This song is on another device. Songs stay on the device that recorded them.")
+                    Text("This song is on another device. Songs stay on the device that recorded them, and are deleted there.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }
@@ -77,9 +78,20 @@ struct SongDetailView: View {
                         .accessibilityIdentifier("music.appleMusic")
                 }
             }
-            Section {
-                Button("Delete", systemImage: "trash", role: .destructive) { delete() }
-                    .accessibilityIdentifier("music.delete")
+            if here {
+                Section {
+                    Button("Delete", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                        .accessibilityIdentifier("music.delete")
+                        .confirmationDialog("Delete \(song.title)?", isPresented: $confirmingDelete,
+                                            titleVisibility: .visible) {
+                            Button("Delete song", role: .destructive) { delete() }
+                                .accessibilityIdentifier("music.confirmDelete")
+                        } message: {
+                            Text("The recording is deleted from every device.")
+                        }
+                } footer: {
+                    Text("A recording cannot be made again.")
+                }
             }
         }
         .navigationTitle(song.title)

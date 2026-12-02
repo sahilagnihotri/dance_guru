@@ -39,6 +39,8 @@ struct MusicLibraryView: View {
                             SongRow(song: song, here: model.files.exists(song.audioFileName))
                         }
                         .accessibilityIdentifier("music.row")
+                        // Only the device holding the recording deletes it (see MusicLibrary.canDelete).
+                        .deleteDisabled(!MusicLibrary.canDelete(song, files: model.files))
                     }
                     .onDelete { offsets in offsets.map { songs[$0] }.forEach(delete) }
                 }
