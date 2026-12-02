@@ -74,10 +74,17 @@ final class CountingAids: NSObject, AVSpeechSynthesizerDelegate {
 
     private func say(_ count: Int) {
         voice.stopSpeaking(at: .immediate)
-        let u = AVSpeechUtterance(string: "\(count)")
-        u.rate = AVSpeechUtteranceMaximumSpeechRate * 0.6
+        let u = Self.utterance(count)
         askedAt = Date()
         voice.speak(u)
+    }
+
+    /// The spoken count, silent in test runs (it still plays, so its timing is still measured).
+    static func utterance(_ count: Int, muted: Bool = TestAudio.muted) -> AVSpeechUtterance {
+        let u = AVSpeechUtterance(string: "\(count)")
+        u.rate = AVSpeechUtteranceMaximumSpeechRate * 0.6
+        if muted { u.volume = 0 }
+        return u
     }
 
     private func tap() {

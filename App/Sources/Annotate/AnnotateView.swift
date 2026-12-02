@@ -128,6 +128,7 @@ struct AnnotateView: View {
             try FileManager.default.copyItem(at: url, to: copy)
             player?.stop()
             player = try AVAudioPlayer(contentsOf: copy)
+            if TestAudio.muted { player?.volume = 0 }
             player?.prepareToPlay()
             recordingName = url.lastPathComponent
             marks.clear()

@@ -41,6 +41,7 @@ final class SongPlayer {
         #endif
         let file = try AVAudioFile(forReading: url)
         engine.connect(player, to: engine.mainMixerNode, format: file.processingFormat)
+        if TestAudio.muted && !engine.isInManualRenderingMode { engine.mainMixerNode.outputVolume = 0 }
         generation += 1
         player.scheduleFile(file, at: nil, completionCallbackType: .dataPlayedBack,
                             completionHandler: Self.finished(self, generation: generation))

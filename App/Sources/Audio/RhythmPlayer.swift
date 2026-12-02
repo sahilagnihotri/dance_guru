@@ -39,6 +39,7 @@ final class RhythmPlayer {
             buffer.floatChannelData?[0].update(from: src.baseAddress!, count: src.count)
         }
         engine.connect(player, to: engine.mainMixerNode, format: format)
+        if TestAudio.muted && !engine.isInManualRenderingMode { engine.mainMixerNode.outputVolume = 0 }
         player.scheduleBuffer(buffer, at: nil, options: .loops)
         engine.prepare()
         try engine.start()
