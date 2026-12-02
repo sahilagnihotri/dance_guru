@@ -3,6 +3,10 @@
 Last Updated: 2026-12-02 (late)
 Live version: none (nothing built yet)
 
+## 2026-12-02 (night): fixing DG-42 to DG-52
+
+Sahil asked to fix every item left open by the lessons and music work and ticked ShazamKit for the App ID. Dispatch in `tasks.md`. DG-43 and the spacing half of DG-44 are teacher questions and DG-51 needs the phone, so code can only prepare for them.
+
 ## 2026-12-02 (late): embrace and walk lessons and the music library done
 
 - DG-35 and DG-36 done (see Fixed.md): close, open and V embrace lessons and a walk lesson, in a Technique section of the step list, with the embrace and teaching notes on the Learn screen. Lessons are never placed in generated practice sequences. All `reviewed: false`; teacher questions in DG-4, DG-43 and DG-44.
@@ -72,7 +76,7 @@ Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smo
 - [ ] DG-50 Music extras deferred by the design: live naming while recording; trimming a recording; playing a Shazam named song from Apple Music (MusicKit gives no samples); tap to correct a saved song's beat grid; a UI test of the Files import picker (only the code below it is tested).
 - [ ] DG-51 Measure on the iPhone: the Shazam signature window (12 s at 20 percent, retries at 0 and 60 percent) and the signature length limits, which are not documented. Whether ShazamKit works in the Simulator and on My Mac is unverified; no test depends on it.
 - [ ] DG-52 Offline beat grid accuracy for real tango recordings depends on DG-3's annotated set.
-- [ ] DG-53 Sahil: tick ShazamKit under App Services for App ID `se.agnihotri.danceguru` (team 5W67TF3579). Then on the iPhone: play a song from Spotify on a separate speaker and one from the phone itself, record each with the app on screen, check Shazam names them, practise to each and judge the counts by ear. If naming fails with an authorisation error, check whether an entitlement key is needed (unverified). Before TestFlight: deploy the CloudKit schema with `SavedSong`.
+- [ ] DG-53 Sahil ticked ShazamKit under App Services for App ID `se.agnihotri.danceguru` on 2026-12-02. Still to do on the iPhone: play a song from Spotify on a separate speaker and one from the phone itself, record each with the app on screen, check Shazam names them, practise to each and judge the counts by ear. If naming fails with an authorisation error, check whether an entitlement key is needed (unverified). Before TestFlight: deploy the CloudKit schema with `SavedSong`.
 - [ ] DG-28 Feed each figure's real shoulder positions (from the loaded skeleton) into `HumanRetarget.embrace` instead of the package's estimate from `HumanRig`. Today the hand can stop up to 5 cm short of its target in tango ochos (leader right hand 5.1 cm, follower left 2.2 cm), with the arm straight. `HumanFigureTests.skeletonLandsOnThePose` allows that; tighten it to 1 cm once fixed.
 - [ ] DG-27 A human model load (`Entity(contentsOf:)`, follower) failed once, on the first test run after install, and did not reproduce in 48 concurrent loads. `HumanFigure.load` now logs the error (subsystem DanceGuru, category figures) and retries once; the scene falls back to mannequins if both tries fail. If the log line ever shows up, read the error and fix the cause.
 - [ ] DG-23 Rerun on My Mac and on the iPhone and confirm the crashes are gone: Learn > a lesson (the Stepper crash, unit tested on My Mac), Practice > built-in rhythm (tempo control), Practice > Listen to music (the mic tap, unit tested), then Record and Stop (ReplayKit completions) and Library > a video > Save to Photos (Photos change block). The last two are not testable in the simulator; a trap there would show as a crash with no message, like the first one. If the Mac still crashes, copy the stack from Xcode's debug navigator (the red thread), since the console never prints the reason for this kind of trap.
