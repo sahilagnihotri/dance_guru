@@ -47,3 +47,11 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 - Validator concern, not changed: the rule that every step ends in the exact start shape including weight (leader left, follower right) makes a leader-left-first side step impossible without an extra weight change. Real tango teaches both. Authoring is possible, but the lesson list cannot express a figure that begins on the other foot.
 - Teacher checks needed: tango.ocho.cortado (technique outline), tango.crosswalk (timing and the leader's closing change), tango.rebote (travel of the rebound), and the closes without weight in all side steps.
 - Technique choices were stated in each step's teaching notes where ambiguous.
+
+## lessons worker 2026-12-02 (DG-35, DG-36 design)
+
+- Plan written to `documentation/plans/2026-12-02-embrace-and-walk-lessons.md`. Design only, no code, no tests run.
+- Facts read from the code: `Step.embrace` is never read; `HumanRetarget.embrace` always returns close embrace targets, so the ochos draw close embrace arms; every step's follower starts at y 0.35 and `allStepsStartInTheSameShape` pins it; teaching notes are never shown in the app; the mannequin has no arms.
+- Decisions: a lesson is a step with an optional `kind: lesson`; lessons are excluded from the generator (needs a one line change in `Sequence/SequenceGenerator.swift`, outside my paths); lessons listed for every style in a "Technique" section; close and V share the close arm targets, open gets its own; chest projection is not modelled (cue text only).
+- Estimate, not measured: with pelvises 0.35 m apart and a back half depth of 0.11 m, the close embrace chest gap is about 0.13 m. Commit 3 measures it before the open embrace numbers are chosen.
+- Technique sources were web pages (listed in the plan), not a teacher. Where they differ, the plan names the choice drawn.
