@@ -89,6 +89,15 @@ public struct Movement: Codable, Equatable, Sendable {
 
 public enum Embrace: String, Codable, Sendable {
     case open, close
+    /// Closer on the leader's right and the follower's left, open on the joined hands side.
+    case v
+}
+
+public enum StepKind: String, Codable, Sendable {
+    /// A figure to dance, chained into practice sequences.
+    case figure
+    /// A technique lesson, shown in Learn only and never placed in a practice sequence.
+    case lesson
 }
 
 public struct Step: Codable, Identifiable, Equatable, Sendable {
@@ -104,7 +113,10 @@ public struct Step: Codable, Identifiable, Equatable, Sendable {
     public var start: CouplePose
     public var movements: [Movement]
     public var teachingNotes: [String]
+    /// Absent in JSON for figures.
+    public var kind: StepKind? = nil
 
+    public var isLesson: Bool { kind == .lesson }
     public var durationBeats: Double { movements.last?.endBeat ?? 0 }
     public var durationCounts: Double { durationBeats / style.meter.beatsPerCount }
     public var end: CouplePose { movements.last?.end ?? start }

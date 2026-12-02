@@ -59,6 +59,30 @@ struct StepDecodingTests {
         }
     }
 
+    static func minimalJSON(extra: String, embrace: String = "close") -> Data {
+        Data("""
+        {"schema_version": 1, "id": "x", "dance": "tango", "style": "tango", "level": "beginner",
+         "name": "x", "embrace": "\(embrace)", "reviewed": false, "teaching_notes": [], "movements": [],\(extra)
+         "start": {"leader": {"left": {"pos": [0,0], "angle": 0}, "right": {"pos": [0,0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+                   "follower": {"left": {"pos": [0,0], "angle": 0}, "right": {"pos": [0,0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0}}}
+        """.utf8)
+    }
+
+    @Test func kindDefaultsToFigure() throws {
+        let step = try StepLibrary.decode(Self.minimalJSON(extra: ""))
+        #expect(step.kind == nil)
+        #expect(step.isLesson == false)
+        let figure = try StepLibrary.decode(Self.minimalJSON(extra: #" "kind": "figure","#))
+        #expect(figure.isLesson == false)
+    }
+
+    @Test func decodesLessonKindAndVEmbrace() throws {
+        let step = try StepLibrary.decode(Self.minimalJSON(extra: #" "kind": "lesson","#, embrace: "v"))
+        #expect(step.kind == .lesson)
+        #expect(step.isLesson)
+        #expect(step.embrace == .v)
+    }
+
     @Test func loadBundledFindsEveryFile() throws {
         let steps = try StepLibrary.loadBundled()
         let files = try StepLibrary.bundledFileNames()
