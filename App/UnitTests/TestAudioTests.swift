@@ -24,4 +24,10 @@ struct TestAudioTests {
         #expect(CountingAids.utterance(3).volume == 0)
         #expect(CountingAids.utterance(3, muted: false).volume == 1)
     }
+
+    @Test func recordingsPlayMutedInTests() {
+        let url = URL(fileURLWithPath: "/nonexistent.mov")
+        #expect(SessionPlayerView.player(for: url).isMuted)
+        #expect(!SessionPlayerView.player(for: url, muted: false).isMuted)
+    }
 }

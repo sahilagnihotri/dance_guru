@@ -101,6 +101,13 @@ struct SessionPlayerView: View {
     @State private var player: AVPlayer?
     @State private var photosMessage: String?
 
+    /// The recording's player, silent in test runs like the rest of the app's sound.
+    static func player(for url: URL, muted: Bool = TestAudio.muted) -> AVPlayer {
+        let player = AVPlayer(url: url)
+        player.isMuted = muted
+        return player
+    }
+
     var body: some View {
         let url = files.url(for: session.videoFileName)
         VStack(spacing: 16) {
@@ -108,7 +115,7 @@ struct SessionPlayerView: View {
                 VideoPlayer(player: player)
                     .aspectRatio(9 / 16, contentMode: .fit)
                     .accessibilityIdentifier("library.player")
-                    .onAppear { player = AVPlayer(url: url) }
+                    .onAppear { player = Self.player(for: url) }
                     .onDisappear { player?.pause() }
                 HStack {
                     ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
