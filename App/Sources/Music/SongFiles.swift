@@ -12,11 +12,60 @@ struct SongFiles: Sendable {
         return SongFiles(folder: docs.appendingPathComponent("Music", isDirectory: true))
     }
 
-    /// UI tests keep their songs in a temporary folder, away from real ones.
+    /// UI tests keep their songs in a temporary folder, away from real ones. The folder is emptied once
+    /// per launch, so every UI test starts with no song files, as it starts with an empty in-memory store.
     static func forLaunch(uiTesting: Bool) -> SongFiles {
-        uiTesting
-            ? SongFiles(folder: FileManager.default.temporaryDirectory.appendingPathComponent("UITestMusic"))
-            : .standard
+        guard uiTesting else { return .standard }
+        _ = uiTestFolderPrepared
+        return uiTestFiles
+    }
+
+    /// The only folder name `clearUITestFolder` will empty.
+    static let uiTestFolderName = "UITestMusic"
+    /// Launch argument for UI tests: after the clear, put one recording with no record in the folder, so
+    /// the "Recordings not in the library" screen has something to add back or delete.
+    static let uiTestUnlistedFlag = "-ui-unlisted-recording"
+    static let uiTestUnlistedName = "unlisted-ui-test.m4a"
+
+    private static var uiTestFiles: SongFiles {
+        SongFiles(folder: FileManager.default.temporaryDirectory.appendingPathComponent(uiTestFolderName, isDirectory: true))
+    }
+
+    /// Runs once per process, on the first UI test use of the folder.
+    private static let uiTestFolderPrepared: Void = {
+        let files = uiTestFiles
+        try? clearUITestFolder(files.folder)
+        if ProcessInfo.processInfo.arguments.contains(uiTestUnlistedFlag) {
+            try? writeUnlistedRecording(in: files)
+        }
+    }()
+
+    enum ClearRefused: Error, Equatable {
+        case notTheUITestFolder
+        case symbolicLink
+    }
+
+    /// Deletes what is inside `folder`, never the folder itself and never anything outside it. Refuses a
+    /// folder not named `UITestMusic`, and one that is a symbolic link (it could point at real songs).
+    /// A link inside is removed as a link; what it points to is left alone. A missing folder is not an error.
+    static func clearUITestFolder(_ folder: URL) throws {
+        guard folder.lastPathComponent == uiTestFolderName else { throw ClearRefused.notTheUITestFolder }
+        let fm = FileManager.default
+        if let kind = try? fm.attributesOfItem(atPath: folder.path)[.type] as? FileAttributeType, kind == .typeSymbolicLink {
+            throw ClearRefused.symbolicLink
+        }
+        guard let items = try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil, options: []) else { return }
+        for item in items { try fm.removeItem(at: item) }
+    }
+
+    /// 12 seconds of the synth tango, written straight into the folder with no record.
+    static func writeUnlistedRecording(in files: SongFiles) throws {
+        try FileManager.default.createDirectory(at: files.folder, withIntermediateDirectories: true)
+        let sampleRate = 44_100.0
+        let r = RhythmSynth.render(pattern: .tango, bpm: 120, bars: 6, sampleRate: sampleRate)
+        let n = Int(12 * sampleRate)
+        let samples = Array(r.samples.prefix(n)) + [Float](repeating: 0, count: max(0, n - r.samples.count))
+        try AudioFileWriter.write(samples, sampleRate: sampleRate, to: files.url(for: uiTestUnlistedName))
     }
 
     func url(for name: String) -> URL { folder.appendingPathComponent(name) }
