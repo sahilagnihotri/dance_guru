@@ -1,0 +1,154 @@
+import DanceGuruKit
+import DanceGuruStore
+import Foundation
+import Observation
+import SwiftData
+
+/// Recording a song playing in the room, then saving, analysing and naming it, in that order: the
+/// audio is saved first, so a failed analysis or Shazam failure never loses a recording.
+@MainActor
+@Observable
+final class SongRecordingModel {
+    enum State: Equatable {
+        case idle, micDenied
+        case recording(since: Date)
+        /// Reading the file and finding the beats.
+        case analysing
+        /// Asking Shazam.
+        case naming
+        /// The saved song's id.
+        case done(UUID)
+        case failed(String)
+    }
+
+    /// Shorter recordings are discarded: too little to find a beat or a name.
+    static let minimumSeconds = 10.0
+
+    private(set) var state: State = .idle
+
+    @ObservationIgnored let capture: AudioCapture
+    @ObservationIgnored let matcher: SongMatcher
+    @ObservationIgnored let files: SongFiles
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private(set) var tempURL: URL?
+
+    init(capture: AudioCapture, matcher: SongMatcher, files: SongFiles, now: @escaping () -> Date = Date.init) {
+        self.capture = capture
+        self.matcher = matcher
+        self.files = files
+        self.now = now
+    }
+
+    var isRecording: Bool { if case .recording = state { true } else { false } }
+    var isBusy: Bool { state == .analysing || state == .naming }
+
+    func start() async {
+        guard !isRecording, !isBusy else { return }
+        switch capture.permission {
+        case .denied:
+            state = .micDenied
+            return
+        case .undetermined:
+            guard await capture.requestPermission() else {
+                state = .micDenied
+                return
+            }
+        case .granted:
+            break
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("song-\(UUID().uuidString).m4a")
+        do {
+            try capture.start(to: url)
+            tempURL = url
+            state = .recording(since: now())
+        } catch {
+            state = .failed("The microphone could not start.")
+        }
+    }
+
+    /// Stops, then saves, analyses and names the song.
+    func stop(style: Style, context: ModelContext) async {
+        guard isRecording, let url = tempURL else { return }
+        tempURL = nil
+        let seconds: Double
+        do {
+            seconds = try await capture.stop()
+        } catch {
+            discard(url)
+            state = .failed("The recording could not be finished.")
+            return
+        }
+        guard seconds >= Self.minimumSeconds else {
+            discard(url)
+            state = .failed("Record at least \(Int(Self.minimumSeconds)) seconds of the song.")
+            return
+        }
+        let song: SavedSong
+        do {
+            song = try MusicLibrary.save(url, origin: .recorded, style: style, duration: seconds, at: now(),
+                                         files: files, context: context)
+        } catch {
+            discard(url)
+            state = .failed("The song could not be saved.")
+            return
+        }
+        await analyseAndName(song, context: context)
+    }
+
+    /// Finds the beats, then asks Shazam. Neither failing removes the song: it keeps its dated title,
+    /// or shows "Beat not found".
+    func analyseAndName(_ song: SavedSong, context: ModelContext) async {
+        let audio = files.url(for: song.audioFileName)
+        state = .analysing
+        if let grid = try? await MusicLibrary.analyse(audio, style: song.style) {
+            try? MusicLibrary.apply(grid, to: song, files: files, context: context)
+        }
+        state = .naming
+        if let match = try? await matcher.identify(fileAt: audio) {
+            try? MusicLibrary.apply(match, to: song, context: context)
+        }
+        state = .done(song.id)
+    }
+
+    /// Stops without saving anything.
+    func cancel() async {
+        if isRecording { _ = try? await capture.stop() }
+        if let tempURL { discard(tempURL) }
+        tempURL = nil
+        state = .idle
+    }
+
+    /// Back to the start after a finished or failed recording.
+    func reset() {
+        guard !isRecording, !isBusy else { return }
+        state = .idle
+    }
+
+    private func discard(_ url: URL) {
+        try? FileManager.default.removeItem(at: url)
+    }
+}
+
+/// Real capture and Shazam on a device; a synthesised rhythm and fixed answers under UI tests, so the
+/// whole pipeline runs on real audio with known beats. The same switch `Recorders.make` uses.
+enum MusicFactory {
+    /// The Mac has no phone microphone placement to speak of, and UI tests cannot play music into the
+    /// simulator, so both get the synthesised rhythm.
+    @MainActor
+    static func capture(uiTesting: Bool) -> AudioCapture {
+        if uiTesting || ProcessInfo.processInfo.isiOSAppOnMac { return SynthCapture() }
+        return MicCapture()
+    }
+
+    static func matcher(uiTesting: Bool) -> SongMatcher {
+        uiTesting ? FakeMatcher() : ShazamMatcher()
+    }
+
+    static func files(uiTesting: Bool) -> SongFiles { .forLaunch(uiTesting: uiTesting) }
+
+    @MainActor
+    static func recordingModel(uiTesting: Bool) -> SongRecordingModel {
+        SongRecordingModel(capture: capture(uiTesting: uiTesting), matcher: matcher(uiTesting: uiTesting),
+                           files: files(uiTesting: uiTesting))
+    }
+}

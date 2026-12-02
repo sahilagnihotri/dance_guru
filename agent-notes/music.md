@@ -79,3 +79,16 @@
   ticked). The real matcher is covered only by the hand check on the iPhone.
 - Falsified: title and artist swapped (both mapping tests fail), the window clamp removed (windows test
   fails), the typed title guard removed (keeps title test fails). Each passed once restored.
+
+## 2026-12-02 Component 7: SongRecordingModel and MusicFactory
+
+- Order: stop, check at least 10 s, save (the file moves into Music and the record is inserted),
+  then analyse, then ask Shazam. A Shazam failure or no match ends in `.done` with the dated title,
+  never in an error. Too short and cancel both remove the temporary file and save nothing.
+- `MusicFactory` picks SynthCapture and FakeMatcher under UI tests (and SynthCapture on a Mac running
+  the iOS app), MicCapture and ShazamMatcher otherwise, and the UITestMusic folder under UI tests.
+- The first version of the save before Shazam test missed its mutation: the spy kept the last call,
+  and a correct call after the save overwrote the early one. The spy now keeps the first call only.
+- Falsified: minimum length ignored (too short test fails), Shazam asked before the save (save before
+  Shazam test fails, after the spy fix), cancel keeping the temporary file (cancel test fails). Each
+  passed once restored.
