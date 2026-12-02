@@ -6,14 +6,15 @@
 # Usage: scripts/dev/ui-test.sh [-only-testing:DanceGuruUITests/<Suite>[/<test>] ...]
 #   No arguments runs every UI test. The exit code is xcodebuild's.
 # Environment (all optional):
-#   DG_UI_LOCK_DIR     lock directory, default DerivedData/.ui-test.lock inside the repo (git ignored, writable
+#   DG_UI_LOCK_DIR     lock path, default DerivedData/.ui-test.lock inside the repo (git ignored, writable
 #                      from the Claude Code sandbox and from a normal shell, unlike /tmp)
 #   DG_UI_DEVICE_TYPE  default com.apple.CoreSimulator.SimDeviceType.iPhone-17
 #   DG_UI_RUNTIME      default com.apple.CoreSimulator.SimRuntime.iOS-27-0
 #   DG_UI_DERIVED      derived data path, default DerivedData/ui-test inside the repo (one fixed path, the lock
 #                      serialises runs, so builds are incremental and nothing piles up)
 #   DG_UI_KILL_BIN     test seam only: command used instead of the kill builtin for the liveness probe
-#   DG_UI_TAKEOVER_PAUSE  test seam only: seconds to pause between the dead check and the takeover
+#   DG_UI_TAKEOVER_PAUSE  test seam only: seconds to pause between the dead check and the takeover claim
+#   DG_UI_CLAIM_PAUSE  test seam only: seconds to pause between winning the takeover claim and the removal
 #   DG_UI_POLL         seconds between lock checks, default 5
 #
 # Inside the Claude Code sandbox this script must be listed in sandbox.excludedCommands (REQUIREMENT for Sahil:
@@ -22,6 +23,27 @@
 #
 # Idempotent: a lock left by a dead process is taken over, and the simulator is deleted by a trap on exit,
 # on failure and on Ctrl-C.
+#
+# Lock design, and why it is correct:
+# - The lock is a symlink at $LOCK whose target is this run's token "<pid>.<time>.<random>". symlink(2)
+#   creates it with its content in one atomic step and fails if anything is already there, so a lock never
+#   exists without its owner written in it, and a token is never reused.
+# - A run removes $LOCK on exit only if it still names its own token. Nobody else removes a lock whose
+#   owner is alive (next point), so between that check and the removal the lock cannot change.
+# - Taking over a stale lock with token T: first claim the path $LOCK.reap.T, again a symlink, so exactly
+#   one waiter wins the claim for T. The winner then removes $LOCK only if it still names T. While the
+#   claim is held $LOCK cannot stop naming T: T's owner is dead so it will not release, any other takeover
+#   of T needs the same claim, and nobody can create a lock where one exists. Then the claim is removed.
+#   A waiter acting on an old judgment that wins the claim after T has gone finds $LOCK naming another
+#   token and leaves it alone. Tokens never repeat, so that comparison is exact.
+# - Nothing is ever renamed or put back. The round 2 design renamed $LOCK away and put it back when it
+#   turned out to be a live lock; a third run could create a new lock in between, the put back then nested
+#   the live lock inside it (BSD mv into a directory), two runs held the lock at once, and the first run's
+#   exit trap deleted the second's lock. Test 11 in tests/test-ui-test.sh forces that order.
+# - Residual: a run killed with SIGKILL between winning a claim and removing it leaves the claim behind,
+#   and waiters then wait on that stale lock for ever. They print the two paths to remove by hand. INT and
+#   TERM remove the claim through the exit trap.
+# - A real directory at $LOCK (the lock format before round 3) is refused with a message, never touched.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -31,7 +53,10 @@ RUNTIME="${DG_UI_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-0}"
 DERIVED="${DG_UI_DERIVED:-$ROOT/DerivedData/ui-test}"
 POLL="${DG_UI_POLL:-5}"
 
+TOKEN="$$.$(date +%s).$RANDOM"
 HAVE_LOCK=0
+CLAIM=""
+HINTED=0
 UDID=""
 
 cleanup() {
@@ -40,10 +65,14 @@ cleanup() {
     xcrun simctl delete "$UDID" >/dev/null 2>&1 || true
     UDID=""
   fi
-  if [ "$HAVE_LOCK" = 1 ]; then
-    rm -rf "$LOCK"
-    HAVE_LOCK=0
+  if [ -n "$CLAIM" ] && [ "$(readlink "$CLAIM" 2>/dev/null)" = "$TOKEN" ]; then
+    rm -f "$CLAIM"
   fi
+  CLAIM=""
+  if [ "$HAVE_LOCK" = 1 ] && [ "$(readlink "$LOCK" 2>/dev/null)" = "$TOKEN" ]; then
+    rm -f "$LOCK"
+  fi
+  HAVE_LOCK=0
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -64,45 +93,69 @@ pid_alive() {
   esac
 }
 
+refuse_directory() {
+  echo "ui-test: $LOCK is a directory, a lock from an older ui-test.sh." >&2
+  echo "ui-test: if no UI test run is going, remove it (rm -r \"$LOCK\") and run again." >&2
+  exit 1
+}
+
+# Removes the lock if it still names $1, a dead owner's token, and this run wins the takeover claim for
+# that token. Returns 0 when it held the claim (whether or not the lock still named $1), 1 when it lost.
+take_over() {
+  local stale="$1" claim="$LOCK.reap.$1" claimant
+  if ln -sn "$TOKEN" "$claim" 2>/dev/null; then
+    CLAIM="$claim"
+    sleep "${DG_UI_CLAIM_PAUSE:-0}"
+    if [ "$(readlink "$LOCK" 2>/dev/null)" = "$stale" ]; then
+      echo "ui-test: taking over stale lock (holder pid ${stale%%.*} is gone)"
+      rm -f "$LOCK"
+    fi
+    rm -f "$claim"
+    CLAIM=""
+    return 0
+  fi
+  claimant="$(readlink "$claim" 2>/dev/null || true)"
+  if [ "$HINTED" = 0 ] && [ -n "$claimant" ] && ! pid_alive "${claimant%%.*}"; then
+    echo "ui-test: a takeover of the stale lock was interrupted. If no UI test run is going, remove" >&2
+    echo "ui-test: \"$LOCK\" and \"$claim\", then run again." >&2
+    HINTED=1
+  fi
+  return 1
+}
+
 acquire_lock() {
-  local announced=0 holder moved err
+  local announced=0 holder err
   mkdir -p "$(dirname "$LOCK")" 2>/dev/null || true
   while :; do
-    if err="$(mkdir "$LOCK" 2>&1)"; then
-      echo "$$" > "$LOCK/pid"
-      HAVE_LOCK=1
-      return 0
-    fi
-    if [ ! -d "$LOCK" ]; then
-      echo "ui-test: cannot create the lock directory $LOCK: $err" >&2
-      echo "ui-test: set DG_UI_LOCK_DIR to a writable path" >&2
-      exit 1
-    fi
-    holder="$(cat "$LOCK/pid" 2>/dev/null || true)"
-    # A lock with no readable pid is either mid-creation or abandoned; give a creator a moment first.
-    if [ -z "$holder" ]; then
-      sleep 1
-      holder="$(cat "$LOCK/pid" 2>/dev/null || true)"
-    fi
-    if [ -z "$holder" ] || ! pid_alive "$holder"; then
-      sleep "${DG_UI_TAKEOVER_PAUSE:-0}"
-      # Atomic takeover: rename the stale lock away. Only one waiter can win the rename; the others see the
-      # lock gone and loop back to mkdir. The moved lock is then checked: if it is not the one we judged
-      # dead (another waiter already replaced it), put it back untouched.
-      moved="$LOCK.stale.$$"
-      if mv "$LOCK" "$moved" 2>/dev/null; then
-        if [ "$(cat "$moved/pid" 2>/dev/null || true)" = "$holder" ]; then
-          echo "ui-test: taking over stale lock (holder pid ${holder:-unknown} is gone)"
-          rm -rf "$moved"
-        else
-          mv "$moved" "$LOCK" 2>/dev/null || true
-          sleep "$POLL"
-        fi
+    if [ -d "$LOCK" ] && [ ! -L "$LOCK" ]; then refuse_directory; fi
+    if err="$(LC_ALL=C ln -sn "$TOKEN" "$LOCK" 2>&1)"; then
+      if [ "$(readlink "$LOCK" 2>/dev/null)" = "$TOKEN" ]; then
+        HAVE_LOCK=1
+        return 0
       fi
+      # A directory appeared at $LOCK between the check and ln, so ln put the link inside it. Remove only
+      # that link, ours by its unique name, and refuse.
+      rm -f "$LOCK/$TOKEN"
+      refuse_directory
+    fi
+    case "$err" in
+      *"File exists"*) ;;
+      *)
+        echo "ui-test: cannot create the lock $LOCK: $err" >&2
+        echo "ui-test: set DG_UI_LOCK_DIR to a writable path" >&2
+        exit 1 ;;
+    esac
+    holder="$(readlink "$LOCK" 2>/dev/null || true)"
+    # Empty: released between our ln and readlink (retry at once), or a directory (the loop top refuses it).
+    [ -n "$holder" ] || continue
+    if ! pid_alive "${holder%%.*}"; then
+      sleep "${DG_UI_TAKEOVER_PAUSE:-0}"
+      take_over "$holder" && continue
+      sleep "$POLL"
       continue
     fi
     if [ "$announced" = 0 ]; then
-      echo "ui-test: waiting for another UI test run (pid $holder) to finish, lock $LOCK"
+      echo "ui-test: waiting for another UI test run (pid ${holder%%.*}) to finish, lock $LOCK"
       announced=1
     fi
     sleep "$POLL"

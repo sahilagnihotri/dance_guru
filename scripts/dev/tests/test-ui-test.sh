@@ -25,13 +25,28 @@ F
 cat > "$T/fakes/xcodebuild" <<'F'
 #!/bin/bash
 case " $* " in *" test "*) ;; *) echo "FAKE xcodebuild: unexpected call $*" >&2; exit 99 ;; esac
+# Who holds the lock: a symlink naming "<pid>.<nonce>" (current format) or a directory with a pid file
+# (the pre round 3 format, for falsifying against the old script). Logs "notholder" when it is not our parent.
+holds() { local h; h="$(readlink "$DG_UI_LOCK_DIR" 2>/dev/null || cat "$DG_UI_LOCK_DIR/pid" 2>/dev/null)"; [ "${h%%.*}" = "$PPID" ] || echo "notholder $1 $PPID" >> "$LOG"; }
+holds start
 echo "start $*" >> "$LOG"
 sleep "${FAKE_SLEEP:-1}"
+holds end
 echo "end" >> "$LOG"
 exit "${FAKE_RC:-0}"
 F
 chmod +x "$T/fakes/"*
 export PATH="$T/fakes:/usr/bin:/bin"
+
+# Writes a lock held by pid $1 in the format the script under test uses. LOCK_FORMAT=dir gives the old
+# directory format, used only when falsifying against a copy of the pre round 3 script.
+make_lock() {
+  rm -rf "$DG_UI_LOCK_DIR"
+  if [ "${LOCK_FORMAT:-link}" = dir ]; then mkdir "$DG_UI_LOCK_DIR"; echo "$1" > "$DG_UI_LOCK_DIR/pid"
+  else ln -s "$1.test" "$DG_UI_LOCK_DIR"; fi
+}
+lock_pid() { local h; h="$(readlink "$DG_UI_LOCK_DIR" 2>/dev/null || cat "$DG_UI_LOCK_DIR/pid" 2>/dev/null)"; echo "${h%%.*}"; }
+lock_present() { [ -e "$DG_UI_LOCK_DIR" ] || [ -L "$DG_UI_LOCK_DIR" ]; }
 
 fails=0
 check() { if [ "$2" = ok ]; then echo "PASS $1"; else echo "FAIL $1: $2"; fails=$((fails+1)); fi; }
@@ -52,17 +67,17 @@ $BASH_BIN "$SCRIPT" -only-testing:B >/dev/null 2>&1 & p2=$!
 wait $p1 $p2
 seq="$(grep -E '^(start|end)' "$LOG" | sed -E 's/^(start|end).*/\1/' | tr '\n' ' ')"
 [ "$seq" = "start end start end " ] && check "concurrent runs do not overlap" ok || check "concurrent runs do not overlap" "sequence was: $seq"
-[ ! -e "$DG_UI_LOCK_DIR" ] && check "lock released after runs" ok || check "lock released after runs" "lock still present"
+! lock_present && check "lock released after runs" ok || check "lock released after runs" "lock still present"
 
 # 2. stale lock from a dead pid is taken over
 sleep 0.1 & dead=$!; wait $dead
-rm -rf "$DG_UI_LOCK_DIR"; mkdir "$DG_UI_LOCK_DIR"; echo "$dead" > "$DG_UI_LOCK_DIR/pid"
+make_lock "$dead"
 : > "$LOG"
 out="$(FAKE_SLEEP=0 limited 2>&1)"; rc=$?
 { [ $rc = 0 ] && grep -q '^end' "$LOG" && echo "$out" | grep -q 'stale lock'; } && check "stale lock taken over" ok || check "stale lock taken over" "rc=$rc out=$out"
 
 # 3. live lock is waited on, with a message
-rm -rf "$DG_UI_LOCK_DIR"; mkdir "$DG_UI_LOCK_DIR"; sleep 2 & holder=$!; echo "$holder" > "$DG_UI_LOCK_DIR/pid"
+sleep 2 & holder=$!; make_lock "$holder"
 ( sleep 1; kill $holder 2>/dev/null; ) & 
 : > "$LOG"
 out="$(FAKE_SLEEP=0 limited 2>&1)"; rc=$?
@@ -75,7 +90,7 @@ rm -rf "$DG_UI_LOCK_DIR"
 FAKE_RC=7 FAKE_SLEEP=0 limited >/dev/null 2>&1; rc=$?
 [ $rc = 7 ] && check "exit code passed through" ok || check "exit code passed through" "got $rc, wanted 7"
 grep -q '^delete FAKE-UDID' "$LOG" && check "simulator deleted after failing run" ok || check "simulator deleted after failing run" "no delete in log"
-[ ! -e "$DG_UI_LOCK_DIR" ] && check "lock released after failing run" ok || check "lock released after failing run" "lock still present"
+! lock_present && check "lock released after failing run" ok || check "lock released after failing run" "lock still present"
 
 # 6. default runs all UI tests, arguments pass through
 : > "$LOG"; FAKE_SLEEP=0 limited >/dev/null 2>&1
@@ -87,27 +102,27 @@ grep -q 'only-testing:DanceGuruUITests/X' "$LOG" && ! grep -q 'only-testing:Danc
 R="$T/repo"; mkdir -p "$R/scripts/dev"; cp "$SCRIPT" "$R/scripts/dev/ui-test.sh"
 ( unset DG_UI_LOCK_DIR DG_UI_DERIVED
   : > "$LOG"; FAKE_SLEEP=2 $BASH_BIN "$R/scripts/dev/ui-test.sh" >/dev/null 2>&1 & rp=$!
-  sleep 1; [ -d "$R/DerivedData/.ui-test.lock" ] && echo present > "$T/lockseen"
+  sleep 1; { [ -e "$R/DerivedData/.ui-test.lock" ] || [ -L "$R/DerivedData/.ui-test.lock" ]; } && echo present > "$T/lockseen"
   wait $rp )
 [ -f "$T/lockseen" ] && check "default lock is DerivedData/.ui-test.lock in the repo" ok || check "default lock is DerivedData/.ui-test.lock in the repo" "not seen"
-[ ! -e "$R/DerivedData/.ui-test.lock" ] && check "default lock released" ok || check "default lock released" "still present"
+! [ -e "$R/DerivedData/.ui-test.lock" ] && ! [ -L "$R/DerivedData/.ui-test.lock" ] && check "default lock released" ok || check "default lock released" "still present"
 grep -q -- "-derivedDataPath $R/DerivedData/ui-test " "$LOG" && check "derived data is the fixed DerivedData/ui-test" ok || check "derived data is the fixed DerivedData/ui-test" "$(cat "$LOG")"
 : > "$LOG"; FAKE_SLEEP=0 limited >/dev/null 2>&1
 grep -q -- "-derivedDataPath $T/derived " "$LOG" && check "DG_UI_DERIVED override honoured" ok || check "DG_UI_DERIVED override honoured" "$(cat "$LOG")"
 
-# 8. unwritable lock location and no lock dir: clear error, no retry loop
+# 8. unwritable lock location: clear error, no retry loop
 rm -rf "$R/DerivedData"; mkdir "$R/DerivedData"; chmod 555 "$R/DerivedData"
 $BASH_BIN -c 'unset DG_UI_LOCK_DIR; exec '"$BASH_BIN"' "$1"' _ "$R/scripts/dev/ui-test.sh" >"$T/unw.out" 2>&1 & up=$!
 ( sleep 8; kill -9 $up 2>/dev/null ) >/dev/null 2>&1 & udog=$!
 wait $up; urc=$?; kill $udog 2>/dev/null; wait $udog 2>/dev/null
 chmod 755 "$R/DerivedData"
-{ grep -q 'cannot create the lock directory' "$T/unw.out" && [ $urc = 1 ] && ! grep -q 'stale' "$T/unw.out"; } && check "unwritable lock dir exits with a clear error" ok || check "unwritable lock dir exits with a clear error" "rc=$urc $(cat "$T/unw.out")"
+{ grep -q 'cannot create the lock ' "$T/unw.out" && [ $urc = 1 ] && ! grep -q 'stale' "$T/unw.out"; } && check "unwritable lock dir exits with a clear error" ok || check "unwritable lock dir exits with a clear error" "rc=$urc $(cat "$T/unw.out")"
 
 # 9. two waiters on one stale lock: exactly one takes over, runs do not overlap
 sleep 0.1 & dead=$!; wait $dead
-rm -rf "$DG_UI_LOCK_DIR"; mkdir "$DG_UI_LOCK_DIR"; echo "$dead" > "$DG_UI_LOCK_DIR/pid"
+make_lock "$dead"
 : > "$LOG"
-( export DG_UI_TAKEOVER_PAUSE=0.5 FAKE_SLEEP=1
+( export DG_UI_TAKEOVER_PAUSE=0.5 DG_UI_CLAIM_PAUSE=0.5 FAKE_SLEEP=1
   $BASH_BIN "$SCRIPT" >"$T/w1.out" 2>&1 & w1=$!
   $BASH_BIN "$SCRIPT" >"$T/w2.out" 2>&1 & w2=$!
   wait $w1 $w2 )
@@ -121,12 +136,47 @@ cat > "$T/fakes/kill-eperm" <<'F'
 echo "kill: ($2) - Operation not permitted" >&2; exit 1
 F
 chmod +x "$T/fakes/kill-eperm"
-rm -rf "$DG_UI_LOCK_DIR"; mkdir "$DG_UI_LOCK_DIR"; echo 999999 > "$DG_UI_LOCK_DIR/pid"
+make_lock 999999
 : > "$LOG"
 DG_UI_KILL_BIN="$T/fakes/kill-eperm" $BASH_BIN "$SCRIPT" >"$T/eperm.out" 2>&1 & ep=$!
 sleep 1.5; kill $ep 2>/dev/null; wait $ep 2>/dev/null
-{ grep -q 'waiting for another UI test run (pid 999999)' "$T/eperm.out" && ! grep -q 'stale' "$T/eperm.out" && [ "$(cat "$DG_UI_LOCK_DIR/pid" 2>/dev/null)" = 999999 ] && ! grep -q '^start' "$LOG"; } && check "EPERM counts as alive" ok || check "EPERM counts as alive" "$(cat "$T/eperm.out")"
+{ grep -q 'waiting for another UI test run (pid 999999)' "$T/eperm.out" && ! grep -q 'stale' "$T/eperm.out" && [ "$(lock_pid)" = 999999 ] && ! grep -q '^start' "$LOG"; } && check "EPERM counts as alive" ok || check "EPERM counts as alive" "$(cat "$T/eperm.out")"
 rm -rf "$DG_UI_LOCK_DIR"
+
+# 11. three waiters, lost takeover race (round 2 review finding 2). Timeline, in seconds:
+#   0    W1 and W2 both judge the stale lock dead. W1 (no pause) takes it over and runs for 3 s.
+#   1    W2 (takeover pause 1) acts on its stale judgment against W1's live lock, then pauses 1 s more
+#        (DG_UI_CLAIM_PAUSE) in the middle of its takeover.
+#   1.5  W3 arrives.
+#   2    W2 finishes its takeover step.
+# The old put-back design moved W1's live lock away at 1, let W3 create a fresh lock at 1.5, then nested
+# W1's lock inside W3's at 2: W1 and W3 both ran, and W1's exit trap deleted W3's live lock.
+# Invariants: runs never overlap, each run holds the lock from its start to its end, all three run,
+# no lock or takeover marker is left behind.
+sleep 0.1 & dead=$!; wait $dead
+make_lock "$dead"
+: > "$LOG"
+( export FAKE_SLEEP=3
+  DG_UI_TAKEOVER_PAUSE=0 $BASH_BIN "$SCRIPT" >"$T/r1.out" 2>&1 & r1=$!
+  DG_UI_TAKEOVER_PAUSE=1 DG_UI_CLAIM_PAUSE=1 $BASH_BIN "$SCRIPT" >"$T/r2.out" 2>&1 & r2=$!
+  sleep 1.5
+  $BASH_BIN "$SCRIPT" >"$T/r3.out" 2>&1 & r3=$!
+  ( sleep 40; kill -9 $r1 $r2 $r3 2>/dev/null ) >/dev/null 2>&1 & dog=$!
+  wait $r1 $r2 $r3; kill $dog 2>/dev/null; wait $dog 2>/dev/null )
+seq="$(grep -E '^(start|end)' "$LOG" | sed -E 's/^(start|end).*/\1/' | tr '\n' ' ')"
+[ "$seq" = "start end start end start end " ] && check "three waiters: at most one holder at a time" ok || check "three waiters: at most one holder at a time" "seq=$seq"
+! grep -q '^notholder' "$LOG" && check "three waiters: no live lock taken or deleted" ok || check "three waiters: no live lock taken or deleted" "$(grep notholder "$LOG")"
+left="$(ls -A "$T" | grep -E '^lock($|[.])' | tr '\n' ' ')"
+[ -z "$left" ] && check "three waiters: no lock or marker left behind" ok || check "three waiters: no lock or marker left behind" "left: $left"
+rm -rf "$DG_UI_LOCK_DIR" "$DG_UI_LOCK_DIR".*
+
+# 12. a lock path that is a real directory (the old lock format) is refused, untouched, with a clear message
+if [ "${LOCK_FORMAT:-link}" != dir ]; then
+  mkdir "$DG_UI_LOCK_DIR"; echo 4242 > "$DG_UI_LOCK_DIR/pid"
+  : > "$LOG"; out="$(FAKE_SLEEP=0 limited 2>&1)"; rc=$?
+  { [ $rc = 1 ] && echo "$out" | grep -q 'is a directory' && [ "$(cat "$DG_UI_LOCK_DIR/pid")" = 4242 ] && [ "$(ls -A "$DG_UI_LOCK_DIR")" = pid ] && ! grep -q '^start' "$LOG"; } && check "old format lock directory refused untouched" ok || check "old format lock directory refused untouched" "rc=$rc out=$out"
+  rm -rf "$DG_UI_LOCK_DIR"
+fi
 
 [ $fails = 0 ] && echo "all passed" || echo "$fails failed"
 exit $fails
