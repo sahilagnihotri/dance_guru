@@ -37,4 +37,23 @@ struct StepTechniqueTests {
             #expect(StepValidator.isCollected(m[i].follower))
         }
     }
+
+    @Test func milongaSyncopatedWalkIsQuickQuickSlowTwice() throws {
+        let step = try Self.bundled("milonga.walk.syncopa")
+        #expect(step.style == .milonga)
+        #expect(step.movements.map(\.beats) == [0.5, 0.5, 1, 0.5, 0.5, 1])
+        #expect(step.durationCounts == 2)
+        #expect(Self.weights(step, .leader) == [.right, .left, .right, .left, .right, .left])
+        #expect(Self.weights(step, .follower) == [.left, .right, .left, .right, .left, .right])
+        // Leader walks forward on every step but the last, which is a close; the follower walks back.
+        let m = step.movements
+        let leaderY = m.map { $0.leader.placement($0.leader.weight).pos.y }
+        let followerY = m.map { $0.follower.placement($0.follower.weight).pos.y }
+        for i in 1..<5 {
+            #expect(leaderY[i] > leaderY[i - 1], "leader step \(i)")
+            #expect(followerY[i] > followerY[i - 1], "follower step \(i)")
+        }
+        #expect(StepValidator.isCollected(m[5].leader))
+        #expect(abs(leaderY[5] - leaderY[4]) < 0.001)
+    }
 }
