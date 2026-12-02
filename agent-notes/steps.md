@@ -33,3 +33,22 @@ the start, stride no longer than 0.36 m, close collected).
 Falsified: with the HEAD rebote JSON restored and rebote off the known list, `partnersLegsNeverMeet` fails
 (0.001 m at 2.85) and `reboteIsForwardReboundClose` fails (stance 0.45). Fixed data restored: both pass.
 Whole package: 140 tests passed, 0 skipped, 4 known issues (basic8, crosswalk, giro.left, vals.turn).
+
+### tango.basic8: fixed
+Cause, from the trace: count 6 (beats 10 to 12) took the leader's left forward 0.35 m to floor y 0.70 while the
+follower's crossed left stayed at y 0.62, so his foot landed 0.08 m past her crossed foot and his left knee met her
+left knee (both at floor y 0.83, x -0.37 and -0.38) at 11.95.
+Measured variants (min clearance of the step): leader left moved to x -0.30, travel unchanged: 0.025 m at 11.95.
+Count 6 travel 0.30: 0.053 m at 11.90. Count 6 travel 0.25, x -0.36 or -0.30: 0.066 m at 7.80 (count 4, ordinary
+in line walking), so count 6 is no longer the closest moment. Chosen: travel 0.25 with x unchanged (-0.36), the
+smallest edit. The leader's left now lands at y 0.60, 0.02 m short of the crossed foot; the follower's back right
+and counts 7 and 8 move 0.10 m less far. The cruzada itself (count 5) is unchanged. Teaching note added.
+Rule of thumb: the leader's forward step after the cruzada must not pass the follower's crossed foot.
+New test `StepTechniqueTests.basic8CrossesOnFiveAndTheLeaderStopsShortOfTheCross` pins the cross (left in front of
+right, weighted) and that count 6 lands no further than it.
+Falsified: HEAD basic8 restored with basic8 off the known list, `partnersLegsNeverMeet` fails (0.005 m at 11.95)
+and the new test fails (0.70 > 0.62). Fix restored: both pass.
+Whole package: 141 tests passed, 0 skipped, 3 known issues (crosswalk, giro.left, vals.turn).
+App unit tests that load basic8 (LearnLayoutTests, FloorGuideTests, LearnSessionTests, HumanFigureTests,
+MannequinTests, FigureRenderTests, StepListTests) were read, not run: none pins a basic8 coordinate that changed,
+but FigureRenderTests saves basic8 images whose look changes. The orchestrator should run the App unit tests.

@@ -10,7 +10,8 @@
   "teaching_notes": [
     "Eight counts, one weight change on every count.",
     "The leader walks in line with the follower on counts 3, 4 and 6 rather than outside.",
-    "Count 5 is the cruzada: the follower crosses the left foot in front of the right."
+    "Count 5 is the cruzada: the follower crosses the left foot in front of the right.",
+    "On count 6 the leader's forward step is a short one (0.25 m) and lands just behind the follower's crossed foot. A full stride takes his knee past her crossed leg."
   ],
   "start": {
     "leader":   {"left": {"pos": [-0.06, 0.00], "angle": 0},   "right": {"pos": [0.06, 0.00], "angle": 0},   "weight": "left",  "torso": 0,   "pivot": 0},
@@ -38,16 +39,16 @@
      "follower": {"left": {"pos": [-0.50, 0.62], "angle": 180}, "right": {"pos": [-0.42, 0.70], "angle": 180}, "weight": "left",  "torso": 180, "pivot": 0},
      "cue": {"leader": "Bring your right foot next to your left and change weight", "follower": "Cross your left foot in front of your right: the cruzada"}},
     {"start_beat": 10, "beats": 2,
-     "leader":   {"left": {"pos": [-0.36, 0.70], "angle": 0},   "right": {"pos": [-0.30, 0.35], "angle": 0},  "weight": "left",  "torso": 0,   "pivot": 0},
-     "follower": {"left": {"pos": [-0.50, 0.62], "angle": 180}, "right": {"pos": [-0.42, 1.05], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "leader":   {"left": {"pos": [-0.36, 0.60], "angle": 0},   "right": {"pos": [-0.30, 0.35], "angle": 0},  "weight": "left",  "torso": 0,   "pivot": 0},
+     "follower": {"left": {"pos": [-0.50, 0.62], "angle": 180}, "right": {"pos": [-0.42, 0.95], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
      "cue": {"leader": "Walk forward with your left", "follower": "Step back with your right and uncross"}},
     {"start_beat": 12, "beats": 2,
-     "leader":   {"left": {"pos": [-0.36, 0.70], "angle": 0},   "right": {"pos": [-0.12, 0.70], "angle": 0},  "weight": "right", "torso": 0,   "pivot": 0},
-     "follower": {"left": {"pos": [-0.12, 1.05], "angle": 180}, "right": {"pos": [-0.42, 1.05], "angle": 180}, "weight": "left",  "torso": 180, "pivot": 0},
+     "leader":   {"left": {"pos": [-0.36, 0.60], "angle": 0},   "right": {"pos": [-0.12, 0.60], "angle": 0},  "weight": "right", "torso": 0,   "pivot": 0},
+     "follower": {"left": {"pos": [-0.12, 0.95], "angle": 180}, "right": {"pos": [-0.42, 0.95], "angle": 180}, "weight": "left",  "torso": 180, "pivot": 0},
      "cue": {"leader": "Step to the side with your right", "follower": "Step to the side with your left"}},
     {"start_beat": 14, "beats": 2,
-     "leader":   {"left": {"pos": [-0.24, 0.70], "angle": 0},   "right": {"pos": [-0.12, 0.70], "angle": 0},  "weight": "left",  "torso": 0,   "pivot": 0},
-     "follower": {"left": {"pos": [-0.12, 1.05], "angle": 180}, "right": {"pos": [-0.24, 1.05], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "leader":   {"left": {"pos": [-0.24, 0.60], "angle": 0},   "right": {"pos": [-0.12, 0.60], "angle": 0},  "weight": "left",  "torso": 0,   "pivot": 0},
+     "follower": {"left": {"pos": [-0.12, 0.95], "angle": 180}, "right": {"pos": [-0.24, 0.95], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
      "cue": {"leader": "Close your left foot to your right and change weight", "follower": "Close your right foot to your left and change weight"}}
   ]
 }
