@@ -10,6 +10,7 @@ struct SongDetailView: View {
     let model: SongRecordingModel
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppNavigation.self) private var navigation: AppNavigation?
     @State private var renaming = false
     @State private var working = false
     @State private var message: String?
@@ -46,6 +47,17 @@ struct SongDetailView: View {
                 .accessibilityIdentifier("music.style")
                 if working || model.isBusy { MusicProgress(state: model.isBusy ? model.state : .analysing) }
                 if let message { Text(message).font(.callout).accessibilityIdentifier("music.error") }
+            }
+            if here {
+                Section {
+                    Button("Practise to this song", systemImage: "figure.dance") {
+                        navigation?.practise(song.id)
+                    }
+                    .disabled(song.bpm <= 0 || working || model.isBusy)
+                    .accessibilityIdentifier("music.practise")
+                } footer: {
+                    if song.bpm <= 0 { Text("Dance Guru could not find the beat in this song.") }
+                }
             }
             Section {
                 Button("Rename", systemImage: "pencil") { renaming = true }

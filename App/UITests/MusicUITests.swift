@@ -27,6 +27,62 @@ final class MusicUITests: XCTestCase {
         button.tap()
     }
 
+    /// Records 12 seconds of the synth tango from the Songs list and waits for it to be listed.
+    @MainActor
+    private func recordASong(_ app: XCUIApplication) -> XCUIElement {
+        app.buttons["music.record"].firstMatch.tap()
+        answerMicAlert(allow: true)
+        XCTAssertTrue(app.staticTexts["music.hint"].waitForExistence(timeout: 15), "recording started")
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS '0:12'"),
+                                             object: app.staticTexts["music.timer"])
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, "the timer runs")
+        app.buttons["music.stop"].tap()
+        let row = app.buttons["music.row"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 60), "the saved song is listed")
+        return row
+    }
+
+    @MainActor
+    private func assertCountMoves(_ app: XCUIApplication, _ why: String) {
+        let count = app.staticTexts["practice.count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 5))
+        let first = count.label
+        let moved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", first), object: count)
+        XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 5), .completed, "\(why): stuck on \(first)")
+    }
+
+    @MainActor
+    func testPractiseToARecordedSong() throws {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .microphone)
+        openSongs(app)
+        recordASong(app).tap()
+
+        // From the song: the Practise button switches to the Practice tab and plays it.
+        app.buttons["music.practise"].tap()
+        let status = app.staticTexts["practice.status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        XCTAssertEqual(status.label, "Dancing to Test Tango")
+        XCTAssertEqual(app.staticTexts["practice.tempo"].label, "120 BPM", "the song's own tempo")
+        assertCountMoves(app, "the figures follow the song")
+        app.buttons["practice.stop"].tap()
+
+        // From the Practice chooser: the saved song is offered beside the built-in rhythm.
+        let useSong = app.buttons["practice.useSong"]
+        XCTAssertTrue(useSong.waitForExistence(timeout: 5), "a song with a beat is offered")
+        useSong.tap()
+        let songRow = app.buttons["practice.songRow"].firstMatch
+        XCTAssertTrue(songRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(songRow.label.contains("Test Tango"), songRow.label)
+        songRow.tap()
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        let playing = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Dancing to Test Tango'"),
+                                               object: status)
+        XCTAssertEqual(XCTWaiter.wait(for: [playing], timeout: 10), .completed, status.label)
+        assertCountMoves(app, "the figures follow the song from the chooser too")
+        app.buttons["practice.stop"].tap()
+    }
+
     @MainActor
     func testRecordNameAndDeleteASong() throws {
         let app = XCUIApplication()

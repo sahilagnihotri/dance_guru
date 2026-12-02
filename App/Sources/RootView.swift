@@ -57,24 +57,41 @@ struct RoleChoiceView: View {
     }
 }
 
+/// The tab shown, and a song another screen asked the Practice tab to play.
+@MainActor
+@Observable
+final class AppNavigation {
+    enum TabID: Hashable { case learn, practice, library, settings }
+    var tab: TabID = .learn
+    /// Set by a song's Practise button; the Practice tab plays it and clears it.
+    var practiseSong: UUID?
+
+    func practise(_ song: UUID) {
+        practiseSong = song
+        tab = .practice
+    }
+}
+
 struct MainTabs: View {
     @Bindable var settings: UserSettings
+    @State private var navigation = AppNavigation()
 
     var body: some View {
-        TabView {
-            Tab("Learn", systemImage: "figure.dance") {
+        TabView(selection: $navigation.tab) {
+            Tab("Learn", systemImage: "figure.dance", value: AppNavigation.TabID.learn) {
                 StepListView(settings: settings)
             }
-            Tab("Practice", systemImage: "metronome") {
+            Tab("Practice", systemImage: "metronome", value: AppNavigation.TabID.practice) {
                 PracticeView(settings: settings)
             }
-            Tab("Library", systemImage: "books.vertical") {
+            Tab("Library", systemImage: "books.vertical", value: AppNavigation.TabID.library) {
                 LibraryView()
             }
-            Tab("Settings", systemImage: "gearshape") {
+            Tab("Settings", systemImage: "gearshape", value: AppNavigation.TabID.settings) {
                 SettingsView(settings: settings)
             }
         }
+        .environment(navigation)
         .environment(\.humanFigures, settings.humanFigures)
     }
 }

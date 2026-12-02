@@ -1,0 +1,72 @@
+import AVFoundation
+import Foundation
+import Testing
+@testable import DanceGuru
+
+/// SongPlayer renders offline here: the engine runs in manual rendering mode, so the test drives the
+/// player's sample clock frame by frame with no speaker and no audio session.
+@MainActor
+struct MusicSongPlayerTests {
+    private func offlineEngine() throws -> AVAudioEngine {
+        let engine = AVAudioEngine()
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1))
+        try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+        return engine
+    }
+
+    private func render(_ engine: AVAudioEngine, seconds: Double) throws {
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat,
+                                                   frameCapacity: engine.manualRenderingMaximumFrameCount))
+        var left = AVAudioFrameCount(seconds * 44_100)
+        while left > 0 {
+            let n = min(left, buffer.frameCapacity)
+            let status = try engine.renderOffline(n, to: buffer)
+            #expect(status == .success)
+            left -= n
+        }
+    }
+
+    @Test func secondsComeFromTheSamplesPlayed() throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 5)
+
+        let engine = try offlineEngine()
+        let player = SongPlayer(engine: engine)
+        try player.start(file: url, activateSession: false)
+        defer { player.stop() }
+        try render(engine, seconds: 2)
+        let after2 = try #require(player.seconds)
+        #expect(abs(after2 - 2) < 0.1, "2 s rendered reads as about 2 s: \(after2)")
+        try render(engine, seconds: 1.5)
+        let after35 = try #require(player.seconds)
+        #expect(abs(after35 - 3.5) < 0.1, "the clock keeps counting: \(after35)")
+    }
+
+    @Test func aStoppedPlayerHasNoTime() throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 2)
+
+        let engine = try offlineEngine()
+        let player = SongPlayer(engine: engine)
+        try player.start(file: url, activateSession: false)
+        try render(engine, seconds: 0.5)
+        #expect(player.seconds != nil)
+        player.stop()
+        #expect(player.seconds == nil, "after stop the figures hold still")
+        #expect(!player.running)
+    }
+
+    @Test func aFileThatIsNotAudioDoesNotPlay() throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.m4a")
+        try Data("not audio".utf8).write(to: url)
+        let player = SongPlayer(engine: try offlineEngine())
+        #expect(throws: (any Error).self) { try player.start(file: url, activateSession: false) }
+        #expect(!player.running)
+    }
+}

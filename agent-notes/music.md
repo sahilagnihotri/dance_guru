@@ -123,3 +123,26 @@
 - Simulator contention: from 18:55 the load average was 95 and runs failed with "Test crashed with
   signal kill before establishing connection", including LibraryUITests that passed alone at 19:00.
   There is no slot lock for the simulator in scripts/dev (returned as a deferred item).
+
+## 2026-12-02 Component 10: practise to a saved song
+
+- `SongPlayer` (App/Sources/Audio) plays a saved song once on an AVAudioPlayerNode. Seconds come from
+  the player's sample clock, as `RhythmPlayer` does. The end callback is built in a nonisolated
+  static func and hops to the main actor with a weak reference and a generation guard, so the end
+  of an earlier song never stops a later one.
+- `PracticeTimeline.songBeat` reads the song's own beat grid (no average tempo), nil when the grid is
+  unusable or past the end. New `PracticeSource.song(UUID)` and phase status "Dancing to <title>".
+- `PracticeModel.useSong` refuses a grid with no usable beat, and `songUnavailable` explains a song
+  whose audio stayed on another device (the CloudKit row syncs, the file does not).
+- `AppNavigation` (RootView) lets the song detail's `music.practise` switch to the Practice tab and
+  play the song. Practice also offers `practice.useSong` with a sheet of songs that have a beat and
+  audio on this device. The tempo stepper shows only for the built-in rhythm.
+- Falsified: songBeat replaced by the built-in beat (both song beat tests fail), seconds always 0
+  (sample clock test fails), stop leaving running set (stopped player test fails), status without
+  the title (title test fails), a non audio file swallowed instead of thrown (non audio test fails),
+  the song player never started (UI test fails on the moving count at line 51). Each passed once
+  restored.
+- The UI test failed once at the timer wait with no crash report and 91% free memory, load average
+  about 100. `recordASong` now waits for `music.hint` (recording started) before the timer, with
+  30 s for the timer. Under a load average of 175 three UI tests were killed with "Test crashed with
+  signal kill"; the same suites passed (5 tests) once the load dropped.

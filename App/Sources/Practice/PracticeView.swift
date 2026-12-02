@@ -16,12 +16,21 @@ struct PracticeView: View {
                                  files: .forLaunch(uiTesting: launch.isUITesting))
     }()
     @Environment(\.modelContext) private var context
+    @Environment(AppNavigation.self) private var navigation: AppNavigation?
+    @Query(sort: \SavedSong.createdAt, order: .reverse) private var songs: [SavedSong]
+    private let files = SongFiles.forLaunch(uiTesting: LaunchOptions.current.isUITesting)
+
+    /// Songs with a beat that are on this device.
+    private var playable: [SavedSong] {
+        songs.filter { $0.bpm > 0 && files.exists($0.audioFileName) }
+    }
 
     var body: some View {
         NavigationStack {
             Group {
                 if let model {
-                    PracticeContent(model: model, recording: recording, role: settings.role ?? .leader)
+                    PracticeContent(model: model, recording: recording, role: settings.role ?? .leader,
+                                    songs: playable, play: { song in Task { await play(song) } })
                 } else {
                     ProgressView()
                 }
@@ -29,11 +38,13 @@ struct PracticeView: View {
             .navigationTitle("Practice")
         }
         .onAppear {
-            if model?.style != settings.style || model?.level != settings.level {
-                model?.stop()
-                model = PracticeModel(style: settings.style, level: settings.level)
-            }
+            makeModel()
             keepAwake(true)
+        }
+        .task(id: navigation?.practiseSong) {
+            guard let id = navigation?.practiseSong else { return }
+            navigation?.practiseSong = nil
+            if let song = songs.first(where: { $0.id == id }) { await play(song) }
         }
         .onDisappear {
             if let model {
@@ -42,6 +53,25 @@ struct PracticeView: View {
             }
             keepAwake(false)
         }
+    }
+
+    /// A new practice when there is none yet or the style or level changed in Settings.
+    private func makeModel() {
+        if model?.style != settings.style || model?.level != settings.level {
+            model?.stop()
+            model = PracticeModel(style: settings.style, level: settings.level)
+        }
+    }
+
+    private func play(_ song: SavedSong) async {
+        makeModel()
+        guard let model else { return }
+        let grid = try? await MusicLibrary.grid(for: song, files: files, context: context)
+        guard let grid else {
+            model.songUnavailable()
+            return
+        }
+        model.useSong(id: song.id, title: song.title, grid: grid, file: files.url(for: song.audioFileName))
     }
 
     private func keepAwake(_ on: Bool) {
@@ -55,6 +85,10 @@ struct PracticeContent: View {
     let model: PracticeModel
     let recording: PracticeRecording
     let role: Role
+    /// Saved songs that can be danced to; the song button shows only when there is one.
+    var songs: [SavedSong] = []
+    var play: (SavedSong) -> Void = { _ in }
+    @State private var choosingSong = false
     @Environment(\.openURL) private var openURL
     @Environment(\.modelContext) private var context
     @AppStorage("practice.musicNoteSeen") private var musicNoteSeen = false
@@ -75,7 +109,7 @@ struct PracticeContent: View {
             switch model.phase {
             case .choosing, .micDenied:
                 chooser
-            case .listening, .locked, .paused, .builtIn:
+            case .listening, .locked, .paused, .builtIn, .song:
                 running
             }
         }
@@ -113,7 +147,37 @@ struct PracticeContent: View {
             .buttonStyle(.bordered)
             .controlSize(.large)
             .accessibilityIdentifier("practice.useBuiltIn")
+            if !songs.isEmpty {
+                Button {
+                    choosingSong = true
+                } label: {
+                    Label("Dance to a saved song", systemImage: "music.note.list").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .accessibilityIdentifier("practice.useSong")
+            }
             Spacer()
+        }
+        .sheet(isPresented: $choosingSong) {
+            NavigationStack {
+                List(songs) { song in
+                    Button {
+                        choosingSong = false
+                        play(song)
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text(song.title)
+                            Text("\(Int(song.bpm.rounded())) BPM").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityIdentifier("practice.songRow")
+                }
+                .navigationTitle("Saved songs")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { choosingSong = false } }
+                }
+            }
         }
     }
 
@@ -157,7 +221,7 @@ struct PracticeContent: View {
             .buttonStyle(.bordered)
             .controlSize(.large)
             .accessibilityIdentifier("practice.tap")
-        } else {
+        } else if model.source == .builtIn {
             CountStepper(title: "Tempo \(Int(model.bpm.rounded()))",
                          value: Binding(get: { model.bpm }, set: { model.setTempo($0) }),
                          range: 60...200, step: 4)

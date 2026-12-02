@@ -1,5 +1,7 @@
 import Testing
+import DanceGuruAudio
 import DanceGuruKit
+import Foundation
 @testable import DanceGuru
 
 struct PracticeTimelineTests {
@@ -31,5 +33,33 @@ struct PracticeTimelineTests {
 
     @Test func eachStyleUsesItsOwnRhythm() {
         #expect(Style.allCases.map(PracticeTimeline.pattern(for:)) == [.tango, .milonga, .vals])
+    }
+
+    /// A played tango slows into its last bars: the beats are not evenly spaced, so the figures must
+    /// follow the grid, not an average tempo.
+    private let rubato = BeatGrid(bpm: 110, beatTimes: [1.0, 1.5, 2.0, 2.6, 3.2, 3.8, 4.3, 4.8, 5.3, 5.8],
+                                  downbeatTimes: [1.0, 3.2], confidence: 0.8, durationSeconds: 7)
+
+    @Test func aSongFollowsItsOwnBeatsNotAnAverageTempo() throws {
+        #expect(PracticeTimeline.songBeat(seconds: 1.0, grid: rubato) == 0, "beat 0 on the first bar line")
+        #expect(PracticeTimeline.songBeat(seconds: 2.6, grid: rubato) == 3, "the slower fourth beat lands on time")
+        let between = try #require(PracticeTimeline.songBeat(seconds: 2.3, grid: rubato))
+        #expect(abs(between - 2.5) < 1e-9, "halfway between two beats: \(between)")
+        let early = try #require(PracticeTimeline.songBeat(seconds: 0.5, grid: rubato))
+        #expect(abs(early - -0.5 * 110 / 60) < 1e-9, "before the first beat the figures wait")
+        #expect(PracticeTimeline.sequenceBeat(musicBeat: early, duration: 64) == 0)
+    }
+
+    @Test func aSongWithoutABeatOrPastItsEndGivesNoBeat() {
+        #expect(PracticeTimeline.songBeat(seconds: 2, grid: .empty(durationSeconds: 7)) == nil)
+        #expect(PracticeTimeline.songBeat(seconds: 7.5, grid: rubato) == nil, "the song has ended")
+        #expect(PracticeTimeline.songBeat(seconds: 6.5, grid: rubato) != nil, "the tail after the last beat still counts")
+    }
+
+    @Test func aSongShowsItsTitle() {
+        let id = UUID()
+        let phase = PracticePhase(source: .song(id), session: .listening, songTitle: "Test Tango")
+        #expect(phase == .song(title: "Test Tango"), "a song never waits for the tracker")
+        #expect(phase.status == "Dancing to Test Tango")
     }
 }

@@ -19,6 +19,9 @@ final class PracticeModel {
 
     @ObservationIgnored private let listener = MicListener()
     @ObservationIgnored private let player = RhythmPlayer()
+    @ObservationIgnored private let songPlayer = SongPlayer()
+    /// The beat grid of the song playing, when the source is a song.
+    @ObservationIgnored private var songGrid: BeatGrid?
 
     init(style: Style, level: Level) {
         self.style = style
@@ -65,6 +68,32 @@ final class PracticeModel {
         }
     }
 
+    /// Dance to a saved song. The figures follow the song's own beat grid, found when it was saved.
+    func useSong(id: UUID, title: String, grid: BeatGrid, file: URL) {
+        stop()
+        guard grid.isUsable else {
+            error = "Dance Guru could not find the beat in this song."
+            return
+        }
+        do {
+            makeSequence()
+            songGrid = grid
+            bpm = grid.bpm
+            songPlayer.onFinish = { [weak self] in self?.stop() }
+            try songPlayer.start(file: file)
+            source = .song(id)
+            phase = PracticePhase(source: .song(id), session: session.state, songTitle: title)
+        } catch {
+            fail("The song could not play: \(error.localizedDescription)")
+        }
+    }
+
+    /// The song's audio is not on this device, so it cannot be played here.
+    func songUnavailable() {
+        stop()
+        error = "This song is on another device. Songs stay on the device that recorded them."
+    }
+
     /// Built-in rhythm only: a new tempo restarts the rhythm from the top of the sequence.
     func setTempo(_ newBPM: Double) {
         bpm = min(max(newBPM, 60), 200)
@@ -74,6 +103,8 @@ final class PracticeModel {
     func stop() {
         listener.stop()
         player.stop()
+        songPlayer.stop()
+        songGrid = nil
         source = nil
         if phase != .micDenied { phase = .choosing }
     }
@@ -90,6 +121,7 @@ final class PracticeModel {
         switch source {
         case .builtIn: player.seconds.map { PracticeTimeline.builtInBeat(seconds: $0, bpm: bpm) }
         case .mic: listener.audioTime().flatMap { session.beat(at: $0) }
+        case .song: songGrid.flatMap { grid in songPlayer.seconds.flatMap { PracticeTimeline.songBeat(seconds: $0, grid: grid) } }
         case nil: nil
         }
     }
