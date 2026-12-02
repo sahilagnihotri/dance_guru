@@ -63,9 +63,10 @@ public struct BodyPose: Equatable, Sendable {
 /// Turns the authored foot placements of a practice sequence into a full leg skeleton at any beat.
 ///
 /// Inside a movement the free foot passes beside the standing foot at 40 percent and lifts
-/// `footLift` at the middle. The pelvis stays over the standing foot until 30 percent, then moves
-/// across to the newly weighted foot, arriving at 90 percent. Knees come from two-bone IK and bend the
-/// way the foot points.
+/// `footLift` at the middle. The body (pelvis floor position and torso yaw) follows one smooth curve
+/// across the whole step: it sits over the weighted foot at the end of every movement but keeps
+/// travelling through it, and rests only at the step's first and last moment or where the figure
+/// itself reverses or holds. Knees come from two-bone IK and bend the way the foot points.
 public struct CouplePoseSolver: Sendable {
     public let dimensions: BodyDimensions
 
@@ -91,7 +92,71 @@ public struct CouplePoseSolver: Sendable {
             let p = Self.neutral.pose(for: role)
             return solve(from: p, to: p, t: 0, offset: .zero)
         }
-        return solve(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset)
+        let body = bodyPath(sequence, beat: beat, role: role)
+        return solve(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body)
+    }
+
+    /// Where the body is over the floor (before the step's offset) and which way the torso faces, at
+    /// `beat`. Keys sit at the step's start and at the end of every movement, over the weighted foot,
+    /// plus a key at the start of any movement that follows a pause. Between keys a cubic Hermite curve
+    /// runs, with tangents chosen per axis the monotone (Fritsch and Carlson) way: velocity is shared at
+    /// each key so the body never jerks, and the curve never overshoots a key, so the body never leans
+    /// past the foot it is stepping onto. The tangent is zero at the step's ends and wherever the
+    /// figure reverses on that axis, which is where a dancer does settle.
+    func bodyPath(_ seq: PracticeSequence, beat: Double, role: Role) -> (floor: SIMD2<Double>, torso: Double)? {
+        guard let first = seq.placed.first else { return nil }
+        let b = min(max(beat, 0), seq.durationBeats)
+        let placed = seq.placed.last { $0.startBeat <= b } ?? first
+        let local = b - placed.startBeat
+        let keys = Self.bodyKeys(placed.step, role: role)
+        guard keys.count > 1 else { return keys.first.map { ($0.floor, $0.torso) } }
+        let times = keys.map(\.beat)
+        let xs = Self.monotoneTangents(times, keys.map(\.floor.x))
+        let ys = Self.monotoneTangents(times, keys.map(\.floor.y))
+        let ts = Self.monotoneTangents(times, keys.map(\.torso))
+        let i = min(times.lastIndex { $0 <= local } ?? 0, keys.count - 2)
+        let span = times[i + 1] - times[i]
+        let u = min(max((local - times[i]) / span, 0), 1)
+        func hermite(_ p0: Double, _ p1: Double, _ m0: Double, _ m1: Double) -> Double {
+            let u2 = u * u, u3 = u2 * u
+            return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * span * m0
+                + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * span * m1
+        }
+        let k0 = keys[i], k1 = keys[i + 1]
+        let floor = SIMD2(hermite(k0.floor.x, k1.floor.x, xs[i], xs[i + 1]),
+                          hermite(k0.floor.y, k1.floor.y, ys[i], ys[i + 1]))
+        return (floor, hermite(k0.torso, k1.torso, ts[i], ts[i + 1]))
+    }
+
+    /// The body's keys for one step: beat, weighted foot position and torso yaw, the torso unwrapped so
+    /// each key turns the short way from the one before.
+    static func bodyKeys(_ step: Step, role: Role) -> [(beat: Double, floor: SIMD2<Double>, torso: Double)] {
+        let start = step.start.pose(for: role)
+        var keys = [(beat: 0.0, floor: start.placement(start.weight).pos, torso: start.torso)]
+        for m in step.movements {
+            let last = keys[keys.count - 1]
+            if m.startBeat > last.beat + 1e-9 { keys.append((m.startBeat, last.floor, last.torso)) }
+            let end = m.end.pose(for: role)
+            let torso = last.torso + wrap(end.torso - last.torso)
+            let key = (beat: m.endBeat, floor: end.placement(end.weight).pos, torso: torso)
+            if m.endBeat > keys[keys.count - 1].beat + 1e-9 { keys.append(key) } else { keys[keys.count - 1] = key }
+        }
+        return keys
+    }
+
+    /// Per key slopes for a monotone piecewise cubic through `(t, v)`: zero at both ends and where the
+    /// neighbouring chords disagree in sign, otherwise the weighted harmonic mean of the two chords.
+    static func monotoneTangents(_ t: [Double], _ v: [Double]) -> [Double] {
+        var m = [Double](repeating: 0, count: v.count)
+        guard v.count > 2 else { return m }
+        for i in 1..<(v.count - 1) {
+            let h0 = t[i] - t[i - 1], h1 = t[i + 1] - t[i]
+            let d0 = (v[i] - v[i - 1]) / h0, d1 = (v[i + 1] - v[i]) / h1
+            guard d0 * d1 > 0 else { continue }
+            let w0 = 2 * h1 + h0, w1 = h1 + 2 * h0
+            m[i] = (w0 + w1) / (w0 / d0 + w1 / d1)
+        }
+        return m
     }
 
     /// The movement under `beat`: the pose it starts from, the pose it ends in, how far through it is,
@@ -111,7 +176,10 @@ public struct CouplePoseSolver: Sendable {
         return (from, m.end, t, placed.offset)
     }
 
-    func solve(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>) -> BodyPose {
+    /// `body` is the floor position and torso yaw from `bodyPath`. Without it the body moves across
+    /// this one movement on its own, from rest to rest.
+    func solve(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
+               body: (floor: SIMD2<Double>, torso: Double)? = nil) -> BodyPose {
         let d = dimensions
         let standing = from.weight
         let moving = standing.other
@@ -141,8 +209,8 @@ public struct CouplePoseSolver: Sendable {
         let moveYaw = Self.lerp(moveFrom.angle, moveTo.angle, Self.smoothstep(t))
 
         let weightFrom = from.placement(from.weight).pos, weightTo = to.placement(to.weight).pos
-        let pelvisFloor = Self.lerp(weightFrom, weightTo, shift) + offset
-        let torso = Self.lerp(from.torso, to.torso, shift)
+        let pelvisFloor = (body?.floor ?? Self.lerp(weightFrom, weightTo, shift)) + offset
+        let torso = body?.torso ?? Self.lerp(from.torso, to.torso, shift)
 
         let standAnkle = Self.world(standPos + offset, height: d.ankleHeight)
         let moveAnkle = Self.world(movePos + offset, height: d.ankleHeight + lift)

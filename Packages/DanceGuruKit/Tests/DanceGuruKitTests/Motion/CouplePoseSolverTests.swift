@@ -164,6 +164,122 @@ struct CouplePoseSolverTests {
         #expect(boundaries > 100)
     }
 
+    /// Pelvis floor point at `beat`, in the solver's 3D frame (x, z).
+    func floor(_ seq: PracticeSequence, _ beat: Double, _ role: Role) -> SIMD2<Double> {
+        ground(solver.pose(sequence: seq, atBeat: beat, role: role).pelvis)
+    }
+
+    /// The weighted foot at the start of a step and at the end of each movement: where the body sits.
+    static func weightKeys(_ step: Step, _ role: Role) -> [SIMD2<Double>] {
+        ([step.start] + step.movements.map(\.end)).map { p in
+            let d = p.pose(for: role)
+            return d.placement(d.weight).pos
+        }
+    }
+
+    /// Where a figure walks on (two weight changes in a row, each over 10 cm, heading within 60 degrees
+    /// of each other) the body keeps going through the moment the foot lands. Its speed there is at
+    /// least 40 percent of the mean speed of the two steps either side. Body that stops at every
+    /// movement boundary scores 0; the curve measures 0.61 at worst and 0.93 typically.
+    @Test func bodyKeepsTravellingThroughAWalk() {
+        let h = 0.001
+        var checked = 0
+        for step in Self.library {
+            let seq = Self.single(step)
+            for role in Role.allCases {
+                let keys = Self.weightKeys(step, role)
+                for i in step.movements.indices.dropLast() {
+                    let a = keys[i + 1] - keys[i], c = keys[i + 2] - keys[i + 1]
+                    let la = StepValidator.distance(keys[i + 1], keys[i])
+                    let lc = StepValidator.distance(keys[i + 2], keys[i + 1])
+                    guard la > 0.1, lc > 0.1, (a * c).sum() / (la * lc) > 0.5 else { continue }
+                    let beat = step.movements[i].endBeat
+                    let v = (floor(seq, beat + h, role) - floor(seq, beat - h, role)) / (2 * h)
+                    let mean = 0.5 * (la / step.movements[i].beats + lc / step.movements[i + 1].beats)
+                    #expect((v * v).sum().squareRoot() > 0.4 * mean, "\(step.id) \(role) stalls at beat \(beat)")
+                    checked += 1
+                }
+            }
+        }
+        #expect(checked > 20, "the library needs walking figures, or a stalled walk goes unseen")
+    }
+
+    /// The body never changes speed or turn rate abruptly. At every movement boundary, and at points
+    /// inside movements, the velocity just before and just after (1 ms of beat each side) differ by
+    /// under 0.05 metres per beat and the torso turn rate by under 5 degrees per beat. A smooth curve
+    /// differs there by about the step size times the acceleration, under 0.01 here; a corner in a
+    /// typical 0.3 metre one beat step is a jump of 0.3 or more.
+    @Test func bodyVelocityIsContinuous() {
+        let h = 0.001
+        var checked = 0
+        for step in Self.library {
+            let seq = Self.single(step)
+            var beats = step.movements.dropLast().map(\.endBeat)
+            beats += step.movements.map { $0.startBeat + 0.37 * $0.beats }
+            for role in Role.allCases {
+                func yaw(_ b: Double) -> Double { solver.pose(sequence: seq, atBeat: b, role: role).torsoYaw }
+                for beat in beats {
+                    let before = (floor(seq, beat, role) - floor(seq, beat - h, role)) / h
+                    let after = (floor(seq, beat + h, role) - floor(seq, beat, role)) / h
+                    let jump = after - before
+                    #expect((jump * jump).sum().squareRoot() < 0.05, "\(step.id) \(role) lurches at beat \(beat)")
+                    let turnBefore = CouplePoseSolver.wrap(yaw(beat) - yaw(beat - h)) / h
+                    let turnAfter = CouplePoseSolver.wrap(yaw(beat + h) - yaw(beat)) / h
+                    #expect(abs(turnAfter - turnBefore) < 5, "\(step.id) \(role) torso jerks at beat \(beat)")
+                    checked += 1
+                }
+            }
+        }
+        #expect(checked > 100)
+    }
+
+    /// The body never swings past the foot it is stepping onto: within a movement it stays inside the
+    /// box spanned by the weighted foot before and after (1 mm slack), so a smooth curve cannot buy its
+    /// smoothness by overshooting.
+    @Test func bodyNeverOvershootsTheWeightedFoot() {
+        for step in Self.library {
+            let seq = Self.single(step)
+            for role in Role.allCases {
+                let keys = Self.weightKeys(step, role).map { world($0, .zero) }
+                for (i, m) in step.movements.enumerated() {
+                    let lo = pointwiseMin(keys[i], keys[i + 1]) - 0.001, hi = pointwiseMax(keys[i], keys[i + 1]) + 0.001
+                    for k in 0...20 {
+                        let p = floor(seq, m.startBeat + Double(k) / 20 * m.beats, role)
+                        #expect(all(p .>= lo) && all(p .<= hi), "\(step.id) \(role) overshoots in movement \(i)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// The standing foot is planted: throughout a movement whose standing foot keeps its mark, that
+    /// ankle stays on the mark, however the body travels over it.
+    @Test func standingFootDoesNotSlide() {
+        var checked = 0
+        for step in Self.library {
+            let seq = Self.single(step)
+            for role in Role.allCases {
+                var before = step.start
+                for m in step.movements {
+                    let from = before.pose(for: role), to = m.end.pose(for: role)
+                    let foot = from.weight
+                    let mark = from.placement(foot).pos
+                    before = m.end
+                    guard StepValidator.distance(mark, to.placement(foot).pos) < 1e-6 else { continue }
+                    for k in 0...20 {
+                        let body = solver.pose(sequence: seq, atBeat: m.startBeat + Double(k) / 20 * m.beats, role: role)
+                        let ankle = foot == .left ? body.leftFoot : body.rightFoot
+                        #expect(StepValidator.distance(ground(ankle), world(mark, .zero)) < 0.001,
+                                "\(step.id) \(role) standing \(foot) slides")
+                        #expect(abs(ankle.y - dims.ankleHeight) < 1e-9)
+                    }
+                    checked += 1
+                }
+            }
+        }
+        #expect(checked > 50)
+    }
+
     @Test func beatOutsideSequenceIsClamped() {
         // The fixture moves a foot in its first and last movement, so running past either end would show.
         let seq = Self.single(Fixture.step())
