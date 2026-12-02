@@ -45,6 +45,11 @@ struct SettingsView: View {
                     Toggle("Haptic on strong beats", isOn: $settings.haptics)
                 }
                 Section {
+                    UnlistedRecordingsRow(settings: settings)
+                } header: {
+                    Text("Music")
+                }
+                Section {
                     LabeledContent("Version", value: Bundle.main.versionLabel)
                         .contentShape(Rectangle())
                         .onTapGesture {

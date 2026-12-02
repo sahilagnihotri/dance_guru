@@ -242,4 +242,19 @@ final class MusicUITests: XCTestCase {
         app.buttons["music.close"].tap()
         XCTAssertTrue(app.staticTexts["music.empty"].waitForExistence(timeout: 5), "nothing saved")
     }
+
+    /// Settings lists recordings with no library record. A fresh UI test folder has none, so the screen
+    /// says so. Falsify: remove the row from SettingsView or the "none" text.
+    @MainActor
+    func testSettingsOffersRecordingsNotInTheLibrary() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+        app.buttons["role.leader"].tap()
+        app.tabBars.buttons["Settings"].tap()
+        let row = app.descendants(matching: .any)["settings.unlisted"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "the row is in Settings")
+        row.tap()
+        XCTAssertTrue(app.staticTexts["unlisted.none"].waitForExistence(timeout: 5), "an empty list says so")
+    }
 }
