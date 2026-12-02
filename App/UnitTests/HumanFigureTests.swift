@@ -50,13 +50,9 @@ struct HumanFigureTests {
                                             solverAnkleHeight: solver.dimensions.ankleHeight)
                 var arms = HumanRetarget.embrace(leader: l, follower: f, leaderRig: lead.rig, followerRig: follow.rig)
                 if mirrored {
-                    func flip(_ a: EmbraceTargets.Arm) -> EmbraceTargets.Arm {
-                        .init(hand: SIMD3(-a.hand.x, a.hand.y, a.hand.z), pole: SIMD3(-a.pole.x, a.pole.y, a.pole.z))
-                    }
                     l = HumanRetarget.mirrored(l)
                     f = HumanRetarget.mirrored(f)
-                    arms = EmbraceTargets(leaderLeft: flip(arms.leaderRight), leaderRight: flip(arms.leaderLeft),
-                                          followerLeft: flip(arms.followerRight), followerRight: flip(arms.followerLeft))
+                    arms = arms.mirrored
                 }
                 lead.apply(l, left: arms.leaderLeft, right: arms.leaderRight)
                 follow.apply(f, left: arms.followerLeft, right: arms.followerRight)

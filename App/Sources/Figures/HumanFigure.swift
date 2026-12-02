@@ -123,6 +123,19 @@ final class HumanFigure: DancerFigure {
             let a = HumanRetarget.aim(down: SIMD3<Double>(down), forward: HumanRetarget.restForward)
             aimInverse[index[bone]!] = Self.float(a).inverse
         }
+        // Hands: the rest "down" runs from the wrist to the middle knuckle and the rest "forward" is the palm,
+        // found from the knuckles and signed to face the body's midline, as a hanging hand's palm does.
+        for side in ["l", "r"] {
+            guard let hand = index["hand_\(side)"], let middle = index["middle_01_\(side)"],
+                  let first = index["index_01_\(side)"], let pinky = index["pinky_01_\(side)"] else { continue }
+            let wrist = Self.turn.act(position[hand])
+            let fingers = Self.turn.act(position[middle]) - wrist
+            let across = Self.turn.act(position[first]) - Self.turn.act(position[pinky])
+            var palm = simd_cross(across, fingers)
+            if palm.x * wrist.x > 0 { palm = -palm }
+            let a = HumanRetarget.aim(down: SIMD3<Double>(fingers), forward: SIMD3<Double>(palm))
+            aimInverse[hand] = Self.float(a).inverse
+        }
         rig = HumanRig(
             thigh: Double(simd_distance(at("thigh_l"), at("calf_l"))),
             shin: Double(simd_distance(at("calf_l"), at("foot_l"))),
@@ -234,6 +247,9 @@ final class HumanFigure: DancerFigure {
                                            chestYaw: chestYaw), "upperarm_\(side)")
             skeleton(HumanRetarget.armBone(from: r.joint, to: r.end, shoulder: shoulder, elbow: r.joint, hand: r.end,
                                            chestYaw: chestYaw), "lowerarm_\(side)")
+            if let fingers = arm.fingers, let palm = arm.palm {
+                skeleton(HumanRetarget.aim(down: fingers, forward: palm), "hand_\(side)")
+            }
         }
         pose3 = forwardKinematics(delta: delta, pelvis: pelvisAt)
         model.jointTransforms = pose3.local

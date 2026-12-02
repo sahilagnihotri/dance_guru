@@ -43,13 +43,27 @@ public struct HumanRig: Equatable, Sendable {
 /// Where each partner's hands go in a close embrace, in the couple frame.
 public struct EmbraceTargets: Equatable, Sendable {
     public struct Arm: Equatable, Sendable {
+        /// The wrist.
         public var hand: SIMD3<Double>
         /// The way the elbow points, for the two-bone IK.
         public var pole: SIMD3<Double>
+        /// Wrist to fingertips, and the way the palm faces. Nil leaves the hand in line with the forearm.
+        public var fingers: SIMD3<Double>?
+        public var palm: SIMD3<Double>?
 
-        public init(hand: SIMD3<Double>, pole: SIMD3<Double>) {
+        public init(hand: SIMD3<Double>, pole: SIMD3<Double>, fingers: SIMD3<Double>? = nil,
+                    palm: SIMD3<Double>? = nil) {
             self.hand = hand
             self.pole = pole
+            self.fingers = fingers
+            self.palm = palm
+        }
+
+        /// Reflected across x. A reflected left arm is a right arm, so swap sides as well (see
+        /// `EmbraceTargets.mirrored`).
+        public var reflected: Arm {
+            func flip(_ v: SIMD3<Double>) -> SIMD3<Double> { SIMD3(-v.x, v.y, v.z) }
+            return Arm(hand: flip(hand), pole: flip(pole), fingers: fingers.map(flip), palm: palm.map(flip))
         }
     }
 
@@ -63,6 +77,13 @@ public struct EmbraceTargets: Equatable, Sendable {
         self.leaderRight = leaderRight
         self.followerLeft = followerLeft
         self.followerRight = followerRight
+    }
+
+    /// The targets for a mirrored couple (`HumanRetarget.mirrored` poses): each arm reflected, left and
+    /// right swapped.
+    public var mirrored: EmbraceTargets {
+        EmbraceTargets(leaderLeft: leaderRight.reflected, leaderRight: leaderLeft.reflected,
+                       followerLeft: followerRight.reflected, followerRight: followerLeft.reflected)
     }
 }
 
@@ -137,9 +158,12 @@ extension HumanRetarget {
     }
 
     /// Close embrace hand targets from both partners' anatomical poses (not mirrored):
-    /// - the leader's left hand holds the follower's right, out beside the leader's left shoulder;
-    /// - the leader's right hand rests on the follower's left shoulder blade;
-    /// - the follower's left hand rests on the leader's right shoulder blade, the arm over the leader's.
+    /// - the leader's left hand holds the follower's right, palm to palm, out to the leader's left at about
+    ///   shoulder height, both elbows down;
+    /// - the leader's right arm wraps round the follower's left side, the hand flat below her left shoulder
+    ///   blade with the fingers toward her spine;
+    /// - the follower's left arm lies over the leader's right, the hand flat on his right shoulder blade.
+    /// Each wrist sits a hand's thickness off the back, so the palm rests on it rather than in it.
     public static func embrace(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig = .leader,
                                followerRig: HumanRig = .follower) -> EmbraceTargets {
         let up = SIMD3<Double>(0, 1, 0)
@@ -147,47 +171,79 @@ extension HumanRetarget {
         let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw)
         let lRight = simd_cross(lf, up), fRight = simd_cross(ff, up)
 
-        // Joined hands: between the two held shoulders, out to the leader's left, a little below them.
-        var joined = (ls.left + fs.right) / 2 - lRight * 0.12
-        joined.y = min(ls.left.y, fs.right.y) - 0.02
-        // Each hand rests on a shoulder blade, and slides across the partner's back toward the middle when
-        // the partner travels round and the blade goes out of reach, as a real embrace gives in ochos.
-        let followerBack = onBack(of: follower, rig: followerRig, below: 0.08, blade: -35,
+        // Joined hands: out to the leader's left of his left shoulder and partway toward the follower, the
+        // wrists a little below shoulder height, fingers up and leaning out, palms pressed together across the
+        // line between the partners.
+        let between = fs.right - ls.left
+        var toward = SIMD3(between.x, 0, between.z)
+        toward = simd_length(toward) > 1e-6 ? simd_normalize(toward) : lf
+        let ahead = min(max(simd_dot(between, lf) * 0.5, 0.05), 0.25)
+        var joined = ls.left - lRight * 0.15 + lf * ahead
+        joined.y = min(ls.left.y, fs.right.y) - 0.1
+        let fingersUp = simd_normalize(up - lRight * 0.35)
+
+        let followerBack = onBack(of: follower, rig: followerRig, below: 0.15, blade: -55,
                                   from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
-        let leaderBack = onBack(of: leader, rig: leaderRig, below: 0.04, blade: 35,
+        let leaderBack = onBack(of: leader, rig: leaderRig, below: 0.08, blade: 70,
                                 from: fs.left, reach: followerRig.upperArm + followerRig.forearm)
         return EmbraceTargets(
-            leaderLeft: .init(hand: joined, pole: -up - lRight * 0.5 - lf * 0.3),
-            leaderRight: .init(hand: followerBack, pole: lRight - up * 0.6),
-            followerLeft: .init(hand: leaderBack, pole: -fRight + up * 0.2),
-            followerRight: .init(hand: joined, pole: -up + fRight * 0.5 - ff * 0.3))
+            leaderLeft: .init(hand: joined - toward * 0.015, pole: -up - lRight * 0.6 - lf * 0.2,
+                              fingers: fingersUp, palm: toward),
+            leaderRight: .init(hand: followerBack.wrist, pole: lRight * 1.2 - up * 0.5 + lf * 0.2,
+                               fingers: followerBack.fingers, palm: followerBack.palm),
+            followerLeft: .init(hand: leaderBack.wrist, pole: -fRight * 1.3 + up * 0.25 - ff * 0.1,
+                                fingers: leaderBack.fingers, palm: leaderBack.palm),
+            followerRight: .init(hand: joined + toward * 0.015, pole: -up + fRight * 0.6 - ff * 0.2,
+                                 fingers: fingersUp, palm: -toward))
     }
 
     /// The back's surface at chest height, as an ellipse round the spine, measured in degrees from the
-    /// middle of the back (positive toward the dancer's right). Starts at `blade` and slides toward the
-    /// middle and on round to the side, no further than 90 degrees, until `from` can reach it.
+    /// middle of the back (positive toward the dancer's right).
     static let backHalfWidth = 0.17, backHalfDepth = 0.11
+    /// Wrist centre to palm surface.
+    static let handThickness = 0.03
 
+    /// Where a hand rests on `b`'s back: starts at `blade` degrees and slides along the back, no further than
+    /// 90 degrees either way, until `from` can reach it, as a real embrace gives when the partner travels
+    /// round. The fingers point along the back toward the spine and the palm faces the body.
     static func onBack(of b: BodyPose, rig: HumanRig, below: Double, blade: Double, from shoulder: SIMD3<Double>,
-                       reach: Double) -> SIMD3<Double> {
+                       reach: Double) -> (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>) {
+        // Sliding round is not always enough when the partner travels far: then the hand rides higher too.
+        var best = onBack(of: b, rig: rig, below: below, blade: blade, from: shoulder, reach: reach, slideOnly: ())
+        var height = below
+        while best.miss > 0 && height > 0 {
+            height = max(0, height - 0.03)
+            let next = onBack(of: b, rig: rig, below: height, blade: blade, from: shoulder, reach: reach, slideOnly: ())
+            if next.miss < best.miss { best = next }
+        }
+        return (best.wrist, best.fingers, best.palm)
+    }
+
+    private static func onBack(of b: BodyPose, rig: HumanRig, below: Double, blade: Double, from shoulder: SIMD3<Double>,
+                               reach: Double, slideOnly: Void)
+        -> (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>, miss: Double) {
         let f = forward(yaw: b.torsoYaw), right = simd_cross(f, SIMD3(0, 1, 0))
         let centre = (b.leftHip + b.rightHip) / 2 + SIMD3(0, rig.shoulderHeight - below, 0)
-        func point(_ degrees: Double) -> SIMD3<Double> {
+        func rest(_ degrees: Double) -> (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>) {
             let a = degrees * .pi / 180
-            return centre - f * (backHalfDepth * cos(a)) + right * (backHalfWidth * sin(a))
+            let surface = centre - f * (backHalfDepth * cos(a)) + right * (backHalfWidth * sin(a))
+            let outward = simd_normalize(-f * (cos(a) / backHalfDepth) + right * (sin(a) / backHalfWidth))
+            // Along the surface toward the middle of the back.
+            let along = f * (backHalfDepth * sin(a)) + right * (backHalfWidth * cos(a))
+            let fingers = simd_normalize(degrees > 0 ? -along : along)
+            return (surface + outward * handThickness, fingers, -outward)
         }
         let limit = 0.97 * reach
-        // Nearest angle to the blade that is in reach, trying both directions a degree at a time.
-        var best = point(blade), bestMiss = simd_distance(shoulder, best) - limit
-        guard bestMiss > 0 else { return best }
+        var best = rest(blade), bestMiss = simd_distance(shoulder, best.wrist) - limit
+        guard bestMiss > 0 else { return (best.wrist, best.fingers, best.palm, bestMiss) }
         for step in 1...120 {
             for degrees in [blade + Double(step), blade - Double(step)] where abs(degrees) <= 90 {
-                let p = point(degrees), miss = simd_distance(shoulder, p) - limit
-                if miss <= 0 { return p }
+                let p = rest(degrees), miss = simd_distance(shoulder, p.wrist) - limit
+                if miss <= 0 { return (p.wrist, p.fingers, p.palm, miss) }
                 if miss < bestMiss { best = p; bestMiss = miss }
             }
         }
-        return best
+        return (best.wrist, best.fingers, best.palm, bestMiss)
     }
 
     /// An arm bone's world orientation: it hangs from `from` to `to`, and its front faces the way the hand

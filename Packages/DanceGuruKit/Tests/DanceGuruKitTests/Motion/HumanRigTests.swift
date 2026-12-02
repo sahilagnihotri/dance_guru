@@ -132,12 +132,65 @@ struct HumanRigTests {
         #expect(misses.isEmpty)
     }
 
-    /// The held hands meet: both partners reach for the same point.
-    @Test func joinedHandsShareOnePoint() {
-        for (_, lead, follow) in couples().prefix(100) {
-            let t = HumanRetarget.embrace(leader: lead, follower: follow)
-            #expect(t.leaderLeft.hand == t.followerRight.hand)
+    /// The held hands meet palm to palm: the wrists sit two hand thicknesses apart across the palms, the
+    /// palms face each other, the fingers point up, and the hands are out to the leader's left, not by his
+    /// head.
+    @Test func joinedHandsMeetPalmToPalm() throws {
+        var out = 1.0
+        for (label, lead, follow) in couples() {
+            let l = fitted(lead, .leader), f = fitted(follow, .follower)
+            let t = HumanRetarget.embrace(leader: l, follower: f)
+            let a = t.leaderLeft, b = t.followerRight
+            let palmA = try #require(a.palm), palmB = try #require(b.palm)
+            #expect(abs(simd_distance(a.hand, b.hand) - 0.03) < 1e-9, "\(label)")
+            #expect(simd_dot(palmA, simd_normalize(b.hand - a.hand)) > 0.99, "leader's palm faces away at \(label)")
+            #expect(simd_dot(palmA, palmB) < -0.99, "\(label)")
+            #expect(try #require(a.fingers).y > 0.8 && #require(b.fingers).y > 0.8, "fingers not up at \(label)")
+            let ls = HumanRetarget.shoulders(l, rig: .leader)
+            let lRight = simd_cross(HumanRetarget.forward(yaw: l.torsoYaw), SIMD3(0, 1, 0))
+            out = min(out, simd_dot(a.hand - ls.left, -lRight))
         }
+        print("EMBRACE joined hands at least \(out) m out beyond the leader's left shoulder")
+        #expect(out > 0.06, "joined hands cramped at the leader's shoulder")
+    }
+
+    /// Nothing passes through the partner: the back arm's elbow and forearm stay outside the partner's
+    /// torso, and the hand lies on the back, palm in, fingers toward the spine.
+    @Test func backArmsWrapRoundThePartner() throws {
+        var worst: [String: (Double, String)] = [:], inside: [String: Int] = [:]
+        let all = couples()
+        for (label, lead, follow) in all {
+            let l = fitted(lead, .leader), f = fitted(follow, .follower)
+            let t = HumanRetarget.embrace(leader: l, follower: f)
+            for (name, arm, shoulder, rig, body, bodyRig) in [
+                ("leader right", t.leaderRight, HumanRetarget.shoulders(l, rig: .leader).right, HumanRig.leader, f, HumanRig.follower),
+                ("follower left", t.followerLeft, HumanRetarget.shoulders(f, rig: .follower).left, HumanRig.follower, l, HumanRig.leader)] {
+                let r = HumanRetarget.twoBone(root: shoulder, target: arm.hand, upper: rig.upperArm, lower: rig.forearm,
+                                              pole: arm.pole)
+                // Inside means within the chest ellipse at chest height, in the body's own frame.
+                let fwd = HumanRetarget.forward(yaw: body.torsoYaw), right = simd_cross(fwd, SIMD3(0, 1, 0))
+                let centre = (body.leftHip + body.rightHip) / 2
+                func depth(_ p: SIMD3<Double>) -> Double {
+                    let d = p - centre
+                    let x = simd_dot(d, right) / HumanRetarget.backHalfWidth, z = simd_dot(d, fwd) / HumanRetarget.backHalfDepth
+                    return sqrt(x * x + z * z)
+                }
+                for k in 0...10 {
+                    let p = r.joint + (r.end - r.joint) * (Double(k) / 10)
+                    guard p.y > centre.y + bodyRig.shoulderHeight - 0.35, p.y < centre.y + bodyRig.shoulderHeight + 0.05
+                    else { continue }
+                    if depth(p) < (worst[name]?.0 ?? 9) { worst[name] = (depth(p), "\(label) point \(k) height \(p.y - centre.y - bodyRig.shoulderHeight)") }
+                    if depth(p) < 0.95 { inside[name, default: 0] += 1; break }
+                }
+                let palm = try #require(arm.palm), fingers = try #require(arm.fingers)
+                #expect(simd_dot(palm, centre - arm.hand) > 0 || simd_dot(palm, -fwd) < 0, "palm faces out at \(label)")
+                #expect(abs(simd_dot(palm, fingers)) < 1e-9)
+            }
+        }
+        for (name, w) in worst.sorted(by: { $0.key < $1.key }) {
+            print("EMBRACE \(name) forearm: closest \(String(format: "%.3f", w.0)) of the chest ellipse at \(w.1); inside in \(inside[name] ?? 0) of \(all.count)")
+        }
+        #expect(inside.isEmpty, "a forearm passes through the partner")
     }
 
     /// The leader's right hand rests on the follower's back and the follower's left on the leader's: never

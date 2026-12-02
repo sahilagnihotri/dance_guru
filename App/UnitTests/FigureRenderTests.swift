@@ -1,0 +1,86 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import Metal
+import RealityKit
+import Testing
+import UniformTypeIdentifiers
+import DanceGuruKit
+@testable import DanceGuru
+
+/// Renders the couple offscreen and writes PNGs, so the figures can be looked at without running the app.
+/// Each image must show the figures (not just the floor and background).
+@MainActor
+struct FigureRenderTests {
+    static let folder = FileManager.default.temporaryDirectory.appendingPathComponent("figure-renders")
+
+    func render(_ scene: CoupleScene, size: Int = 512) throws -> CGImage {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let renderer = try RealityRenderer()
+        renderer.entities.append(scene.root)
+        renderer.activeCamera = scene.camera
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: size, height: size,
+                                                            mipmapped: false)
+        desc.usage = [.renderTarget, .shaderRead]
+        desc.storageMode = .shared
+        let texture = try #require(device.makeTexture(descriptor: desc))
+        let output = try RealityRenderer.CameraOutput(.singleProjection(colorTexture: texture))
+        let done = Finished()
+        try renderer.updateAndRender(deltaTime: 0.1, cameraOutput: output, onComplete: { _ in done.set() })
+        let deadline = Date().addingTimeInterval(10)
+        while !done.value && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+        #expect(done.value, "render finished")
+        var bytes = [UInt8](repeating: 0, count: size * size * 4)
+        texture.getBytes(&bytes, bytesPerRow: size * 4, from: MTLRegionMake2D(0, 0, size, size), mipmapLevel: 0)
+        let context = try #require(CGContext(data: &bytes, width: size, height: size, bitsPerComponent: 8,
+                                             bytesPerRow: size * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue
+                                                 | CGBitmapInfo.byteOrder32Little.rawValue))
+        return try #require(context.makeImage())
+    }
+
+    func save(_ image: CGImage, _ name: String) throws {
+        try FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
+        let url = Self.folder.appendingPathComponent("\(name).png")
+        let dest = try #require(CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(dest, image, nil)
+        #expect(CGImageDestinationFinalize(dest))
+        print("FIGURE-RENDER \(url.path)")
+    }
+
+    /// Distinct colours in the middle of the image: a frame with no figures in it is floor and background only.
+    func colours(_ image: CGImage) -> Int {
+        let w = image.width, h = image.height
+        var bytes = [UInt8](repeating: 0, count: w * h * 4)
+        let ctx = CGContext(data: &bytes, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        var seen = Set<Int>()
+        for y in stride(from: h / 4, to: 3 * h / 4, by: 4) {
+            for x in stride(from: w / 4, to: 3 * w / 4, by: 4) {
+                let i = (y * w + x) * 4
+                seen.insert(Int(bytes[i] >> 4) << 8 | Int(bytes[i + 1] >> 4) << 4 | Int(bytes[i + 2] >> 4))
+            }
+        }
+        return seen.count
+    }
+
+    @Test(arguments: [(0.0, "front"), (90.0, "side"), (180.0, "back"), (270.0, "otherside")])
+    func renderBasic8(degrees: Double, name: String) async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true)
+        #expect(scene.leader is HumanFigure)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.basic8" })
+        scene.update(sequence: .single(step), beat: 0, me: .leader, camera: .orbit, orbitDegrees: degrees)
+        let image = try render(scene)
+        try save(image, "basic8-\(name)")
+        #expect(colours(image) > 20, "the figures are in the picture")
+    }
+}
+
+/// Set from the renderer's completion handler, read by the waiting test.
+private final class Finished: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done = false
+    var value: Bool { lock.withLock { done } }
+    func set() { lock.withLock { done = true } }
+}

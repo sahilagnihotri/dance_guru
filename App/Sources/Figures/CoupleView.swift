@@ -54,7 +54,7 @@ final class CoupleScene {
     let root = Entity()
     let leader: any DancerFigure
     let follower: any DancerFigure
-    private let camera = PerspectiveCamera()
+    let camera = PerspectiveCamera()
     private var me: Role
     private let solver = CouplePoseSolver()
 
@@ -100,21 +100,16 @@ final class CoupleScene {
             let ankle = solver.dimensions.ankleHeight
             lead = HumanRetarget.refit(lead, to: humanLeader.rig, solverAnkleHeight: ankle)
             follow = HumanRetarget.refit(follow, to: humanFollower.rig, solverAnkleHeight: ankle)
-            let arms = HumanRetarget.embrace(leader: lead, follower: follow, leaderRig: humanLeader.rig,
+            var arms = HumanRetarget.embrace(leader: lead, follower: follow, leaderRig: humanLeader.rig,
                                              followerRig: humanFollower.rig)
             if mirrored {
                 // A true mirror image: the figure's left arm does what the right arm did, flipped across x.
-                func flip(_ a: EmbraceTargets.Arm) -> EmbraceTargets.Arm {
-                    .init(hand: SIMD3(-a.hand.x, a.hand.y, a.hand.z), pole: SIMD3(-a.pole.x, a.pole.y, a.pole.z))
-                }
                 lead = HumanRetarget.mirrored(lead)
                 follow = HumanRetarget.mirrored(follow)
-                humanLeader.apply(lead, left: flip(arms.leaderRight), right: flip(arms.leaderLeft))
-                humanFollower.apply(follow, left: flip(arms.followerRight), right: flip(arms.followerLeft))
-            } else {
-                humanLeader.apply(lead, left: arms.leaderLeft, right: arms.leaderRight)
-                humanFollower.apply(follow, left: arms.followerLeft, right: arms.followerRight)
+                arms = arms.mirrored
             }
+            humanLeader.apply(lead, left: arms.leaderLeft, right: arms.leaderRight)
+            humanFollower.apply(follow, left: arms.followerLeft, right: arms.followerRight)
         } else if let mannequinLeader = leader as? Mannequin, let mannequinFollower = follower as? Mannequin {
             if mirrored {
                 lead = FigureGeometry.mirrored(lead)
