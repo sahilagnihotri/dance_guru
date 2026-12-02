@@ -1,0 +1,17 @@
+    @Test func tangoWalkSyncopaIsSlowFourQuicksSlow() throws {
+        let step = try Self.bundled("tango.walk.syncopa")
+        #expect(step.style == .tango)
+        #expect(step.movements.map(\.beats) == [2, 1, 1, 1, 1, 2])
+        #expect(step.durationCounts == 4)
+        #expect(Self.weights(step, .leader) == [.right, .left, .right, .left, .right, .left])
+        #expect(Self.weights(step, .follower) == [.left, .right, .left, .right, .left, .right])
+        let m = step.movements
+        let leaderY = m.map { $0.leader.placement($0.leader.weight).pos.y }
+        let followerY = m.map { $0.follower.placement($0.follower.weight).pos.y }
+        for i in 1..<5 {
+            #expect(leaderY[i] > leaderY[i - 1], "leader step \(i)")
+            #expect(followerY[i] > followerY[i - 1], "follower step \(i)")
+        }
+        #expect(StepValidator.isCollected(m[5].leader) && StepValidator.isCollected(m[5].follower))
+        #expect(abs(leaderY[5] - leaderY[4]) < 0.001)
+    }

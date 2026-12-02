@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "tango.walk.syncopa",
+  "dance": "tango",
+  "style": "tango",
+  "level": "intermediate",
+  "name": "Walk with a syncopa",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Six steps in four counts: slow, quick, quick, quick, quick, slow. The two pairs of quick steps are the syncopa, each quick step one beat, half a count.",
+    "The leader walks forward with right, left, right, left, right and closes the left foot on the last slow step. The follower walks back on the opposite feet and closes the right.",
+    "Keep the quick steps small and stay in the embrace; the syncopa is led by the leader's chest and not by the feet alone. Choice made: two syncopas in a row and a closing step that takes weight, so the figure ends where every other one starts."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0.35], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.7], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Slow: walk forward with your right", "follower": "Slow: walk back with your left"}},
+    {"start_beat": 2, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.7], "angle": 0}, "right": {"pos": [0.06, 0.35], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.7], "angle": 180}, "right": {"pos": [-0.06, 1.05], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Quick: walk forward with your left", "follower": "Quick: walk back with your right"}},
+    {"start_beat": 3, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.7], "angle": 0}, "right": {"pos": [0.06, 1], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 1.35], "angle": 180}, "right": {"pos": [-0.06, 1.05], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Quick: walk forward with your right", "follower": "Quick: walk back with your left"}},
+    {"start_beat": 4, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 1.25], "angle": 0}, "right": {"pos": [0.06, 1], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 1.35], "angle": 180}, "right": {"pos": [-0.06, 1.6], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Quick: walk forward with your left", "follower": "Quick: walk back with your right"}},
+    {"start_beat": 5, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 1.25], "angle": 0}, "right": {"pos": [0.06, 1.5], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 1.85], "angle": 180}, "right": {"pos": [-0.06, 1.6], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Quick: walk forward with your right", "follower": "Quick: walk back with your left"}},
+    {"start_beat": 6, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 1.5], "angle": 0}, "right": {"pos": [0.06, 1.5], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 1.85], "angle": 180}, "right": {"pos": [-0.06, 1.85], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Slow: close your left foot to your right and change weight", "follower": "Slow: close your right foot to your left and change weight"}}
+  ]
+}
