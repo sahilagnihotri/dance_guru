@@ -5,12 +5,14 @@ enum AudioFileError: LocalizedError, Equatable {
     case unreadable
     case noAudio
     case writeFailed(String)
+    case tooLong(minutes: Int)
 
     var errorDescription: String? {
         switch self {
         case .unreadable: "This file cannot be read."
         case .noAudio: "There is no sound in this file."
         case .writeFailed(let why): "The song could not be saved: \(why)"
+        case .tooLong(let minutes): "Import a song shorter than \(minutes) minutes."
         }
     }
 }

@@ -92,3 +92,16 @@
 - Falsified: minimum length ignored (too short test fails), Shazam asked before the save (save before
   Shazam test fails, after the spy fix), cancel keeping the temporary file (cancel test fails). Each
   passed once restored.
+
+## 2026-12-02 Component 8: SongImport
+
+- `SongImport.convert` opens the security scope, reads the whole file as mono 44.1 kHz floats and
+  writes mono AAC m4a. The picked file is left in place. `SongRecordingModel.importFile` then saves it
+  as `imported` and runs the same analyse and name step as a recording.
+- New beyond the plan: a 20 minute limit (`AudioFileError.tooLong`). The whole file is held in memory
+  for conversion and again for analysis, about 10 MB a minute, so a long DJ mix is refused rather
+  than risking memory pressure. Streaming conversion and analysis would lift it (returned as a
+  deferred item).
+- Falsified: copy instead of convert (the AAC format check fails), length guard removed (limit test
+  fails), the import failure message replaced by the generic save message (text file test fails).
+  Each passed once restored.

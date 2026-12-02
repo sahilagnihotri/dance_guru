@@ -95,6 +95,32 @@ final class SongRecordingModel {
         await analyseAndName(song, context: context)
     }
 
+    /// Imports a picked file: converts it, saves it as `imported`, then analyses and names it like a
+    /// recording. Nothing is saved when the file cannot be read.
+    func importFile(_ source: URL, style: Style, context: ModelContext) async {
+        guard !isRecording, !isBusy else { return }
+        state = .analysing
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("import-\(UUID().uuidString).m4a")
+        let seconds: Double
+        do {
+            seconds = try await SongImport.convert(source, to: temp)
+        } catch {
+            try? FileManager.default.removeItem(at: temp)
+            state = .failed((error as? AudioFileError)?.errorDescription ?? AudioFileError.unreadable.errorDescription ?? "")
+            return
+        }
+        let song: SavedSong
+        do {
+            song = try MusicLibrary.save(temp, origin: .imported, style: style, duration: seconds, at: .now,
+                                         files: files, context: context)
+        } catch {
+            try? FileManager.default.removeItem(at: temp)
+            state = .failed("The song could not be saved.")
+            return
+        }
+        await analyseAndName(song, context: context)
+    }
+
     /// Finds the beats, then asks Shazam. Neither failing removes the song: it keeps its dated title,
     /// or shows "Beat not found".
     func analyseAndName(_ song: SavedSong, context: ModelContext) async {
