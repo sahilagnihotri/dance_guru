@@ -108,11 +108,23 @@ enum SongTrim {
         try context.save()
     }
 
-    /// What a trim will do to the beat, for the confirmation: a grid the dancer tapped is kept, any
-    /// other is found again on the trimmed audio.
+    /// The dancer's tapped grid for the song, or nil when it has no tap marker or the grid does not read back.
     @MainActor
-    static func beatOutcome(for song: SavedSong, files: SongFiles) -> BeatOutcome {
-        files.isCorrected(song.audioFileName) && files.readGrid(for: song.audioFileName) != nil ? .tappedBeatKept : .foundAgain
+    static func tappedGrid(for song: SavedSong, files: SongFiles) -> BeatGrid? {
+        files.isCorrected(song.audioFileName) ? files.readGrid(for: song.audioFileName) : nil
+    }
+
+    /// What a trim of `range` will do to the beat. The one decision the trim itself acts on and the copy
+    /// shown before it: a tapped grid is kept only when enough of it falls inside the range (`shifted`,
+    /// 8 or more beats); otherwise, and for any grid not tapped, the beat is found again.
+    static func beatOutcome(tapped: BeatGrid?, range: Range) -> BeatOutcome {
+        guard let tapped, shifted(tapped, by: range) != nil else { return .foundAgain }
+        return .tappedBeatKept
+    }
+
+    @MainActor
+    static func beatOutcome(for song: SavedSong, files: SongFiles, range: Range) -> BeatOutcome {
+        beatOutcome(tapped: tappedGrid(for: song, files: files), range: range)
     }
 
     /// Validates, prepares and commits in one go.
@@ -121,7 +133,8 @@ enum SongTrim {
     static func trim(_ song: SavedSong, start: Double, end: Double, files: SongFiles,
                      context: ModelContext) async throws -> BeatOutcome {
         let range = try validate(start: start, end: end, duration: song.durationSeconds)
-        let tapped = beatOutcome(for: song, files: files) == .tappedBeatKept ? files.readGrid(for: song.audioFileName) : nil
+        let grid = tappedGrid(for: song, files: files)
+        let tapped = beatOutcome(tapped: grid, range: range) == .tappedBeatKept ? grid : nil
         let p = try await prepare(files.url(for: song.audioFileName), range: range, style: song.style,
                                   originalHadBeat: song.bpm > 0, tappedGrid: tapped)
         do {

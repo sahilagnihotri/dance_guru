@@ -113,7 +113,7 @@ struct MusicTrimTests {
         tapped.downbeatTimes = tapped.downbeatTimes.map { $0 + 0.2 }
         try MusicLibrary.apply(tapped, to: song, files: files, context: context, corrected: true)
         #expect(files.isCorrected(song.audioFileName))
-        #expect(SongTrim.beatOutcome(for: song, files: files) == .tappedBeatKept)
+        #expect(SongTrim.beatOutcome(for: song, files: files, range: SongTrim.Range(start: 8, end: 26)) == .tappedBeatKept)
 
         let outcome = try await SongTrim.trim(song, start: 8, end: 26, files: files, context: context)
         #expect(outcome == .tappedBeatKept)
@@ -144,5 +144,39 @@ struct MusicTrimTests {
         try MusicLibrary.apply(g, to: song, files: files, context: context, corrected: true)
         try MusicLibrary.delete(song, files: files, context: context)
         #expect(!FileManager.default.fileExists(atPath: files.tappedURL(for: song.audioFileName).path))
+    }
+    /// The copy before a trim and the trim itself use one decision for the chosen range: a tapped grid is
+    /// kept only when 8 or more of its beats fall inside, and an unreadable grid is never "kept".
+    @Test func theBeatDecisionFollowsTheChosenRange() throws {
+        let grid = BeatGrid(bpm: 120, beatTimes: stride(from: 0.0, to: 30, by: 0.5).map { $0 },
+                            downbeatTimes: stride(from: 0.0, to: 30, by: 2).map { $0 }, confidence: 1, durationSeconds: 30)
+        #expect(SongTrim.beatOutcome(tapped: grid, range: .init(start: 0, end: 30)) == .tappedBeatKept)
+        // 10.0 to 13.0 holds 7 beats: too few, so the beat is found again.
+        #expect(SongTrim.beatOutcome(tapped: grid, range: .init(start: 10, end: 13)) == .foundAgain)
+        // 10.0 to 13.5 holds 8: the floor itself is kept.
+        #expect(SongTrim.beatOutcome(tapped: grid, range: .init(start: 10, end: 13.5)) == .tappedBeatKept)
+        #expect(SongTrim.beatOutcome(tapped: nil, range: .init(start: 0, end: 30)) == .foundAgain)
+    }
+
+    @Test func aTapMarkerWithAnUnreadableGridIsNotSaidToBeKept() async throws {
+        let song = try await savedSong()
+        try files.setCorrected(true, for: song.audioFileName)
+        try Data("not a grid".utf8).write(to: files.gridURL(for: song.audioFileName))
+        #expect(SongTrim.tappedGrid(for: song, files: files) == nil)
+        #expect(SongTrim.beatOutcome(for: song, files: files, range: .init(start: 0, end: 30)) == .foundAgain)
+    }
+
+    /// A tapped grid with only a few beats in the chosen part: the copy says found again, and so does the trim.
+    @Test func aTappedGridWithTooFewBeatsInTheRangeIsFoundAgainAsTheCopySaid() async throws {
+        let song = try await savedSong(seconds: 30, bpm: 120)
+        var tapped = try #require(files.readGrid(for: song.audioFileName))
+        tapped.beatTimes = tapped.beatTimes.filter { $0 < 12 }
+        tapped.downbeatTimes = tapped.downbeatTimes.filter { $0 < 12 }
+        try MusicLibrary.apply(tapped, to: song, files: files, context: context, corrected: true)
+        let range = SongTrim.Range(start: 10, end: 26)
+        #expect(SongTrim.beatOutcome(for: song, files: files, range: range) == .foundAgain)
+        let outcome = try await SongTrim.trim(song, start: range.start, end: range.end, files: files, context: context)
+        #expect(outcome == .foundAgain)
+        #expect(!files.isCorrected(song.audioFileName))
     }
 }

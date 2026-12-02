@@ -1,3 +1,4 @@
+import DanceGuruAudio
 import DanceGuruKit
 import DanceGuruStore
 import SwiftData
@@ -235,8 +236,15 @@ private struct TrimSongView: View {
     @State private var confirming = false
     @State private var working = false
     @State private var problem: String?
+    /// Read once when the sheet opens: the sliders redraw the copy on every step.
+    @State private var tapped: BeatGrid?
 
     private var duration: Double { song.durationSeconds }
+
+    /// The same decision the trim acts on, for the range now chosen.
+    private var beatOutcome: SongTrim.BeatOutcome {
+        SongTrim.beatOutcome(tapped: tapped, range: SongTrim.Range(start: max(0, start), end: min(duration, end)))
+    }
 
     private var check: SongTrim.Problem? {
         do { _ = try SongTrim.validate(start: start, end: end, duration: duration) } catch { return error as? SongTrim.Problem }
@@ -267,7 +275,7 @@ private struct TrimSongView: View {
                     }
                     if let problem { Text(problem).foregroundStyle(.red).accessibilityIdentifier("music.trimFailed") }
                 } footer: {
-                    Text("The recording is replaced by the part you keep. \(Self.beatNote(files.isCorrected(song.audioFileName))) This cannot be undone.")
+                    Text("The recording is replaced by the part you keep. \(Self.beatNote(beatOutcome == .tappedBeatKept)) This cannot be undone.")
                 }
             }
             .navigationTitle("Trim")
@@ -284,7 +292,7 @@ private struct TrimSongView: View {
                 Button("Replace the recording", role: .destructive) { trim() }
                     .accessibilityIdentifier("music.confirmTrim")
             } message: {
-                Text("Only \(Self.clock(end - start)) is kept. The rest is deleted from this device. \(Self.beatNote(files.isCorrected(song.audioFileName)))")
+                Text("Only \(Self.clock(end - start)) is kept. The rest is deleted from this device. \(Self.beatNote(beatOutcome == .tappedBeatKept))")
             }
             .overlay { if working { ProgressView("Trimming").padding().background(.regularMaterial, in: .rect(cornerRadius: 12)) } }
         }
@@ -292,6 +300,7 @@ private struct TrimSongView: View {
         .onAppear {
             start = 0
             end = duration
+            tapped = SongTrim.tappedGrid(for: song, files: files)
         }
     }
 
