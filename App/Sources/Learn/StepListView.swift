@@ -6,9 +6,21 @@ import DanceGuruStore
 enum StepCatalog {
     static let library: [Step] = (try? StepLibrary.loadBundled()) ?? []
 
+    /// The figures for `style` up to `level`, easiest first. Lessons are listed separately.
     static func steps(style: Style, level: Level, in library: [Step] = library) -> [Step] {
-        library.filter { $0.style == style && $0.level <= level }
+        library.filter { !$0.isLesson && $0.style == style && $0.level <= level }
             .sorted { ($0.level, $0.name) < ($1.level, $1.name) }
+    }
+
+    /// The order lessons are taught in: the embraces, close first, then the walk.
+    static let lessonOrder = ["tango.lesson.embrace.close", "tango.lesson.embrace.open", "tango.lesson.embrace.v",
+                              "tango.lesson.walk"]
+
+    /// Every lesson, whatever the style and level, since the embrace and the walk are the same in all three
+    /// styles and a beginner needs them first. In teaching order; any lesson not in that order comes last by name.
+    static func lessons(in library: [Step] = library) -> [Step] {
+        func rank(_ s: Step) -> Int { lessonOrder.firstIndex(of: s.id) ?? lessonOrder.count }
+        return library.filter(\.isLesson).sorted { (rank($0), $0.name) < (rank($1), $1.name) }
     }
 }
 
@@ -22,19 +34,28 @@ struct StepListView: View {
         return n == 1 ? "1 count" : "\(n) counts"
     }
 
+    /// "Lesson, 5 counts" for a lesson, "4 counts" for a figure.
+    nonisolated static func subtitle(_ step: Step) -> String {
+        step.isLesson ? "Lesson, \(countsLabel(step.durationCounts))" : countsLabel(step.durationCounts)
+    }
+
     var body: some View {
         NavigationStack {
             let steps = StepCatalog.steps(style: settings.style, level: settings.level)
-            List(steps) { step in
-                NavigationLink {
-                    LearnView(step: step, role: settings.role ?? .leader)
-                } label: {
-                    VStack(alignment: .leading) {
-                        Text(step.name)
-                        Text(Self.countsLabel(step.durationCounts)).font(.caption).foregroundStyle(.secondary)
+            let lessons = StepCatalog.lessons()
+            List {
+                if !lessons.isEmpty {
+                    Section {
+                        ForEach(lessons) { row($0) }
+                    } header: {
+                        Text("Technique").accessibilityIdentifier("steplist.lessons")
                     }
                 }
-                .accessibilityIdentifier("step.\(step.id)")
+                Section {
+                    ForEach(steps) { row($0) }
+                } header: {
+                    Text("Steps").accessibilityIdentifier("steplist.steps")
+                }
             }
             .overlay {
                 if steps.isEmpty {
@@ -44,5 +65,17 @@ struct StepListView: View {
             }
             .navigationTitle("Learn")
         }
+    }
+
+    private func row(_ step: Step) -> some View {
+        NavigationLink {
+            LearnView(step: step, role: settings.role ?? .leader)
+        } label: {
+            VStack(alignment: .leading) {
+                Text(step.name)
+                Text(Self.subtitle(step)).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityIdentifier("step.\(step.id)")
     }
 }

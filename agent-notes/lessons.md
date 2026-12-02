@@ -79,3 +79,9 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 - `tango.lesson.walk`: 7 movements of 2 beats, 7 counts. The plan said "7 x 2 beats + 1 hold = 8 counts", but movement 1 already is the hold, so it is 7 counts; the validator accepts any whole count. Plan corrected.
 - Phases: hold collected, extend (free foot 0.35 m, weight unchanged), weight arrives (feet still), collect, then the same on the other foot. The couple travels 0.70 m toward +y and ends in its start shape. Chest leading is in the cues only.
 - `walkLessonPhases` falsified by merging each extend and arrive into one movement (5 movements): weights, counts and the movement count all failed. A `#require` on the movement count stops it crashing on an index when the lesson is short. `embraceLessonsCuesPerRole` now requires the walk instead of skipping it.
+
+## lessons worker 2026-12-02 (Learn list and Learn screen)
+
+- `StepCatalog.steps` returns figures only; `StepCatalog.lessons(in:)` returns every lesson for every style, in the order close, open, V, walk, with any unlisted lesson last by name. The list has a "Technique" section (`steplist.lessons`) above "Steps" (`steplist.steps`); lesson rows read "Lesson, N counts" and keep the `step.<id>` identifier.
+- LearnView shows the embrace under the cue (`learn.embrace`) and a Notes disclosure (`learn.notes`, notes `learn.note.<i>`), open for lessons and closed for figures. Teaching notes were never shown before this.
+- Falsified on My Mac: dropping the `!isLesson` filter failed `lessonsAreListedSeparatelyForEveryStyle` for the three tango levels; the stub `lessons` returning nothing failed both lesson list tests; naming V "Open embrace" failed `lessonRowsSayLessonAndLearnNamesTheEmbrace`. Restored: StepListTests, LearnLayoutTests and LearnSessionTests, 26 tests in 3 suites pass.

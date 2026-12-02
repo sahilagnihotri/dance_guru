@@ -19,6 +19,41 @@ struct StepListTests {
         #expect(steps.map(\.level) == steps.map(\.level).sorted())
     }
 
+    /// Lessons have their own section, in teaching order, for every style and level; the figure list never
+    /// shows one.
+    @Test func lessonsAreListedSeparatelyForEveryStyle() {
+        #expect(StepCatalog.lessons().map(\.id) == ["tango.lesson.embrace.close", "tango.lesson.embrace.open",
+                                                     "tango.lesson.embrace.v", "tango.lesson.walk"])
+        for style in Style.allCases {
+            for level in Level.allCases {
+                let steps = StepCatalog.steps(style: style, level: level)
+                #expect(steps.filter(\.isLesson).isEmpty, "\(style) \(level) lists a lesson as a step")
+            }
+        }
+        #expect(!StepCatalog.steps(style: .tango, level: .beginner).isEmpty)
+    }
+
+    @Test func lessonsWithoutAKnownPlaceComeLastByName() {
+        func lesson(_ id: String, _ name: String) -> Step {
+            var s = StepCatalog.library.first { $0.id == "tango.lesson.walk" }!
+            s.id = id
+            s.name = name
+            return s
+        }
+        let library = [lesson("x.b", "Bravo"), lesson("x.a", "Alpha"), lesson("tango.lesson.walk", "Walk")]
+        #expect(StepCatalog.lessons(in: library).map(\.id) == ["tango.lesson.walk", "x.a", "x.b"])
+    }
+
+    @Test func lessonRowsSayLessonAndLearnNamesTheEmbrace() throws {
+        let walk = try #require(StepCatalog.library.first { $0.id == "tango.lesson.walk" })
+        let basic = try #require(StepCatalog.library.first { $0.id == "tango.basic8" })
+        #expect(StepListView.subtitle(walk) == "Lesson, 7 counts")
+        #expect(StepListView.subtitle(basic) == StepListView.countsLabel(basic.durationCounts))
+        #expect(LearnView.embraceName(.close) == "Close embrace")
+        #expect(LearnView.embraceName(.open) == "Open embrace")
+        #expect(LearnView.embraceName(.v) == "V embrace")
+    }
+
     @Test func oneCountIsSingular() {
         #expect(StepListView.countsLabel(1) == "1 count")
         #expect(StepListView.countsLabel(4) == "4 counts")

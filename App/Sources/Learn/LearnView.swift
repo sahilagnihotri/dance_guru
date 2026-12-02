@@ -14,6 +14,7 @@ struct LearnView: View {
     @State private var onFloor = false
     @State private var lastTick: Date?
     @State private var aids = CountingAids()
+    @State private var notesExpanded: Bool
     @AppStorage("learn.speakCounts") private var speakCounts = true
     @AppStorage("learn.hapticTaps") private var hapticTaps = true
 
@@ -22,10 +23,21 @@ struct LearnView: View {
 
     init(step: Step, role: Role) {
         _session = State(initialValue: LearnSession(step: step, role: role))
+        // A lesson is mostly its notes, so they start open; for a figure they start closed.
+        _notesExpanded = State(initialValue: step.isLesson)
         layout = CountBarLayout(step: step)
     }
 
     private var step: Step { session.step }
+
+    /// "Close embrace", "Open embrace", "V embrace".
+    nonisolated static func embraceName(_ embrace: Embrace) -> String {
+        switch embrace {
+        case .close: "Close embrace"
+        case .open: "Open embrace"
+        case .v: "V embrace"
+        }
+    }
     private var sequence: PracticeSequence { .single(step) }
 
     var body: some View {
@@ -63,6 +75,28 @@ struct LearnView: View {
                     .font(.title3.weight(.semibold))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("learn.cue")
+                Label(Self.embraceName(step.embrace), systemImage: "person.2")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Self.embraceName(step.embrace))
+                    .accessibilityIdentifier("learn.embrace")
+
+                if !step.teachingNotes.isEmpty {
+                    DisclosureGroup("Notes", isExpanded: $notesExpanded) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(Array(step.teachingNotes.enumerated()), id: \.offset) { i, note in
+                                Text(note)
+                                    .font(.callout)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .accessibilityIdentifier("learn.note.\(i)")
+                            }
+                        }
+                        .padding(.top, 4)
+                    }
+                    .accessibilityIdentifier("learn.notes")
+                }
 
                 controls
             }
