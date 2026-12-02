@@ -1,0 +1,40 @@
+import Foundation
+import Testing
+@testable import DanceGuruKit
+
+/// The defining feature of each library step, so a step that loses its character fails here and not only
+/// the generic validator (which accepts any physically possible figure).
+@Suite("Step technique")
+struct StepTechniqueTests {
+    static func bundled(_ id: String) throws -> Step {
+        try #require(try StepLibrary.loadBundled().first { $0.id == id }, "missing step \(id)")
+    }
+
+    static func weights(_ step: Step, _ role: Role) -> [Foot] {
+        step.movements.map { $0.end.pose(for: role).weight }
+    }
+
+    @Test func valsBoxIsForwardSideCloseBackSideClose() throws {
+        let step = try Self.bundled("vals.box")
+        #expect(step.movements.count == 6)
+        #expect(step.movements.allSatisfy { $0.beats == 1 })
+        #expect(step.durationCounts == 2)
+        #expect(Self.weights(step, .leader) == [.right, .left, .right, .left, .right, .left])
+        #expect(Self.weights(step, .follower) == [.left, .right, .left, .right, .left, .right])
+        let m = step.movements
+        // Leader forward, then back; follower the opposite.
+        #expect(m[0].leader.right.pos.y > step.start.leader.right.pos.y)
+        #expect(m[3].leader.left.pos.y < m[2].leader.left.pos.y)
+        #expect(m[0].follower.left.pos.y > step.start.follower.left.pos.y)
+        #expect(m[3].follower.right.pos.y < m[2].follower.right.pos.y)
+        // The side steps go to the leader's left and back to the right, both partners the same way.
+        #expect(m[1].leader.left.pos.x < m[0].leader.right.pos.x - 0.2)
+        #expect(m[1].follower.right.pos.x < m[0].follower.right.pos.x - 0.1)
+        #expect(m[4].leader.right.pos.x > m[3].leader.right.pos.x + 0.15)
+        // The closes bring the feet together and take weight.
+        for i in [2, 5] {
+            #expect(StepValidator.isCollected(m[i].leader))
+            #expect(StepValidator.isCollected(m[i].follower))
+        }
+    }
+}
