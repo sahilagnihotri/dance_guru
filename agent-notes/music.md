@@ -46,3 +46,19 @@
   00:53). Fixed from the command output.
 - One test run failed with "A coordinated install exists for this identity, but it's scoped to a
   different process": a concurrent install by the sibling worker. A plain retry passed.
+
+## 2026-12-02 Component 5: AudioCapture, MicCapture, SynthCapture
+
+- `RecordingBox` (lock protected, `@unchecked Sendable`) owns the AVAudioFile. The tap only calls
+  `box.write`; `MicCapture.installTap` is a `nonisolated static func`, as in `MicListener`.
+- Found by running: opening the AAC file in the format passed to `installTap` and writing the tap's
+  buffers failed with AVAudioFile error -50 (format mismatch) on the offline engine. The box now opens
+  the file on the first buffer, in that buffer's own format. The real mic path gets the same guard.
+- Measured: an offline engine tap delivers 100 ms buffers (4410 frames at 44.1 kHz) after the render
+  returns, and trails it: 22 renders of 4096 frames (2.04 s) put 1.6 s into the tap. The test checks
+  that what reached the tap is in the file and lies between 70 and 100 percent of the render.
+- `SynthCapture` writes a 120 BPM tango for as long as the recording ran, and takes the real mic
+  permission by default, so a UI test can still refuse it.
+- Recording cap: 8 minutes (`MicCapture.maximumSeconds`), enforced in the box.
+- Falsified: tap without `nonisolated` (both tap tests fail, the run traps), cap removed (limit test
+  fails), SynthCapture reporting 0 seconds (synth test fails). Each passed once restored.

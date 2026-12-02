@@ -1,0 +1,222 @@
+import AVFoundation
+import DanceGuruAudio
+import Foundation
+
+/// Records the room into an audio file. Real: the microphone. Tests: a synthesised rhythm.
+@MainActor
+protocol AudioCapture: AnyObject {
+    var permission: MicListener.Permission { get }
+    func requestPermission() async -> Bool
+    /// Starts writing to `url`, an AAC .m4a.
+    func start(to url: URL) throws
+    /// Stops, closes the file and returns the seconds written.
+    func stop() async throws -> Double
+    /// Loudness of the latest audio, 0...1, for the meter.
+    var level: Float { get }
+}
+
+/// The open file behind a lock. The audio thread writes buffers into it; the main actor opens and
+/// closes it and reads the level.
+final class RecordingBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var file: AVAudioFile?
+    private var framesWritten: AVAudioFramePosition = 0
+    private var maxFrames: AVAudioFramePosition = 0
+    private var sampleRate = 44_100.0
+    private var latestLevel: Float = 0
+    private var failure: Error?
+
+    private var url: URL?
+    private var maxSeconds = 0.0
+
+    /// Prepares to record into `url`, capped at `maxSeconds`. The file itself is opened on the first
+    /// buffer, in that buffer's own format: the tap's buffers do not always arrive in the format asked
+    /// for, and AVAudioFile refuses a buffer whose format differs from the file's.
+    func open(_ url: URL, format: AVAudioFormat, maxSeconds: Double) throws {
+        try? FileManager.default.removeItem(at: url)
+        guard FileManager.default.createFile(atPath: url.path, contents: nil) else {
+            throw AudioFileError.writeFailed("cannot create \(url.lastPathComponent)")
+        }
+        try? FileManager.default.removeItem(at: url)
+        lock.withLock {
+            self.url = url
+            self.maxSeconds = maxSeconds
+            file = nil
+            framesWritten = 0
+            sampleRate = format.sampleRate
+            maxFrames = AVAudioFramePosition(maxSeconds * format.sampleRate)
+            latestLevel = 0
+            failure = nil
+        }
+    }
+
+    /// Called on the audio thread for each buffer. Writes up to the cap and keeps the level.
+    func write(_ buffer: AVAudioPCMBuffer) {
+        lock.withLock {
+            guard let url, failure == nil, buffer.frameLength > 0 else { return }
+            if file == nil {
+                let format = buffer.format
+                var settings = AudioFileWriter.aacSettings(sampleRate: format.sampleRate)
+                settings[AVNumberOfChannelsKey] = format.channelCount
+                do {
+                    file = try AVAudioFile(forWriting: url, settings: settings,
+                                           commonFormat: format.commonFormat, interleaved: format.isInterleaved)
+                    sampleRate = format.sampleRate
+                    maxFrames = AVAudioFramePosition(maxSeconds * format.sampleRate)
+                } catch {
+                    failure = error
+                    return
+                }
+            }
+            guard let file else { return }
+            let room = maxFrames - framesWritten
+            guard room > 0 else { return }
+            if let ch = buffer.floatChannelData?[0] {
+                var sum: Float = 0
+                for i in 0..<Int(buffer.frameLength) { sum += ch[i] * ch[i] }
+                latestLevel = min(1, (sum / Float(buffer.frameLength)).squareRoot() * 4)
+            }
+            let toWrite: AVAudioPCMBuffer
+            if AVAudioFramePosition(buffer.frameLength) <= room {
+                toWrite = buffer
+            } else {
+                guard let part = Self.prefix(of: buffer, frames: AVAudioFrameCount(room)) else { return }
+                toWrite = part
+            }
+            do {
+                try file.write(from: toWrite)
+                framesWritten += AVAudioFramePosition(toWrite.frameLength)
+            } catch {
+                failure = error
+            }
+        }
+    }
+
+    var level: Float { lock.withLock { latestLevel } }
+    var reachedLimit: Bool { lock.withLock { file != nil && framesWritten >= maxFrames } }
+    /// Frames written so far, for the timer.
+    var seconds: Double { lock.withLock { sampleRate > 0 ? Double(framesWritten) / sampleRate : 0 } }
+
+    /// Closes the file and returns the seconds written.
+    @discardableResult
+    func close() throws -> Double {
+        try lock.withLock {
+            let seconds = sampleRate > 0 ? Double(framesWritten) / sampleRate : 0
+            file?.close()
+            file = nil
+            url = nil
+            latestLevel = 0
+            if let failure { throw AudioFileError.writeFailed(failure.localizedDescription) }
+            return seconds
+        }
+    }
+
+    private static func prefix(of buffer: AVAudioPCMBuffer, frames: AVAudioFrameCount) -> AVAudioPCMBuffer? {
+        guard let out = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: frames),
+              let src = buffer.floatChannelData, let dst = out.floatChannelData else { return nil }
+        out.frameLength = frames
+        for c in 0..<Int(buffer.format.channelCount) { dst[c].update(from: src[c], count: Int(frames)) }
+        return out
+    }
+}
+
+/// Records the microphone. Same audio session as `MicListener`: measurement mode, mixing with other
+/// apps, so Spotify or any other player on the same phone keeps playing through the speaker.
+@MainActor
+final class MicCapture: AudioCapture {
+    /// A recording stops growing at 8 minutes, longer than any tango.
+    static let maximumSeconds = 480.0
+
+    private let engine = AVAudioEngine()
+    private let box = RecordingBox()
+    private var running = false
+
+    var permission: MicListener.Permission { MicListener.permission }
+    func requestPermission() async -> Bool { await MicListener.requestPermission() }
+    var level: Float { box.level }
+
+    func start(to url: URL) throws {
+        if running { _ = try? stopEngine() }
+        #if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playAndRecord, mode: .measurement,
+                                options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
+        try session.setActive(true)
+        #endif
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else { throw MicListener.ListenError.noInput }
+        try box.open(url, format: format, maxSeconds: Self.maximumSeconds)
+        Self.installTap(on: input, format: format, box: box)
+        engine.prepare()
+        try engine.start()
+        running = true
+    }
+
+    func stop() async throws -> Double { try stopEngine() }
+
+    private func stopEngine() throws -> Double {
+        if running {
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+            running = false
+        }
+        return try box.close()
+    }
+
+    /// Installs the recording tap. AVAudioEngine calls it on its own audio thread, so it is written
+    /// outside the main actor (see `MicListener.installTap`): it only writes into the locked box.
+    nonisolated static func installTap(on node: AVAudioNode, format: AVAudioFormat?, box: RecordingBox) {
+        node.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
+            box.write(buffer)
+        }
+    }
+}
+
+/// UI tests and the Mac: "records" a 120 BPM tango rhythm for as long as the recording ran, so analysis,
+/// the library and practice all run on real audio with known beats. Permission still comes from the
+/// real microphone, so a UI test can refuse it.
+@MainActor
+final class SynthCapture: AudioCapture {
+    private let now: () -> Date
+    private let permissionSource: () -> MicListener.Permission
+    private let requester: () async -> Bool
+    private var url: URL?
+    private var started: Date?
+    let bpm: Double
+
+    init(bpm: Double = 120, now: @escaping () -> Date = Date.init,
+         permission: @escaping () -> MicListener.Permission = { MicListener.permission },
+         request: @escaping () async -> Bool = { await MicListener.requestPermission() }) {
+        self.bpm = bpm
+        self.now = now
+        permissionSource = permission
+        requester = request
+    }
+
+    var permission: MicListener.Permission { permissionSource() }
+    func requestPermission() async -> Bool { await requester() }
+    var level: Float { started == nil ? 0 : 0.5 }
+
+    func start(to url: URL) throws {
+        self.url = url
+        started = now()
+    }
+
+    func stop() async throws -> Double {
+        guard let url, let started else { return 0 }
+        self.url = nil
+        self.started = nil
+        let seconds = min(MicCapture.maximumSeconds, max(0, now().timeIntervalSince(started)))
+        let bpm = self.bpm
+        try await Task.detached {
+            let rate = 44_100.0
+            let bars = Int(seconds * bpm / 60) / 4 + 1
+            let r = RhythmSynth.render(pattern: .tango, bpm: bpm, bars: bars, sampleRate: rate)
+            let n = Int(seconds * rate)
+            let samples = Array(r.samples.prefix(n)) + [Float](repeating: 0, count: max(0, n - r.samples.count))
+            try AudioFileWriter.write(samples, sampleRate: rate, to: url)
+        }.value
+        return seconds
+    }
+}
