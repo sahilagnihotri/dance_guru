@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "id": "tango.lesson.embrace.v",
+  "kind": "lesson",
+  "dance": "tango",
+  "style": "tango",
+  "level": "beginner",
+  "name": "V embrace",
+  "embrace": "v",
+  "reviewed": false,
+  "teaching_notes": [
+    "The V embrace is closer on the leader's right side and the follower's left side, and open on the joined hands side, so the two torsos make a V.",
+    "The follower stands slightly to the leader's right, and both turn a little toward the closed side.",
+    "Where teachers differ: how open the V is. This lesson draws about 15 degrees each way, a drawing value only; many couples use less.",
+    "Where teachers differ: the follower's left hand may rest on the leader's shoulder blade, further round his back, or near his neck. This lesson draws it on the shoulder blade, as in the close embrace."
+  ],
+  "start": {
+    "leader": {
+      "left": {
+        "pos": [
+          -0.058,
+          -0.016
+        ],
+        "angle": 15.0
+      },
+      "right": {
+        "pos": [
+          0.058,
+          0.016
+        ],
+        "angle": 15.0
+      },
+      "weight": "left",
+      "torso": 15.0,
+      "pivot": 0
+    },
+    "follower": {
+      "left": {
+        "pos": [
+          0.108,
+          0.334
+        ],
+        "angle": 165.0
+      },
+      "right": {
+        "pos": [
+          -0.008,
+          0.366
+        ],
+        "angle": 165.0
+      },
+      "weight": "right",
+      "torso": 165.0,
+      "pivot": 0
+    }
+  },
+  "movements": [
+    {
+      "start_beat": 0,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.058,
+            -0.016
+          ],
+          "angle": 15.0
+        },
+        "right": {
+          "pos": [
+            0.058,
+            0.016
+          ],
+          "angle": 15.0
+        },
+        "weight": "left",
+        "torso": 15.0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.108,
+            0.334
+          ],
+          "angle": 165.0
+        },
+        "right": {
+          "pos": [
+            -0.008,
+            0.366
+          ],
+          "angle": 165.0
+        },
+        "weight": "right",
+        "torso": 165.0,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Stand tall over your left foot, your right shoulder turned a little toward her. The chests are closer on your right side.",
+        "follower": "Stand tall over your right foot, a little to his right, your left shoulder turned toward him. You are closer on your left side."
+      }
+    },
+    {
+      "start_beat": 2,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.058,
+            -0.016
+          ],
+          "angle": 15.0
+        },
+        "right": {
+          "pos": [
+            0.058,
+            0.016
+          ],
+          "angle": 15.0
+        },
+        "weight": "left",
+        "torso": 15.0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.108,
+            0.334
+          ],
+          "angle": 165.0
+        },
+        "right": {
+          "pos": [
+            -0.008,
+            0.366
+          ],
+          "angle": 165.0
+        },
+        "weight": "right",
+        "torso": 165.0,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Your right hand rests on her back near her left shoulder blade. This side of the embrace is close.",
+        "follower": "Your left arm lies over his right arm, the hand on his back near his shoulder blade. This side is close."
+      }
+    },
+    {
+      "start_beat": 4,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.058,
+            -0.016
+          ],
+          "angle": 15.0
+        },
+        "right": {
+          "pos": [
+            0.058,
+            0.016
+          ],
+          "angle": 15.0
+        },
+        "weight": "left",
+        "torso": 15.0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.108,
+            0.334
+          ],
+          "angle": 165.0
+        },
+        "right": {
+          "pos": [
+            -0.008,
+            0.366
+          ],
+          "angle": 165.0
+        },
+        "weight": "right",
+        "torso": 165.0,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Your left hand holds her right at about her shoulder height. This side of the V is open.",
+        "follower": "Your right hand rests in his left at your shoulder height. This side of the V opens away from him."
+      }
+    },
+    {
+      "start_beat": 6,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.058,
+            -0.016
+          ],
+          "angle": 15.0
+        },
+        "right": {
+          "pos": [
+            0.058,
+            0.016
+          ],
+          "angle": 15.0
+        },
+        "weight": "right",
+        "torso": 15.0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.108,
+            0.334
+          ],
+          "angle": 165.0
+        },
+        "right": {
+          "pos": [
+            -0.008,
+            0.366
+          ],
+          "angle": 165.0
+        },
+        "weight": "left",
+        "torso": 165.0,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Change weight onto your right foot. Keep the V shape as the weight moves.",
+        "follower": "Change weight onto your left foot. Keep the V shape as the weight moves."
+      }
+    },
+    {
+      "start_beat": 8,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.058,
+            -0.016
+          ],
+          "angle": 15.0
+        },
+        "right": {
+          "pos": [
+            0.058,
+            0.016
+          ],
+          "angle": 15.0
+        },
+        "weight": "left",
+        "torso": 15.0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.108,
+            0.334
+          ],
+          "angle": 165.0
+        },
+        "right": {
+          "pos": [
+            -0.008,
+            0.366
+          ],
+          "angle": 165.0
+        },
+        "weight": "right",
+        "torso": 165.0,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Change weight back onto your left foot, the V unchanged.",
+        "follower": "Change weight back onto your right foot, the V unchanged."
+      }
+    }
+  ]
+}

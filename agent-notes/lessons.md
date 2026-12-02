@@ -66,3 +66,10 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 - Blend across an embrace change: half a beat either side of the boundary. Worst hand move per 0.01 beat across close to open is 0.0019 m; with the blend forced off it is 0.19 m.
 - Falsified: skipping the open targets failed the upper arm and shoulder blade tests; flipping the blade angle to +60 failed the shoulder blade test (hand 0.0 m below her shoulders); forcing t to 0 failed the boundary test; returning a at t 1 failed the endpoints test. All restored, 120 tests in 13 suites pass, 0 skipped.
 - Main already committed the generator exclusion in 1045748, so lesson JSON can land.
+
+## lessons worker 2026-12-02 (embrace lessons)
+
+- Three lessons in `Resources/steps/tango/`: `tango.lesson.embrace.close`, `.open`, `.v`. Each is 5 movements of 2 beats: hold on the leader's left, on his right, on his left, a small weight change to his right and back. `kind: lesson`, `reviewed: false`, a cue per role per movement, notes with a "Where teachers differ" line.
+- Measured shoulder gaps (closed side / open side): close 0.356 / 0.356 m, open 0.425 / 0.425 m, V 0.289 / 0.489 m. The V is both torsos turned 15 degrees (leader +15, follower 165) with his feet turned too.
+- `apart()` in HumanRigTests now widens figures only, since the open lesson already stands at its own distance and widening it again slid his hand to her side. The shoulder blade test now also checks every frame of the open lesson (32 frames).
+- Falsified: V with no turn (gap difference 0.017) and turned the wrong way (difference -0.163) failed `embraceLessonsDistance`; a blank follower cue failed `embraceLessonsCuesPerRole`; aiming the pelvis check at the unweighted foot failed `lessonsPelvisAndFeet` (0.12 m off, 30 issues). All restored, 124 tests in 13 suites pass, 0 skipped.

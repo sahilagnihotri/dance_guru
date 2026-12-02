@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "id": "tango.lesson.embrace.close",
+  "kind": "lesson",
+  "dance": "tango",
+  "style": "tango",
+  "level": "beginner",
+  "name": "Close embrace",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "In the close embrace the upper chests touch lightly with a small, constant pressure. Each dancer stays on their own axis and does not lean on the other.",
+    "The leader's right hand sits near the lower part of the follower's left shoulder blade. The joined hands are at about the follower's shoulder height, never above it.",
+    "Where teachers differ: the follower's left hand may rest on the leader's shoulder blade, further round his back, or near his neck. This lesson draws it on the shoulder blade.",
+    "Where teachers differ: some teachers place the follower a little to the leader's right even in close embrace. This lesson draws her straight across, like every figure in the app.",
+    "The figures show the arms and the distance. They do not show the chest pressure itself, so follow the cues for that."
+  ],
+  "start": {
+    "leader": {
+      "left": {
+        "pos": [
+          -0.06,
+          0.0
+        ],
+        "angle": 0
+      },
+      "right": {
+        "pos": [
+          0.06,
+          0.0
+        ],
+        "angle": 0
+      },
+      "weight": "left",
+      "torso": 0,
+      "pivot": 0
+    },
+    "follower": {
+      "left": {
+        "pos": [
+          0.06,
+          0.35
+        ],
+        "angle": 180
+      },
+      "right": {
+        "pos": [
+          -0.06,
+          0.35
+        ],
+        "angle": 180
+      },
+      "weight": "right",
+      "torso": 180,
+      "pivot": 0
+    }
+  },
+  "movements": [
+    {
+      "start_beat": 0,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Stand tall over your left foot. Your chest meets hers lightly, with a small, steady pressure.",
+        "follower": "Stand tall over your right foot. Offer your chest to his lightly and keep the contact steady."
+      }
+    },
+    {
+      "start_beat": 2,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Your right hand rests flat on her back, near the lower part of her left shoulder blade. Let the elbow drop.",
+        "follower": "Your left arm lies over his right arm, the hand resting on his back near his shoulder blade."
+      }
+    },
+    {
+      "start_beat": 4,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Your left hand holds her right at about her shoulder height, never above it.",
+        "follower": "Your right hand rests in his left at your shoulder height, with a light, steady tone."
+      }
+    },
+    {
+      "start_beat": 6,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Change weight onto your right foot. The chest contact goes with you.",
+        "follower": "Change weight onto your left foot. Your chest stays with his."
+      }
+    },
+    {
+      "start_beat": 8,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Change weight back onto your left foot, the embrace unchanged.",
+        "follower": "Change weight back onto your right foot, the embrace unchanged."
+      }
+    }
+  ]
+}

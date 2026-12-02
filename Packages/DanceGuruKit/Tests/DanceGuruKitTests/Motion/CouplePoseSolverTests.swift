@@ -298,4 +298,25 @@ struct CouplePoseSolverTests {
         #expect(angleGap(leader.torsoYaw, 0) < 1e-9 && angleGap(follower.torsoYaw, 180) < 1e-9)
         #expect(follower.pelvis.z < leader.pelvis.z, "follower should stand in front of the leader")
     }
+    /// Lessons never reach the generated sequences the tests above use, so check the same invariants on each
+    /// lesson played alone: the pelvis over the weighted foot and both feet on their marks at movement end.
+    @Test func lessonsPelvisAndFeet() throws {
+        let lessons = Self.library.filter(\.isLesson)
+        #expect(lessons.count >= 3)
+        for step in lessons {
+            let seq = Self.single(step)
+            for m in step.movements {
+                for role in Role.allCases {
+                    let end = m.end.pose(for: role)
+                    let body = solver.pose(sequence: seq, atBeat: m.endBeat, role: role)
+                    #expect(StepValidator.distance(ground(body.pelvis), world(end.placement(end.weight).pos, .zero)) < 0.001,
+                            "\(step.id) \(role) pelvis at beat \(m.endBeat)")
+                    for (foot, ankle) in [(Foot.left, body.leftFoot), (Foot.right, body.rightFoot)] {
+                        #expect(StepValidator.distance(ground(ankle), world(end.placement(foot).pos, .zero)) < 0.001,
+                                "\(step.id) \(role) \(foot) foot at beat \(m.endBeat)")
+                    }
+                }
+            }
+        }
+    }
 }

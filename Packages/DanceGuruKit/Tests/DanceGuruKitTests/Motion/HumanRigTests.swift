@@ -9,9 +9,9 @@ struct HumanRigTests {
     let solver = CouplePoseSolver()
 
     /// Both partners at 32 beats across every bundled step on its own.
-    func couples() -> [(label: String, leader: BodyPose, follower: BodyPose, embrace: Embrace)] {
+    func couples(lessons: Bool = true) -> [(label: String, leader: BodyPose, follower: BodyPose, embrace: Embrace)] {
         var out: [(String, BodyPose, BodyPose, Embrace)] = []
-        for step in CouplePoseSolverTests.library {
+        for step in CouplePoseSolverTests.library where lessons || !step.isLesson {
             let seq = CouplePoseSolverTests.single(step)
             for i in 0..<32 {
                 let beat = seq.durationBeats * Double(i) / 31
@@ -31,8 +31,9 @@ struct HumanRigTests {
 
     /// Every couple with the follower moved `extra` metres further from the leader, along the line between
     /// their pelvises, as an open embrace stands.
+    /// Figures only: the lessons already stand at their own distance.
     func apart(_ extra: Double) -> [(label: String, leader: BodyPose, follower: BodyPose, embrace: Embrace)] {
-        couples().map { label, l, f, e in
+        couples(lessons: false).map { label, l, f, e in
             var d = f.pelvis - l.pelvis
             d.y = 0
             return ("\(label) apart \(extra)", l, Self.shifted(f, by: simd_normalize(d) * extra), e)
@@ -217,10 +218,13 @@ struct HumanRigTests {
     }
 
     /// The open embrace at lesson distance: the leader's right hand on the follower's back, on her left
-    /// half, at shoulder blade height.
+    /// half, at shoulder blade height. The figures moved apart to that distance, and every frame of the open
+    /// embrace lesson itself.
     @Test func openEmbraceLeaderHandOnShoulderBlade() {
-        let frames = standingApart()
-        #expect(frames.count >= 20)
+        let lesson = couples().filter { $0.label.hasPrefix("tango.lesson.embrace.open ") }
+        #expect(lesson.count == 32)
+        let frames = standingApart() + lesson
+        #expect(frames.count >= 50)
         for (label, lead, follow, _) in frames {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
             let t = HumanRetarget.embrace(.open, leader: l, follower: f)

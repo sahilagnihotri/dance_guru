@@ -91,4 +91,51 @@ struct StepTechniqueTests {
         #expect(StepValidator.isCollected(m[5].leader) && StepValidator.isCollected(m[5].follower))
         #expect(abs(leaderY[5] - leaderY[4]) < 0.001)
     }
+    static let embraceLessons = ["tango.lesson.embrace.close", "tango.lesson.embrace.open", "tango.lesson.embrace.v"]
+
+    /// Shoulder to shoulder gaps at the start of a lesson, on the models' proportions.
+    static func gaps(_ id: String) throws -> (closedSide: Double, openSide: Double) {
+        let solver = CouplePoseSolver()
+        let seq = CouplePoseSolverTests.single(try bundled(id))
+        func fit(_ role: Role) -> BodyPose {
+            HumanRetarget.refit(solver.pose(sequence: seq, atBeat: 0, role: role), to: .for(role),
+                                solverAnkleHeight: solver.dimensions.ankleHeight)
+        }
+        return HumanRetarget.chestGaps(leader: fit(.leader), follower: fit(.follower))
+    }
+
+    /// Close is square (both sides equal); open stands further apart on both sides; the V is closer on the
+    /// leader's right and the follower's left than on the joined hands side.
+    @Test func embraceLessonsDistance() throws {
+        let close = try Self.gaps("tango.lesson.embrace.close"), open = try Self.gaps("tango.lesson.embrace.open")
+        let v = try Self.gaps("tango.lesson.embrace.v")
+        print("EMBRACE lesson gaps: close \(close), open \(open), v \(v)")
+        #expect(abs(close.closedSide - close.openSide) < 0.005)
+        #expect(open.closedSide > close.closedSide + 0.05 && open.openSide > close.openSide + 0.05)
+        #expect(abs(open.closedSide - open.openSide) < 0.005)
+        #expect(v.openSide - v.closedSide > 0.08, "the V must be closer on the leader's right side")
+        for id in Self.embraceLessons {
+            let step = try Self.bundled(id)
+            #expect(step.isLesson, "\(id) is not marked a lesson")
+            #expect(step.embrace.rawValue == String(id.split(separator: ".").last ?? ""))
+        }
+    }
+
+    /// Every lesson movement tells each role something different, and the notes say where teachers differ.
+    @Test func embraceLessonsCuesPerRole() throws {
+        for id in Self.embraceLessons + ["tango.lesson.walk"] {
+            guard let step = try StepLibrary.loadBundled().first(where: { $0.id == id }) else {
+                if id == "tango.lesson.walk" { continue }
+                Issue.record("missing \(id)"); continue
+            }
+            for (i, m) in step.movements.enumerated() {
+                let leader = m.cue.leader.trimmingCharacters(in: .whitespaces)
+                let follower = m.cue.follower.trimmingCharacters(in: .whitespaces)
+                #expect(!leader.isEmpty && !follower.isEmpty, "\(id) movement \(i) has an empty cue")
+                #expect(leader != follower, "\(id) movement \(i) says the same to both roles")
+            }
+            #expect(step.teachingNotes.count >= 2, "\(id) needs notes")
+            #expect(step.teachingNotes.contains { $0.contains("Where teachers differ") }, "\(id) hides a choice")
+        }
+    }
 }

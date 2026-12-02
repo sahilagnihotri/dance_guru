@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "id": "tango.lesson.embrace.open",
+  "kind": "lesson",
+  "dance": "tango",
+  "style": "tango",
+  "level": "beginner",
+  "name": "Open embrace",
+  "embrace": "open",
+  "reviewed": false,
+  "teaching_notes": [
+    "In the open embrace the torsos do not touch. The connection travels through the arms and the facing of the chests.",
+    "Common faults: the leader lifting his right shoulder, the follower's left arm floating off the leader's arm, and a limp arm on the joined hands side.",
+    "Where teachers differ: the follower's left hand may rest on the leader's upper arm, on his shoulder, or behind it. This lesson draws it on the outside of the upper arm near the shoulder.",
+    "Where teachers differ: how much space to leave. This lesson stands the couple 0.42 m apart, foot centre to foot centre, so both arms reach comfortably on these figures. Real couples vary with arm length."
+  ],
+  "start": {
+    "leader": {
+      "left": {
+        "pos": [
+          -0.06,
+          0.0
+        ],
+        "angle": 0
+      },
+      "right": {
+        "pos": [
+          0.06,
+          0.0
+        ],
+        "angle": 0
+      },
+      "weight": "left",
+      "torso": 0,
+      "pivot": 0
+    },
+    "follower": {
+      "left": {
+        "pos": [
+          0.06,
+          0.42
+        ],
+        "angle": 180
+      },
+      "right": {
+        "pos": [
+          -0.06,
+          0.42
+        ],
+        "angle": 180
+      },
+      "weight": "right",
+      "torso": 180,
+      "pivot": 0
+    }
+  },
+  "movements": [
+    {
+      "start_beat": 0,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.42
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.42
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Stand tall over your left foot. Your chest faces hers with space between you; the torsos do not touch.",
+        "follower": "Stand tall over your right foot. Face his chest across the space and keep your own axis."
+      }
+    },
+    {
+      "start_beat": 2,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.42
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.42
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Your right hand rests on her left shoulder blade, the arm rounded so it frames her without pulling.",
+        "follower": "Your left hand rests on the outside of his right upper arm, near the shoulder. Keep the arm connected, not floating."
+      }
+    },
+    {
+      "start_beat": 4,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.42
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.42
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Your left hand holds her right at about her shoulder height. Keep the arm toned, not limp.",
+        "follower": "Your right hand rests in his left at your shoulder height, with a light, steady tone."
+      }
+    },
+    {
+      "start_beat": 6,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.42
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.42
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Change weight onto your right foot. The space between you stays the same.",
+        "follower": "Change weight onto your left foot. Your left arm stays on his as the weight moves."
+      }
+    },
+    {
+      "start_beat": 8,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.42
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.42
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Change weight back onto your left foot, the frame unchanged.",
+        "follower": "Change weight back onto your right foot, the frame unchanged."
+      }
+    }
+  ]
+}
