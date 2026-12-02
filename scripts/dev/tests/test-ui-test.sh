@@ -178,5 +178,11 @@ if [ "${LOCK_FORMAT:-link}" != dir ]; then
   rm -rf "$DG_UI_LOCK_DIR"
 fi
 
+# 13. a plain file at the lock path is refused with a message, left alone, and does not spin
+printf keep > "$DG_UI_LOCK_DIR"
+: > "$LOG"; out="$(FAKE_SLEEP=0 limited 2>&1)"; rc=$?
+{ [ $rc = 1 ] && echo "$out" | grep -q 'is not a ui-test lock' && [ "$(cat "$DG_UI_LOCK_DIR")" = keep ] && ! grep -q '^start' "$LOG"; } && check "plain file at the lock path refused untouched" ok || check "plain file at the lock path refused untouched" "rc=$rc out=$out"
+rm -f "$DG_UI_LOCK_DIR"
+
 [ $fails = 0 ] && echo "all passed" || echo "$fails failed"
 exit $fails

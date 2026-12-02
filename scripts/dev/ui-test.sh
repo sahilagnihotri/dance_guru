@@ -99,6 +99,14 @@ refuse_directory() {
   exit 1
 }
 
+# Something other than a lock link or an old lock directory sits at the lock path (a plain file, a fifo).
+# Without this, ln fails with "File exists", readlink is empty and the loop retries at full speed for ever.
+refuse_not_a_lock() {
+  echo "ui-test: $LOCK exists but is not a ui-test lock." >&2
+  echo "ui-test: look at it, remove it if nothing needs it, and run again." >&2
+  exit 1
+}
+
 # Removes the lock if it still names $1, a dead owner's token, and this run wins the takeover claim for
 # that token. Returns 0 when it held the claim (whether or not the lock still named $1), 1 when it lost.
 take_over() {
@@ -128,6 +136,7 @@ acquire_lock() {
   mkdir -p "$(dirname "$LOCK")" 2>/dev/null || true
   while :; do
     if [ -d "$LOCK" ] && [ ! -L "$LOCK" ]; then refuse_directory; fi
+    if [ -e "$LOCK" ] && [ ! -L "$LOCK" ] && [ ! -d "$LOCK" ]; then refuse_not_a_lock; fi
     if err="$(LC_ALL=C ln -sn "$TOKEN" "$LOCK" 2>&1)"; then
       if [ "$(readlink "$LOCK" 2>/dev/null)" = "$TOKEN" ]; then
         HAVE_LOCK=1
