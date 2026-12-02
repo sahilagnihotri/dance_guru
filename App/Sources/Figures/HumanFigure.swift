@@ -183,6 +183,10 @@ final class HumanFigure: DancerFigure {
             pbr.baseColor.tint = colour
             return pbr
         }
+        // The torso arrow is the viewer's own colour only on their own figure, as on the mannequin, so the
+        // two arrows that meet between the chests in a close hold can be told apart.
+        arrow.model?.materials = [SimpleMaterial(color: highlighted ? Mannequin.mineColour : Mannequin.partnerColour,
+                                                 isMetallic: false)]
     }
 
     func setHighlighted(_ on: Bool) {

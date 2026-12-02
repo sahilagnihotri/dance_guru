@@ -235,3 +235,39 @@ type 'RhythmPattern'"). Moved, not deleted, to the session scratchpad
 
 Open for the orchestrator: TODO.md is not mine to edit (DG-44 entry to move to Fixed.md). The 0.52 m and
 10 degrees are a drawing choice that a teacher should confirm (the note says so).
+
+## 2026-12-02 fig-b: the blue and orange lines in the renders
+
+What they are (from the code, confirmed against the renders):
+- Blue: the axis mark, `HumanFigure.axis`, a 0.008 m cylinder in `Mannequin.axisColour` (0.35, 0.75,
+  0.95) from the pelvis straight down to the floor (`FigureGeometry.axis`). It shows between or along
+  the leader's legs in lesson-open-front.png and lesson-open-closed-side.png, and earlier in
+  walk-stride-*.png.
+- Orange: the torso arrow, `HumanFigure.arrow`, a 0.02 m cylinder from the chest point (pelvis + 0.45 m,
+  now leaned) 0.3 m along the torso yaw (`FigureGeometry.torsoArrow`). In a close hold the two chests are
+  closer than 0.3 m, so each arrow runs into the partner and they read as one bar between the chests at
+  chest height (lesson-close-start.png and lesson-close-rising.png).
+Both are teaching marks, shown under `showMarks`, which the Learn screen's "Torso arrow and axis"
+toggle (LearnView) turns on by default. CoupleScene defaults showMarks to true, so the render tests draw
+them. They belong, and they are not a floor marker or a stray mesh.
+
+Defect found and fixed: HumanFigure painted BOTH figures' torso arrows in `Mannequin.mineColour`. The
+mannequin paints the partner's arrow grey (`partnerColour`, through bodyMaterial in setHighlighted), so
+on the human figures the two arrows in a close hold could not be told apart. HumanFigure.tint() now sets
+the arrow to mineColour on the viewer's own figure and partnerColour on the partner, and it runs on init
+and on every role switch.
+
+Test: HumanFigureTests.switchingRoleRetints checks the arrow's material colour before and after
+setHighlighted(false). SimpleMaterial stores the colour in linear space (orange reads back as
+0.848/0.171/0.040, grey 0.62 as 0.342), so the test compares with `SimpleMaterial(color:).color.tint` of
+the same colour; a plain == against the Mannequin colour fails even when the colour is right (seen on the
+first run).
+Falsified: arrow back to mineColour always; switchingRoleRetints fails on
+`arrowColour() == stored(Mannequin.partnerColour)` (arrow still 0.848/0.171/0.040). Restored, passes.
+
+Runs: App HumanFigureTests, FigureRenderTests and FigureGeometryTests: 22 tests in 3 suites passed, 0
+skipped. lesson-close-start.png rerendered (22:57): the visible bar is now the leader's own orange arrow
+running into her chest; her grey arrow sits inside his torso.
+
+Not changed (a design question, not a defect): the 0.3 m arrow runs through the partner in the close
+hold. Shortening it, or ending it at the partner's chest, is the orchestrator's call.

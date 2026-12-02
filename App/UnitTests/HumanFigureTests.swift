@@ -121,10 +121,16 @@ struct HumanFigureTests {
         func tints() -> [PlatformColor] {
             (lead.model.model?.materials ?? []).compactMap { ($0 as? PhysicallyBasedMaterial)?.baseColor.tint }
         }
+        func arrowColour() -> PlatformColor? { (lead.arrow.model?.materials.first as? SimpleMaterial)?.color.tint }
+        // SimpleMaterial keeps its colour in linear space, so compare with the colour as a material stores it.
+        func stored(_ c: PlatformColor) -> PlatformColor { SimpleMaterial(color: c, isMetallic: false).color.tint }
         let mine = tints()
         #expect(!mine.isEmpty)
+        #expect(arrowColour() == stored(Mannequin.mineColour), "own figure's torso arrow: \(String(describing: arrowColour()))")
         lead.setHighlighted(false)
         #expect(tints() != mine)
+        // The partner's torso arrow is grey, as on the mannequin, so the two arrows can be told apart.
+        #expect(arrowColour() == stored(Mannequin.partnerColour), "partner's torso arrow: \(String(describing: arrowColour()))")
         lead.showMarks(false)
         #expect(!lead.arrow.isEnabled && !lead.axis.isEnabled)
     }
