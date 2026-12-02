@@ -162,3 +162,13 @@
   (record UI test fails at the message, line 118). Each passed once restored.
 - Not run against the real library: whether an entitlement or capability is needed for
   `SHLibrary.addItems` is unverified (hand check).
+
+## 2026-12-02 review fixes
+
+### Failed microphone start left its tap installed
+Confirmed by execution: with the old `start`, a `begin` whose start throws and a second tap install on the
+same bus crash the test runner (`aFailedStartTakesItsTapOffAgain` fails). Fix: `MicCapture.begin` removes
+any tap before installing and removes it again (and closes the box, deletes the file) when the start
+throws. Falsified each removal separately: without the catch removal `aFailedStartTakesItsTapOffAgain`
+fails, without the removal before install `startingOverALeftoverTapStillRecords` fails. MusicCaptureThreadTests
+5 passed, 0 skipped, 0 failed with the fix.

@@ -68,6 +68,62 @@ struct MusicCaptureThreadTests {
         #expect(abs(AudioFileReader.duration(of: url) - 1) < 0.05)
     }
 
+    struct MicBusy: Error {}
+
+    /// An offline engine playing the tone into its mixer, the node the tap goes on.
+    func toneEngine() throws -> (AVAudioEngine, AVAudioFormat) {
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1))
+        let engine = AVAudioEngine()
+        let tone = makeTone(format: format)
+        engine.attach(tone)
+        engine.connect(tone, to: engine.mainMixerNode, format: format)
+        try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+        return (engine, format)
+    }
+
+    /// A start that fails (the microphone held by a call) must leave no tap behind: the dancer's next
+    /// try installs one, and a second tap on a bus stops the app.
+    @Test func aFailedStartTakesItsTapOffAgain() async throws {
+        let (engine, format) = try toneEngine()
+        let url = try MusicTestAudio.folder().appendingPathComponent("failed.m4a")
+        let box = RecordingBox()
+        #expect(throws: MicBusy.self) {
+            try MicCapture.begin(on: engine.mainMixerNode, format: format, box: box, url: url, maxSeconds: 480) {
+                throw MicBusy()
+            }
+        }
+        // A plain install, with nothing removing a leftover tap first: it only works when the bus is free.
+        MicCapture.installTap(on: engine.mainMixerNode, format: format, box: box)
+        engine.mainMixerNode.removeTap(onBus: 0)
+        #expect(box.seconds == 0)
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+
+    /// The next try after a failure, or any start over a tap left behind, still records.
+    @Test func startingOverALeftoverTapStillRecords() async throws {
+        let (engine, format) = try toneEngine()
+        let url = try MusicTestAudio.folder().appendingPathComponent("retry.m4a")
+        let stale = RecordingBox()
+        MicCapture.installTap(on: engine.mainMixerNode, format: format, box: stale)
+        let box = RecordingBox()
+        try MicCapture.begin(on: engine.mainMixerNode, format: format, box: box, url: url, maxSeconds: 480) {
+            try engine.start()
+        }
+        let e = engine
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global(qos: .userInteractive).async {
+                let out = AVAudioPCMBuffer(pcmFormat: e.manualRenderingFormat, frameCapacity: 4096)!
+                for _ in 0..<12 { _ = try? e.renderOffline(4096, to: out) }
+                done.resume()
+            }
+        }
+        for _ in 0..<100 where box.seconds == 0 { try await Task.sleep(for: .milliseconds(30)) }
+        engine.mainMixerNode.removeTap(onBus: 0)
+        engine.stop()
+        let seconds = try box.close()
+        #expect(seconds > 0.3, "the new tap recorded: \(seconds) s")
+    }
+
     @Test func synthCaptureWritesTheRhythmForAsLongAsItRan() async throws {
         var clock = Date(timeIntervalSince1970: 0)
         let c = SynthCapture(now: { clock }, permission: { .granted }, request: { true })
