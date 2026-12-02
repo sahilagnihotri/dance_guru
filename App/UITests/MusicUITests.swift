@@ -127,6 +127,38 @@ final class MusicUITests: XCTestCase {
         XCTAssertFalse(app.buttons["music.row"].exists)
     }
 
+    /// Trim (DG-50). Not run by the worker that wrote it. To falsify: make `SongTrim.validate` accept any
+    /// length, and the disabled-button assertion fails; make `SongTrim.commit` skip the file swap, and the
+    /// "Trimmed to" message or the shorter duration is not shown.
+    @MainActor
+    func testTrimASong() throws {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .microphone)
+        openSongs(app)
+        recordASong(app).tap()
+
+        app.buttons["music.trim"].tap()
+        let start = app.sliders["music.trimStart"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        // Keeping almost nothing is refused with a reason, and the button stays off.
+        start.adjust(toNormalizedSliderPosition: 0.95)
+        XCTAssertTrue(app.staticTexts["music.trimProblem"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["music.trimSave"].isEnabled)
+
+        // Dropping about a second from the start keeps more than the ten second minimum.
+        start.adjust(toNormalizedSliderPosition: 0.08)
+        XCTAssertTrue(app.staticTexts["music.trimKeeps"].waitForExistence(timeout: 5))
+        let save = app.buttons["music.trimSave"]
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
+        app.buttons["music.confirmTrim"].firstMatch.tap()
+
+        let message = app.staticTexts["music.message"]
+        XCTAssertTrue(message.waitForExistence(timeout: 30), "the trim finishes")
+        XCTAssertTrue(message.label.hasPrefix("Trimmed to"), message.label)
+        XCTAssertEqual(app.staticTexts["music.tempo"].label, "120 BPM", "the beat is found again in the trimmed song")
+    }
+
     @MainActor
     func testRefusedMicrophoneIsExplained() throws {
         let app = XCUIApplication()

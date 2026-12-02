@@ -14,6 +14,7 @@ struct SongDetailView: View {
     @State private var renaming = false
     @State private var confirmingDelete = false
     @State private var confirmingRemove = false
+    @State private var trimming = false
     @State private var working = false
     @State private var message: String?
 
@@ -69,6 +70,11 @@ struct SongDetailView: View {
                         .disabled(working || model.isBusy)
                         .accessibilityIdentifier("music.identify")
                 }
+                if here {
+                    Button("Trim", systemImage: "scissors") { trimming = true }
+                        .disabled(working || model.isBusy)
+                        .accessibilityIdentifier("music.trim")
+                }
                 if !song.shazamID.isEmpty {
                     Button("Add to my Shazam library", systemImage: "plus.circle") { addToShazam() }
                         .disabled(working)
@@ -113,6 +119,9 @@ struct SongDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $renaming) {
             RenameSongView(song: song)
+        }
+        .sheet(isPresented: $trimming) {
+            TrimSongView(song: song, files: model.files) { message = $0 }
         }
     }
 
@@ -195,5 +204,99 @@ private struct RenameSongView: View {
             title = song.title
             artist = song.artist
         }
+    }
+}
+
+/// Choose where the song starts and ends, then keep only that part. The recording is replaced, so it
+/// asks first.
+private struct TrimSongView: View {
+    let song: SavedSong
+    let files: SongFiles
+    let finished: (String) -> Void
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var start = 0.0
+    @State private var end = 0.0
+    @State private var confirming = false
+    @State private var working = false
+    @State private var problem: String?
+
+    private var duration: Double { song.durationSeconds }
+
+    private var check: SongTrim.Problem? {
+        do { _ = try SongTrim.validate(start: start, end: end, duration: duration) } catch { return error as? SongTrim.Problem }
+        return nil
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Start") {
+                    Slider(value: $start, in: 0...max(duration, 1), step: 0.5)
+                        .accessibilityIdentifier("music.trimStart")
+                        .accessibilityValue(Self.clock(start))
+                    Text(Self.clock(start)).monospacedDigit().accessibilityIdentifier("music.trimStartLabel")
+                }
+                Section("End") {
+                    Slider(value: $end, in: 0...max(duration, 1), step: 0.5)
+                        .accessibilityIdentifier("music.trimEnd")
+                        .accessibilityValue(Self.clock(end))
+                    Text(Self.clock(end)).monospacedDigit().accessibilityIdentifier("music.trimEndLabel")
+                }
+                Section {
+                    if let check {
+                        Text(check.localizedDescription).foregroundStyle(.red).accessibilityIdentifier("music.trimProblem")
+                    } else {
+                        Text("Keeps \(Self.clock(end - start)) of \(Self.clock(duration)).")
+                            .accessibilityIdentifier("music.trimKeeps")
+                    }
+                    if let problem { Text(problem).foregroundStyle(.red).accessibilityIdentifier("music.trimFailed") }
+                } footer: {
+                    Text("The recording is replaced by the part you keep, and the beat is found again. This cannot be undone.")
+                }
+            }
+            .navigationTitle("Trim")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(working) }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Trim") { confirming = true }
+                        .disabled(check != nil || working)
+                        .accessibilityIdentifier("music.trimSave")
+                }
+            }
+            .confirmationDialog("Trim \(song.title)?", isPresented: $confirming, titleVisibility: .visible) {
+                Button("Replace the recording", role: .destructive) { trim() }
+                    .accessibilityIdentifier("music.confirmTrim")
+            } message: {
+                Text("Only \(Self.clock(end - start)) is kept. The rest is deleted from this device.")
+            }
+            .overlay { if working { ProgressView("Trimming").padding().background(.regularMaterial, in: .rect(cornerRadius: 12)) } }
+        }
+        .interactiveDismissDisabled(working)
+        .onAppear {
+            start = 0
+            end = duration
+        }
+    }
+
+    private func trim() {
+        working = true
+        problem = nil
+        Task {
+            do {
+                try await SongTrim.trim(song, start: start, end: end, files: files, context: context)
+                finished("Trimmed to \(Self.clock(song.durationSeconds)).")
+                dismiss()
+            } catch {
+                problem = error.localizedDescription
+            }
+            working = false
+        }
+    }
+
+    static func clock(_ seconds: Double) -> String {
+        let s = Int(max(0, seconds).rounded())
+        return "\(s / 60):" + String(format: "%02d", s % 60)
     }
 }
