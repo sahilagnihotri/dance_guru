@@ -131,6 +131,31 @@ struct StepTechniqueTests {
         #expect(m[5].leader.left.pos.y <= cross.left.pos.y)
     }
 
+    /// Cross system: on the three walks both partners step onto the same foot. Every foot the leader puts
+    /// down lands at least 0.1 m from both of the follower's feet, so he never steps onto her trailing foot
+    /// mark (two legs in one track meet at the knee).
+    @Test func crosswalkIsSameFootAndTheLeaderNeverLandsOnHerFoot() throws {
+        let step = try Self.bundled("tango.crosswalk")
+        #expect(step.movements.count == 7)
+        let lw = Self.weights(step, .leader), fw = Self.weights(step, .follower)
+        #expect(Array(lw[2...4]) == [.right, .left, .right])
+        #expect(Array(lw[2...4]) == Array(fw[2...4]))
+        // Parallel before and after: opposite feet.
+        #expect(lw[0] != fw[0])
+        var before = step.start.leader
+        for (i, m) in step.movements.enumerated() {
+            for foot in Foot.allCases where before.placement(foot).pos != m.leader.placement(foot).pos {
+                let landing = m.leader.placement(foot).pos
+                for herFoot in Foot.allCases {
+                    let d = StepValidator.distance(landing, m.follower.placement(herFoot).pos)
+                    #expect(d >= 0.1, "movement \(i): leader \(foot) lands \(d) m from follower \(herFoot)")
+                }
+            }
+            before = m.leader
+        }
+        #expect(StepValidator.issues(in: step).isEmpty)
+    }
+
     static let embraceLessons = ["tango.lesson.embrace.close", "tango.lesson.embrace.open", "tango.lesson.embrace.v"]
 
     /// Shoulder to shoulder gaps at the start of a lesson, on the models' proportions.

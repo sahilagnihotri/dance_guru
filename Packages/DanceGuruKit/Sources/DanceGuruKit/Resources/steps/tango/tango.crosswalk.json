@@ -10,7 +10,8 @@
   "teaching_notes": [
     "In parallel system the leader and follower walk on opposite feet. In cross system they walk on the same foot: leader right with follower right, then left with left.",
     "The leader enters cross system by changing weight while the follower stays on the same foot, and leaves it the same way.",
-    "Choice made: the entry and exit weight changes are one beat each, the walks are a full count each, and the follower closes without weight at the end. Teachers differ on the exact timing."
+    "Choice made: the entry and exit weight changes are one beat each, the walks are a full count each, and the follower closes without weight at the end. Teachers differ on the exact timing.",
+    "Choice made: in cross system the leader walks one foot's width (0.12 m) to his right of his parallel track, so each forward step lands beside the follower's trailing foot rather than on it. On the entry beat the follower collects her free right foot to her left, and she closes her left during the exit beat, so the leader's closing foot never meets hers. He closes his right without weight on the last count to return to the centre."
   ],
   "start": {
     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
@@ -23,27 +24,27 @@
      "cue": {"leader": "Walk forward with your right", "follower": "Walk back with your left"}},
     {"start_beat": 2, "beats": 1,
      "leader":   {"left": {"pos": [-0.06, 0.35], "angle": 0}, "right": {"pos": [0.06, 0.35], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
-     "follower": {"left": {"pos": [0.06, 0.7], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
-     "cue": {"leader": "Bring your left foot to your right and change weight, to enter cross system", "follower": "Stay on your left foot"}},
+     "follower": {"left": {"pos": [0.06, 0.7], "angle": 180}, "right": {"pos": [-0.06, 0.7], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Bring your left foot to your right and change weight, to enter cross system", "follower": "Stay on your left foot and collect your right to it"}},
     {"start_beat": 3, "beats": 2,
-     "leader":   {"left": {"pos": [-0.06, 0.35], "angle": 0}, "right": {"pos": [0.06, 0.7], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "leader":   {"left": {"pos": [-0.06, 0.35], "angle": 0}, "right": {"pos": [0.18, 0.7], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
      "follower": {"left": {"pos": [0.06, 0.7], "angle": 180}, "right": {"pos": [-0.06, 1.05], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
-     "cue": {"leader": "Walk forward with your right, in cross system", "follower": "Walk back with your right"}},
+     "cue": {"leader": "Walk forward with your right, in cross system, a little to your right", "follower": "Walk back with your right"}},
     {"start_beat": 5, "beats": 2,
-     "leader":   {"left": {"pos": [-0.06, 1.05], "angle": 0}, "right": {"pos": [0.06, 0.7], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "leader":   {"left": {"pos": [0.06, 1.05], "angle": 0}, "right": {"pos": [0.18, 0.7], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
      "follower": {"left": {"pos": [0.06, 1.4], "angle": 180}, "right": {"pos": [-0.06, 1.05], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
      "cue": {"leader": "Walk forward with your left", "follower": "Walk back with your left"}},
     {"start_beat": 7, "beats": 2,
-     "leader":   {"left": {"pos": [-0.06, 1.05], "angle": 0}, "right": {"pos": [0.06, 1.4], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "leader":   {"left": {"pos": [0.06, 1.05], "angle": 0}, "right": {"pos": [0.18, 1.4], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
      "follower": {"left": {"pos": [0.06, 1.4], "angle": 180}, "right": {"pos": [-0.06, 1.75], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
      "cue": {"leader": "Walk forward with your right", "follower": "Walk back with your right"}},
     {"start_beat": 9, "beats": 1,
-     "leader":   {"left": {"pos": [-0.06, 1.4], "angle": 0}, "right": {"pos": [0.06, 1.4], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
-     "follower": {"left": {"pos": [0.06, 1.4], "angle": 180}, "right": {"pos": [-0.06, 1.75], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
-     "cue": {"leader": "Bring your left foot to your right and change weight, to return to parallel system", "follower": "Stay on your right foot"}},
+     "leader":   {"left": {"pos": [-0.06, 1.4], "angle": 0}, "right": {"pos": [0.18, 1.4], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 1.75], "angle": 180}, "right": {"pos": [-0.06, 1.75], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Bring your left foot forward, back to your own track, and change weight, to return to parallel system", "follower": "Stay on your right foot and close your left to it without weight"}},
     {"start_beat": 10, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 1.4], "angle": 0}, "right": {"pos": [0.06, 1.4], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
      "follower": {"left": {"pos": [0.06, 1.75], "angle": 180}, "right": {"pos": [-0.06, 1.75], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
-     "cue": {"leader": "Hold on your left foot", "follower": "Close your left foot to your right without weight"}}
+     "cue": {"leader": "Close your right foot to your left without weight", "follower": "Hold on your right foot"}}
   ]
 }

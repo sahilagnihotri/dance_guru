@@ -52,3 +52,26 @@ Whole package: 141 tests passed, 0 skipped, 3 known issues (crosswalk, giro.left
 App unit tests that load basic8 (LearnLayoutTests, FloorGuideTests, LearnSessionTests, HumanFigureTests,
 MannequinTests, FigureRenderTests, StepListTests) were read, not run: none pins a basic8 coordinate that changed,
 but FigureRenderTests saves basic8 images whose look changes. The orchestrator should run the App unit tests.
+
+### tango.crosswalk: fixed
+Cause, from the trace: in cross system both partners walk on the same foot, so every foot the leader put down
+landed exactly on the follower's trailing foot mark, 0.005 m bone to bone: beat 3.0 (entry, his left on her right
+mark), 5.0 (his right on her left), 7.0 (his left on her right) and 9.0 to 10.0 (his right on her left until she
+closed). In parallel system the same landing is 0.12 m to the side of her trailing foot, which is why ordinary
+walking clears.
+Measured variants (min clearance of the step): leader track 0.12 m to his right through the cross system, entry
+and exit unchanged: 0.019 m at 9.60 (his left crossing back over her left on the exit). Same, plus the follower
+closes her left during the exit beat instead of after it: 0.073 m at 2.45. Same without the follower collecting
+her right on the entry beat: 0.005 m at 3.00, so the collect is needed.
+Chosen: the leader walks 0.12 m to his right of his parallel track on the three cross system walks; on the entry
+beat the follower collects her free right to her left; she closes her left during the exit beat; he returns his
+left to his own track on the exit and closes his right without weight on the last count, so the end shape matches
+the start. The walks are still same foot (right with right, left with left). Teaching note and cues updated.
+Rule of thumb: in cross system the leader's track must be offset about a foot's width from the follower's.
+New test `StepTechniqueTests.crosswalkIsSameFootAndTheLeaderNeverLandsOnHerFoot` pins same foot pairing on the
+walks, opposite feet before, and every leader landing at least 0.1 m from both follower feet.
+Falsified: HEAD crosswalk restored with crosswalk off the known list, `partnersLegsNeverMeet` fails (0.005 m at
+10.00) and the new test fails (movements 1 to 4 land 0.0 m from her foot). Fix restored: both pass.
+Whole package: 142 tests passed, 0 skipped, 2 known issues (giro.left, vals.turn).
+Teacher question: in cross system, does the leader step outside the follower's track (and to which side), or
+does she make room by collecting and closing early as modelled here?

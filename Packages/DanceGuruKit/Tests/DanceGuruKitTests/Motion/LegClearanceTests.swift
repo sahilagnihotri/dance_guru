@@ -119,14 +119,14 @@ struct LegClearanceTests {
     static let minimumClearance = 0.06
 
     /// Steps whose floor plan alone puts the partners' legs closer than the minimum, so no knee geometry can
-    /// part them. Each is a known issue in the step data (agent-notes/fig.md, DG-42): crosswalk puts the
-    /// follower's left foot on the leader's right foot mark at beat 10, and the turns walk the follower
+    /// part them. Each is a known issue in the step data (agent-notes/fig.md, DG-42): the turns walk the follower
     /// round within a knee's width of the leader's pivot. When the data is fixed the known issue stops being
     /// recorded and this list must shrink. Fixed so far (round 3, agent-notes/steps.md): rebote, whose
     /// 0.45 m rebound stance put both partners low with their knees bent toward each other, now rebounds
     /// within one 0.35 m stride; basic8, whose count 6 took the leader's left 0.08 m past the follower's
-    /// crossed foot, now stops 0.02 m short of it.
-    static let floorPlanLimited: Set<String> = ["tango.crosswalk", "tango.giro.left", "vals.turn"]
+    /// crossed foot, now stops 0.02 m short of it; crosswalk, whose cross system steps landed on the
+    /// follower's trailing foot marks, now walks 0.12 m to the leader's right of them.
+    static let floorPlanLimited: Set<String> = ["tango.giro.left", "vals.turn"]
 
     @Test func partnersLegsNeverMeet() {
         if let id = Self.traceID, !id.isEmpty { trace(id) }
