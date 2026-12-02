@@ -50,7 +50,6 @@ Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smo
 
 ## P1: Project 1, Tango basics
 
-- [ ] DG-29 Embrace: back arms wrap round the partner, hands lie flat on the back with the fingers toward the spine, joined hands out to the leader's left at shoulder height, palm to palm.
 - [ ] DG-30 Clothes on the human figures, painted into the model textures by `scripts/figures/build-human-figures.sh` (the pack has no outfits): leader shirt, trousers and shoes, follower dress and shoes.
 - [ ] DG-31 Hair on the human figures, from the pack's hair meshes, following the head joint.
 - [ ] DG-32 Smoother movement: the pelvis stops dead at every movement boundary; keep it moving through a step.
