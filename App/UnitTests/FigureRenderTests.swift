@@ -76,19 +76,50 @@ struct FigureRenderTests {
         #expect(colours(image) > 20, "the figures are in the picture")
     }
 
-    /// Each embrace lesson from the front and the side, for a visual check of the distance and the arms.
+    /// Pixels where `figure` shows: the scene rendered with and without it, compared channel by channel.
+    func pixels(of figure: any DancerFigure, in scene: CoupleScene) throws -> Int {
+        let with = try rgba(render(scene))
+        figure.root.isEnabled = false
+        defer { figure.root.isEnabled = true }
+        let without = try rgba(render(scene))
+        var count = 0
+        for i in stride(from: 0, to: with.count, by: 4)
+        where (0..<3).contains(where: { abs(Int(with[i + $0]) - Int(without[i + $0])) > 24 }) { count += 1 }
+        return count
+    }
+
+    func rgba(_ image: CGImage) -> [UInt8] {
+        let w = image.width, h = image.height
+        var bytes = [UInt8](repeating: 0, count: w * h * 4)
+        let ctx = CGContext(data: &bytes, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        return bytes
+    }
+
+    /// Each embrace lesson from three views, for a visual check of the distance and the arms: from behind the
+    /// leader's right shoulder (the closed side, her left arm over his right), from the side, and from behind
+    /// his left shoulder (the joined hands). Straight behind the leader hides the follower, so every view must
+    /// show a fair part of both figures (each is about 7000 to 13000 pixels at 512 square when in view).
     @Test(arguments: ["close", "open", "v"])
     func renderEmbraceLessons(embrace: String) async throws {
         let scene = await CoupleScene.make(me: .leader, human: true)
         #expect(scene.leader is HumanFigure)
         let step = try #require(StepCatalog.library.first { $0.id == "tango.lesson.embrace.\(embrace)" })
-        for (degrees, view) in [(0.0, "front"), (90.0, "side")] {
+        for (degrees, view) in Self.lessonViews {
             scene.update(sequence: .single(step), beat: 0, me: .leader, camera: .orbit, orbitDegrees: degrees)
             let image = try render(scene)
             try save(image, "lesson-\(embrace)-\(view)")
             #expect(colours(image) > 20, "the figures are in the picture")
+            for (role, figure) in [("leader", scene.leader), ("follower", scene.follower)] {
+                let shown = try pixels(of: figure, in: scene)
+                print("LESSON-VIEW \(embrace) \(view) \(role) \(shown) pixels")
+                #expect(shown > 4000, "the \(role) is hidden in the \(view) view of \(step.id): \(shown) pixels")
+            }
         }
     }
+
+    static let lessonViews: [(Double, String)] = [(45, "closed-side"), (90, "side"), (315, "open-side")]
 }
 
 /// Set from the renderer's completion handler, read by the waiting test.
