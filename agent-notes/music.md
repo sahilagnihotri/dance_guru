@@ -208,3 +208,11 @@ reaches 0:12 from recorded seconds). The confirm button matched two nested eleme
 `.firstMatch`. Falsified: with Delete acting on one tap the test fails at "a recording is not deleted
 on one tap". The whole MusicUITests suite run together failed or was killed before connecting three
 times while a sibling shared the simulator; each test run alone passed.
+
+### The song's beat ran ahead of what the dancer hears
+Confirmed by grep: nothing in App/Sources or DanceGuruAudio read `outputLatency`, and `SongPlayer.seconds`
+was the sample clock of the last rendered buffer. Fix: `SongPlayer` takes a `latency` reader (default
+`AVAudioSession.outputLatency` on iOS, 0 elsewhere) and subtracts it, clamped at 0. Falsified: without
+the subtraction, and separately without the clamp, `theOutputLatencyIsTakenOffSoFiguresMatchWhatIsHeard`
+fails. Not done: `RhythmPlayer` (built-in rhythm) has the same lack of compensation; whether
+`ioBufferDuration` should also be subtracted was not verified, so it is not.

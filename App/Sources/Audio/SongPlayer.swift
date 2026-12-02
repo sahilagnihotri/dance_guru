@@ -12,9 +12,22 @@ final class SongPlayer {
     /// Bumped on every start, so the end of an earlier song never stops a later one.
     private var generation = 0
 
-    init(engine: AVAudioEngine = AVAudioEngine()) {
+    /// Seconds between rendering a sample and the dancer hearing it, read on every `seconds`.
+    private let latency: () -> Double
+
+    init(engine: AVAudioEngine = AVAudioEngine(), latency: @escaping () -> Double = SongPlayer.outputLatency) {
         self.engine = engine
+        self.latency = latency
         engine.attach(player)
+    }
+
+    /// The audio route's output latency (largest on Bluetooth headphones and speakers).
+    nonisolated static func outputLatency() -> Double {
+        #if os(iOS)
+        AVAudioSession.sharedInstance().outputLatency
+        #else
+        0
+        #endif
     }
 
     /// `activateSession` is off only in tests, which render offline with no audio session.
@@ -44,11 +57,12 @@ final class SongPlayer {
         engine.stop()
     }
 
-    /// Seconds of the song played so far, from the player's sample clock; nil until it renders.
+    /// Seconds of the song the dancer has heard so far: the player's sample clock less the output
+    /// latency, so the figures do not run ahead of the speaker. Nil until it renders.
     var seconds: Double? {
         guard running, let node = player.lastRenderTime, let time = player.playerTime(forNodeTime: node),
               time.sampleRate > 0 else { return nil }
-        return Double(time.sampleTime) / time.sampleRate
+        return max(0, Double(time.sampleTime) / time.sampleRate - latency())
     }
 
     /// AVFoundation calls this on its own audio queue, so it is built here, outside the main actor: a

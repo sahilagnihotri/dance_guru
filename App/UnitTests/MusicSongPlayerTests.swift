@@ -33,7 +33,7 @@ struct MusicSongPlayerTests {
         try MusicTestAudio.writeSynth(to: url, seconds: 5)
 
         let engine = try offlineEngine()
-        let player = SongPlayer(engine: engine)
+        let player = SongPlayer(engine: engine, latency: { 0 })
         try player.start(file: url, activateSession: false)
         defer { player.stop() }
         try render(engine, seconds: 2)
@@ -44,6 +44,23 @@ struct MusicSongPlayerTests {
         #expect(abs(after35 - 3.5) < 0.1, "the clock keeps counting: \(after35)")
     }
 
+    @Test func theOutputLatencyIsTakenOffSoFiguresMatchWhatIsHeard() throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 5)
+
+        let engine = try offlineEngine()
+        let player = SongPlayer(engine: engine, latency: { 0.25 })
+        try player.start(file: url, activateSession: false)
+        defer { player.stop() }
+        try render(engine, seconds: 0.1)
+        #expect(player.seconds == 0, "nothing is heard yet while the first samples are on their way")
+        try render(engine, seconds: 1.9)
+        let heard = try #require(player.seconds)
+        #expect(abs(heard - 1.75) < 0.1, "2 s rendered with 0.25 s latency is 1.75 s heard: \(heard)")
+    }
+
     @Test func aStoppedPlayerHasNoTime() throws {
         let folder = try MusicTestAudio.folder()
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -51,7 +68,7 @@ struct MusicSongPlayerTests {
         try MusicTestAudio.writeSynth(to: url, seconds: 2)
 
         let engine = try offlineEngine()
-        let player = SongPlayer(engine: engine)
+        let player = SongPlayer(engine: engine, latency: { 0 })
         try player.start(file: url, activateSession: false)
         try render(engine, seconds: 0.5)
         #expect(player.seconds != nil)
@@ -65,7 +82,7 @@ struct MusicSongPlayerTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("song.m4a")
         try Data("not audio".utf8).write(to: url)
-        let player = SongPlayer(engine: try offlineEngine())
+        let player = SongPlayer(engine: try offlineEngine(), latency: { 0 })
         #expect(throws: (any Error).self) { try player.start(file: url, activateSession: false) }
         #expect(!player.running)
     }
