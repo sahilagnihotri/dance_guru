@@ -6,11 +6,14 @@
 # Usage: scripts/dev/ui-test.sh [-only-testing:DanceGuruUITests/<Suite>[/<test>] ...]
 #   No arguments runs every UI test. The exit code is xcodebuild's.
 # Environment (all optional):
-#   DG_UI_LOCK_DIR     lock directory, default /tmp/dance-guru-ui-test.lock (same on every checkout, so the
-#                      lock is per machine)
+#   DG_UI_LOCK_DIR     lock directory, default DerivedData/.ui-test.lock inside the repo (git ignored, writable
+#                      from the Claude Code sandbox and from a normal shell, unlike /tmp)
 #   DG_UI_DEVICE_TYPE  default com.apple.CoreSimulator.SimDeviceType.iPhone-17
 #   DG_UI_RUNTIME      default com.apple.CoreSimulator.SimRuntime.iOS-27-0
-#   DG_UI_DERIVED      derived data path, default DerivedData/ui-test-<pid> inside the repo
+#   DG_UI_DERIVED      derived data path, default DerivedData/ui-test inside the repo (one fixed path, the lock
+#                      serialises runs, so builds are incremental and nothing piles up)
+#   DG_UI_KILL_BIN     test seam only: command used instead of the kill builtin for the liveness probe
+#   DG_UI_TAKEOVER_PAUSE  test seam only: seconds to pause between the dead check and the takeover
 #   DG_UI_POLL         seconds between lock checks, default 5
 #
 # Inside the Claude Code sandbox this script must be listed in sandbox.excludedCommands (REQUIREMENT for Sahil:
@@ -22,10 +25,10 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-LOCK="${DG_UI_LOCK_DIR:-/tmp/dance-guru-ui-test.lock}"
+LOCK="${DG_UI_LOCK_DIR:-$ROOT/DerivedData/.ui-test.lock}"
 DEVICE_TYPE="${DG_UI_DEVICE_TYPE:-com.apple.CoreSimulator.SimDeviceType.iPhone-17}"
 RUNTIME="${DG_UI_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-0}"
-DERIVED="${DG_UI_DERIVED:-$ROOT/DerivedData/ui-test-$$}"
+DERIVED="${DG_UI_DERIVED:-$ROOT/DerivedData/ui-test}"
 POLL="${DG_UI_POLL:-5}"
 
 HAVE_LOCK=0
@@ -46,13 +49,34 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+# Is the pid alive? Returns 0 alive, 1 dead. Only ESRCH ("No such process") counts as dead. EPERM (the process
+# exists but is not visible or owned, as in the sandbox) and anything unrecognised count as alive.
+pid_alive() {
+  local out
+  if [ -n "${DG_UI_KILL_BIN:-}" ]; then
+    out="$("$DG_UI_KILL_BIN" -0 "$1" 2>&1)" && return 0
+  else
+    out="$(LC_ALL=C kill -0 "$1" 2>&1)" && return 0
+  fi
+  case "$out" in
+    *"No such process"*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
 acquire_lock() {
-  local announced=0 holder
+  local announced=0 holder moved err
+  mkdir -p "$(dirname "$LOCK")" 2>/dev/null || true
   while :; do
-    if mkdir "$LOCK" 2>/dev/null; then
+    if err="$(mkdir "$LOCK" 2>&1)"; then
       echo "$$" > "$LOCK/pid"
       HAVE_LOCK=1
       return 0
+    fi
+    if [ ! -d "$LOCK" ]; then
+      echo "ui-test: cannot create the lock directory $LOCK: $err" >&2
+      echo "ui-test: set DG_UI_LOCK_DIR to a writable path" >&2
+      exit 1
     fi
     holder="$(cat "$LOCK/pid" 2>/dev/null || true)"
     # A lock with no readable pid is either mid-creation or abandoned; give a creator a moment first.
@@ -60,9 +84,21 @@ acquire_lock() {
       sleep 1
       holder="$(cat "$LOCK/pid" 2>/dev/null || true)"
     fi
-    if [ -z "$holder" ] || ! kill -0 "$holder" 2>/dev/null; then
-      echo "ui-test: taking over stale lock (holder pid ${holder:-unknown} is gone)"
-      rm -rf "$LOCK"
+    if [ -z "$holder" ] || ! pid_alive "$holder"; then
+      sleep "${DG_UI_TAKEOVER_PAUSE:-0}"
+      # Atomic takeover: rename the stale lock away. Only one waiter can win the rename; the others see the
+      # lock gone and loop back to mkdir. The moved lock is then checked: if it is not the one we judged
+      # dead (another waiter already replaced it), put it back untouched.
+      moved="$LOCK.stale.$$"
+      if mv "$LOCK" "$moved" 2>/dev/null; then
+        if [ "$(cat "$moved/pid" 2>/dev/null || true)" = "$holder" ]; then
+          echo "ui-test: taking over stale lock (holder pid ${holder:-unknown} is gone)"
+          rm -rf "$moved"
+        else
+          mv "$moved" "$LOCK" 2>/dev/null || true
+          sleep "$POLL"
+        fi
+      fi
       continue
     fi
     if [ "$announced" = 0 ]; then

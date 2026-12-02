@@ -83,5 +83,50 @@ grep -q 'only-testing:DanceGuruUITests' "$LOG" && check "default runs all UI tes
 : > "$LOG"; FAKE_SLEEP=0 limited -only-testing:DanceGuruUITests/X >/dev/null 2>&1
 grep -q 'only-testing:DanceGuruUITests/X' "$LOG" && ! grep -q 'only-testing:DanceGuruUITests ' "$LOG" && check "arguments passed through" ok || check "arguments passed through" "$(cat "$LOG")"
 
+# 7. default lock and derived data live in the repo, derived data is one fixed path
+R="$T/repo"; mkdir -p "$R/scripts/dev"; cp "$SCRIPT" "$R/scripts/dev/ui-test.sh"
+( unset DG_UI_LOCK_DIR DG_UI_DERIVED
+  : > "$LOG"; FAKE_SLEEP=2 $BASH_BIN "$R/scripts/dev/ui-test.sh" >/dev/null 2>&1 & rp=$!
+  sleep 1; [ -d "$R/DerivedData/.ui-test.lock" ] && echo present > "$T/lockseen"
+  wait $rp )
+[ -f "$T/lockseen" ] && check "default lock is DerivedData/.ui-test.lock in the repo" ok || check "default lock is DerivedData/.ui-test.lock in the repo" "not seen"
+[ ! -e "$R/DerivedData/.ui-test.lock" ] && check "default lock released" ok || check "default lock released" "still present"
+grep -q -- "-derivedDataPath $R/DerivedData/ui-test " "$LOG" && check "derived data is the fixed DerivedData/ui-test" ok || check "derived data is the fixed DerivedData/ui-test" "$(cat "$LOG")"
+: > "$LOG"; FAKE_SLEEP=0 limited >/dev/null 2>&1
+grep -q -- "-derivedDataPath $T/derived " "$LOG" && check "DG_UI_DERIVED override honoured" ok || check "DG_UI_DERIVED override honoured" "$(cat "$LOG")"
+
+# 8. unwritable lock location and no lock dir: clear error, no retry loop
+rm -rf "$R/DerivedData"; mkdir "$R/DerivedData"; chmod 555 "$R/DerivedData"
+$BASH_BIN -c 'unset DG_UI_LOCK_DIR; exec '"$BASH_BIN"' "$1"' _ "$R/scripts/dev/ui-test.sh" >"$T/unw.out" 2>&1 & up=$!
+( sleep 8; kill -9 $up 2>/dev/null ) >/dev/null 2>&1 & udog=$!
+wait $up; urc=$?; kill $udog 2>/dev/null; wait $udog 2>/dev/null
+chmod 755 "$R/DerivedData"
+{ grep -q 'cannot create the lock directory' "$T/unw.out" && [ $urc = 1 ] && ! grep -q 'stale' "$T/unw.out"; } && check "unwritable lock dir exits with a clear error" ok || check "unwritable lock dir exits with a clear error" "rc=$urc $(cat "$T/unw.out")"
+
+# 9. two waiters on one stale lock: exactly one takes over, runs do not overlap
+sleep 0.1 & dead=$!; wait $dead
+rm -rf "$DG_UI_LOCK_DIR"; mkdir "$DG_UI_LOCK_DIR"; echo "$dead" > "$DG_UI_LOCK_DIR/pid"
+: > "$LOG"
+( export DG_UI_TAKEOVER_PAUSE=0.5 FAKE_SLEEP=1
+  $BASH_BIN "$SCRIPT" >"$T/w1.out" 2>&1 & w1=$!
+  $BASH_BIN "$SCRIPT" >"$T/w2.out" 2>&1 & w2=$!
+  wait $w1 $w2 )
+seq="$(grep -E '^(start|end)' "$LOG" | sed -E 's/^(start|end).*/\1/' | tr '\n' ' ')"
+n="$(cat "$T/w1.out" "$T/w2.out" | grep -c 'taking over stale lock')"
+{ [ "$seq" = "start end start end " ] && [ "$n" = 1 ]; } && check "stale takeover is atomic" ok || check "stale takeover is atomic" "seq=$seq takeovers=$n"
+
+# 10. EPERM from kill -0 means alive: wait, never take over. ESRCH still means dead (test 2).
+cat > "$T/fakes/kill-eperm" <<'F'
+#!/bin/bash
+echo "kill: ($2) - Operation not permitted" >&2; exit 1
+F
+chmod +x "$T/fakes/kill-eperm"
+rm -rf "$DG_UI_LOCK_DIR"; mkdir "$DG_UI_LOCK_DIR"; echo 999999 > "$DG_UI_LOCK_DIR/pid"
+: > "$LOG"
+DG_UI_KILL_BIN="$T/fakes/kill-eperm" $BASH_BIN "$SCRIPT" >"$T/eperm.out" 2>&1 & ep=$!
+sleep 1.5; kill $ep 2>/dev/null; wait $ep 2>/dev/null
+{ grep -q 'waiting for another UI test run (pid 999999)' "$T/eperm.out" && ! grep -q 'stale' "$T/eperm.out" && [ "$(cat "$DG_UI_LOCK_DIR/pid" 2>/dev/null)" = 999999 ] && ! grep -q '^start' "$LOG"; } && check "EPERM counts as alive" ok || check "EPERM counts as alive" "$(cat "$T/eperm.out")"
+rm -rf "$DG_UI_LOCK_DIR"
+
 [ $fails = 0 ] && echo "all passed" || echo "$fails failed"
 exit $fails
