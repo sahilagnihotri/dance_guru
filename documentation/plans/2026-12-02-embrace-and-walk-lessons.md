@@ -1,6 +1,6 @@
 # Embrace and walk lessons (DG-35, DG-36)
 
-> **Status:** in progress
+> **Status:** implemented 2026-12-02, commits 1 to 10 landed; awaiting teacher review of the lesson content
 
 Sahil asked: "add a lesson on embrace, close n other types... the walk?"
 
@@ -166,7 +166,7 @@ The open embrace numbers (blade angle, how far below the shoulder, the upper arm
 `App/Sources/Learn/LearnView.swift` (owned):
 
 - Under the cue, a label naming the embrace: "Close embrace", "Open embrace", "V embrace", identifier `learn.embrace`.
-- A "Notes" `DisclosureGroup`, identifier `learn.notes`, each note a `Text` with identifier `learn.note.<index>`. Expanded by default for lessons, collapsed for figures. It shows the existing teaching notes for every step, which today are never shown.
+- A "Notes" `DisclosureGroup` whose label carries the identifier `learn.notes` (on the group itself it replaced every note's identifier, found by the UI test), each note a `Text` with identifier `learn.note.<index>`. Expanded by default for lessons, collapsed for figures. It shows the existing teaching notes for every step, which today are never shown.
 
 No change to `LearnSession`: lessons play through it unchanged.
 
@@ -184,7 +184,7 @@ Package (`swift test --package-path Packages/DanceGuruKit`):
 | `HumanRigTests.blendIsEndpointsAtZeroAndOne` and `sequenceEmbraceBlendsAtBoundary` | no snap at a close to open boundary; the step's own embrace mid step | drop the blend (t always 0) |
 | `StepTechniqueTests.embraceLessonsDistance` | close chest gap measured; open gap larger than close by at least a measured margin; V closed side gap smaller than open side by at least 0.08 m; close gaps equal on both sides | set the V torsos to 0 and 180 |
 | `StepTechniqueTests.embraceLessonsCuesPerRole` | every lesson movement has a non-empty, different leader and follower cue; at least two notes; notes mention where teachers differ | blank one cue |
-| `StepTechniqueTests.walkLessonPhases` | weights `[L,L,R,R,R,L,L]` and mirror; extensions at 2 and 5 move the free foot about 0.35 with weight unchanged; collected at 1, 4, 7 | merge extend and arrive into one movement |
+| `StepTechniqueTests.walkLessonPhases` | weights `[L,L,R,R,R,L,L]` and mirror; extensions at movement indices 1 and 4 (0 based) move the free foot about 0.35 with weight unchanged; arrivals at 2 and 5 keep the feet still; collected after 0, 3 and 6 | merge extend and arrive into one movement |
 | `CouplePoseSolverTests.lessonsPelvisAndFeet` | solver invariants (pelvis over the weighted foot, feet on their marks at movement end) on `.single(lesson)`, since lessons never reach the generated sequences these tests use today | move a lesson foot off its mark |
 | `SequenceGeneratorTests.neverPlacesLessons` | no placed step is a lesson for every style, both levels, 200 seeds, and with a lesson id as `focusStepId` | remove the generator filter |
 | `BundledStepsTests.allFiguresStartInTheSameShape` | the existing shape test, restricted to figures | (rename only; the open lesson would fail the unrestricted form, which is itself the falsification) |

@@ -93,3 +93,9 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 - Seen in the renders: the arms are the same static frame throughout each lesson, and the leader's right hand sits a little high on her back in the close embrace. Both are within what the plan defers (static arms; teacher review).
 - The Learn screen first hid the notes because `.accessibilityIdentifier("learn.notes")` on the DisclosureGroup replaced each note's own identifier. It is on the label now. Found by dumping the UI tree from the UI test to a scratch file.
 - UI tests on the shared simulator flake while the sibling runs its suites (load average reached 198); runner "killed before establishing connection" and 5 second waits timing out were both seen. The lesson UI test waits up to 15 seconds.
+
+## lessons worker 2026-12-02 (Learn UI test)
+
+- `LessonUITests.testEmbraceLessonShowsNotesAndEmbrace` on the iPhone simulator: Technique header, open embrace row says "Lesson", `learn.embrace` reads "Open embrace", `learn.note.0` non-empty and on screen, `learn.cue` non-empty.
+- It failed first for a real reason: the `learn.notes` identifier sat on the DisclosureGroup and replaced the notes' own identifiers. Moved it to the label; the dumped tree then showed `learn.note.0` to `learn.note.3`.
+- Falsified: starting lessons with the notes collapsed failed it; restored, it passes. LessonUITests, LearnScreenUITests (2), SpeedControlUITests and FigureSettingUITests pass when the simulator is not shared; under the sibling's concurrent runs (load average up to 237) runners were killed before connecting and SpeedControl and FigureSetting each failed once, then passed on a quiet rerun.

@@ -84,7 +84,7 @@ struct LearnView: View {
                     .accessibilityIdentifier("learn.embrace")
 
                 if !step.teachingNotes.isEmpty {
-                    DisclosureGroup("Notes", isExpanded: $notesExpanded) {
+                    DisclosureGroup(isExpanded: $notesExpanded) {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(Array(step.teachingNotes.enumerated()), id: \.offset) { i, note in
                                 Text(note)
@@ -94,8 +94,10 @@ struct LearnView: View {
                             }
                         }
                         .padding(.top, 4)
+                    } label: {
+                        // On the label, not the group: an identifier on the group would replace the notes' own.
+                        Text("Notes").accessibilityIdentifier("learn.notes")
                     }
-                    .accessibilityIdentifier("learn.notes")
                 }
 
                 controls
