@@ -261,6 +261,73 @@ final class MusicUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["unlisted.row"].firstMatch.exists, "an empty list has no rows")
     }
 
+    /// Says whether the Settings row shows `text` as its count, wherever XCUITest puts it.
+    @MainActor
+    private func unlistedRow(_ row: XCUIElement, shows text: String) -> Bool {
+        row.label.hasSuffix(text) || (row.value as? String) == text || row.staticTexts[text].exists
+    }
+
+    /// With one recording that has no record (the -ui-unlisted-recording launch), the Settings row counts
+    /// it, the list row exposes both buttons by id, a delete removes it, and the Settings count is None
+    /// on the way back. Falsify: (a) drop `.accessibilityElement(children: .contain)` from the list row in
+    /// UnlistedRecordingsView: `unlisted.add` and `unlisted.delete` are not found; (b) compute the row
+    /// count in body again and drop the `changed` call: the row still says 1 after the delete.
+    @MainActor
+    func testAnUnlistedRecordingCanBeDeletedAndTheCountFollows() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-ui-unlisted-recording"]
+        app.launch()
+        app.buttons["role.leader"].tap()
+        app.tabBars.buttons["Settings"].tap()
+        let row = app.descendants(matching: .any)["settings.unlisted"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(unlistedRow(row, shows: "1"), "one recording counted: \(row.label)")
+        row.tap()
+
+        XCTAssertTrue(app.descendants(matching: .any)["unlisted.row"].firstMatch.waitForExistence(timeout: 5))
+        let add = app.buttons["unlisted.add"].firstMatch
+        let delete = app.buttons["unlisted.delete"].firstMatch
+        XCTAssertTrue(add.exists, "Add back is reachable by its id")
+        XCTAssertTrue(delete.exists, "Delete is reachable by its id")
+        delete.tap()
+        let confirm = app.buttons["unlisted.confirmDelete"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["unlisted.none"].waitForExistence(timeout: 5), "the list is empty after the delete")
+
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let deadline = Date().addingTimeInterval(5)
+        while !unlistedRow(row, shows: "None") && Date() < deadline { Thread.sleep(forTimeInterval: 0.25) }
+        XCTAssertTrue(unlistedRow(row, shows: "None"), "the Settings count follows the delete: \(row.label)")
+    }
+
+    /// Add back from the list, by its id: the recording joins the Songs library and the Settings count is
+    /// None. Falsify: drop `.accessibilityElement(children: .contain)` on the list row (no `unlisted.add`).
+    @MainActor
+    func testAnUnlistedRecordingCanBeAddedBack() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-ui-unlisted-recording"]
+        app.launch()
+        app.buttons["role.leader"].tap()
+        app.tabBars.buttons["Settings"].tap()
+        let row = app.descendants(matching: .any)["settings.unlisted"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        let add = app.buttons["unlisted.add"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "Add back is reachable by its id")
+        add.tap()
+        let message = app.staticTexts["unlisted.message"]
+        XCTAssertTrue(message.waitForExistence(timeout: 30))
+        XCTAssertTrue(message.label.hasPrefix("Added"), "added back: \(message.label)")
+        XCTAssertTrue(app.staticTexts["unlisted.none"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let deadline = Date().addingTimeInterval(5)
+        while !unlistedRow(row, shows: "None") && Date() < deadline { Thread.sleep(forTimeInterval: 0.25) }
+        XCTAssertTrue(unlistedRow(row, shows: "None"), "the Settings count follows the add back: \(row.label)")
+    }
+
     /// "Practise by listening" on a song Shazam linked to Apple Music starts Listen to music itself.
     /// Falsify: make the button only set the tab (`navigation?.tab = .practice`): the status stays on the
     /// chooser text and the assertion fails.

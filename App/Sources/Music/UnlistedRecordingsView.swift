@@ -43,6 +43,9 @@ struct UnlistedRecordingsView: View {
                     if working == item.name { ProgressView() }
                 }
                 .padding(.vertical, 4)
+                // A container keeps the buttons' own ids (unlisted.add, unlisted.delete) reachable; an id
+                // on the plain stack would be taken by its children and hide theirs.
+                .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("unlisted.row")
             }
             if let message { Text(message).accessibilityIdentifier("unlisted.message") }
