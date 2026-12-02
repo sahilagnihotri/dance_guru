@@ -44,7 +44,7 @@ struct HumanFigureTests {
 
     /// Forward kinematics of the posed skeleton: hips, knees and ankles land on the fitted pose, each foot
     /// points along its yaw, and the hands reach their embrace targets. Every step, 8 beats, both roles,
-    /// plain and mirrored.
+    /// plain and mirrored, with each step's own embrace (open steps get the open arms).
     @Test(arguments: [false, true])
     func skeletonLandsOnThePose(mirrored: Bool) async throws {
         let lead = try await figure(.leader), follow = try await figure(.follower)
@@ -57,7 +57,8 @@ struct HumanFigureTests {
                                             solverAnkleHeight: solver.dimensions.ankleHeight)
                 var f = HumanRetarget.refit(solver.pose(sequence: sequence, atBeat: beat, role: .follower), to: follow.rig,
                                             solverAnkleHeight: solver.dimensions.ankleHeight)
-                var arms = HumanRetarget.embrace(leader: l, follower: f, leaderRig: lead.rig, followerRig: follow.rig)
+                var arms = HumanRetarget.embrace(sequence: sequence, atBeat: beat, leader: l, follower: f,
+                                                 leaderRig: lead.rig, followerRig: follow.rig)
                 if mirrored {
                     l = HumanRetarget.mirrored(l)
                     f = HumanRetarget.mirrored(f)

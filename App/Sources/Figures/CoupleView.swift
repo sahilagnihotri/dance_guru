@@ -100,8 +100,9 @@ final class CoupleScene {
             let ankle = solver.dimensions.ankleHeight
             lead = HumanRetarget.refit(lead, to: humanLeader.rig, solverAnkleHeight: ankle)
             follow = HumanRetarget.refit(follow, to: humanFollower.rig, solverAnkleHeight: ankle)
-            var arms = HumanRetarget.embrace(leader: lead, follower: follow, leaderRig: humanLeader.rig,
-                                             followerRig: humanFollower.rig)
+            // Each step's own embrace, blended across a change between steps.
+            var arms = HumanRetarget.embrace(sequence: sequence, atBeat: beat, leader: lead, follower: follow,
+                                             leaderRig: humanLeader.rig, followerRig: humanFollower.rig)
             if mirrored {
                 // A true mirror image: the figure's left arm does what the right arm did, flipped across x.
                 lead = HumanRetarget.mirrored(lead)
