@@ -267,7 +267,7 @@ private struct TrimSongView: View {
                     }
                     if let problem { Text(problem).foregroundStyle(.red).accessibilityIdentifier("music.trimFailed") }
                 } footer: {
-                    Text("The recording is replaced by the part you keep, and the beat is found again. This cannot be undone.")
+                    Text("The recording is replaced by the part you keep. \(Self.beatNote(files.isCorrected(song.audioFileName))) This cannot be undone.")
                 }
             }
             .navigationTitle("Trim")
@@ -284,7 +284,7 @@ private struct TrimSongView: View {
                 Button("Replace the recording", role: .destructive) { trim() }
                     .accessibilityIdentifier("music.confirmTrim")
             } message: {
-                Text("Only \(Self.clock(end - start)) is kept. The rest is deleted from this device.")
+                Text("Only \(Self.clock(end - start)) is kept. The rest is deleted from this device. \(Self.beatNote(files.isCorrected(song.audioFileName)))")
             }
             .overlay { if working { ProgressView("Trimming").padding().background(.regularMaterial, in: .rect(cornerRadius: 12)) } }
         }
@@ -300,14 +300,20 @@ private struct TrimSongView: View {
         problem = nil
         Task {
             do {
-                try await SongTrim.trim(song, start: start, end: end, files: files, context: context)
-                finished("Trimmed to \(Self.clock(song.durationSeconds)).")
+                let outcome = try await SongTrim.trim(song, start: start, end: end, files: files, context: context)
+                let beat = outcome == .tappedBeatKept ? "The beat you tapped was kept." : "The beat was found again."
+                finished("Trimmed to \(Self.clock(song.durationSeconds)). \(beat)")
                 dismiss()
             } catch {
                 problem = error.localizedDescription
             }
             working = false
         }
+    }
+
+    static func beatNote(_ tapped: Bool) -> String {
+        tapped ? "The beat you tapped is kept for the part you keep."
+               : "The beat is found again on the part you keep."
     }
 
     static func clock(_ seconds: Double) -> String {

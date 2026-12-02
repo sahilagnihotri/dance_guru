@@ -49,12 +49,32 @@ enum SongTrim {
         let file: URL
         let grid: BeatGrid
         let seconds: Double
+        /// The grid is the dancer's tapped one, moved to the new start, not a fresh analysis.
+        let keptTappedBeat: Bool
+    }
+
+    /// What became of the beat.
+    enum BeatOutcome: Equatable, Sendable {
+        case foundAgain
+        case tappedBeatKept
+    }
+
+    /// The dancer's corrected grid for the part from `range.start`: beats and bar lines inside the part,
+    /// moved back by the start. Nil when too few beats remain to dance to (the part is analysed again).
+    static func shifted(_ grid: BeatGrid, by range: Range) -> BeatGrid? {
+        let inside: (Double) -> Bool = { $0 >= range.start && $0 <= range.end }
+        let moved = BeatGrid(bpm: grid.bpm,
+                             beatTimes: grid.beatTimes.filter(inside).map { $0 - range.start },
+                             downbeatTimes: grid.downbeatTimes.filter(inside).map { $0 - range.start },
+                             confidence: grid.confidence, durationSeconds: range.length)
+        return moved.isUsable ? moved : nil
     }
 
     /// Writes the kept part to a new file of the same format as the original and finds its beats.
     /// Runs off the main actor: reading, encoding and analysing a long song take a while.
     @concurrent
     static func prepare(_ source: URL, range: Range, style: Style, originalHadBeat: Bool,
+                        tappedGrid: BeatGrid? = nil,
                         workFolder: URL = FileManager.default.temporaryDirectory) async throws -> Prepared {
         let audio = try AudioFileReader.read(source, start: range.start, duration: range.length)
         guard !audio.samples.isEmpty else { throw AudioFileError.noAudio }
@@ -62,9 +82,14 @@ enum SongTrim {
             .appendingPathComponent("trim-\(UUID().uuidString).\(source.pathExtension.isEmpty ? "m4a" : source.pathExtension)")
         do {
             try AudioFileWriter.write(audio.samples, sampleRate: audio.sampleRate, to: temp)
+            let seconds = AudioFileReader.duration(of: temp)
+            if let tapped = tappedGrid, var kept = shifted(tapped, by: range) {
+                if seconds > 0 { kept.durationSeconds = seconds }
+                return Prepared(file: temp, grid: kept, seconds: seconds, keptTappedBeat: true)
+            }
             let grid = try await MusicLibrary.analyse(temp, style: style)
             if originalHadBeat && !grid.isUsable { throw Problem.noBeatLeft }
-            return Prepared(file: temp, grid: grid, seconds: AudioFileReader.duration(of: temp))
+            return Prepared(file: temp, grid: grid, seconds: seconds, keptTappedBeat: false)
         } catch {
             try? FileManager.default.removeItem(at: temp)
             throw error
@@ -78,22 +103,33 @@ enum SongTrim {
         let target = files.url(for: song.audioFileName)
         try? FileManager.default.removeItem(at: files.gridURL(for: song.audioFileName))
         _ = try FileManager.default.replaceItemAt(target, withItemAt: p.file)
-        try MusicLibrary.apply(p.grid, to: song, files: files, context: context)
+        try MusicLibrary.apply(p.grid, to: song, files: files, context: context, corrected: p.keptTappedBeat)
         if p.seconds > 0 { song.durationSeconds = p.seconds }
         try context.save()
     }
 
+    /// What a trim will do to the beat, for the confirmation: a grid the dancer tapped is kept, any
+    /// other is found again on the trimmed audio.
+    @MainActor
+    static func beatOutcome(for song: SavedSong, files: SongFiles) -> BeatOutcome {
+        files.isCorrected(song.audioFileName) && files.readGrid(for: song.audioFileName) != nil ? .tappedBeatKept : .foundAgain
+    }
+
     /// Validates, prepares and commits in one go.
     @MainActor
-    static func trim(_ song: SavedSong, start: Double, end: Double, files: SongFiles, context: ModelContext) async throws {
+    @discardableResult
+    static func trim(_ song: SavedSong, start: Double, end: Double, files: SongFiles,
+                     context: ModelContext) async throws -> BeatOutcome {
         let range = try validate(start: start, end: end, duration: song.durationSeconds)
+        let tapped = beatOutcome(for: song, files: files) == .tappedBeatKept ? files.readGrid(for: song.audioFileName) : nil
         let p = try await prepare(files.url(for: song.audioFileName), range: range, style: song.style,
-                                  originalHadBeat: song.bpm > 0)
+                                  originalHadBeat: song.bpm > 0, tappedGrid: tapped)
         do {
             try commit(p, to: song, files: files, context: context)
         } catch {
             try? FileManager.default.removeItem(at: p.file)
             throw error
         }
+        return p.keptTappedBeat ? .tappedBeatKept : .foundAgain
     }
 }

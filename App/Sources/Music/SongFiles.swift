@@ -23,6 +23,24 @@ struct SongFiles: Sendable {
 
     func gridURL(for name: String) -> URL { folder.appendingPathComponent(name + ".beats.json") }
 
+    /// Marker beside a song whose grid the dancer corrected by tapping (DG-50). The grid is derived data and
+    /// an analysis writes it again, so this says it is not the tracker's own: a trim keeps it.
+    func tappedURL(for name: String) -> URL { folder.appendingPathComponent(name + ".tapped") }
+
+    func isCorrected(_ name: String) -> Bool {
+        !name.isEmpty && FileManager.default.fileExists(atPath: tappedURL(for: name).path)
+    }
+
+    func setCorrected(_ corrected: Bool, for name: String) throws {
+        let u = tappedURL(for: name)
+        if corrected {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data().write(to: u, options: .atomic)
+        } else if FileManager.default.fileExists(atPath: u.path) {
+            try FileManager.default.removeItem(at: u)
+        }
+    }
+
     func exists(_ name: String) -> Bool {
         !name.isEmpty && FileManager.default.fileExists(atPath: url(for: name).path)
     }
@@ -62,10 +80,10 @@ struct SongFiles: Sendable {
         return BeatGrid.decode(data)
     }
 
-    /// Deletes a song's audio and its grid; files that are already gone are not an error.
+    /// Deletes a song's audio, its grid and tap marker; files that are already gone are not an error.
     func remove(_ name: String) throws {
         guard !name.isEmpty else { return }
-        for u in [url(for: name), gridURL(for: name)] where FileManager.default.fileExists(atPath: u.path) {
+        for u in [url(for: name), gridURL(for: name), tappedURL(for: name)] where FileManager.default.fileExists(atPath: u.path) {
             try FileManager.default.removeItem(at: u)
         }
     }

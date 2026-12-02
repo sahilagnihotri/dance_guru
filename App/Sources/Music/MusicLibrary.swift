@@ -41,10 +41,13 @@ enum MusicLibrary {
         return SongAnalysis.beatGrid(samples: a.samples, sampleRate: a.sampleRate, pattern: PracticeTimeline.pattern(for: style))
     }
 
-    /// Keeps the grid beside the audio and copies its tempo into the record.
+    /// Keeps the grid beside the audio and copies its tempo into the record. `corrected` says the dancer's
+    /// taps made this grid; any other grid (an analysis) clears that mark.
     @MainActor
-    static func apply(_ grid: BeatGrid, to song: SavedSong, files: SongFiles, context: ModelContext) throws {
+    static func apply(_ grid: BeatGrid, to song: SavedSong, files: SongFiles, context: ModelContext,
+                      corrected: Bool = false) throws {
         try files.writeGrid(grid, for: song.audioFileName)
+        try files.setCorrected(corrected, for: song.audioFileName)
         song.bpm = grid.isUsable ? grid.bpm : 0
         if grid.durationSeconds > 0 { song.durationSeconds = grid.durationSeconds }
         try context.save()

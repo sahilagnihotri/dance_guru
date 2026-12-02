@@ -117,6 +117,7 @@ struct MusicBeatTapTests {
             let miss = wanted.map { abs($0 - b) }.min()!
             #expect(miss < 0.04, "beat \(b) is \(miss) from the tapped line")
         }
+        #expect(files.isCorrected(song.audioFileName), "a grid made from taps is marked, so a trim keeps it")
         #expect(abs(song.bpm - after.bpm) < 0.001, "the record carries the corrected tempo")
         #expect(abs(song.bpm - 120) < 2)
     }

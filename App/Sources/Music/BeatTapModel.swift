@@ -34,7 +34,7 @@ extension MusicLibrary {
         }
         let fixed = try BeatGridCorrection.corrected(grid, taps: taps,
                                                      beatsPerBar: PracticeTimeline.pattern(for: song.style).beatsPerBar)
-        try apply(fixed, to: song, files: files, context: context)
+        try apply(fixed, to: song, files: files, context: context, corrected: true)
         return fixed
     }
 }
