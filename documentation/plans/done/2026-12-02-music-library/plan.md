@@ -1,6 +1,6 @@
 # Music library (DG-37)
 
-> **Status:** in progress
+> **Status:** DONE (the device hand check is DG-53)
 
 Sahil asked for a way to "record some songs or part of it so user can build up library maybe or maybe be able to pick from shazam or use it", then said yes to both, and that the song "can be with spotify as well".
 

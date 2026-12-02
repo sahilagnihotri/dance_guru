@@ -1,6 +1,6 @@
 # Embrace and walk lessons (DG-35, DG-36)
 
-> **Status:** implemented 2026-12-02, commits 1 to 10 landed; awaiting teacher review of the lesson content
+> **Status:** DONE
 
 Sahil asked: "add a lesson on embrace, close n other types... the walk?"
 
