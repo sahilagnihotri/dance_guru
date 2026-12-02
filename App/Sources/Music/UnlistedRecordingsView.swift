@@ -6,6 +6,8 @@ import SwiftUI
 /// Settings row text and the screen behind it: recordings on this device that the library does not list.
 struct UnlistedRecordingsView: View {
     let settings: UserSettings
+    /// Told after a delete or an add back, so the Settings row count is right on the way back.
+    var changed: () -> Void = {}
     @Query private var songs: [SavedSong]
     @Environment(\.modelContext) private var context
     @State private var model = MusicFactory.recordingModel(uiTesting: LaunchOptions.current.isUITesting)
@@ -72,6 +74,7 @@ struct UnlistedRecordingsView: View {
                 message = error.localizedDescription
             }
             working = nil
+            changed()
         }
     }
 
@@ -82,6 +85,7 @@ struct UnlistedRecordingsView: View {
         } catch {
             message = error.localizedDescription
         }
+        changed()
     }
 
     static func label(_ item: UnlistedRecording) -> String {
@@ -96,18 +100,27 @@ struct UnlistedRecordingsView: View {
     }
 }
 
-/// The Settings row that opens the list, with how many there are.
+/// The Settings row that opens the list, with how many there are. The count comes from a directory
+/// listing, which SwiftUI cannot observe, so it is held in state and counted again when the row appears
+/// (including on the way back from the list), when the library changes, and when the list reports a
+/// delete or an add back.
 struct UnlistedRecordingsRow: View {
     let settings: UserSettings
     @Query private var songs: [SavedSong]
+    @State private var count = 0
 
     var body: some View {
-        let count = UnlistedRecordings.find(files: MusicFactory.files(uiTesting: LaunchOptions.current.isUITesting), songs: songs).count
         NavigationLink {
-            UnlistedRecordingsView(settings: settings)
+            UnlistedRecordingsView(settings: settings, changed: recount)
         } label: {
             LabeledContent("Recordings not in the library", value: count == 0 ? "None" : "\(count)")
         }
         .accessibilityIdentifier("settings.unlisted")
+        .onAppear(perform: recount)
+        .onChange(of: songs.map(\.audioFileName)) { recount() }
+    }
+
+    private func recount() {
+        count = UnlistedRecordings.find(files: MusicFactory.files(uiTesting: LaunchOptions.current.isUITesting), songs: songs).count
     }
 }
