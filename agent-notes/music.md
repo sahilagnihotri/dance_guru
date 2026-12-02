@@ -10,3 +10,10 @@
 - Spotify: the iOS SDK is App Remote only (playback stays in the Spotify app), so a Spotify song can only reach Dance Guru through the microphone.
 - Code facts: BeatTracker keeps frozen beats for the whole stream, so feeding a whole file gives a whole song grid. Info.plist mic text says nothing is recorded except practices; it must change for songs.
 - No measurements yet (no code).
+
+### 2026-12-02: component 2, BeatGrid and SongAnalysis (DanceGuruAudio)
+- BeatGrid numbers beats by the gap between them (a gap of two beat lengths counts two), so a beat the tracker missed does not shift the bar count. `decode` returns nil for a newer `version`.
+- SongAnalysis feeds a fresh BeatTracker in 4096 sample chunks. Deviation from the plan: confidence is the MEDIAN of the tracker's confidence over the song, not its final reading. Reason, measured: the live confidence looks at the last second of audio, so a recording ending in 4 s of silence scored confidence 0.0 and was unusable (test trailingSilenceKeepsTheSongUsable fails with the final reading).
+- Measurement: 240 s synth tango analysed in 0.06 s in a release build (`swift test -c release`) on My Mac, 3.9 to 5.3 s in debug with the suite running in parallel. Plan bar was under 10 s release.
+- Falsified (each failed, then passed once restored): origin forced to 0 (beatIsZeroAtTheFirstDownbeat, beatIsNegative... fail); beat numbers by raw index (aMissedBeatKeepsTheCount fails); version check removed (aNewerFormatIsNotMisread fails); analyse only the last 20 s (findsEveryBeatOfAWholeSong and findsOtherStyles fail, F 0.0); confidence forced to 1 (noiseIsNotASong fails; silence gives no estimate at all so silenceIsNotASong passes either way); final confidence instead of median (trailingSilenceKeepsTheSongUsable fails).
+- Suite: DanceGuruAudio 48 tests in 10 suites passed, 0 skipped.
