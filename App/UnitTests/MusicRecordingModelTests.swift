@@ -166,6 +166,18 @@ struct MusicRecordingModelTests {
         #expect(m.gapWarning?.contains("took the microphone") == true)
     }
 
+    /// After a route change the engine restarts and the file has a silent seam: the sheet says so, and the
+    /// recording can still be saved.
+    @Test func aRestartedEngineIsSaidAsAGap() async throws {
+        let c = capture()
+        let m = SongRecordingModel(capture: c, matcher: FakeMatcher(), files: files, now: { [clock] in clock.now })
+        await m.start()
+        #expect(m.gapWarning == nil)
+        c.restarted = true
+        #expect(m.gapWarning?.contains("silent gap") == true)
+        #expect(m.isRecording)
+    }
+
     /// The timer shows what was recorded, capped at the limit, not the wall clock.
     @Test func synthSecondsFollowTheRecordingUpToTheLimit() throws {
         let clock = self.clock

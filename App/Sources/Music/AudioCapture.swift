@@ -20,6 +20,9 @@ protocol AudioCapture: AnyObject {
     /// True when a call, Siri or another app interrupted the recording, or the audio route changed
     /// under it, so the recording has stopped growing.
     var interrupted: Bool { get }
+    /// True when the engine was started again after a change of audio route (headphones, Bluetooth). The
+    /// recording carries on into the same file, but the restart leaves a short silent seam in it.
+    var restarted: Bool { get }
     /// Gets every buffer of the recording as it arrives, to name the song before Stop. Set before `start`.
     var liveNamer: LiveSongNamer? { get set }
 }
@@ -196,6 +199,7 @@ final class MicCapture: AudioCapture {
     var liveNamer: LiveSongNamer?
     /// How many times the engine was restarted after a change of audio route, for the record and tests.
     private(set) var restarts = 0
+    var restarted: Bool { restarts > 0 }
 
     init(engine: CaptureEngine = MicEngine(), center: NotificationCenter = .default) {
         self.engine = engine
@@ -277,6 +281,9 @@ final class MicCapture: AudioCapture {
         do {
             try engine.start()
             restarts += 1
+            // The stream's clock restarted with the engine: begin a fresh live match rather than feed it
+            // buffers whose times jump back.
+            liveNamer?.restart()
         } catch {
             engine.removeTap()
             engine.stop()
@@ -341,6 +348,8 @@ final class SynthCapture: AudioCapture {
     var seconds: Double { started.map { min(limit, max(0, now().timeIntervalSince($0))) } ?? 0 }
     /// Set by tests to stand for a call or another app taking the microphone.
     var interrupted = false
+    /// Set by tests to stand for the engine restarting after a route change.
+    var restarted = false
     /// Kept only to satisfy the protocol: a synthesised recording has no live buffers, so the UI test's
     /// fake namer names it by the clock instead.
     var liveNamer: LiveSongNamer?

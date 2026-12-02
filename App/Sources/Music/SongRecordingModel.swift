@@ -163,6 +163,9 @@ final class SongRecordingModel {
         if capture.interrupted {
             return "Recording stopped: a call or another app took the microphone, or the microphone changed. Stop and save to keep what was recorded."
         }
+        if capture.restarted {
+            return "The microphone changed during the recording, so it has a short silent gap where it switched. It carries on and you can still save it."
+        }
         if leftApp {
             return "Dance Guru left the screen, so the recording may have a gap. Stop and save to keep what was recorded."
         }

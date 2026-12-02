@@ -84,6 +84,40 @@ struct MusicEngineRestartTests {
         #expect(abs(AudioFileReader.duration(of: url) - 3) < 0.1, "all three seconds are in the one file")
     }
 
+    /// The seam is reported (`restarted`), and the live Shazam stream is started afresh once, not fed
+    /// buffers whose times jumped. A route change that stops the recording is not a restart.
+    @Test func aRestartMarksTheSeamAndRestartsTheLiveStream() async throws {
+        let engine = FakeCaptureEngine()
+        let center = NotificationCenter()
+        let url = try MusicTestAudio.folder().appendingPathComponent("seam-\(UUID().uuidString).m4a")
+        let mic = MicCapture(engine: engine, center: center)
+        let namer = FakeLiveNamer()
+        mic.liveNamer = namer
+        try mic.start(to: url)
+        #expect(!mic.restarted && namer.restarts == 0)
+        engine.deliverSecond()
+        post(engine, on: center)
+        try await wait { mic.restarted }
+        #expect(mic.restarted && namer.restarts == 1)
+        engine.deliverSecond()
+        #expect(namer.buffers == 2, "the stream carries on after the restart")
+        _ = try await mic.stop()
+    }
+
+    @Test func aStopIsNotARestartForTheSeam() async throws {
+        let center = NotificationCenter()
+        let other = FakeCaptureEngine(sampleRate: 44_100)
+        let (mic2, _) = try started(other, center: center)
+        let namer2 = FakeLiveNamer()
+        mic2.liveNamer = namer2
+        other.deliverSecond()
+        other.format = AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1)!
+        post(other, on: center)
+        try await wait { mic2.interrupted }
+        #expect(!mic2.restarted && namer2.restarts == 0, "a stop is not a restart")
+        _ = try await mic2.stop()
+    }
+
     @Test func aRouteChangeToAnotherSampleRateStopsAndKeepsWhatWasRecorded() async throws {
         let engine = FakeCaptureEngine(sampleRate: 44_100)
         let center = NotificationCenter()

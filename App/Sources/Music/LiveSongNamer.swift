@@ -16,6 +16,10 @@ protocol LiveSongNamer: Sendable {
     /// first one's format (ShazamKit: "You must use the audio format of the first call to this method
     /// in the current session in all subsequent calls for the session").
     func append(_ buffer: AVAudioPCMBuffer, at time: AVAudioTime?)
+    /// The audio engine was restarted (a route change), so the buffers' times start again and there is a
+    /// short silent seam. Starts a fresh stream keeping the same `onMatch`, so a match is still reported
+    /// once.
+    func restart()
     /// Stops matching.
     func end()
 }
@@ -42,6 +46,16 @@ final class ShazamLiveNamer: NSObject, LiveSongNamer, SHSessionDelegate, @unchec
         // Take the session out of the lock first: matchStreamingBuffer is Shazam's own call.
         let s = lock.withLock { session }
         s?.matchStreamingBuffer(buffer, at: time)
+    }
+
+    func restart() {
+        let s = SHSession()
+        s.delegate = self
+        lock.withLock {
+            guard session != nil else { return }
+            session?.delegate = nil
+            session = s
+        }
     }
 
     func end() {
@@ -81,6 +95,7 @@ final class FakeLiveNamer: LiveSongNamer, @unchecked Sendable {
     private var _buffers = 0
     private var _began = 0
     private var _ended = 0
+    private var _restarts = 0
     private var callback: (@Sendable (SongMatch) -> Void)?
     private var generation = 0
     let match: SongMatch
@@ -96,6 +111,9 @@ final class FakeLiveNamer: LiveSongNamer, @unchecked Sendable {
     var buffers: Int { lock.withLock { _buffers } }
     var began: Int { lock.withLock { _began } }
     var ended: Int { lock.withLock { _ended } }
+    var restarts: Int { lock.withLock { _restarts } }
+
+    func restart() { lock.withLock { _restarts += 1 } }
 
     func begin(onMatch: @escaping @Sendable (SongMatch) -> Void) {
         let g: Int = lock.withLock {
