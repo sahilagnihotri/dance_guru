@@ -243,6 +243,31 @@ struct HumanRigTests {
         }
     }
 
+    /// The figures danced in open embrace (ochos, ocho cortado), at their own distance in every frame:
+    /// each hand reaches its target within 3 cm and the leader's right hand stays on the follower's back on
+    /// her left half (DG-44). Their floor plans are not moved apart: they chain with close embrace figures.
+    @Test func openFiguresHoldTheOpenEmbrace() {
+        let open = couples(lessons: false).filter { $0.embrace == .open }
+        let ids = Set(open.map { $0.label.components(separatedBy: " beat ")[0] })
+        #expect(ids.isSuperset(of: ["tango.ochos.forward", "tango.ochos.back", "tango.ocho.cortado"]), "\(ids)")
+        var widest = 0.0
+        for (label, lead, follow, _) in open {
+            for (arm, miss) in reach(lead, follow, .open) {
+                #expect(miss < 0.03, "\(arm) misses by \(miss) m at \(label)")
+            }
+            let l = fitted(lead, .leader), f = fitted(follow, .follower)
+            widest = max(widest, simd_distance(SIMD2(l.pelvis.x, l.pelvis.z), SIMD2(f.pelvis.x, f.pelvis.z)))
+            let t = HumanRetarget.embrace(.open, leader: l, follower: f)
+            let ff = HumanRetarget.forward(yaw: f.torsoYaw), fRight = simd_cross(ff, SIMD3(0, 1, 0))
+            let d = t.leaderRight.hand - (f.leftHip + f.rightHip) / 2
+            // At the widest point of the back ochos the hand slides round to her side seam (90 degrees), so
+            // "on her back" here means not past the side.
+            #expect(simd_dot(d, ff) < 0.005, "leader's hand \(simd_dot(d, ff)) m in front of her back at \(label)")
+            #expect(simd_dot(d, fRight) < -0.05, "leader's hand not on her left side at \(label)")
+        }
+        print("EMBRACE open figures: \(open.count) frames, pelvises at most \(String(format: "%.3f", widest)) m apart")
+    }
+
     @Test func blendIsEndpointsAtZeroAndOne() throws {
         let (_, lead, follow, _) = try #require(couples().first)
         let a = HumanRetarget.embrace(.close, leader: lead, follower: follow)

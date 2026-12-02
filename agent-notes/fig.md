@@ -97,3 +97,41 @@ front knee soft, the follower's legs sit between and to the side, knees no longe
 From the side the thigh meshes still look close, which matches 0.072 m bone to bone. A thin blue
 vertical line shows between the partners' legs in both views; its source is not investigated (likely a
 floor marker, unverified).
+
+## 2026-12-02 fig: DG-44 wider open embrace
+
+Measured (debug sweep, the close lesson's start moved apart along the pelvis line, after the DG-42
+stance): with upright torsos and these arms (leader upper arm 0.251 + forearm 0.243 m) the leader's
+right hand stays on her back (at least 3 cm behind her side) only up to about 0.43 m pelvis to pelvis.
+
+| pelvis to pelvis | hand behind her side | leader right arm miss |
+|---|---|---|
+| 0.421 (the lesson now) | 0.047 | 0 |
+| 0.441 | 0.027 | 0 |
+| 0.451 | 0.019 | 0 |
+| 0.481 | 0.000 (at her side seam, shoulder height) | 0 |
+| 0.501 | 0.000 | 0.008 |
+| 0.531 | 0.000 | 0.038 |
+| 0.551 | 0.000 | 0.058 |
+
+So 0.50 to 0.55 m is not reachable with the hand on her shoulder blade. It needs the torsos to lean
+toward each other (the open embrace's forward poise), which BodyPose, HumanRetarget.solve,
+`shoulders` and HumanFigure do not model yet. Not done here: the lesson JSON (LES folder), its note
+and StepTechniqueTests.openLessonNoteNamesTheReachLimit are unchanged because the distance did not
+change. DEFER: needs a TODO.md ID from the orchestrator for "torso lean for the open embrace, then
+widen the open lesson to about 0.50 m".
+
+Added HumanRigTests.openFiguresHoldTheOpenEmbrace: every frame of the figures danced in open embrace
+(tango.ochos.forward, tango.ochos.back, tango.ocho.cortado, 96 frames) at their own distance, each
+hand within 3 cm of its target and the leader's right hand on her left side and not past her side
+seam. Pelvises are at most 0.463 m apart in these figures. In the back ochos (beats 3.4 to 4.4) the
+hand slides round to her side seam; the test allows that and says so. Floor plans not moved.
+Falsified: blade angle +60 (her right side) gave 18 failures (leader right misses up to 0.093 m,
+hand not on her left side); restored, passes.
+
+Runs: DanceGuruKit 132 tests (130 plus the 2 leg clearance tests), all passed, 5 known issues (the
+DG-42 list), 0 skipped. App HumanFigureTests and FigureRenderTests passed (exit 0).
+
+Render looked at: lesson-open-side.png. The partners stand with a clear gap at the hips and the
+chests a little closer; the leader's right arm reaches round her left side to her back, her left
+hand on his upper arm, joined hands raised between them. Reads as an open embrace, if a modest one.
