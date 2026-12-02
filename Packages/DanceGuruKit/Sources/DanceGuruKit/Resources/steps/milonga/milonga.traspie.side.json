@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "milonga.traspie.side",
+  "dance": "tango",
+  "style": "milonga",
+  "level": "intermediate",
+  "name": "Traspi\u00e9 to the side",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Side, close, side: quick, quick, slow. The leader steps right, closes the left with weight, steps right again, then closes the left and holds. The follower steps left, closes the right with weight, steps left again, then closes the right.",
+    "The middle step of the three is the traspi\u00e9: a quick change of weight that gives the rhythm its stumble. Keep all three steps small.",
+    "Choice made: the figure travels to the leader's right and finishes with a close and a one beat hold, so it ends square. Teachers differ on whether the second step closes or crosses behind."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 0.5,
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.3, 0], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.3, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Quick: step to the side with your right", "follower": "Quick: step to the side with your left"}},
+    {"start_beat": 0.5, "beats": 0.5,
+     "leader":   {"left": {"pos": [0.18, 0], "angle": 0}, "right": {"pos": [0.3, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.3, 0.35], "angle": 180}, "right": {"pos": [0.18, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Quick: close your left foot and change weight", "follower": "Quick: close your right foot and change weight"}},
+    {"start_beat": 1, "beats": 1,
+     "leader":   {"left": {"pos": [0.18, 0], "angle": 0}, "right": {"pos": [0.42, 0], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.42, 0.35], "angle": 180}, "right": {"pos": [0.18, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Slow: step to the side with your right", "follower": "Slow: step to the side with your left"}},
+    {"start_beat": 2, "beats": 2,
+     "leader":   {"left": {"pos": [0.3, 0], "angle": 0}, "right": {"pos": [0.42, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.42, 0.35], "angle": 180}, "right": {"pos": [0.3, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Close your left foot to your right, change weight and wait", "follower": "Close your right foot to your left, change weight and wait"}}
+  ]
+}

@@ -56,4 +56,21 @@ struct StepTechniqueTests {
         #expect(StepValidator.isCollected(m[5].leader))
         #expect(abs(leaderY[5] - leaderY[4]) < 0.001)
     }
+
+    @Test func milongaTraspieSideIsSideCloseSideAndTravelsRight() throws {
+        let step = try Self.bundled("milonga.traspie.side")
+        #expect(step.movements.map(\.beats) == [0.5, 0.5, 1, 2])
+        #expect(Self.weights(step, .leader) == [.right, .left, .right, .left])
+        #expect(Self.weights(step, .follower) == [.left, .right, .left, .right])
+        let m = step.movements
+        // Side steps move to the leader's right (+x) and never forward or back.
+        #expect(m[0].leader.right.pos.x > step.start.leader.right.pos.x + 0.2)
+        #expect(m[2].leader.right.pos.x > m[0].leader.right.pos.x + 0.1)
+        #expect(m[2].leader.right.pos.y == 0 && m[0].leader.right.pos.y == 0)
+        // The second step is a close that takes weight: feet together, weight on the closing left.
+        #expect(StepValidator.isCollected(m[1].leader))
+        #expect(StepValidator.isCollected(m[1].follower))
+        #expect(m[1].leader.left.pos.x > step.start.leader.right.pos.x)
+        #expect(step.end.leader.left.pos.x > 0.25)
+    }
 }
