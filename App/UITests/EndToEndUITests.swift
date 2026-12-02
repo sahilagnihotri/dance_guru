@@ -20,9 +20,8 @@ final class EndToEndUITests: XCTestCase {
         choose("Tango", in: "settings.style", app: app)
         choose("Beginner", in: "settings.level", app: app)
 
-        app.tabBars.buttons["Practice"].tap()
         let builtIn = app.buttons["practice.useBuiltIn"]
-        XCTAssertTrue(builtIn.waitForExistence(timeout: 5))
+        openTab("Practice", until: builtIn, app: app)
         builtIn.tap()
         let count = app.staticTexts["practice.count"]
         XCTAssertTrue(count.waitForExistence(timeout: 5))
@@ -45,6 +44,24 @@ final class EndToEndUITests: XCTestCase {
                       "the video lasts about two phrases (16 s or more): \(row.label)")
         row.tap()
         XCTAssertTrue(app.descendants(matching: .any)["library.player"].waitForExistence(timeout: 5))
+    }
+
+    /// Taps a tab until `shown` appears. Twice in full target runs (ui-b round 2, ui-c round 3) the tap
+    /// on Practice right after the Beginner menu closed was synthesized at hit point {-1, -1}: the tab
+    /// button was not hittable while the menu was still going away, the tab never changed and
+    /// `practice.useBuiltIn` was not found (line 25). So wait for the tab to be hittable, and tap again
+    /// only when the screen did not change. A Practice tab that never shows the button still fails.
+    @MainActor
+    private func openTab(_ name: String, until shown: XCUIElement, app: XCUIApplication) {
+        let tab = app.tabBars.buttons[name]
+        for attempt in 1...3 {
+            let hittable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: tab)
+            _ = XCTWaiter.wait(for: [hittable], timeout: 5)
+            tab.tap()
+            if shown.waitForExistence(timeout: 5) { return }
+            XCTContext.runActivity(named: "\(name) tab tap \(attempt) did not change the screen") { _ in }
+        }
+        XCTFail("\(name) tab never showed \(shown)")
     }
 
     /// Opens a Form picker and taps an option. Form pickers show as a menu button.
