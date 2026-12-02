@@ -126,10 +126,14 @@ final class MusicUITests: XCTestCase {
         XCTAssertTrue(added.waitForExistence(timeout: 5))
         XCTAssertEqual(added.label, "Added to your Shazam library.")
 
-        app.buttons["music.delete"].tap()
+        // The detail list is long now (trim, tap correction, Apple Music note), so Delete is below the fold
+        // and a List does not build rows that are off screen: scroll until it exists.
+        let delete = app.buttons["music.delete"]
+        for _ in 0..<5 where !delete.exists { app.swipeUp() }
+        delete.tap()
         let confirm = app.buttons["music.confirmDelete"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "a recording is not deleted on one tap")
-        XCTAssertTrue(app.staticTexts["music.title"].exists, "nothing deleted before the confirmation")
+        XCTAssertTrue(delete.exists, "nothing deleted before the confirmation: the detail screen is still up")
         confirm.tap()
         XCTAssertTrue(app.staticTexts["music.empty"].waitForExistence(timeout: 5), "the song is gone")
         XCTAssertFalse(app.buttons["music.row"].exists)
