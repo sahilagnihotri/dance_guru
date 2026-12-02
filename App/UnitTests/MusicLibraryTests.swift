@@ -147,6 +147,27 @@ struct MusicLibraryTests {
         #expect(try context.fetchCount(FetchDescriptor<SavedSong>()) == 1, "the record is kept")
     }
 
+    /// DG-48: the record of a song whose device is gone can be removed. Invariant for the second half:
+    /// a song with its audio here is never removed this way, because that would leave the audio unlisted.
+    @Test func aSongWhoseAudioIsGoneCanBeRemovedFromTheLibrary() throws {
+        let s = SavedSong(createdAt: Self.date)
+        s.audioFileName = "song-elsewhere.m4a"
+        context.insert(s)
+        try context.save()
+        try MusicLibrary.removeFromLibrary(s, files: files, context: context)
+        #expect(try context.fetchCount(FetchDescriptor<SavedSong>()) == 0)
+    }
+
+    @Test func aSongWithItsAudioHereIsNotRemovedFromTheLibrary() throws {
+        let s = try MusicLibrary.save(try tempSong(), origin: .recorded, style: .tango, duration: 20,
+                                      at: Self.date, files: files, context: context)
+        #expect(throws: MusicLibrary.RemoveError.audioIsHere) {
+            try MusicLibrary.removeFromLibrary(s, files: files, context: context)
+        }
+        #expect(try context.fetchCount(FetchDescriptor<SavedSong>()) == 1, "record kept")
+        #expect(files.exists(s.audioFileName), "audio untouched")
+    }
+
     @Test func aSongOnThisDeviceCanBeDeleted() throws {
         let s = try MusicLibrary.save(try tempSong(), origin: .recorded, style: .tango, duration: 20,
                                       at: Self.date, files: files, context: context)

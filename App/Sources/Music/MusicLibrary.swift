@@ -107,6 +107,22 @@ enum MusicLibrary {
     @MainActor
     static func canDelete(_ song: SavedSong, files: SongFiles) -> Bool { files.exists(song.audioFileName) }
 
+    enum RemoveError: Error, Equatable, LocalizedError {
+        case audioIsHere
+        var errorDescription: String? { "The recording is on this device. Delete the song instead." }
+    }
+
+    /// Takes a song whose recording is not on this device out of the library, for a recording lost
+    /// with a device that is gone for good (DG-48). Only the record is removed. It syncs, so the song
+    /// leaves the other devices' lists too, and a device still holding the audio keeps an unlisted file.
+    /// It refuses when the audio is here: that song is deleted with `delete`, which removes the audio.
+    @MainActor
+    static func removeFromLibrary(_ song: SavedSong, files: SongFiles, context: ModelContext) throws {
+        guard !files.exists(song.audioFileName) else { throw RemoveError.audioIsHere }
+        context.delete(song)
+        try context.save()
+    }
+
     /// Deletes the audio, its grid and the record.
     @MainActor
     static func delete(_ song: SavedSong, files: SongFiles, context: ModelContext) throws {

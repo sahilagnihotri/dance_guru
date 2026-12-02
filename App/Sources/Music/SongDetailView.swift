@@ -13,6 +13,7 @@ struct SongDetailView: View {
     @Environment(AppNavigation.self) private var navigation: AppNavigation?
     @State private var renaming = false
     @State private var confirmingDelete = false
+    @State private var confirmingRemove = false
     @State private var working = false
     @State private var message: String?
 
@@ -36,7 +37,7 @@ struct SongDetailView: View {
                     }
                 }
                 if !here {
-                    Text("This song is on another device. Songs stay on the device that recorded them, and are deleted there.")
+                    Text("This song is on another device. Songs stay on the device that recorded them, and are deleted there. If that device is gone, you can remove the song from your library.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }
@@ -92,6 +93,20 @@ struct SongDetailView: View {
                 } footer: {
                     Text("A recording cannot be made again.")
                 }
+            } else {
+                Section {
+                    Button("Remove from library", systemImage: "trash", role: .destructive) { confirmingRemove = true }
+                        .accessibilityIdentifier("music.remove")
+                        .confirmationDialog("Remove \(song.title) from your library?", isPresented: $confirmingRemove,
+                                            titleVisibility: .visible) {
+                            Button("Remove song", role: .destructive) { remove() }
+                                .accessibilityIdentifier("music.confirmRemove")
+                        } message: {
+                            Text("The song leaves the list on every device. If another device still holds the recording, it stays there out of sight.")
+                        }
+                } footer: {
+                    Text("Use this when the device that recorded the song is gone for good.")
+                }
             }
         }
         .navigationTitle(song.title)
@@ -128,6 +143,15 @@ struct SongDetailView: View {
         Task {
             message = await model.addToShazam(song)
             working = false
+        }
+    }
+
+    private func remove() {
+        do {
+            try MusicLibrary.removeFromLibrary(song, files: model.files, context: context)
+            dismiss()
+        } catch {
+            message = "Could not remove: \(error.localizedDescription)"
         }
     }
 
