@@ -83,7 +83,7 @@ Lesson JSON, same schema plus `"kind": "lesson"`. Four files under `Resources/st
 | `tango.lesson.embrace.close` | Close embrace | close | feet (±0.06, 0.35) | 0 and 180 | 5 x 2 beats |
 | `tango.lesson.embrace.open` | Open embrace | open | feet (±0.06, about 0.45) | 0 and 180 | 5 x 2 beats |
 | `tango.lesson.embrace.v` | V embrace | v | feet centre offset about +0.05 x, y 0.35, feet and torso turned | leader about +15, follower about 165 | 5 x 2 beats |
-| `tango.lesson.walk` | The walk, slowly | close | feet (±0.06, 0.35) | 0 and 180 | 7 x 2 beats + 1 hold = 8 counts |
+| `tango.lesson.walk` | The walk, slowly | close | feet (±0.06, 0.35) | 0 and 180 | 7 x 2 beats = 7 counts |
 
 The V signs follow the couple frame (counterclockwise positive): a leader turned +15 brings his right shoulder forward, and a follower at 165 brings her left shoulder toward him. A test asserts the outcome (the right side gap is smaller), so a sign error fails.
 
@@ -107,7 +107,7 @@ Walk lesson movements (leader forward, follower back, parallel system):
 | 6 | weight arrives | left, none | right, none |
 | 7 | collect | left, right to (0.06, 0.70) | right, left to (0.06, 1.05) |
 
-Leader weights `[L, L, R, R, R, L, L]`, follower `[R, R, L, L, L, R, R]`. The figure travels 0.70 and ends in its start shape. The follower extends back in the same movement as the leader extends forward, so her foot leaves the place his foot arrives at. 14 beats is 7 counts, so a leading 2 beat hold (movement 1) makes 8 counts. At the default Learn speed (0.5 of 120 bpm) each phase lasts 2 seconds; the speed bar slows it further.
+Leader weights `[L, L, R, R, R, L, L]`, follower `[R, R, L, L, L, R, R]`. The figure travels 0.70 and ends in its start shape. The follower extends back in the same movement as the leader extends forward, so her foot leaves the place his foot arrives at. 7 movements of 2 beats is 14 beats, 7 tango counts (movement 1 is the hold); the validator needs whole counts, not a full phrase. (Corrected during implementation: an earlier draft said 8 counts.) At the default Learn speed (0.5 of 120 bpm) each phase lasts 2 seconds; the speed bar slows it further.
 
 ## Motion and figures
 

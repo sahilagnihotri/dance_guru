@@ -1,0 +1,383 @@
+{
+  "schema_version": 1,
+  "id": "tango.lesson.walk",
+  "kind": "lesson",
+  "dance": "tango",
+  "style": "tango",
+  "level": "beginner",
+  "name": "The walk, slowly",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "The walk in four phases: collect, extend, weight arrives, and the chest leads. Each phase gets its own two beats so you can feel it on its own.",
+    "The free leg passes through the collected position on its way forward or back. The body stays over the standing foot while the free leg extends, and the step itself is the transfer of weight.",
+    "The leader walks forward and the follower walks back, in the parallel system: his right foot steps as her left steps.",
+    "Where teachers differ: some teach the chest moving first and the leg following, as here; others teach body and leg moving together. This lesson uses \"chest leads\" in the cues.",
+    "Where teachers differ: whether the leader's forward step arrives heel first or through the ball of the foot, and whether collecting means the ankles touch or only the knees pass. The figures show the feet together.",
+    "The figures do not show the chest moving ahead of the feet, so follow the cues for that."
+  ],
+  "start": {
+    "leader": {
+      "left": {
+        "pos": [
+          -0.06,
+          0.0
+        ],
+        "angle": 0
+      },
+      "right": {
+        "pos": [
+          0.06,
+          0.0
+        ],
+        "angle": 0
+      },
+      "weight": "left",
+      "torso": 0,
+      "pivot": 0
+    },
+    "follower": {
+      "left": {
+        "pos": [
+          0.06,
+          0.35
+        ],
+        "angle": 180
+      },
+      "right": {
+        "pos": [
+          -0.06,
+          0.35
+        ],
+        "angle": 180
+      },
+      "weight": "right",
+      "torso": 180,
+      "pivot": 0
+    }
+  },
+  "movements": [
+    {
+      "start_beat": 0,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Stand collected over your left foot, the right foot free beside it. Feel your chest over the standing foot.",
+        "follower": "Stand collected over your right foot, the left foot free beside it. Keep your chest toward his."
+      }
+    },
+    {
+      "start_beat": 2,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.7
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Your chest moves forward first and the free right leg extends from the hip. Your weight stays on the left.",
+        "follower": "As his chest comes toward you, extend your free left leg back from the hip. Your weight stays on the right."
+      }
+    },
+    {
+      "start_beat": 4,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.7
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Now the weight travels and arrives on the right foot. Push from the standing leg; the step is the transfer.",
+        "follower": "Now the weight travels back and arrives on your left foot. Arrive fully before anything else moves."
+      }
+    },
+    {
+      "start_beat": 6,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.7
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.7
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Collect: bring the free left foot past the right ankle until the feet are together.",
+        "follower": "Collect: bring the free right foot back beside the left, the knees and ankles passing close."
+      }
+    },
+    {
+      "start_beat": 8,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.7
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.7
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            1.05
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Chest forward first again, then extend the free left leg. The weight stays on the right.",
+        "follower": "Extend the free right leg back as his chest comes. The weight stays on the left."
+      }
+    },
+    {
+      "start_beat": 10,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.7
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.7
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            1.05
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "The weight arrives on the left foot. Arrive fully and stay tall.",
+        "follower": "The weight arrives on your right foot. Arrive fully and stay tall."
+      }
+    },
+    {
+      "start_beat": 12,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.7
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.7
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            1.05
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            1.05
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Collect the free right foot beside the left. You are back in the start shape, one walk further on.",
+        "follower": "Collect the free left foot beside the right. You are back in the start shape, one walk further on."
+      }
+    }
+  ]
+}

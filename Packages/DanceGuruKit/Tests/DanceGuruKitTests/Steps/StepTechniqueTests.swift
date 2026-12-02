@@ -124,10 +124,7 @@ struct StepTechniqueTests {
     /// Every lesson movement tells each role something different, and the notes say where teachers differ.
     @Test func embraceLessonsCuesPerRole() throws {
         for id in Self.embraceLessons + ["tango.lesson.walk"] {
-            guard let step = try StepLibrary.loadBundled().first(where: { $0.id == id }) else {
-                if id == "tango.lesson.walk" { continue }
-                Issue.record("missing \(id)"); continue
-            }
+            let step = try Self.bundled(id)
             for (i, m) in step.movements.enumerated() {
                 let leader = m.cue.leader.trimmingCharacters(in: .whitespaces)
                 let follower = m.cue.follower.trimmingCharacters(in: .whitespaces)
@@ -137,5 +134,47 @@ struct StepTechniqueTests {
             #expect(step.teachingNotes.count >= 2, "\(id) needs notes")
             #expect(step.teachingNotes.contains { $0.contains("Where teachers differ") }, "\(id) hides a choice")
         }
+    }
+    /// The walk broken into its phases, two beats each: collect, extend with the weight still back, the weight
+    /// arriving with the feet still, then collect again. Leader forward, follower back, parallel system.
+    @Test func walkLessonPhases() throws {
+        let step = try Self.bundled("tango.lesson.walk")
+        #expect(step.isLesson)
+        #expect(step.embrace == .close)
+        #expect(step.movements.allSatisfy { $0.beats == 2 })
+        #expect(Self.weights(step, .leader) == [.left, .left, .right, .right, .right, .left, .left])
+        #expect(Self.weights(step, .follower) == [.right, .right, .left, .left, .left, .right, .right])
+        #expect(step.durationCounts == 7)
+        try #require(step.movements.count == 7, "one movement per phase")
+        let m = step.movements
+        func before(_ i: Int, _ role: Role) -> DancerPose { i == 0 ? step.start.pose(for: role) : m[i - 1].end.pose(for: role) }
+        func moved(_ a: DancerPose, _ b: DancerPose, _ f: Foot) -> Double {
+            StepValidator.distance(a.placement(f).pos, b.placement(f).pos)
+        }
+        for role in Role.allCases {
+            // Extend: the free foot travels one step toward +y (his forward, her back, as she faces -y); the
+            // weight stays put.
+            for i in [1, 4] {
+                let a = before(i, role), b = m[i].end.pose(for: role)
+                #expect(b.weight == a.weight, "\(role) extension \(i) moved the weight")
+                let free = a.weight.other
+                #expect(abs(moved(a, b, free) - 0.35) < 0.01, "\(role) extension \(i)")
+                #expect(b.placement(free).pos.y - a.placement(free).pos.y > 0.3, "\(role) extension \(i) goes the wrong way")
+                #expect(moved(a, b, a.weight) < 0.001)
+            }
+            // Weight arrives: the feet stay where they are and only the weight changes.
+            for i in [2, 5] {
+                let a = before(i, role), b = m[i].end.pose(for: role)
+                #expect(b.weight != a.weight, "\(role) arrival \(i) kept the weight")
+                #expect(moved(a, b, .left) < 0.001 && moved(a, b, .right) < 0.001, "\(role) arrival \(i) moved a foot")
+            }
+            // Collected at the start and after each step.
+            for i in [0, 3, 6] {
+                #expect(StepValidator.isCollected(m[i].end.pose(for: role)), "\(role) not collected after \(i)")
+            }
+        }
+        // The couple travels two steps toward the follower's back.
+        #expect(abs(m[6].leader.left.pos.y - step.start.leader.left.pos.y - 0.70) < 0.001)
+        #expect(abs(m[6].follower.left.pos.y - step.start.follower.left.pos.y - 0.70) < 0.001)
     }
 }

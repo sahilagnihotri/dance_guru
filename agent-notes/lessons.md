@@ -73,3 +73,9 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 - Measured shoulder gaps (closed side / open side): close 0.356 / 0.356 m, open 0.425 / 0.425 m, V 0.289 / 0.489 m. The V is both torsos turned 15 degrees (leader +15, follower 165) with his feet turned too.
 - `apart()` in HumanRigTests now widens figures only, since the open lesson already stands at its own distance and widening it again slid his hand to her side. The shoulder blade test now also checks every frame of the open lesson (32 frames).
 - Falsified: V with no turn (gap difference 0.017) and turned the wrong way (difference -0.163) failed `embraceLessonsDistance`; a blank follower cue failed `embraceLessonsCuesPerRole`; aiming the pelvis check at the unweighted foot failed `lessonsPelvisAndFeet` (0.12 m off, 30 issues). All restored, 124 tests in 13 suites pass, 0 skipped.
+
+## lessons worker 2026-12-02 (walk lesson)
+
+- `tango.lesson.walk`: 7 movements of 2 beats, 7 counts. The plan said "7 x 2 beats + 1 hold = 8 counts", but movement 1 already is the hold, so it is 7 counts; the validator accepts any whole count. Plan corrected.
+- Phases: hold collected, extend (free foot 0.35 m, weight unchanged), weight arrives (feet still), collect, then the same on the other foot. The couple travels 0.70 m toward +y and ends in its start shape. Chest leading is in the cues only.
+- `walkLessonPhases` falsified by merging each extend and arrive into one movement (5 movements): weights, counts and the movement count all failed. A `#require` on the movement count stops it crashing on an index when the lesson is short. `embraceLessonsCuesPerRole` now requires the walk instead of skipping it.
