@@ -112,6 +112,14 @@ final class MusicUITests: XCTestCase {
         XCTAssertEqual(tempo.label, "120 BPM", "the beat of the recorded rhythm was found")
         XCTAssertEqual(app.staticTexts["music.title"].label, "Test Tango")
 
+        // Shazam gave an Apple Music link, so it is offered with the honest note (DG-50). To falsify: make
+        // `AppleMusicHint.link` return nil, and the link and note vanish.
+        app.swipeUp()
+        XCTAssertTrue(app.buttons["music.appleMusic"].waitForExistence(timeout: 5) || app.links["music.appleMusic"].exists)
+        XCTAssertTrue(app.staticTexts["music.appleMusicNote"].exists)
+        XCTAssertTrue(app.staticTexts["music.appleMusicNote"].label.contains("Listen to music"))
+        app.swipeDown()
+
         // Named by Shazam, so it can go to the dancer's Shazam library (a fake one under UI tests).
         app.buttons["music.addToShazam"].tap()
         let added = app.staticTexts["music.message"]

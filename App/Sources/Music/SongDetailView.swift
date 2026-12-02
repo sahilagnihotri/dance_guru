@@ -86,9 +86,15 @@ struct SongDetailView: View {
                         .disabled(working)
                         .accessibilityIdentifier("music.addToShazam")
                 }
-                if let link = song.appleMusicURL {
+            }
+            if let link = AppleMusicHint.link(for: song) {
+                Section {
                     Link(destination: link) { Label("Open in Apple Music", systemImage: "music.note") }
                         .accessibilityIdentifier("music.appleMusic")
+                    Button("Practise by listening", systemImage: "mic") { navigation?.tab = .practice }
+                        .accessibilityIdentifier("music.listenToAppleMusic")
+                } footer: {
+                    Text(AppleMusicHint.explanation).accessibilityIdentifier("music.appleMusicNote")
                 }
             }
             if here {
