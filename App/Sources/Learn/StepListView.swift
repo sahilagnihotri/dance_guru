@@ -12,9 +12,9 @@ enum StepCatalog {
             .sorted { ($0.level, $0.name) < ($1.level, $1.name) }
     }
 
-    /// The order lessons are taught in: the embraces, close first, then the walk.
+    /// The order lessons are taught in: the embraces, close first, then the walks, tango first.
     static let lessonOrder = ["tango.lesson.embrace.close", "tango.lesson.embrace.open", "tango.lesson.embrace.v",
-                              "tango.lesson.walk"]
+                              "tango.lesson.walk", "milonga.lesson.walk", "vals.lesson.walk"]
 
     /// Every lesson, whatever the style and level, since the embrace and the walk are the same in all three
     /// styles and a beginner needs them first. In teaching order; any lesson not in that order comes last by name.
@@ -39,6 +39,10 @@ struct StepListView: View {
         step.isLesson ? "Lesson, \(countsLabel(step.durationCounts))" : countsLabel(step.durationCounts)
     }
 
+    /// The "No steps yet" overlay covers the whole list, so it shows only when there is nothing to list: a style
+    /// with lessons but no figures still has its Technique section to show.
+    nonisolated static func showsEmptyState(steps: Int, lessons: Int) -> Bool { steps == 0 && lessons == 0 }
+
     var body: some View {
         NavigationStack {
             let steps = StepCatalog.steps(style: settings.style, level: settings.level)
@@ -58,7 +62,7 @@ struct StepListView: View {
                 }
             }
             .overlay {
-                if steps.isEmpty {
+                if Self.showsEmptyState(steps: steps.count, lessons: lessons.count) {
                     ContentUnavailableView("No steps yet", systemImage: "figure.dance",
                                            description: Text("Pick another style or level in Settings."))
                 }

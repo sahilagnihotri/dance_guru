@@ -23,7 +23,8 @@ struct StepListTests {
     /// shows one.
     @Test func lessonsAreListedSeparatelyForEveryStyle() {
         #expect(StepCatalog.lessons().map(\.id) == ["tango.lesson.embrace.close", "tango.lesson.embrace.open",
-                                                     "tango.lesson.embrace.v", "tango.lesson.walk"])
+                                                     "tango.lesson.embrace.v", "tango.lesson.walk",
+                                                     "milonga.lesson.walk", "vals.lesson.walk"])
         for style in Style.allCases {
             for level in Level.allCases {
                 let steps = StepCatalog.steps(style: style, level: level)
@@ -52,6 +53,14 @@ struct StepListTests {
         #expect(LearnView.embraceName(.close) == "Close embrace")
         #expect(LearnView.embraceName(.open) == "Open embrace")
         #expect(LearnView.embraceName(.v) == "V embrace")
+    }
+
+    /// The overlay hides the list, so lessons alone must keep it away.
+    @Test func emptyStateShowsOnlyWithNeitherStepsNorLessons() {
+        #expect(StepListView.showsEmptyState(steps: 0, lessons: 0))
+        #expect(!StepListView.showsEmptyState(steps: 0, lessons: 3), "lessons without figures would be covered")
+        #expect(!StepListView.showsEmptyState(steps: 5, lessons: 0))
+        #expect(!StepListView.showsEmptyState(steps: 5, lessons: 3))
     }
 
     @Test func oneCountIsSingular() {

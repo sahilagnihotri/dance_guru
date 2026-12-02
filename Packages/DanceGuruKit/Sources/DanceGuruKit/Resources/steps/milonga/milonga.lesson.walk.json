@@ -1,0 +1,383 @@
+{
+  "schema_version": 1,
+  "id": "milonga.lesson.walk",
+  "kind": "lesson",
+  "dance": "tango",
+  "style": "milonga",
+  "level": "beginner",
+  "name": "The milonga walk, quick",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "The milonga walk takes a step on every beat. A count is one 2/4 bar, two beats, so each count holds two quick steps instead of tango's one slow one.",
+    "The leader walks forward and the follower walks back, in the parallel system: his right foot steps as her left steps.",
+    "Compared with the tango walk lesson: the steps are shorter (0.30 m here, 0.35 m there) and each arrives on the beat with no pause between them, so the weight rolls from foot to foot instead of settling. Stay low and keep the chest steady.",
+    "Where teachers differ: how short to make the steps at speed, and whether the knees stay softly bent throughout or only on the arrival. This lesson keeps the stride constant.",
+    "Where teachers differ: whether the final close takes weight, as here, or is a free-foot close on the next beat. Both are taught.",
+    "The figures do not show the knee bend or the chest, so follow the cues for those."
+  ],
+  "start": {
+    "leader": {
+      "left": {
+        "pos": [
+          -0.06,
+          0
+        ],
+        "angle": 0
+      },
+      "right": {
+        "pos": [
+          0.06,
+          0
+        ],
+        "angle": 0
+      },
+      "weight": "left",
+      "torso": 0,
+      "pivot": 0
+    },
+    "follower": {
+      "left": {
+        "pos": [
+          0.06,
+          0.35
+        ],
+        "angle": 180
+      },
+      "right": {
+        "pos": [
+          -0.06,
+          0.35
+        ],
+        "angle": 180
+      },
+      "weight": "right",
+      "torso": 180,
+      "pivot": 0
+    }
+  },
+  "movements": [
+    {
+      "start_beat": 0,
+      "beats": 2,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Stand collected over your left foot, the right foot free beside it. Listen for the beat.",
+        "follower": "Stand collected over your right foot, the left foot free beside it. Keep your chest toward his."
+      }
+    },
+    {
+      "start_beat": 2,
+      "beats": 1,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.3
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.65
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Step forward with your right on the first beat. Small step, weight arrives at once.",
+        "follower": "Step back with your left on the first beat. Small step, weight arrives at once."
+      }
+    },
+    {
+      "start_beat": 3,
+      "beats": 1,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.6
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.3
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.65
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.95
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Step forward with your left on the second beat.",
+        "follower": "Step back with your right on the second beat."
+      }
+    },
+    {
+      "start_beat": 4,
+      "beats": 1,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.6
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.9
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            1.25
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.95
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Step forward with your right. One step per beat, no pause between.",
+        "follower": "Step back with your left. One step per beat, no pause between."
+      }
+    },
+    {
+      "start_beat": 5,
+      "beats": 1,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            1.2
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.9
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            1.25
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            1.55
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Step forward with your left. Keep the stride the same size.",
+        "follower": "Step back with your right. Keep the stride the same size."
+      }
+    },
+    {
+      "start_beat": 6,
+      "beats": 1,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            1.2
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            1.5
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            1.85
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            1.55
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Step forward with your right. Stay low, the chest quiet.",
+        "follower": "Step back with your left. Stay low and keep your chest toward his."
+      }
+    },
+    {
+      "start_beat": 7,
+      "beats": 1,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            1.5
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            1.5
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            1.85
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            1.85
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Close your left foot to your right and take the weight. You are back in the start shape, one walk further on.",
+        "follower": "Close your right foot to your left and take the weight. You are back in the start shape, one walk further on."
+      }
+    }
+  ]
+}

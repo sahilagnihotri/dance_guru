@@ -138,7 +138,7 @@ struct StepTechniqueTests {
 
     /// Every lesson movement tells each role something different, and the notes say where teachers differ.
     @Test func embraceLessonsCuesPerRole() throws {
-        for id in Self.embraceLessons + ["tango.lesson.walk"] {
+        for id in Self.embraceLessons + ["tango.lesson.walk", "milonga.lesson.walk", "vals.lesson.walk"] {
             let step = try Self.bundled(id)
             for (i, m) in step.movements.enumerated() {
                 let leader = m.cue.leader.trimmingCharacters(in: .whitespaces)
@@ -191,5 +191,70 @@ struct StepTechniqueTests {
         // The couple travels two steps toward the follower's back.
         #expect(abs(m[6].leader.left.pos.y - step.start.leader.left.pos.y - 0.70) < 0.001)
         #expect(abs(m[6].follower.left.pos.y - step.start.follower.left.pos.y - 0.70) < 0.001)
+    }
+
+    /// The milonga lesson: a collect, then a step on every beat (one 2/4 bar is two beats), then a close that
+    /// takes weight. Quicker and shorter than the tango walk.
+    @Test func milongaWalkLessonStepsOnEveryBeat() throws {
+        let step = try Self.bundled("milonga.lesson.walk")
+        let tango = try Self.bundled("tango.lesson.walk")
+        #expect(step.isLesson && step.style == .milonga && step.embrace == .close)
+        #expect(step.movements.map(\.beats) == [2, 1, 1, 1, 1, 1, 1])
+        #expect(step.durationCounts == 4)
+        #expect(Self.weights(step, .leader) == [.left, .right, .left, .right, .left, .right, .left])
+        #expect(Self.weights(step, .follower) == [.right, .left, .right, .left, .right, .left, .right])
+        let m = step.movements
+        for role in Role.allCases {
+            // Every walking step moves the free foot one stride past the standing one; the stride is shorter
+            // than the tango lesson's 0.35 m.
+            for i in 1...5 {
+                let a = m[i - 1].end.pose(for: role), b = m[i].end.pose(for: role)
+                let free = a.weight.other
+                #expect(abs(b.placement(free).pos.y - b.placement(a.weight).pos.y - 0.30) < 0.001,
+                        "\(role) step \(i) is not one 0.30 m stride")
+                #expect(b.weight == free, "\(role) step \(i) did not take weight")
+            }
+            #expect(StepValidator.isCollected(m[6].end.pose(for: role)))
+        }
+        let stride = m[1].leader.right.pos.y - step.start.leader.right.pos.y
+        let tangoStride = tango.movements[1].leader.right.pos.y - tango.start.leader.right.pos.y
+        #expect(abs(stride - 0.30) < 0.001 && stride < tangoStride)
+        #expect(step.teachingNotes.contains { $0.contains("every beat") && $0.contains("2/4") })
+    }
+
+    /// The vals lesson: one step per 3/4 bar (beat 1, held through 2 and 3), then three steps in one bar, then
+    /// a collect. Bars are three beats, so the movements fall on the bar lines.
+    @Test func valsWalkLessonIsBarThenBeat() throws {
+        let step = try Self.bundled("vals.lesson.walk")
+        #expect(step.isLesson && step.style == .vals && step.embrace == .close)
+        #expect(step.movements.map(\.beats) == [3, 3, 3, 3, 1, 1, 1, 3])
+        #expect(step.durationCounts == 6)
+        #expect(Self.weights(step, .leader) == [.left, .right, .left, .right, .left, .right, .left, .left])
+        #expect(Self.weights(step, .follower) == [.right, .left, .right, .left, .right, .left, .right, .right])
+        let m = step.movements
+        for i in [1, 2, 3, 4, 5, 6] {
+            #expect(m[i].end.leader.weight != m[i - 1].end.leader.weight, "step \(i) did not take weight")
+        }
+        // One-per-bar steps start on a bar line.
+        for i in 0...4 { #expect(m[i].startBeat.truncatingRemainder(dividingBy: 3) == 0, "movement \(i)") }
+        for role in Role.allCases {
+            #expect(StepValidator.isCollected(m[7].end.pose(for: role)))
+        }
+        // The collect takes no weight and moves only the free foot.
+        let a = m[6].end.leader, b = m[7].end.leader
+        #expect(b.weight == a.weight)
+        #expect(StepValidator.distance(a.placement(a.weight).pos, b.placement(b.weight).pos) < 0.001)
+        #expect(step.teachingNotes.contains { $0.contains("3/4") })
+    }
+
+    /// DG-43: the walk lesson states the extension figure the data uses and the alternatives, so a teacher
+    /// has the exact number to correct.
+    @Test func walkLessonNotesStateTheExtensionFigure() throws {
+        let step = try Self.bundled("tango.lesson.walk")
+        let ext = abs(step.movements[1].leader.right.pos.y - step.movements[0].leader.right.pos.y)
+        let figure = String(format: "%.2f m", ext)
+        let note = try #require(step.teachingNotes.first { $0.contains(figure) }, "no note gives \(figure)")
+        #expect(note.contains("Where teachers differ"))
+        #expect(note.contains("chest"))
     }
 }

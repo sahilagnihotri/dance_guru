@@ -1,0 +1,429 @@
+{
+  "schema_version": 1,
+  "id": "vals.lesson.walk",
+  "kind": "lesson",
+  "dance": "tango",
+  "style": "vals",
+  "level": "beginner",
+  "name": "The vals walk, bar then beat",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Vals is in 3/4 and a count is one bar of three beats. The walk first steps once per bar, on beat 1, then once per beat.",
+    "Phase one walks on count 1 of each bar and waits through beats 2 and 3 on the new foot. Phase two takes a step on every beat of one bar.",
+    "The leader walks forward and the follower walks back, in the parallel system: his right foot steps as her left steps.",
+    "Where teachers differ: whether the beats 2 and 3 of a one-step bar are a held rise in the body or a stillness. This lesson shows the feet only, standing still.",
+    "Where teachers differ: whether the quick bar is taught as three equal steps, as here, or as a long step then two short ones. Both are used.",
+    "The figures do not show the rise and fall, so follow the cues for that."
+  ],
+  "start": {
+    "leader": {
+      "left": {
+        "pos": [
+          -0.06,
+          0
+        ],
+        "angle": 0
+      },
+      "right": {
+        "pos": [
+          0.06,
+          0
+        ],
+        "angle": 0
+      },
+      "weight": "left",
+      "torso": 0,
+      "pivot": 0
+    },
+    "follower": {
+      "left": {
+        "pos": [
+          0.06,
+          0.35
+        ],
+        "angle": 180
+      },
+      "right": {
+        "pos": [
+          -0.06,
+          0.35
+        ],
+        "angle": 180
+      },
+      "weight": "right",
+      "torso": 180,
+      "pivot": 0
+    }
+  },
+  "movements": [
+    {
+      "start_beat": 0,
+      "beats": 3,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Stand collected over your left foot, the right foot free beside it. Count one, two, three.",
+        "follower": "Stand collected over your right foot, the left foot free beside it. Count one, two, three."
+      }
+    },
+    {
+      "start_beat": 3,
+      "beats": 3,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.0
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.3
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.65
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.35
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Beat 1: step forward with your right. Hold the arrival through beats 2 and 3.",
+        "follower": "Beat 1: step back with your left. Hold the arrival through beats 2 and 3."
+      }
+    },
+    {
+      "start_beat": 6,
+      "beats": 3,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.6
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.3
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            0.65
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.95
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Beat 1: step forward with your left. Hold through 2 and 3.",
+        "follower": "Beat 1: step back with your right. Hold through 2 and 3."
+      }
+    },
+    {
+      "start_beat": 9,
+      "beats": 3,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            0.6
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.9
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            1.25
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            0.95
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Beat 1: step forward with your right. Hold through 2 and 3.",
+        "follower": "Beat 1: step back with your left. Hold through 2 and 3."
+      }
+    },
+    {
+      "start_beat": 12,
+      "beats": 1,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            1.2
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            0.9
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            1.25
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            1.55
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Now a step on every beat. Beat 1: forward with your left.",
+        "follower": "Now a step on every beat. Beat 1: back with your right."
+      }
+    },
+    {
+      "start_beat": 13,
+      "beats": 1,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            1.2
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            1.5
+          ],
+          "angle": 0
+        },
+        "weight": "right",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            1.85
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            1.55
+          ],
+          "angle": 180
+        },
+        "weight": "left",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Beat 2: forward with your right.",
+        "follower": "Beat 2: back with your left."
+      }
+    },
+    {
+      "start_beat": 14,
+      "beats": 1,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            1.8
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            1.5
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            1.85
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            2.15
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Beat 3: forward with your left.",
+        "follower": "Beat 3: back with your right."
+      }
+    },
+    {
+      "start_beat": 15,
+      "beats": 3,
+      "leader": {
+        "left": {
+          "pos": [
+            -0.06,
+            1.8
+          ],
+          "angle": 0
+        },
+        "right": {
+          "pos": [
+            0.06,
+            1.8
+          ],
+          "angle": 0
+        },
+        "weight": "left",
+        "torso": 0,
+        "pivot": 0
+      },
+      "follower": {
+        "left": {
+          "pos": [
+            0.06,
+            2.15
+          ],
+          "angle": 180
+        },
+        "right": {
+          "pos": [
+            -0.06,
+            2.15
+          ],
+          "angle": 180
+        },
+        "weight": "right",
+        "torso": 180,
+        "pivot": 0
+      },
+      "cue": {
+        "leader": "Close your right foot to your left and stand tall. You are back in the start shape, further on.",
+        "follower": "Close your left foot to your right and stand tall. You are back in the start shape, further on."
+      }
+    }
+  ]
+}
