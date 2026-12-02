@@ -23,3 +23,26 @@
 - Falsified: SavedSong removed from `models` (theSchemaHoldsSongs and insertAndFetch fail, fetch count 0); origin fallback changed to .imported (unknownRawValuesFallBack fails); isNamed ignoring the typed flag (namedByShazamOrByTheDancer fails). Restored, all pass.
 - Suite: DanceGuruStore 14 tests in 2 suites passed, 0 skipped.
 - Sahil's action stays as in the plan: deploy the CloudKit schema with SavedSong before a TestFlight build.
+
+## 2026-12-02 Component 4: SongFiles, MusicLibrary, AudioFileReader
+
+- `SongFiles` mirrors `RecordingFiles`: Documents/Music, a temp `UITestMusic` folder under UI tests,
+  `song-<UTC date>.m4a` names with a counter on collision, and a `<name>.beats.json` sidecar.
+- `MusicLibrary.save` runs first and only moves and records the file, so a failed analysis or match
+  can never lose a recording. `analyse` is `@concurrent` and reads the file off the main actor.
+- `MusicLibrary.grid(for:)` re-analyses when the sidecar is missing or from a newer format, and returns
+  nil when the audio is not on this device (a song synced from another device).
+- `AudioFileReader` (any decodable file to mono Float at any rate, with start and duration) and
+  `AudioFileWriter` (AAC m4a, or 16 bit wav by extension) were pulled forward from component 8 because
+  the library tests need real audio files on disk.
+- Measured: a 30 s synth tango at 120 BPM, written as AAC 96 kbit/s and read back, analyses to within
+  1.5 BPM and is usable; a 30 s vals at 165 re-analysed with the vals prior lands within 3 percent.
+- Falsified, each failing its own test and passing once restored: copy instead of move, sidecar left on
+  delete, rename not setting the typed flag, bpm copied from an unusable grid (the first version of
+  that test used an empty grid whose bpm is already 0 and could not fail; rewritten), missing grid not
+  re-analysed, missing exists guard on another device's song, setStyle not re-analysing, reader
+  ignoring the asked sample rate.
+- A guessed date in a fixture comment was wrong (it said 10:13 UTC; `date -u -r 1796000000` gives
+  00:53). Fixed from the command output.
+- One test run failed with "A coordinated install exists for this identity, but it's scoped to a
+  different process": a concurrent install by the sibling worker. A plain retry passed.

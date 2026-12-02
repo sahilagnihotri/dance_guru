@@ -1,0 +1,92 @@
+import DanceGuruAudio
+import DanceGuruKit
+import DanceGuruStore
+import Foundation
+import SwiftData
+
+/// Saving, analysing, naming and deleting songs together with their files.
+enum MusicLibrary {
+    /// The title a song carries until Shazam or the dancer names it, such as "Song, 2 Dec 18:40".
+    static func placeholderTitle(at date: Date, timeZone: TimeZone = .current) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_GB")
+        f.timeZone = timeZone
+        f.dateFormat = "d MMM HH:mm"
+        return "Song, \(f.string(from: date))"
+    }
+
+    /// Moves the audio into the library and records it. Called first, before any analysis or naming,
+    /// so nothing that fails later can lose the recording.
+    @MainActor
+    @discardableResult
+    static func save(_ temp: URL, origin: SongOrigin, style: Style, duration: Double, at date: Date = .now,
+                     files: SongFiles, context: ModelContext) throws -> SavedSong {
+        let name = try files.adopt(temp, at: date)
+        let song = SavedSong(createdAt: date)
+        song.audioFileName = name
+        song.origin = origin
+        song.style = style
+        song.durationSeconds = duration
+        song.title = placeholderTitle(at: date)
+        context.insert(song)
+        try context.save()
+        return song
+    }
+
+    /// Finds the beats of a whole song file. Runs off the main actor: a long song takes a moment to read.
+    @concurrent
+    static func analyse(_ audio: URL, style: Style) async throws -> BeatGrid {
+        let a = try AudioFileReader.read(audio)
+        guard !a.samples.isEmpty else { throw AudioFileError.noAudio }
+        return SongAnalysis.beatGrid(samples: a.samples, sampleRate: a.sampleRate, pattern: PracticeTimeline.pattern(for: style))
+    }
+
+    /// Keeps the grid beside the audio and copies its tempo into the record.
+    @MainActor
+    static func apply(_ grid: BeatGrid, to song: SavedSong, files: SongFiles, context: ModelContext) throws {
+        try files.writeGrid(grid, for: song.audioFileName)
+        song.bpm = grid.isUsable ? grid.bpm : 0
+        if grid.durationSeconds > 0 { song.durationSeconds = grid.durationSeconds }
+        try context.save()
+    }
+
+    /// The song's saved grid, analysing the audio again when the grid is missing or from a newer app.
+    /// Nil when the audio is not on this device.
+    @MainActor
+    static func grid(for song: SavedSong, files: SongFiles, context: ModelContext) async throws -> BeatGrid? {
+        if let g = files.readGrid(for: song.audioFileName) { return g }
+        guard files.exists(song.audioFileName) else { return nil }
+        let g = try await analyse(files.url(for: song.audioFileName), style: song.style)
+        try apply(g, to: song, files: files, context: context)
+        return g
+    }
+
+    /// The dancer's own title and artist. A later Shazam match keeps them.
+    @MainActor
+    static func rename(_ song: SavedSong, title: String, artist: String, context: ModelContext) throws {
+        let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty else { return }
+        song.title = t
+        song.artist = artist.trimmingCharacters(in: .whitespacesAndNewlines)
+        song.titleTypedByUser = true
+        try context.save()
+    }
+
+    /// A new style changes the tempo prior and the bar, so the beats are found again.
+    @MainActor
+    static func setStyle(_ style: Style, of song: SavedSong, files: SongFiles, context: ModelContext) async throws {
+        song.style = style
+        try context.save()
+        guard files.exists(song.audioFileName) else { return }
+        let g = try await analyse(files.url(for: song.audioFileName), style: style)
+        try apply(g, to: song, files: files, context: context)
+    }
+
+    /// Deletes the audio, its grid and the record.
+    @MainActor
+    static func delete(_ song: SavedSong, files: SongFiles, context: ModelContext) throws {
+        try files.remove(song.audioFileName)
+        context.delete(song)
+        try context.save()
+    }
+}
