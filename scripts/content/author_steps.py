@@ -197,7 +197,8 @@ steps = [
     ("vals", pause("vals.pause", "vals", 3)),
     ("vals", giro("vals.turn", "vals", "Vals turn", 5, 1,
                   ["One step on every beat while the follower walks once around the leader.",
-                   "Two bars for the whole turn."], 0.0)),
+                   "Two bars for the whole turn.",
+                   "Choice made: with only five steps each step cuts across the circle, so the follower's circle widens by 0.10 m on the far side of the turn to keep her legs clear of the leader's right leg."], 0.10)),
 ]
 
 def dump(obj):

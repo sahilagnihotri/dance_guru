@@ -160,7 +160,7 @@ struct StepTechniqueTests {
     /// counterclockwise, a little further on every step, and comes back to the 0.35 m hold. On the far
     /// side of the turn her circle widens past 0.37 m, because a 0.35 m circle round the couple's centre
     /// passes the leader's right leg within a knee's width (he pivots 0.06 m to the left of that centre).
-    @Test(arguments: ["tango.giro.left"])
+    @Test(arguments: ["tango.giro.left", "vals.turn"])
     func turnsCircleTheLeaderAndWidenOnTheFarSide(id: String) throws {
         let step = try Self.bundled(id)
         #expect(Self.weights(step, .leader).allSatisfy { $0 == .left })
