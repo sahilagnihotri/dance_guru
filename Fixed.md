@@ -1,5 +1,9 @@
 # Fixed
 
+## 2026-12-02
+
+- DG-26 Human looking figures: models converted from the CC0 Quaternius Universal Base Characters by `scripts/figures/build-human-figures.sh` (c7efba3), `HumanRetarget` arms and `HumanRig` (2022c72, 0d715f2), app `HumanFigure`, scene and Settings > Figures (9770c76). Tests in `HumanFigureTests` (skeleton lands on the pose for every step, 8 beats, both roles, mirrored and not; chest faces the torso yaw; retint; scene choice and mirrored hands; bundled rig matches the package) and `FigureSettingUITests`. Falsified 7 ways, each red, then restored green: half turn conjugation dropped, aim inverse dropped, mirrored arms not swapped, tint a no-op, `make` ignoring the setting, a wrong rig default in `HumanRig`, the Settings value cut off from the environment. Full simulator run (unit and UI) green; app unit tests green on My Mac; DanceGuruKit 102 and DanceGuruStore 8 green, 0 skipped.
+
 ## 2026-12-01
 
 - DG-24 More lessons: tango.weightchange edfb614, tango.side 97a7863, tango.rebote d575828, tango.walk.back ef06cf5 (beginner); tango.crosswalk d9f4a14, tango.ocho.cortado 8231dc0 (intermediate); milonga.side 178f598, vals.side cd331b5 (beginner). All `reviewed: false`. Each falsified by the worker (wrong end shape fails `bundledStepsHaveNoIssues`); main session reran the DanceGuruKit suite (82 green, 0 skipped), re-falsified milonga.side (end weight flipped gives `endShapeDiffers(leader)`), and ran the full simulator suite green. Notes in `agent-notes/lessons.md`.

@@ -1,5 +1,7 @@
 # Human looking figures
 
+> **Status:** DONE (9770c76, 2026-12-02)
+
 Asked by Sahil on 2026-12-01: "can we generate some human looking videos as well?", looking at the orange and grey mannequins on the Learn screen.
 
 ## Decision: a rigged human model driven by the pose solver, not generated video
@@ -16,9 +18,7 @@ Alternatives checked:
 - MakeHuman exports are CC0 according to its FAQ. It needs the MakeHuman desktop app or Blender, and neither is on this Mac.
 - Mixamo characters are royalty free in apps, but the raw files must not be redistributed. Only engine-converted assets are generally accepted, and Adobe's terms are not explicit, so it is avoided.
 
-Conversion: RealityKit loads USDZ, not glTF. Apple's Reality Converter app (free, GUI) turns the glTF into USDZ. The old `usdzconvert` command line tool is discontinued and is not installed here.
-
-Sahil's part (DG-26): download the pack (it is his licence decision, and itch.io downloads go through a browser), open the Regular male and female glTF in Reality Converter, export `HumanLeader.usdz` and `HumanFollower.usdz` into `App/Resources/Figures/`.
+Conversion (done, c7efba3): Sahil downloaded the Standard pack. `scripts/figures/build-human-figures.sh` converts the Superhero_Male_FullBody and Superhero_Female_FullBody models to `App/Sources/Figures/Models/HumanLeader.usdz` and `HumanFollower.usdz` with the command line USD tools (`usdcat` writing to stdout), so Reality Converter is not needed and needs no sandbox exception.
 
 ## Design
 
@@ -38,6 +38,14 @@ Sahil's part (DG-26): download the pack (it is his licence decision, and itch.io
 - **Knee twist:** the solver always bends the knee over the toes, so on solver poses "face the bend" and "face the toes" give the same answer. `kneeFollowsTheBendNotTheToes` uses a turned out foot to tell them apart.
 - Arms are not done yet. They wait for the model, because the embrace offsets depend on its rest pose.
 
+## Built (2026-12-02, 9770c76)
+
+- `HumanRig` (0d715f2) holds the model measurements; `HumanRetarget.refit` fits a solver pose to them and `embrace` gives the hand targets, which `HumanFigure` reaches with two-bone IK.
+- `HumanFigure` loads the USDZ, reads the skeleton, and sets joint transforms each frame. The model faces +z and the couple frame faces -z, so each driven bone's world rotation is conjugated by a half turn about y. Limb bones also carry an aim inverse from the rest pose.
+- `CoupleScene` holds either figure (`DancerFigure`) and falls back to the mannequins if either model fails to load. Settings > Figures picks Human (default) or Mannequin. `couple.view` reports which is on screen as its accessibility value.
+- Where the real shoulder is further from the partner than the package's estimate, the arm goes straight and the hand stops up to 5 cm short (tango ochos). DG-28.
+- One model load failed once on the first run after install and never again in 48 tries. Load now logs and retries once. DG-27.
+
 ## Tests
 
 - **Forward kinematics check:** apply the retargeted rotations to the rest skeleton. Each knee and ankle must land within 1 cm of the solver's joint, and the foot must point within 2 degrees of the solver's yaw. Run it for every bundled step at 32 sample beats, for both roles, mirrored and not. Falsify by dropping the twist and by swapping left and right.
@@ -46,5 +54,4 @@ Sahil's part (DG-26): download the pack (it is his licence decision, and itch.io
 
 ## Open
 
-- Which asset (DG-26, Sahil). Work proceeds on Quaternius Regular male and female as the assumption; only `HumanFigure`'s joint name map depends on it.
 - Hands, faces and clothes stay whatever the pack provides; tango shoes and outfits are later polish.
