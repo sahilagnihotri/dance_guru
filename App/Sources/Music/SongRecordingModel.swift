@@ -31,6 +31,9 @@ final class SongRecordingModel {
     /// What Shazam named the song while it was still recording (DG-50), nil until it does. Shown on the
     /// recording sheet and used at save so the after-save match is skipped.
     private(set) var liveMatch: SongMatch?
+    /// Names the recording in progress. A live answer carries the id of the recording it was heard in, so
+    /// a late answer from one recording can never name the next one.
+    @ObservationIgnored private(set) var recordingID: UUID?
 
     @ObservationIgnored let capture: AudioCapture
     @ObservationIgnored let matcher: SongMatcher
@@ -83,8 +86,10 @@ final class SongRecordingModel {
         do {
             leftApp = false
             liveMatch = nil
+            let id = UUID()
+            recordingID = id
             // The namer is begun and handed to the capture before it starts, so the first buffer reaches it.
-            liveNamer?.begin(onMatch: Self.heardCallback(self))
+            liveNamer?.begin(onMatch: Self.heardCallback(self, recording: id))
             capture.liveNamer = liveNamer
             try capture.start(to: url)
             tempURL = url
@@ -97,10 +102,10 @@ final class SongRecordingModel {
 
     /// Shazam's answer arrives on its own thread. The callback is built here, outside the main actor, so
     /// it is not main actor isolated, and hops to the main actor itself.
-    nonisolated static func heardCallback(_ model: SongRecordingModel) -> @Sendable (SongMatch) -> Void {
+    nonisolated static func heardCallback(_ model: SongRecordingModel, recording: UUID) -> @Sendable (SongMatch) -> Void {
         let ref = WeakModel(model)
         return { match in
-            Task { @MainActor in ref.model?.heard(match) }
+            Task { @MainActor in ref.model?.heard(match, recording: recording) }
         }
     }
 
@@ -109,14 +114,16 @@ final class SongRecordingModel {
         init(_ model: SongRecordingModel) { self.model = model }
     }
 
-    /// The first live match wins, and only while recording: a late answer after Stop is dropped.
-    func heard(_ match: SongMatch) {
-        guard isRecording, liveMatch == nil, !match.title.isEmpty else { return }
+    /// The first live match wins, and only while recording: a late answer after Stop is dropped, and so
+    /// is one heard in another recording than the one in progress.
+    func heard(_ match: SongMatch, recording: UUID) {
+        guard isRecording, recording == recordingID, liveMatch == nil, !match.title.isEmpty else { return }
         liveMatch = match
     }
 
     private func endLiveNaming() {
         capture.liveNamer = nil
+        recordingID = nil
         liveNamer?.end()
     }
 

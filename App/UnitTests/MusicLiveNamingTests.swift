@@ -70,18 +70,36 @@ struct MusicLiveNamingTests {
 
     @Test func theFirstLiveMatchWinsAndAnswersOutsideRecordingAreDropped() async throws {
         let m = model(matcher: FakeMatcher(), namer: FakeLiveNamer())
-        m.heard(Self.other)
+        m.heard(Self.other, recording: UUID())
         #expect(m.liveMatch == nil, "not recording yet: ignored")
         await m.start()
-        m.heard(Self.other)
-        m.heard(FakeMatcher.testTango)
+        let id = try #require(m.recordingID)
+        m.heard(Self.other, recording: id)
+        m.heard(FakeMatcher.testTango, recording: id)
         #expect(m.liveMatch == Self.other, "the first answer is kept")
-        m.heard(SongMatch(title: "", artist: ""))
+        m.heard(SongMatch(title: "", artist: ""), recording: id)
         #expect(m.liveMatch == Self.other)
         await m.cancel()
         #expect(m.liveMatch == nil)
-        m.heard(FakeMatcher.testTango)
+        m.heard(FakeMatcher.testTango, recording: id)
         #expect(m.liveMatch == nil, "after the recording ends, a late answer is dropped")
+    }
+
+    /// The namer's answer for recording A reaches the model after recording B began: it must not name B.
+    @Test func aLateAnswerFromTheLastRecordingDoesNotNameTheNextOne() async throws {
+        let m = model(matcher: FakeMatcher(.nothing), namer: FakeLiveNamer())
+        await m.start()
+        let first = try #require(m.recordingID)
+        await m.cancel()
+        #expect(m.recordingID == nil)
+        await m.start()
+        let second = try #require(m.recordingID)
+        #expect(second != first, "each recording has its own id")
+        m.heard(Self.other, recording: first)
+        #expect(m.liveMatch == nil, "an answer heard in the earlier recording is ignored")
+        m.heard(FakeMatcher.testTango, recording: second)
+        #expect(m.liveMatch == FakeMatcher.testTango)
+        await m.cancel()
     }
 
     @Test func cancellingEndsTheLiveSessionAndSavesNothing() async throws {
