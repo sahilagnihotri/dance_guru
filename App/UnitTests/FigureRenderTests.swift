@@ -75,6 +75,20 @@ struct FigureRenderTests {
         try save(image, "basic8-\(name)")
         #expect(colours(image) > 20, "the figures are in the picture")
     }
+
+    /// Each embrace lesson from the front and the side, for a visual check of the distance and the arms.
+    @Test(arguments: ["close", "open", "v"])
+    func renderEmbraceLessons(embrace: String) async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true)
+        #expect(scene.leader is HumanFigure)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.lesson.embrace.\(embrace)" })
+        for (degrees, view) in [(0.0, "front"), (90.0, "side")] {
+            scene.update(sequence: .single(step), beat: 0, me: .leader, camera: .orbit, orbitDegrees: degrees)
+            let image = try render(scene)
+            try save(image, "lesson-\(embrace)-\(view)")
+            #expect(colours(image) > 20, "the figures are in the picture")
+        }
+    }
 }
 
 /// Set from the renderer's completion handler, read by the waiting test.
