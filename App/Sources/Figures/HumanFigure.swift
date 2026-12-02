@@ -144,7 +144,8 @@ final class HumanFigure: DancerFigure {
             shoulderHeight: Double((at("upperarm_l").y + at("upperarm_r").y - at("thigh_l").y - at("thigh_r").y) / 2),
             shoulderHalfWidth: Double(simd_distance(at("upperarm_l"), at("upperarm_r")) / 2),
             upperArm: Double(simd_distance(at("upperarm_l"), at("lowerarm_l"))),
-            forearm: Double(simd_distance(at("lowerarm_l"), at("hand_l"))))
+            forearm: Double(simd_distance(at("lowerarm_l"), at("hand_l"))),
+            leanPivot: Double(at("spine_01").y - (at("thigh_l").y + at("thigh_r").y) / 2))
         self.names = names
         self.parent = parent
         self.order = order
@@ -215,8 +216,8 @@ final class HumanFigure: DancerFigure {
             delta[i] = Self.turn.inverse * world * Self.turn
         }
         skeleton(solved.hips, "pelvis")
-        skeleton(simd_slerp(solved.hips, solved.chest, 1.0 / 3), "spine_01")
-        skeleton(simd_slerp(solved.hips, solved.chest, 2.0 / 3), "spine_02")
+        skeleton(solved.spineLower, "spine_01")
+        skeleton(solved.spineMiddle, "spine_02")
         skeleton(solved.chest, "spine_03")
         skeleton(solved.leftThigh, "thigh_l")
         skeleton(solved.leftShin, "calf_l")

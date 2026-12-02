@@ -131,6 +131,9 @@ struct StepTechniqueTests {
         let note = try #require(step.teachingNotes.first { $0.contains(distance) }, "no note gives the \(distance) distance")
         #expect(!note.hasPrefix("Where teachers differ"), "the distance is a limit of the figures, not a teacher's choice")
         #expect(note.contains("arms") && note.contains("reach"), "the note must name the figures' reach as the limit")
+        // The distance rests on the figures' forward lean (DG-44), and both are a drawing choice to check.
+        #expect(note.contains("lean"), "the note must say the figures lean to reach across")
+        #expect(note.contains("teacher") && note.contains("confirm"), "the note must ask a teacher to confirm the distance")
         let close = try Self.bundled("tango.lesson.embrace.close")
         let extra = Int(((apart - (close.start.follower.left.pos.y - close.start.leader.left.pos.y)) * 100).rounded())
         #expect(note.contains("\(extra) cm"), "the note must say how much further apart than close embrace (\(extra) cm)")

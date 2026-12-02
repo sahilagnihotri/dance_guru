@@ -97,19 +97,25 @@ struct HumanRetargetTests {
     }
 
     /// The pelvis carries the hip joints: its right side points at the right hip, tilting with the hip line
-    /// when one hip sits lower (DG-42), and the chest faces the torso yaw, so dissociation shows.
+    /// when one hip sits lower (DG-42), and the chest faces the torso yaw, so dissociation shows, tipped
+    /// forward and down by the pose's lean (DG-44).
     @Test func pelvisAndChestFaceTheRightWay() throws {
         let right = SIMD3<Double>(1, 0, 0)
+        var leaned = 0
         for (label, b) in try poses() {
             let s = HumanRetarget.solve(b)
             #expect(s.hipsPosition == b.pelvis)
             #expect(degrees(s.hips.act(right), b.rightHip - b.leftHip) < 0.5, "pelvis at \(label)")
-            #expect(degrees(s.chest.act(HumanRetarget.restForward), HumanRetarget.forward(yaw: b.torsoYaw)) < 2,
-                    "chest at \(label)")
+            let facing = HumanRetarget.forward(yaw: b.torsoYaw)
+            let chestFacing = s.chest.act(HumanRetarget.restForward)
+            #expect(degrees(chestFacing, HumanRetarget.leanRotation(b).act(facing)) < 2, "chest at \(label)")
+            #expect(abs(asin(-chestFacing.y) * 180 / .pi - b.torsoLean) < 2, "chest lean at \(label)")
+            leaned += b.torsoLean > 5 ? 1 : 0
             // Hips and chest never face more than a quarter turn apart.
             #expect(degrees(s.hips.act(HumanRetarget.restForward), s.chest.act(HumanRetarget.restForward)) < 90,
                     "hips face away from the chest at \(label)")
         }
+        #expect(leaned > 0, "no leaning pose was checked")
     }
 
     /// The mirror keeps the left leg on the figure's left, which the mannequin's mirror does not.

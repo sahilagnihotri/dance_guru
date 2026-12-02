@@ -15,9 +15,12 @@ public struct HumanRig: Equatable, Sendable {
     public var shoulderHalfWidth: Double
     public var upperArm: Double
     public var forearm: Double
+    /// The base of the spine (the lower spine joint) above the hip joints: where the upper body pivots when
+    /// it leans (`BodyPose.torsoLean`).
+    public var leanPivot: Double
 
     public init(thigh: Double, shin: Double, hipHalfWidth: Double, ankleHeight: Double, shoulderHeight: Double,
-                shoulderHalfWidth: Double, upperArm: Double, forearm: Double) {
+                shoulderHalfWidth: Double, upperArm: Double, forearm: Double, leanPivot: Double) {
         self.thigh = thigh
         self.shin = shin
         self.hipHalfWidth = hipHalfWidth
@@ -26,16 +29,17 @@ public struct HumanRig: Equatable, Sendable {
         self.shoulderHalfWidth = shoulderHalfWidth
         self.upperArm = upperArm
         self.forearm = forearm
+        self.leanPivot = leanPivot
     }
 
     /// `HumanLeader.usdz` (Quaternius Superhero_Male_FullBody).
     public static let leader = HumanRig(thigh: 0.429, shin: 0.459, hipHalfWidth: 0.114, ankleHeight: 0.086,
                                         shoulderHeight: 0.484, shoulderHalfWidth: 0.212, upperArm: 0.251,
-                                        forearm: 0.243)
+                                        forearm: 0.243, leanPivot: 0.101)
     /// `HumanFollower.usdz` (Quaternius Superhero_Female_FullBody).
     public static let follower = HumanRig(thigh: 0.410, shin: 0.466, hipHalfWidth: 0.111, ankleHeight: 0.071,
                                           shoulderHeight: 0.474, shoulderHalfWidth: 0.152, upperArm: 0.240,
-                                          forearm: 0.249)
+                                          forearm: 0.249, leanPivot: 0.111)
 
     public static func `for`(_ role: Role) -> HumanRig { role == .leader ? .leader : .follower }
 }
@@ -158,7 +162,7 @@ extension HumanRetarget {
         let r = leg(hip: rightHip, old: (b.rightHip, b.rightKnee, b.rightFoot), yaw: b.rightFootYaw)
         return BodyPose(pelvis: mid, torsoYaw: b.torsoYaw, leftHip: leftHip, rightHip: rightHip,
                         leftKnee: l.knee, rightKnee: r.knee, leftFoot: l.ankle, rightFoot: r.ankle,
-                        leftFootYaw: b.leftFootYaw, rightFootYaw: b.rightFootYaw)
+                        leftFootYaw: b.leftFootYaw, rightFootYaw: b.rightFootYaw, torsoLean: b.torsoLean)
     }
 
     /// Two-bone IK: the middle joint and the end, with the middle joint pushed toward `pole`. A target out
@@ -184,12 +188,21 @@ extension HumanRetarget {
         return (root + axis * along + simd_normalize(side) * out, end)
     }
 
-    /// Shoulder positions estimated from a pose and a rig: above the hip line, across the chest's yaw.
+    /// A point on the upper body, given as it would be standing upright, moved by the pose's lean: turned
+    /// about the base of the spine by `leanRotation`.
+    static func leaned(_ upright: SIMD3<Double>, _ b: BodyPose, rig: HumanRig) -> SIMD3<Double> {
+        guard b.torsoLean != 0 else { return upright }
+        let pivot = (b.leftHip + b.rightHip) / 2 + SIMD3(0, rig.leanPivot, 0)
+        return pivot + leanRotation(b).act(upright - pivot)
+    }
+
+    /// Shoulder positions estimated from a pose and a rig: above the hip line, across the chest's yaw, leaned
+    /// forward with the chest.
     public static func shoulders(_ b: BodyPose, rig: HumanRig) -> (left: SIMD3<Double>, right: SIMD3<Double>) {
         let r = b.torsoYaw * .pi / 180
         let right = SIMD3<Double>(cos(r), 0, -sin(r)) * rig.shoulderHalfWidth
         let centre = (b.leftHip + b.rightHip) / 2 + SIMD3(0, rig.shoulderHeight, 0)
-        return (centre - right, centre + right)
+        return (leaned(centre - right, b, rig: rig), leaned(centre + right, b, rig: rig))
     }
 
     /// Close embrace hand targets from both partners' anatomical poses (not mirrored):
@@ -339,7 +352,8 @@ extension HumanRetarget {
             // Along the surface toward the middle of the back.
             let along = f * (backHalfDepth * sin(a)) + right * (backHalfWidth * cos(a))
             let fingers = simd_normalize(degrees > 0 ? -along : along)
-            return (surface + outward * handThickness, fingers, -outward)
+            let lean = leanRotation(b)
+            return (leaned(surface + outward * handThickness, b, rig: rig), lean.act(fingers), lean.act(-outward))
         }
         let limit = 0.97 * reach
         var best = rest(blade), bestMiss = simd_distance(shoulder, best.wrist) - limit

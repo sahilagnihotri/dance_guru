@@ -79,9 +79,11 @@ enum FigureGeometry {
 
     static func upperBody(_ pose: BodyPose) -> UpperBody {
         let pelvis = float(pose.pelvis)
-        let chest = pelvis + SIMD3(0, chestAbovePelvis, 0)
+        // The chest and head lean forward over the pelvis with the pose (the open embrace's poise).
+        let lean = simd_quatf(vector: SIMD4<Float>(HumanRetarget.leanRotation(pose).vector))
+        let chest = pelvis + lean.act(SIMD3(0, chestAbovePelvis, 0))
         let across = right(pose.torsoYaw) * shoulderHalfWidth
-        return UpperBody(chest: chest, head: pelvis + SIMD3(0, headAbovePelvis, 0),
+        return UpperBody(chest: chest, head: pelvis + lean.act(SIMD3(0, headAbovePelvis, 0)),
                          leftShoulder: chest - across, rightShoulder: chest + across)
     }
 
@@ -112,7 +114,8 @@ enum FigureGeometry {
                         leftHip: flip(pose.leftHip), rightHip: flip(pose.rightHip),
                         leftKnee: flip(pose.leftKnee), rightKnee: flip(pose.rightKnee),
                         leftFoot: flip(pose.leftFoot), rightFoot: flip(pose.rightFoot),
-                        leftFootYaw: turn(pose.leftFootYaw), rightFootYaw: turn(pose.rightFootYaw))
+                        leftFootYaw: turn(pose.leftFootYaw), rightFootYaw: turn(pose.rightFootYaw),
+                        torsoLean: pose.torsoLean)
     }
 
     static func camera(_ mode: CameraMode, orbitDegrees: Double, me: Role, leader: BodyPose,

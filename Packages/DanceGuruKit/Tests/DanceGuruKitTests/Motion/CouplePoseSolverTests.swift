@@ -35,6 +35,12 @@ struct CouplePoseSolverTests {
 
     func ground(_ v: SIMD3<Double>) -> SIMD2<Double> { SIMD2(v.x, v.z) }
 
+    /// Where the body's weight is over the floor: the pelvis, plus the distance a forward lean moved it
+    /// back (`Embrace.hipsBack`, DG-44). With no lean it is the pelvis itself.
+    func overFeet(_ b: BodyPose) -> SIMD2<Double> {
+        ground(b.pelvis + HumanRetarget.forward(yaw: b.torsoYaw) * Embrace.hipsBack(lean: b.torsoLean))
+    }
+
     func length(_ v: SIMD3<Double>) -> Double { (v * v).sum().squareRoot() }
 
     func angleGap(_ a: Double, _ b: Double) -> Double {
@@ -51,7 +57,7 @@ struct CouplePoseSolverTests {
                         let end = m.end.pose(for: role)
                         let body = solver.pose(sequence: seq, atBeat: placed.startBeat + m.endBeat, role: role)
                         let foot = world(end.placement(end.weight).pos, placed.offset)
-                        #expect(StepValidator.distance(ground(body.pelvis), foot) < 0.001,
+                        #expect(StepValidator.distance(overFeet(body), foot) < 0.001,
                                 "\(placed.step.id) \(role) at beat \(placed.startBeat + m.endBeat)")
                         checked += 1
                     }
@@ -164,9 +170,9 @@ struct CouplePoseSolverTests {
         #expect(boundaries > 100)
     }
 
-    /// Pelvis floor point at `beat`, in the solver's 3D frame (x, z).
+    /// The body's floor point at `beat` (`overFeet`), in the solver's 3D frame (x, z).
     func floor(_ seq: PracticeSequence, _ beat: Double, _ role: Role) -> SIMD2<Double> {
-        ground(solver.pose(sequence: seq, atBeat: beat, role: role).pelvis)
+        overFeet(solver.pose(sequence: seq, atBeat: beat, role: role))
     }
 
     /// The weighted foot at the start of a step and at the end of each movement: where the body sits.
@@ -309,7 +315,7 @@ struct CouplePoseSolverTests {
                 for role in Role.allCases {
                     let end = m.end.pose(for: role)
                     let body = solver.pose(sequence: seq, atBeat: m.endBeat, role: role)
-                    #expect(StepValidator.distance(ground(body.pelvis), world(end.placement(end.weight).pos, .zero)) < 0.001,
+                    #expect(StepValidator.distance(overFeet(body), world(end.placement(end.weight).pos, .zero)) < 0.001,
                             "\(step.id) \(role) pelvis at beat \(m.endBeat)")
                     for (foot, ankle) in [(Foot.left, body.leftFoot), (Foot.right, body.rightFoot)] {
                         #expect(StepValidator.distance(ground(ankle), world(end.placement(foot).pos, .zero)) < 0.001,

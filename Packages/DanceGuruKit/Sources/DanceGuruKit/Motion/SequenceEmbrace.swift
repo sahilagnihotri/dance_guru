@@ -1,4 +1,40 @@
+import Foundation
 import simd
+
+extension Embrace {
+    /// How far the chest leans forward over the hips in this embrace, in degrees (DG-44). The open embrace
+    /// stands with a forward poise, chest toward the partner and hips back, which is what lets the arms
+    /// reach across the wider space. Close and V stand upright here. A drawing value chosen from the reach
+    /// measurements in agent-notes/fig.md, not a teacher's figure.
+    public var torsoLean: Double {
+        switch self {
+        case .open: Self.openLean
+        case .close, .v: 0
+        }
+    }
+
+    static var openLean: Double { 10 }
+
+    /// How much of the embrace's lean the partners have room for, from how far apart their bodies stand
+    /// over the floor (metres, weighted foot to weighted foot): none up to `leanFrom`, all of it from
+    /// `leanFull`, smooth between. Leaning at the close distance would bring the chests closer than the
+    /// close embrace itself (measured 2026-12-02: the ochos at 0.35 m leaned 10 degrees put the shoulders
+    /// 0.21 m apart against 0.31 m upright), so figures danced in open arms at the close distance stand
+    /// upright, and a couple that stands as far apart as the open embrace lesson leans fully.
+    public static func leanRoom(apart: Double) -> Double {
+        let t = min(max((apart - leanFrom) / (leanFull - leanFrom), 0), 1)
+        return t * t * (3 - 2 * t)
+    }
+
+    public static let leanFrom = 0.47, leanFull = 0.50
+
+    /// How far the pelvis moves back, in metres, under a chest leaning `lean` degrees, so the body's weight
+    /// stays over the feet. A drawing estimate: the upper body's centre of mass sits a little above the base
+    /// of the spine, so only a small shift balances it.
+    public static func hipsBack(lean: Double) -> Double {
+        0.1 * sin(lean * .pi / 180)
+    }
+}
 
 extension PracticeSequence {
     /// Beats either side of a boundary between steps with different embraces over which the arms blend.
@@ -31,6 +67,16 @@ extension PracticeSequence {
               let movement = first.step.movements.first, movement.endBeat > 0 else { return 1 }
         let t = min(max((beat - first.startBeat) / movement.endBeat, 0), 1)
         return t * t * (3 - 2 * t)
+    }
+
+    /// The chest's forward lean at `beat`, in degrees: the playing embrace's `torsoLean`, blended across a
+    /// change of embrace the way the arms are. It does not wait for the arms to rise: the couple stands in
+    /// the embrace's poise from the start, so the hold is within reach in every frame.
+    public func torsoLean(atBeat beat: Double) -> Double {
+        let e = embrace(atBeat: beat)
+        var lean = e.current.torsoLean
+        if let next = e.next { lean += (next.torsoLean - lean) * min(max(e.t, 0), 1) }
+        return lean
     }
 }
 

@@ -50,10 +50,14 @@ public struct BodyPose: Equatable, Sendable {
     public var rightFoot: SIMD3<Double>
     public var leftFootYaw: Double
     public var rightFootYaw: Double
+    /// Degrees the chest leans forward over the hips, toward where it faces (DG-44). Set from the embrace:
+    /// the open embrace's forward poise, zero for close and V. The upper body pivots at the base of the
+    /// spine (`HumanRig.leanPivot`) and the pelvis has already moved back to balance it.
+    public var torsoLean: Double
 
     public init(pelvis: SIMD3<Double>, torsoYaw: Double, leftHip: SIMD3<Double>, rightHip: SIMD3<Double>,
                 leftKnee: SIMD3<Double>, rightKnee: SIMD3<Double>, leftFoot: SIMD3<Double>, rightFoot: SIMD3<Double>,
-                leftFootYaw: Double, rightFootYaw: Double) {
+                leftFootYaw: Double, rightFootYaw: Double, torsoLean: Double = 0) {
         self.pelvis = pelvis
         self.torsoYaw = torsoYaw
         self.leftHip = leftHip
@@ -64,6 +68,7 @@ public struct BodyPose: Equatable, Sendable {
         self.rightFoot = rightFoot
         self.leftFootYaw = leftFootYaw
         self.rightFootYaw = rightFootYaw
+        self.torsoLean = torsoLean
     }
 }
 
@@ -100,7 +105,12 @@ public struct CouplePoseSolver: Sendable {
             return solve(from: p, to: p, t: 0, offset: .zero)
         }
         let body = bodyPath(sequence, beat: beat, role: role)
-        return solve(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body)
+        // The embrace's lean, as far as the space between the partners' bodies allows (DG-44).
+        var lean = sequence.torsoLean(atBeat: beat)
+        if lean != 0, let me = body, let partner = bodyPath(sequence, beat: beat, role: role == .leader ? .follower : .leader) {
+            lean *= Embrace.leanRoom(apart: StepValidator.distance(me.floor, partner.floor))
+        }
+        return solve(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body, lean: lean)
     }
 
     /// Where the body is over the floor (before the step's offset) and which way the torso faces, at
@@ -184,9 +194,10 @@ public struct CouplePoseSolver: Sendable {
     }
 
     /// `body` is the floor position and torso yaw from `bodyPath`. Without it the body moves across
-    /// this one movement on its own, from rest to rest.
+    /// this one movement on its own, from rest to rest. `lean` is the chest's forward lean in degrees; the
+    /// pelvis moves back by `Embrace.hipsBack(lean:)` to balance it.
     func solve(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
-               body: (floor: SIMD2<Double>, torso: Double)? = nil) -> BodyPose {
+               body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0) -> BodyPose {
         let d = dimensions
         let standing = from.weight
         let moving = standing.other
@@ -216,8 +227,11 @@ public struct CouplePoseSolver: Sendable {
         let moveYaw = Self.lerp(moveFrom.angle, moveTo.angle, Self.smoothstep(t))
 
         let weightFrom = from.placement(from.weight).pos, weightTo = to.placement(to.weight).pos
-        let pelvisFloor = (body?.floor ?? Self.lerp(weightFrom, weightTo, shift)) + offset
+        let overFeet = (body?.floor ?? Self.lerp(weightFrom, weightTo, shift)) + offset
         let torso = body?.torso ?? Self.lerp(from.torso, to.torso, shift)
+        // Hips back under a leaning chest: the floor plan's forward for a yaw is (-sin, cos).
+        let facing = SIMD2(-sin(torso * .pi / 180), cos(torso * .pi / 180))
+        let pelvisFloor = overFeet - facing * Embrace.hipsBack(lean: lean)
 
         let standAnkle = Self.world(standPos + offset, height: d.ankleHeight)
         let moveAnkle = Self.world(movePos + offset, height: d.ankleHeight + lift)
@@ -252,7 +266,7 @@ public struct CouplePoseSolver: Sendable {
         return BodyPose(pelvis: Self.world(pelvisFloor, height: height), torsoYaw: Self.wrap(torso),
                         leftHip: leftHip, rightHip: rightHip, leftKnee: leftKnee, rightKnee: rightKnee,
                         leftFoot: leftFoot, rightFoot: rightFoot,
-                        leftFootYaw: Self.wrap(leftYaw), rightFootYaw: Self.wrap(rightYaw))
+                        leftFootYaw: Self.wrap(leftYaw), rightFootYaw: Self.wrap(rightYaw), torsoLean: lean)
     }
 
     /// Two hip heights brought within `drop` of each other by lowering the higher one.

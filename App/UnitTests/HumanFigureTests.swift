@@ -23,7 +23,8 @@ struct HumanFigureTests {
                                   ("ankle height", rig.ankleHeight, expected.ankleHeight),
                                   ("shoulder height", rig.shoulderHeight, expected.shoulderHeight),
                                   ("shoulder half width", rig.shoulderHalfWidth, expected.shoulderHalfWidth),
-                                  ("upper arm", rig.upperArm, expected.upperArm), ("forearm", rig.forearm, expected.forearm)] {
+                                  ("upper arm", rig.upperArm, expected.upperArm), ("forearm", rig.forearm, expected.forearm),
+                                  ("lean pivot", rig.leanPivot, expected.leanPivot)] {
             #expect(abs(got - want) < 0.001, "\(role) \(name): file \(got), package \(want)")
         }
     }

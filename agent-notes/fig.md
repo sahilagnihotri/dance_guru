@@ -166,3 +166,72 @@ straight at their sides, hands by the thighs. lesson-close-rising.png: the arms 
 forward, his right hand at her waist and her hands near his chest and arm. The orange bar between the
 heads at chest height in both is not investigated (likely the floor plan or a marker seen edge on,
 unverified).
+
+## 2026-12-02 fig-b: DG-44 torso lean (open embrace at 0.52 m)
+
+Decision: the open lesson's foot marks move from 0.42 to 0.52 m. The upper body leans forward 10 degrees
+about a pivot just above the hips (leader 0.101 m, follower 0.111 m, from the model's spine_01), and the
+pelvis sits back by 0.1*sin(lean), so the body stays over the feet. Close and V do not change (lean 0).
+
+Where it lives (Motion/):
+- `Embrace.torsoLean` (openLean 10 for open, 0 otherwise), `Embrace.leanRoom(apart:)`: a smoothstep from
+  0.47 to 0.50 m of floor distance between the bodies, and `Embrace.hipsBack(lean:)`.
+- `PracticeSequence.torsoLean(atBeat:)` blends across an embrace change like the embrace itself. It does
+  NOT wait for the arms (an earlier draft scaled it by armsRaised, and the hands then missed during the
+  lesson's arm rise). The lean is in place from beat 0, so the hold is in reach in every frame.
+- CouplePoseSolver: the pelvis floor point is `overFeet - facing*hipsBack`, and `BodyPose.torsoLean` is set
+  to lean * leanRoom.
+- HumanRig/HumanRetarget: `leanPivot` in the rig, `leanRotation(b)` (axis cross(up, forward)),
+  the shoulders and chest leaned, and spine_01/02 slerped in the solved skeleton.
+- App: FigureGeometry.upperBody leans the chest and head; HumanFigure reads leanPivot from the model and
+  poses spine_01/02 from the solved spine.
+
+Measured (open lesson): foot marks 0.52 m, pelvis to pelvis at least 0.555 m, shoulder gap 0.431 m,
+worst hand miss 0.0000 m (all 32 frames, both roles), his hand about 0.035 m behind her back, lean 10
+degrees, hips back 0.0174 m. LegClearance for the open lesson is 0.409 m.
+
+Ochos: not leaned. The ochos and ocho cortado use the open embrace but stand about 0.35 m apart (the
+widest pelvis distance of any open figure is 0.463 m, below leanFrom 0.47), so leanRoom keeps them at 0.
+At 0.35 m a 10 degree lean would put the shoulders 0.21 m apart against 0.31 m upright: closer than
+the close embrace. They will start to lean by themselves if their floor plans are ever widened past 0.47.
+
+Tests (package):
+- HumanRigTests: openLessonLeansAndReachesAtHalfAMetre, everyOtherStepStandsUpright (every other step,
+  64 frames each, lean exactly 0), leanRoomGrowsSmoothlyWithDistance, leanBlendsAcrossAnEmbraceChange,
+  leanCarriesTheShouldersForward. The open hand tests and handsRestOnThePartnersBack now measure in the
+  partner's un-leaned frame (`HumanRigTests.unleaned`), which is the invariant: "behind her back" means
+  behind her back as she stands, leaned.
+- CouplePoseSolverTests: `overFeet(b)` (pelvis plus facing*hipsBack) is the point the body keeps over the
+  weighted foot; used by bodyNeverOvershoots, pelvisOverWeightedFootAtMovementEnd, lessonsPelvisAndFeet.
+- HumanRetargetTests.pelvisAndChestFaceTheRightWay expects the chest to face the leaned direction and
+  checks the pitch against b.torsoLean within 2 degrees, over a set that includes leaned poses.
+- StepTechniqueTests.openLessonNoteNamesTheReachLimit also requires "lean", "teacher" and "confirm".
+- App HumanFigureTests.bundledRigMatchesThePackage also compares leanPivot.
+
+Falsified (each mutation run, seen to fail, restored):
+- F1 openLean 0: openLessonLeansAndReachesAtHalfAMetre fails, leader right misses by 0.028 m in all 32 frames.
+- F2 leanRoom returns 1: everyOtherStepStandsUpright fails (ocho.cortado leans 10), leanRoomGrowsSmoothly fails.
+- F3 blend removed: leanBlendsAcrossAnEmbraceChange fails (2.5 degrees off, 10 degree jump).
+- F4 shoulders not leaned: leanCarriesTheShouldersForward fails (0.063 m off, not lower).
+- F5 hipsBack removed from the solver: lessonsPelvisAndFeet fails by 0.0174 m.
+- F6 chest without lean: pelvisAndChestFaceTheRightWay fails by 10 degrees.
+- F7 note says "bends" instead of "leans": openLessonNoteNamesTheReachLimit fails on note.contains("lean").
+- F8 HumanFigure reads leanPivot from spine_02: bundledRigMatchesThePackage fails (leader file 0.2066 vs
+  package 0.101, follower 0.2201 vs 0.111).
+
+Runs: DanceGuruKit 139 tests in 15 suites passed, 5 known issues (the DG-42 LegClearance floor plan list:
+basic8, crosswalk, giro.left, rebote, vals.turn), 0 skipped. App HumanFigureTests, FigureRenderTests and
+FigureGeometryTests: 22 tests in 3 suites passed; HumanFigureTests 7 passed again after restoring F8.
+
+Renders looked at (22:48): lesson-open-side.png: both figures visibly tipped forward from the hips,
+chests toward each other, hips back, clear space between the torsos, joined hands between the faces, his
+right hand round her back. lesson-open-closed-side.png and lesson-open-front.png: same, with the thin
+blue axis line under the leader's pelvis (see the next section).
+
+Stray files: untracked Motion/BeatGrid.swift and Motion/SongAnalysis.swift (byte identical copies of the
+committed files in Packages/DanceGuruAudio, dated 18:34, not mine) broke the package build ("cannot find
+type 'RhythmPattern'"). Moved, not deleted, to the session scratchpad
+(.../scratchpad/stray-motion/). The orchestrator should confirm they were never meant to be there.
+
+Open for the orchestrator: TODO.md is not mine to edit (DG-44 entry to move to Fixed.md). The 0.52 m and
+10 degrees are a drawing choice that a teacher should confirm (the note says so).

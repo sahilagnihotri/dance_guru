@@ -40,6 +40,13 @@ struct HumanRigTests {
         }
     }
 
+    /// A point near `b`'s upper body as it would sit with the chest upright: the pose's lean undone about the
+    /// base of the spine, so "behind her back" and "below her shoulders" mean the same leaning or not.
+    static func unleaned(_ p: SIMD3<Double>, _ b: BodyPose, _ rig: HumanRig) -> SIMD3<Double> {
+        let pivot = (b.leftHip + b.rightHip) / 2 + SIMD3(0, rig.leanPivot, 0)
+        return pivot + HumanRetarget.leanRotation(b).inverse.act(p - pivot)
+    }
+
     func fitted(_ b: BodyPose, _ role: Role) -> BodyPose {
         HumanRetarget.refit(b, to: .for(role), solverAnkleHeight: solver.dimensions.ankleHeight)
     }
@@ -235,7 +242,7 @@ struct HumanRigTests {
             let t = HumanRetarget.embrace(.open, leader: l, follower: f)
             let centre = (f.leftHip + f.rightHip) / 2
             let ff = HumanRetarget.forward(yaw: f.torsoYaw), fRight = simd_cross(ff, SIMD3(0, 1, 0))
-            let d = t.leaderRight.hand - centre
+            let d = Self.unleaned(t.leaderRight.hand, f, .follower) - centre
             #expect(simd_dot(d, ff) < -0.03, "leader's hand not on her back at \(label)")
             #expect(simd_dot(d, fRight) < -0.05, "leader's hand not on her left side at \(label)")
             let below = HumanRig.follower.shoulderHeight - d.y
@@ -259,7 +266,7 @@ struct HumanRigTests {
             widest = max(widest, simd_distance(SIMD2(l.pelvis.x, l.pelvis.z), SIMD2(f.pelvis.x, f.pelvis.z)))
             let t = HumanRetarget.embrace(.open, leader: l, follower: f)
             let ff = HumanRetarget.forward(yaw: f.torsoYaw), fRight = simd_cross(ff, SIMD3(0, 1, 0))
-            let d = t.leaderRight.hand - (f.leftHip + f.rightHip) / 2
+            let d = Self.unleaned(t.leaderRight.hand, f, .follower) - (f.leftHip + f.rightHip) / 2
             // At the widest point of the back ochos the hand slides round to her side seam (90 degrees), so
             // "on her back" here means not past the side.
             #expect(simd_dot(d, ff) < 0.005, "leader's hand \(simd_dot(d, ff)) m in front of her back at \(label)")
@@ -388,8 +395,9 @@ struct HumanRigTests {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
             let t = HumanRetarget.embrace(kind, leader: l, follower: f)
             let fChest = (f.leftHip + f.rightHip) / 2, lChest = (l.leftHip + l.rightHip) / 2
-            let behindFollower = simd_dot(t.leaderRight.hand - fChest, HumanRetarget.forward(yaw: f.torsoYaw))
-            let behindLeader = simd_dot(t.followerLeft.hand - lChest, HumanRetarget.forward(yaw: l.torsoYaw))
+            // Measured in each partner's upright frame: a leaning back still has the hand on it (DG-44).
+            let behindFollower = simd_dot(Self.unleaned(t.leaderRight.hand, f, .follower) - fChest, HumanRetarget.forward(yaw: f.torsoYaw))
+            let behindLeader = simd_dot(Self.unleaned(t.followerLeft.hand, l, .leader) - lChest, HumanRetarget.forward(yaw: l.torsoYaw))
             #expect(behindFollower < 1e-6, "leader's hand in front of the follower at \(label)")
             onBlade += behindFollower < -0.05 ? 1 : 0
             total += 1
@@ -414,5 +422,105 @@ struct HumanRigTests {
             let swing = -((elbow - shoulder) - axis * simd_dot(elbow - shoulder, axis))
             #expect(simd_dot(q.act(HumanRetarget.restForward), swing) > 0, "faces the elbow, not the swing")
         }
+    }
+
+    // MARK: Torso lean (DG-44)
+
+    /// The open embrace lesson stands at least half a metre apart, body to body, leaning the full open lean
+    /// in every frame, and every hand still reaches its target. Upright at this distance the leader's right
+    /// arm cannot reach her shoulder blade, so this fails if the lean is lost.
+    @Test func openLessonLeansAndReachesAtHalfAMetre() throws {
+        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.lesson.embrace.open" })
+        let seq = CouplePoseSolverTests.single(step)
+        var nearest = 9.0, worst = 0.0
+        for i in 0..<32 {
+            let beat = seq.durationBeats * Double(i) / 31
+            let l = solver.pose(sequence: seq, atBeat: beat, role: .leader)
+            let f = solver.pose(sequence: seq, atBeat: beat, role: .follower)
+            #expect(abs(l.torsoLean - Embrace.openLean) < 1e-9 && abs(f.torsoLean - Embrace.openLean) < 1e-9,
+                    "lean \(l.torsoLean), \(f.torsoLean) at beat \(beat)")
+            nearest = min(nearest, simd_distance(SIMD2(l.pelvis.x, l.pelvis.z), SIMD2(f.pelvis.x, f.pelvis.z)))
+            for (arm, miss) in reach(l, f, .open) {
+                worst = max(worst, miss)
+                #expect(miss < 1e-3, "\(arm) misses by \(miss) m at beat \(beat)")
+            }
+        }
+        print("LEAN open lesson: pelvises at least \(String(format: "%.3f", nearest)) m apart, worst hand miss \(String(format: "%.4f", worst)) m")
+        #expect(nearest >= 0.50)
+    }
+
+    /// Only the open embrace lesson leans. Close and V stand upright, and so do the ochos and the ocho
+    /// cortado, which are danced in open arms but stand at the close distance, where a lean would bring the
+    /// chests closer than the close embrace itself (`Embrace.leanRoom`).
+    @Test func everyOtherStepStandsUpright() {
+        var checked = 0, openArms = 0
+        for step in CouplePoseSolverTests.library where step.id != "tango.lesson.embrace.open" {
+            let seq = CouplePoseSolverTests.single(step)
+            for i in 0..<64 {
+                let beat = seq.durationBeats * Double(i) / 63
+                for role in Role.allCases {
+                    let b = solver.pose(sequence: seq, atBeat: beat, role: role)
+                    #expect(b.torsoLean == 0, "\(step.id) \(role) leans \(b.torsoLean) at beat \(beat)")
+                    checked += 1
+                }
+            }
+            openArms += step.embrace == .open ? 1 : 0
+        }
+        #expect(openArms >= 3, "the ochos and the ocho cortado should be among the steps checked")
+        #expect(checked > 2000)
+    }
+
+    /// The lean has room only as the bodies stand apart: none at the close distance, all of it from the
+    /// open lesson's, and no jump between.
+    @Test func leanRoomGrowsSmoothlyWithDistance() {
+        #expect(Embrace.leanRoom(apart: 0.35) == 0)
+        #expect(Embrace.leanRoom(apart: Embrace.leanFrom) == 0)
+        #expect(Embrace.leanRoom(apart: Embrace.leanFull) == 1)
+        #expect(Embrace.leanRoom(apart: 0.52) == 1)
+        var last = 0.0, d = 0.40
+        while d < 0.55 {
+            let r = Embrace.leanRoom(apart: d)
+            #expect(r >= last && r - last < 0.05, "room jumps from \(last) to \(r) at \(d) m")
+            last = r
+            d += 0.001
+        }
+    }
+
+    /// Across a change of embrace the lean blends the way the arms do: the earlier embrace's lean, then the
+    /// later one's, with no jump at the boundary.
+    @Test func leanBlendsAcrossAnEmbraceChange() throws {
+        let walk = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.walk" })
+        let ochos = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.ochos.forward" })
+        let seq = PracticeSequence(style: .tango, placed: [
+            PlacedStep(step: walk, startBeat: 0, offset: .zero),
+            PlacedStep(step: ochos, startBeat: walk.durationBeats,
+                       offset: SequenceGenerator.centre(walk.end) - SequenceGenerator.centre(ochos.start))],
+            durationBeats: walk.durationBeats + ochos.durationBeats)
+        let b = walk.durationBeats
+        #expect(seq.torsoLean(atBeat: b - 1) == 0)
+        #expect(abs(seq.torsoLean(atBeat: b + 1) - Embrace.openLean) < 1e-9)
+        #expect(abs(seq.torsoLean(atBeat: b - 0.25) - 0.25 * Embrace.openLean) < 1e-9)
+        var beat = b - 1, worst = 0.0
+        while beat < b + 1 {
+            worst = max(worst, abs(seq.torsoLean(atBeat: beat + 0.01) - seq.torsoLean(atBeat: beat)))
+            beat += 0.01
+        }
+        #expect(worst < 0.2, "the lean jumps \(worst) degrees in 0.01 beat")
+    }
+
+    /// A leaning pose carries its shoulders and its back toward the partner: rotated about the base of the
+    /// spine, so the shoulders come forward by the lean and the hips go back by `Embrace.hipsBack`.
+    @Test func leanCarriesTheShouldersForward() throws {
+        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.lesson.embrace.open" })
+        let f = fitted(solver.pose(sequence: CouplePoseSolverTests.single(step), atBeat: 5, role: .follower), .follower)
+        var upright = f
+        upright.torsoLean = 0
+        let fwd = HumanRetarget.forward(yaw: f.torsoYaw)
+        let a = HumanRetarget.shoulders(f, rig: .follower), u = HumanRetarget.shoulders(upright, rig: .follower)
+        let rise = HumanRig.follower.shoulderHeight - HumanRig.follower.leanPivot
+        let lean = f.torsoLean * .pi / 180
+        #expect(f.torsoLean > 5)
+        #expect(abs(simd_dot(a.left - u.left, fwd) - rise * sin(lean)) < 0.01)
+        #expect(a.left.y < u.left.y)
     }
 }

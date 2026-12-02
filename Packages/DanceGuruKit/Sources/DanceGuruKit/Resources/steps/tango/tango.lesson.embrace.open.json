@@ -12,7 +12,7 @@
     "In the open embrace the torsos do not touch. The connection travels through the arms and the facing of the chests.",
     "Common faults: the leader lifting his right shoulder, the follower's left arm floating off the leader's arm, and a limp arm on the joined hands side.",
     "Where teachers differ: the follower's left hand may rest on the leader's upper arm, on his shoulder, or behind it. This lesson draws it on the outside of the upper arm near the shoulder.",
-    "These figures stand 0.42 m apart, foot centre to foot centre, only 7 cm further apart than in the close embrace lesson, so the space between the chests looks small. That is as far as the figures' arms reach with his hand still on her shoulder blade: a limit of the drawing, not a teacher's measurement. Ask your teacher how much space to leave."
+    "These figures stand 0.52 m apart, foot centre to foot centre, 17 cm further apart than in the close embrace lesson. Each leans a little forward from the hips, chest toward the partner and hips back, which is what lets the arms reach across: standing upright, these figures could stand only about 0.43 m apart with his hand still on her shoulder blade. The distance and the amount of lean are a drawing choice, not a teacher's measurement. Ask your teacher to confirm how much space to leave and how much to lean."
   ],
   "start": {
     "leader": {
@@ -38,14 +38,14 @@
       "left": {
         "pos": [
           0.06,
-          0.42
+          0.52
         ],
         "angle": 180
       },
       "right": {
         "pos": [
           -0.06,
-          0.42
+          0.52
         ],
         "angle": 180
       },
@@ -81,14 +81,14 @@
         "left": {
           "pos": [
             0.06,
-            0.42
+            0.52
           ],
           "angle": 180
         },
         "right": {
           "pos": [
             -0.06,
-            0.42
+            0.52
           ],
           "angle": 180
         },
@@ -127,14 +127,14 @@
         "left": {
           "pos": [
             0.06,
-            0.42
+            0.52
           ],
           "angle": 180
         },
         "right": {
           "pos": [
             -0.06,
-            0.42
+            0.52
           ],
           "angle": 180
         },
@@ -173,14 +173,14 @@
         "left": {
           "pos": [
             0.06,
-            0.42
+            0.52
           ],
           "angle": 180
         },
         "right": {
           "pos": [
             -0.06,
-            0.42
+            0.52
           ],
           "angle": 180
         },
@@ -219,14 +219,14 @@
         "left": {
           "pos": [
             0.06,
-            0.42
+            0.52
           ],
           "angle": 180
         },
         "right": {
           "pos": [
             -0.06,
-            0.42
+            0.52
           ],
           "angle": 180
         },
@@ -265,14 +265,14 @@
         "left": {
           "pos": [
             0.06,
-            0.42
+            0.52
           ],
           "angle": 180
         },
         "right": {
           "pos": [
             -0.06,
-            0.42
+            0.52
           ],
           "angle": 180
         },

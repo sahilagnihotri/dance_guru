@@ -10,6 +10,11 @@ public struct HumanSkeletonPose: Equatable, Sendable {
     public var hipsPosition: SIMD3<Double>
     /// The pelvis turns with the hip line, which may differ from the chest during dissociation.
     public var hips: simd_quatd
+    /// The lower and middle spine: a third and two thirds of the turn from the hips to the chest, each also
+    /// leaning by the full `BodyPose.torsoLean`, so the upper body pivots forward as one at the base of the
+    /// spine.
+    public var spineLower: simd_quatd
+    public var spineMiddle: simd_quatd
     public var chest: simd_quatd
     public var leftThigh: simd_quatd
     public var leftShin: simd_quatd
@@ -43,7 +48,7 @@ public enum HumanRetarget {
                         leftHip: flip(b.rightHip), rightHip: flip(b.leftHip),
                         leftKnee: flip(b.rightKnee), rightKnee: flip(b.leftKnee),
                         leftFoot: flip(b.rightFoot), rightFoot: flip(b.leftFoot),
-                        leftFootYaw: turn(b.rightFootYaw), rightFootYaw: turn(b.leftFootYaw))
+                        leftFootYaw: turn(b.rightFootYaw), rightFootYaw: turn(b.leftFootYaw), torsoLean: b.torsoLean)
     }
 
     /// Expects an anatomical pose, with the left hip on the figure's left. Mirror with `mirrored(_:)`.
@@ -55,16 +60,27 @@ public enum HumanRetarget {
         // itself, so the model's hip joints land on both hips.
         let side = simd_normalize(across)
         let up = simd_cross(-hipsFacing, side)
+        let hips = aim(down: -up, forward: hipsFacing), upright = aim(down: restDown, forward: forward(yaw: b.torsoYaw))
+        let lean = leanRotation(b)
         return HumanSkeletonPose(
             hipsPosition: b.pelvis,
-            hips: aim(down: -up, forward: hipsFacing),
-            chest: aim(down: restDown, forward: forward(yaw: b.torsoYaw)),
+            hips: hips,
+            spineLower: lean * simd_slerp(hips, upright, 1.0 / 3),
+            spineMiddle: lean * simd_slerp(hips, upright, 2.0 / 3),
+            chest: lean * upright,
             leftThigh: limb(from: b.leftHip, to: b.leftKnee, hip: b.leftHip, knee: b.leftKnee, ankle: b.leftFoot, toes: b.leftFootYaw),
             leftShin: limb(from: b.leftKnee, to: b.leftFoot, hip: b.leftHip, knee: b.leftKnee, ankle: b.leftFoot, toes: b.leftFootYaw),
             leftFoot: aim(down: restDown, forward: forward(yaw: b.leftFootYaw)),
             rightThigh: limb(from: b.rightHip, to: b.rightKnee, hip: b.rightHip, knee: b.rightKnee, ankle: b.rightFoot, toes: b.rightFootYaw),
             rightShin: limb(from: b.rightKnee, to: b.rightFoot, hip: b.rightHip, knee: b.rightKnee, ankle: b.rightFoot, toes: b.rightFootYaw),
             rightFoot: aim(down: restDown, forward: forward(yaw: b.rightFootYaw)))
+    }
+
+    /// The world rotation that leans the upper body forward by `b.torsoLean` degrees: about the axis across
+    /// the chest, so the chest's up turns toward where it faces.
+    public static func leanRotation(_ b: BodyPose) -> simd_quatd {
+        let f = forward(yaw: b.torsoYaw)
+        return simd_quatd(angle: b.torsoLean * .pi / 180, axis: simd_normalize(simd_cross(SIMD3(0, 1, 0), f)))
     }
 
     /// A leg bone hangs from `from` to `to`, and its front faces the way the knee bends. A straight leg
