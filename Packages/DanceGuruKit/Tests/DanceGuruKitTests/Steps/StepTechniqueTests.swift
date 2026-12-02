@@ -91,6 +91,27 @@ struct StepTechniqueTests {
         #expect(StepValidator.isCollected(m[5].leader) && StepValidator.isCollected(m[5].follower))
         #expect(abs(leaderY[5] - leaderY[4]) < 0.001)
     }
+    /// Rebote: forward, a quick rebound back past the start, then a close without weight. The rebound stance
+    /// stays one stride long so the partners' knees keep apart (LegClearanceTests).
+    @Test func reboteIsForwardReboundClose() throws {
+        let step = try Self.bundled("tango.rebote")
+        #expect(step.movements.map(\.beats) == [2, 1, 1])
+        #expect(Self.weights(step, .leader) == [.right, .left, .left])
+        #expect(Self.weights(step, .follower) == [.left, .right, .right])
+        let m = step.movements, start = step.start
+        // Leader forward onto the right, then back onto the left behind where it started.
+        #expect(m[0].leader.right.pos.y > start.leader.right.pos.y + 0.2)
+        #expect(m[1].leader.left.pos.y < start.leader.left.pos.y - 0.05)
+        // Follower mirrors: back onto the left, then forward onto the right.
+        #expect(m[0].follower.left.pos.y > start.follower.left.pos.y + 0.2)
+        #expect(m[1].follower.right.pos.y < start.follower.right.pos.y - 0.05)
+        // The rebound stance is one ordinary stride, not a lunge.
+        #expect(m[1].leader.right.pos.y - m[1].leader.left.pos.y <= 0.36)
+        #expect(m[1].follower.left.pos.y - m[1].follower.right.pos.y <= 0.36)
+        // The close brings the feet together without changing weight.
+        #expect(StepValidator.isCollected(m[2].leader) && StepValidator.isCollected(m[2].follower))
+    }
+
     static let embraceLessons = ["tango.lesson.embrace.close", "tango.lesson.embrace.open", "tango.lesson.embrace.v"]
 
     /// Shoulder to shoulder gaps at the start of a lesson, on the models' proportions.
