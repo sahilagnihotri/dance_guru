@@ -1,5 +1,15 @@
 # Fixed
 
+## 2026-12-03
+
+- DG-45 UI tests one at a time: ba6a700 (slot lock and own simulator), a6e580d (lock in the repo, atomic stale takeover, EPERM counts as alive, one derived data path). Fake-tool suite 17 of 17, each check falsified. Put-back race found in review, fixed in round 3.
+- DG-46 Lesson extras: arms rise from the sides into the hold 7eb33cd, milonga and vals walk lessons and Technique visible with no figures afe9c62.
+- DG-48 Orphan songs: a song whose recording is gone can be removed 671e196; recordings with no library record listed in Settings with add back and delete 11b22f4 (unlisted UI test fixed b645f68). Duplicate record risk left as DG-54.
+- DG-49 (part) Built-in rhythm takes output latency off its clock d4fcc99.
+- DG-50 (part) Trim 6f74f39 and 4edcccb, tap to correct 086101d, live naming f06653b and 0d51562, Apple Music hint 96dda08 and 46fef5f, tap sheet stops at the song end e38a847, one capture path tested on a real offline engine 881117a, restart seam 66de62e.
+- DG-44 (part) Open embrace at 0.52 m with a 10 degree lean 90bb89e; partner torso arrow greyed 4b51448. Teacher check stays open.
+- Test runs silent c52bbcb, 7656f05.
+
 ## 2026-12-02 (late)
 
 - DG-35 Embrace lessons: V embrace and lesson kind 73b4a73, lessons kept out of generated sequences 1045748 and b38ca24, open embrace arms with a half beat blend 619b008, arms posed per step's embrace 219ecfd, close, open and V lessons ae5fc6a, Technique section and notes on Learn 711c956, renders 925e047, Learn UI test bb7da26. Review fixes: the drawn couple takes each lesson's embrace 6758254, renders from views that show both partners 5a32f1c, the open note names the reach limit 059ee39. Measured shoulder gaps (closed / open side): close 0.356 / 0.356 m, open 0.425 / 0.425 m, V 0.289 / 0.489 m. Falsified: open targets skipped, blade angle flipped, blend off, V unturned and turned the wrong way, a blank cue, lessons not filtered from the list, notes collapsed, the scene always asking for close, front only renders, the old open note; each red, restored green. Main session re-falsified the generator filter (`neverPlacesLessons` red without `!isLesson`, restored 13 of 13 green).
