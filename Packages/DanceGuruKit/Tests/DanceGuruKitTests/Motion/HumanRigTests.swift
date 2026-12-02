@@ -9,17 +9,34 @@ struct HumanRigTests {
     let solver = CouplePoseSolver()
 
     /// Both partners at 32 beats across every bundled step on its own.
-    func couples() -> [(label: String, leader: BodyPose, follower: BodyPose)] {
-        var out: [(String, BodyPose, BodyPose)] = []
+    func couples() -> [(label: String, leader: BodyPose, follower: BodyPose, embrace: Embrace)] {
+        var out: [(String, BodyPose, BodyPose, Embrace)] = []
         for step in CouplePoseSolverTests.library {
             let seq = CouplePoseSolverTests.single(step)
             for i in 0..<32 {
                 let beat = seq.durationBeats * Double(i) / 31
                 out.append(("\(step.id) beat \(beat)", solver.pose(sequence: seq, atBeat: beat, role: .leader),
-                            solver.pose(sequence: seq, atBeat: beat, role: .follower)))
+                            solver.pose(sequence: seq, atBeat: beat, role: .follower), step.embrace))
             }
         }
         return out
+    }
+
+    /// A pose moved by `d`.
+    static func shifted(_ b: BodyPose, by d: SIMD3<Double>) -> BodyPose {
+        BodyPose(pelvis: b.pelvis + d, torsoYaw: b.torsoYaw, leftHip: b.leftHip + d, rightHip: b.rightHip + d,
+                 leftKnee: b.leftKnee + d, rightKnee: b.rightKnee + d, leftFoot: b.leftFoot + d,
+                 rightFoot: b.rightFoot + d, leftFootYaw: b.leftFootYaw, rightFootYaw: b.rightFootYaw)
+    }
+
+    /// Every couple with the follower moved `extra` metres further from the leader, along the line between
+    /// their pelvises, as an open embrace stands.
+    func apart(_ extra: Double) -> [(label: String, leader: BodyPose, follower: BodyPose, embrace: Embrace)] {
+        couples().map { label, l, f, e in
+            var d = f.pelvis - l.pelvis
+            d.y = 0
+            return ("\(label) apart \(extra)", l, Self.shifted(f, by: simd_normalize(d) * extra), e)
+        }
     }
 
     func fitted(_ b: BodyPose, _ role: Role) -> BodyPose {
@@ -33,7 +50,7 @@ struct HumanRigTests {
     /// The model's ankles land on the solver's ankle marks, raised or lowered by the difference in ankle
     /// height, so its soles sit on the floor where the step file puts the feet.
     @Test func refitKeepsFeetOnTheirMarks() {
-        for (label, lead, follow) in couples() {
+        for (label, lead, follow, _) in couples() {
             for (role, b) in [(Role.leader, lead), (.follower, follow)] {
                 let f = fitted(b, role)
                 let lift = SIMD3(0, HumanRig.for(role).ankleHeight - solver.dimensions.ankleHeight, 0)
@@ -44,7 +61,7 @@ struct HumanRigTests {
     }
 
     @Test func refitUsesTheModelsBones() {
-        for (label, lead, follow) in couples() {
+        for (label, lead, follow, _) in couples() {
             for (role, b) in [(Role.leader, lead), (.follower, follow)] {
                 let rig = HumanRig.for(role), f = fitted(b, role)
                 for (hip, knee, ankle) in [(f.leftHip, f.leftKnee, f.leftFoot), (f.rightHip, f.rightKnee, f.rightFoot)] {
@@ -59,7 +76,7 @@ struct HumanRigTests {
 
     /// The knee still bends the way the solver bent it.
     @Test func refitKeepsTheBend() {
-        for (label, lead, follow) in couples() {
+        for (label, lead, follow, _) in couples() {
             for (role, b) in [(Role.leader, lead), (.follower, follow)] {
                 let f = fitted(b, role)
                 for (old, new) in [((b.leftHip, b.leftKnee, b.leftFoot), (f.leftHip, f.leftKnee, f.leftFoot)),
@@ -102,9 +119,9 @@ struct HumanRigTests {
     }
 
     /// Reach each embrace target from the estimated shoulders with the model's own arms.
-    func reach(_ lead: BodyPose, _ follow: BodyPose) -> [(arm: String, miss: Double)] {
+    func reach(_ lead: BodyPose, _ follow: BodyPose, _ kind: Embrace) -> [(arm: String, miss: Double)] {
         let l = fitted(lead, .leader), f = fitted(follow, .follower)
-        let t = HumanRetarget.embrace(leader: l, follower: f)
+        let t = HumanRetarget.embrace(kind, leader: l, follower: f)
         let ls = HumanRetarget.shoulders(l, rig: .leader), fs = HumanRetarget.shoulders(f, rig: .follower)
         let lr = HumanRig.leader, fr = HumanRig.follower
         return [("leader left", ls.left, t.leaderLeft, lr), ("leader right", ls.right, t.leaderRight, lr),
@@ -120,8 +137,8 @@ struct HumanRigTests {
         var worst: [String: (Double, String)] = [:]
         var misses: [String: Int] = [:]
         let all = couples()
-        for (label, lead, follow) in all {
-            for (arm, miss) in reach(lead, follow) {
+        for (label, lead, follow, kind) in all {
+            for (arm, miss) in reach(lead, follow, kind) {
                 if miss > (worst[arm]?.0 ?? -1) { worst[arm] = (miss, label) }
                 if miss > 0.03 { misses[arm, default: 0] += 1 }
             }
@@ -132,14 +149,147 @@ struct HumanRigTests {
         #expect(misses.isEmpty)
     }
 
+    /// The same reach check for every embrace kind on every frame, and for the open embrace with the
+    /// follower a further `openExtra` away in the standing start shape, as the open embrace lesson stands.
+    /// (Travelling figures at that distance miss by up to 8.5 cm in the ochos, measured 2026-12-02; no
+    /// figure is danced that far apart, see the deferred open figures item.)
+    @Test(arguments: [Embrace.close, .open, .v])
+    func embraceHandsReachTheirTargetsEveryKind(kind: Embrace) {
+        var worst: [String: (Double, String)] = [:], misses = 0
+        let frames = couples() + (kind == .open ? standingApart() : [])
+        for (label, lead, follow, _) in frames {
+            for (arm, miss) in reach(lead, follow, kind) {
+                if miss > (worst[arm]?.0 ?? -1) { worst[arm] = (miss, label) }
+                if miss > 0.03 { misses += 1 }
+            }
+        }
+        for (arm, w) in worst.sorted(by: { $0.key < $1.key }) {
+            print("EMBRACE \(kind) \(arm): worst miss \(String(format: "%.3f", w.0)) m at \(w.1)")
+        }
+        #expect(misses == 0, "\(kind): \(misses) arms miss by over 3 cm in \(frames.count) frames")
+    }
+
+    /// The pelvis to pelvis and shoulder to shoulder distances of the close embrace start, printed for the
+    /// agent notes, and equal on both sides when the partners stand square.
+    @Test func closeEmbraceChestGapMeasured() throws {
+        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.basic8" })
+        let seq = CouplePoseSolverTests.single(step)
+        let l = fitted(solver.pose(sequence: seq, atBeat: 0, role: .leader), .leader)
+        let f = fitted(solver.pose(sequence: seq, atBeat: 0, role: .follower), .follower)
+        let g = HumanRetarget.chestGaps(leader: l, follower: f)
+        print("EMBRACE close start: pelvis to pelvis \(simd_distance(l.pelvis, f.pelvis)) m, shoulders closed side \(g.closedSide) m, open side \(g.openSide) m")
+        #expect(abs(g.closedSide - g.openSide) < 0.005)
+        #expect(g.closedSide > 0.2 && g.closedSide < 0.5)
+    }
+
+    /// How much further apart the open embrace lesson stands than the close embrace (follower's feet at y 0.42
+    /// instead of 0.35). Chosen so the leader's right hand still reaches her shoulder blade with these
+    /// models' arms (measured 2026-12-02: at 0.10 the hand slides round to her side).
+    static let openExtra = 0.07
+
+    /// Only the standing start shape: the open embrace lesson holds still, and in travelling frames the
+    /// hand may slide round as the partner moves, as the close embrace tests allow.
+    func standingApart() -> [(label: String, leader: BodyPose, follower: BodyPose, embrace: Embrace)] {
+        apart(Self.openExtra).filter { $0.label.contains(" beat 0.0 ") }
+    }
+
+    /// The open embrace: the follower's left hand rests on the outside of the leader's right upper arm,
+    /// below the shoulder, as the open embrace is taught; not on his back. Every frame, at the close distance
+    /// and at the lesson's.
+    @Test func openEmbraceFollowerHandOnUpperArm() {
+        for (label, lead, follow, _) in apart(Self.openExtra) + couples() {
+            let l = fitted(lead, .leader), f = fitted(follow, .follower)
+            let t = HumanRetarget.embrace(.open, leader: l, follower: f)
+            let shoulder = HumanRetarget.shoulders(l, rig: .leader).right
+            let elbow = HumanRetarget.twoBone(root: shoulder, target: t.leaderRight.hand, upper: HumanRig.leader.upperArm,
+                                              lower: HumanRig.leader.forearm, pole: t.leaderRight.pole).joint
+            let bone = elbow - shoulder
+            let s = simd_dot(t.followerLeft.hand - shoulder, bone) / simd_length_squared(bone)
+            let closest = shoulder + bone * min(max(s, 0), 1)
+            let off = simd_distance(t.followerLeft.hand, closest)
+            #expect(s > 0.15 && s < 0.7, "follower's hand not on the upper arm (at \(s) of it) at \(label)")
+            #expect(abs(off - 0.075) < 0.02, "follower's hand \(off) m off the arm at \(label)")
+            let lRight = simd_cross(HumanRetarget.forward(yaw: l.torsoYaw), SIMD3(0, 1, 0))
+            #expect(simd_dot(t.followerLeft.hand - closest, lRight) > 0, "hand inside the arm at \(label)")
+            let palm = t.followerLeft.palm ?? .zero
+            #expect(simd_dot(palm, closest - t.followerLeft.hand) > 0.9 * off, "palm faces off the arm at \(label)")
+        }
+    }
+
+    /// The open embrace at lesson distance: the leader's right hand on the follower's back, on her left
+    /// half, at shoulder blade height.
+    @Test func openEmbraceLeaderHandOnShoulderBlade() {
+        let frames = standingApart()
+        #expect(frames.count >= 20)
+        for (label, lead, follow, _) in frames {
+            let l = fitted(lead, .leader), f = fitted(follow, .follower)
+            let t = HumanRetarget.embrace(.open, leader: l, follower: f)
+            let centre = (f.leftHip + f.rightHip) / 2
+            let ff = HumanRetarget.forward(yaw: f.torsoYaw), fRight = simd_cross(ff, SIMD3(0, 1, 0))
+            let d = t.leaderRight.hand - centre
+            #expect(simd_dot(d, ff) < -0.03, "leader's hand not on her back at \(label)")
+            #expect(simd_dot(d, fRight) < -0.05, "leader's hand not on her left side at \(label)")
+            let below = HumanRig.follower.shoulderHeight - d.y
+            #expect(below > 0.03 && below < 0.25, "leader's hand \(below) m below her shoulders at \(label)")
+        }
+    }
+
+    @Test func blendIsEndpointsAtZeroAndOne() throws {
+        let (_, lead, follow, _) = try #require(couples().first)
+        let a = HumanRetarget.embrace(.close, leader: lead, follower: follow)
+        let b = HumanRetarget.embrace(.open, leader: lead, follower: follow)
+        #expect(EmbraceTargets.blend(a, b, 0) == a)
+        #expect(EmbraceTargets.blend(a, b, 1) == b)
+        #expect(EmbraceTargets.blend(a, b, -1) == a)
+        #expect(EmbraceTargets.blend(a, b, 2) == b)
+        let mid = EmbraceTargets.blend(a, b, 0.5)
+        #expect(simd_distance(mid.followerLeft.hand, (a.followerLeft.hand + b.followerLeft.hand) / 2) < 1e-9)
+        #expect(abs(simd_length(try #require(mid.followerLeft.palm)) - 1) < 1e-9)
+        #expect(a.followerLeft.hand != b.followerLeft.hand)
+    }
+
+    /// A close figure followed by an open one: mid step each has its own embrace, and the hands never jump
+    /// across the boundary.
+    @Test func sequenceEmbraceBlendsAtBoundary() throws {
+        let walk = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.walk" })
+        let ochos = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.ochos.forward" })
+        #expect(walk.embrace == .close && ochos.embrace == .open)
+        let offset = SequenceGenerator.centre(walk.end) - SequenceGenerator.centre(ochos.start)
+        let seq = PracticeSequence(style: .tango, placed: [
+            PlacedStep(step: walk, startBeat: 0, offset: .zero),
+            PlacedStep(step: ochos, startBeat: walk.durationBeats, offset: offset)],
+            durationBeats: walk.durationBeats + ochos.durationBeats)
+        let b = walk.durationBeats
+        #expect(seq.embrace(atBeat: b / 2) == (.close, nil, 0))
+        #expect(seq.embrace(atBeat: b + 2) == (.open, nil, 0))
+        let near = seq.embrace(atBeat: b - 0.25)
+        #expect(near.current == .close && near.next == .open && abs(near.t - 0.25) < 1e-9)
+
+        var worst = 0.0
+        var beat = b - 1
+        while beat < b + 1 {
+            func hands(_ x: Double) -> EmbraceTargets {
+                let l = fitted(solver.pose(sequence: seq, atBeat: x, role: .leader), .leader)
+                let f = fitted(solver.pose(sequence: seq, atBeat: x, role: .follower), .follower)
+                return HumanRetarget.embrace(sequence: seq, atBeat: x, leader: l, follower: f)
+            }
+            let p = hands(beat), q = hands(beat + 0.01)
+            worst = max(worst, simd_distance(p.followerLeft.hand, q.followerLeft.hand),
+                        simd_distance(p.leaderRight.hand, q.leaderRight.hand))
+            beat += 0.01
+        }
+        print("EMBRACE worst hand move in 0.01 beat across a close to open boundary: \(worst) m")
+        #expect(worst < 0.02, "a hand jumps \(worst) m in 0.01 beat")
+    }
+
     /// The held hands meet palm to palm: the wrists sit two hand thicknesses apart across the palms, the
     /// palms face each other, the fingers point up, and the hands are out to the leader's left, not by his
     /// head.
     @Test func joinedHandsMeetPalmToPalm() throws {
         var out = 1.0
-        for (label, lead, follow) in couples() {
+        for (label, lead, follow, kind) in couples() {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
-            let t = HumanRetarget.embrace(leader: l, follower: f)
+            let t = HumanRetarget.embrace(kind, leader: l, follower: f)
             let a = t.leaderLeft, b = t.followerRight
             let palmA = try #require(a.palm), palmB = try #require(b.palm)
             #expect(abs(simd_distance(a.hand, b.hand) - 0.03) < 1e-9, "\(label)")
@@ -159,12 +309,14 @@ struct HumanRigTests {
     @Test func backArmsWrapRoundThePartner() throws {
         var worst: [String: (Double, String)] = [:], inside: [String: Int] = [:]
         let all = couples()
-        for (label, lead, follow) in all {
+        for (label, lead, follow, kind) in all {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
-            let t = HumanRetarget.embrace(leader: l, follower: f)
+            let t = HumanRetarget.embrace(kind, leader: l, follower: f)
+            // In the open embrace the follower's left hand rests on his upper arm, not his back.
             for (name, arm, shoulder, rig, body, bodyRig) in [
                 ("leader right", t.leaderRight, HumanRetarget.shoulders(l, rig: .leader).right, HumanRig.leader, f, HumanRig.follower),
-                ("follower left", t.followerLeft, HumanRetarget.shoulders(f, rig: .follower).left, HumanRig.follower, l, HumanRig.leader)] {
+                ("follower left", t.followerLeft, HumanRetarget.shoulders(f, rig: .follower).left, HumanRig.follower, l, HumanRig.leader)]
+                where !(kind == .open && name == "follower left") {
                 let r = HumanRetarget.twoBone(root: shoulder, target: arm.hand, upper: rig.upperArm, lower: rig.forearm,
                                               pole: arm.pole)
                 // Inside means within the chest ellipse at chest height, in the body's own frame.
@@ -198,16 +350,20 @@ struct HumanRigTests {
     /// toward the side only when the partner travels out of reach.
     @Test func handsRestOnThePartnersBack() {
         var onBlade = 0, total = 0
-        for (label, lead, follow) in couples() {
+        for (label, lead, follow, kind) in couples() {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
-            let t = HumanRetarget.embrace(leader: l, follower: f)
+            let t = HumanRetarget.embrace(kind, leader: l, follower: f)
             let fChest = (f.leftHip + f.rightHip) / 2, lChest = (l.leftHip + l.rightHip) / 2
             let behindFollower = simd_dot(t.leaderRight.hand - fChest, HumanRetarget.forward(yaw: f.torsoYaw))
             let behindLeader = simd_dot(t.followerLeft.hand - lChest, HumanRetarget.forward(yaw: l.torsoYaw))
             #expect(behindFollower < 1e-6, "leader's hand in front of the follower at \(label)")
+            onBlade += behindFollower < -0.05 ? 1 : 0
+            total += 1
+            // In the open embrace the follower's left hand is on his upper arm (its own test).
+            guard kind != .open else { continue }
             #expect(behindLeader < 1e-6, "follower's hand in front of the leader at \(label)")
-            onBlade += (behindFollower < -0.05 ? 1 : 0) + (behindLeader < -0.05 ? 1 : 0)
-            total += 2
+            onBlade += behindLeader < -0.05 ? 1 : 0
+            total += 1
         }
         print("EMBRACE hands on the blade in \(onBlade) of \(total)")
         #expect(Double(onBlade) >= 0.9 * Double(total))

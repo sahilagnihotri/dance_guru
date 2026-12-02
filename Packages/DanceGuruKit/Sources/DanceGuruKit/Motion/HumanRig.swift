@@ -40,7 +40,7 @@ public struct HumanRig: Equatable, Sendable {
     public static func `for`(_ role: Role) -> HumanRig { role == .leader ? .leader : .follower }
 }
 
-/// Where each partner's hands go in a close embrace, in the couple frame.
+/// Where each partner's hands go in the embrace, in the couple frame.
 public struct EmbraceTargets: Equatable, Sendable {
     public struct Arm: Equatable, Sendable {
         /// The wrist.
@@ -77,6 +77,27 @@ public struct EmbraceTargets: Equatable, Sendable {
         self.leaderRight = leaderRight
         self.followerLeft = followerLeft
         self.followerRight = followerRight
+    }
+
+    /// A straight blend from `a` (t 0) to `b` (t 1), t clamped to 0...1. Hands and poles move in a line;
+    /// fingers and palm turn with them and stay unit length. Where one side has no fingers or palm, the
+    /// nearer end's value is used.
+    public static func blend(_ a: EmbraceTargets, _ b: EmbraceTargets, _ t: Double) -> EmbraceTargets {
+        if t <= 0 { return a }
+        if t >= 1 { return b }
+        func mix(_ p: SIMD3<Double>, _ q: SIMD3<Double>) -> SIMD3<Double> { p + (q - p) * t }
+        func dir(_ p: SIMD3<Double>?, _ q: SIMD3<Double>?) -> SIMD3<Double>? {
+            guard let p, let q else { return t < 0.5 ? p : q }
+            let m = mix(p, q)
+            return simd_length(m) > 1e-6 ? simd_normalize(m) : (t < 0.5 ? p : q)
+        }
+        func arm(_ x: Arm, _ y: Arm) -> Arm {
+            Arm(hand: mix(x.hand, y.hand), pole: mix(x.pole, y.pole), fingers: dir(x.fingers, y.fingers),
+                palm: dir(x.palm, y.palm))
+        }
+        return EmbraceTargets(leaderLeft: arm(a.leaderLeft, b.leaderLeft), leaderRight: arm(a.leaderRight, b.leaderRight),
+                              followerLeft: arm(a.followerLeft, b.followerLeft),
+                              followerRight: arm(a.followerRight, b.followerRight))
     }
 
     /// The targets for a mirrored couple (`HumanRetarget.mirrored` poses): each arm reflected, left and
@@ -164,8 +185,91 @@ extension HumanRetarget {
     ///   blade with the fingers toward her spine;
     /// - the follower's left arm lies over the leader's right, the hand flat on his right shoulder blade.
     /// Each wrist sits a hand's thickness off the back, so the palm rests on it rather than in it.
-    public static func embrace(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig = .leader,
-                               followerRig: HumanRig = .follower) -> EmbraceTargets {
+    ///
+    /// `kind` picks the hold. Close and V share these targets: the V comes from the torso angles and the
+    /// follower's offset in the step data, and its close side is the close embrace hold. Open uses
+    /// `openEmbrace`.
+    public static func embrace(_ kind: Embrace = .close, leader: BodyPose, follower: BodyPose,
+                               leaderRig: HumanRig = .leader, followerRig: HumanRig = .follower) -> EmbraceTargets {
+        if kind == .open {
+            return openEmbrace(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig)
+        }
+        let up = SIMD3<Double>(0, 1, 0)
+        let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw)
+        let lRight = simd_cross(lf, up), fRight = simd_cross(ff, up)
+        let joined = joinedHands(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig)
+        let ls = shoulders(leader, rig: leaderRig), fs = shoulders(follower, rig: followerRig)
+        let followerBack = onBack(of: follower, rig: followerRig, below: 0.15, blade: -55,
+                                  from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
+        let leaderBack = onBack(of: leader, rig: leaderRig, below: 0.08, blade: 70,
+                                from: fs.left, reach: followerRig.upperArm + followerRig.forearm)
+        return EmbraceTargets(
+            leaderLeft: joined.leader,
+            leaderRight: .init(hand: followerBack.wrist, pole: lRight * 1.2 - up * 0.5 + lf * 0.2,
+                               fingers: followerBack.fingers, palm: followerBack.palm),
+            followerLeft: .init(hand: leaderBack.wrist, pole: -fRight * 1.3 + up * 0.25 - ff * 0.1,
+                                fingers: leaderBack.fingers, palm: leaderBack.palm),
+            followerRight: joined.follower)
+    }
+
+    /// Open embrace hand targets: the chests apart, so
+    /// - the leader's right hand rests on the follower's left shoulder blade, higher and further round
+    ///   toward her side than in close embrace because the arm cannot wrap as far;
+    /// - the follower's left hand rests on the outside of the leader's right upper arm, a little below the
+    ///   shoulder, palm on the arm and fingers toward his back;
+    /// - the joined hands as in close embrace, which places them further forward between the partners as
+    ///   the space grows.
+    /// The drawing values (blade angle, height, where on the upper arm) are chosen from the reach tests and
+    /// renders, not taken from a teacher.
+    static func openEmbrace(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig,
+                            followerRig: HumanRig) -> EmbraceTargets {
+        let up = SIMD3<Double>(0, 1, 0)
+        let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw)
+        let lRight = simd_cross(lf, up), fRight = simd_cross(ff, up)
+        let joined = joinedHands(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig)
+        let ls = shoulders(leader, rig: leaderRig)
+        let followerBack = onBack(of: follower, rig: followerRig, below: openBladeBelow, blade: openBladeAngle,
+                                  from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
+        let leaderRight = EmbraceTargets.Arm(hand: followerBack.wrist, pole: lRight * 1.2 - up * 0.6 + lf * 0.1,
+                                             fingers: followerBack.fingers, palm: followerBack.palm)
+        // Where the leader's right upper arm actually lies, from the same two-bone solve the figure uses.
+        let elbow = twoBone(root: ls.right, target: leaderRight.hand, upper: leaderRig.upperArm,
+                            lower: leaderRig.forearm, pole: leaderRight.pole).joint
+        let along = simd_normalize(elbow - ls.right)
+        let point = ls.right + along * (leaderRig.upperArm * openUpperArmFraction)
+        // Outside of the arm: away from his body (his right) and up, square to the bone.
+        var outside = lRight + up * 0.5
+        outside -= along * simd_dot(outside, along)
+        outside = simd_normalize(outside)
+        let wrist = point + outside * (upperArmRadius + handThickness)
+        // The fingers lie along the outside of the arm toward his back.
+        var fingers = -lf - outside * simd_dot(-lf, outside)
+        fingers = simd_length(fingers) > 1e-6 ? simd_normalize(fingers) : along
+        return EmbraceTargets(
+            leaderLeft: joined.leader,
+            leaderRight: leaderRight,
+            followerLeft: .init(hand: wrist, pole: -fRight * 1.0 - up * 0.6, fingers: fingers, palm: -outside),
+            followerRight: joined.follower)
+    }
+
+    /// Open embrace drawing values: the blade angle and how far below the shoulder line the leader's hand
+    /// rests, and how far down the leader's upper arm the follower's hand rests, as a fraction of its length.
+    static let openBladeAngle = -60.0, openBladeBelow = 0.06, openUpperArmFraction = 0.35
+    /// Upper arm bone to the skin, for resting a hand on it.
+    static let upperArmRadius = 0.045
+
+    /// Shoulder to shoulder distances across the couple: the leader's right to the follower's left (the
+    /// closed side) and the leader's left to the follower's right (the open side). Measures how far apart
+    /// the chests are and how open the V is.
+    public static func chestGaps(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig = .leader,
+                                 followerRig: HumanRig = .follower) -> (closedSide: Double, openSide: Double) {
+        let ls = shoulders(leader, rig: leaderRig), fs = shoulders(follower, rig: followerRig)
+        return (simd_distance(ls.right, fs.left), simd_distance(ls.left, fs.right))
+    }
+
+    /// The joined hands, the same for every embrace.
+    static func joinedHands(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig)
+        -> (leader: EmbraceTargets.Arm, follower: EmbraceTargets.Arm) {
         let up = SIMD3<Double>(0, 1, 0)
         let ls = shoulders(leader, rig: leaderRig), fs = shoulders(follower, rig: followerRig)
         let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw)
@@ -181,20 +285,10 @@ extension HumanRetarget {
         var joined = ls.left - lRight * 0.15 + lf * ahead
         joined.y = min(ls.left.y, fs.right.y) - 0.1
         let fingersUp = simd_normalize(up - lRight * 0.35)
-
-        let followerBack = onBack(of: follower, rig: followerRig, below: 0.15, blade: -55,
-                                  from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
-        let leaderBack = onBack(of: leader, rig: leaderRig, below: 0.08, blade: 70,
-                                from: fs.left, reach: followerRig.upperArm + followerRig.forearm)
-        return EmbraceTargets(
-            leaderLeft: .init(hand: joined - toward * 0.015, pole: -up - lRight * 0.6 - lf * 0.2,
-                              fingers: fingersUp, palm: toward),
-            leaderRight: .init(hand: followerBack.wrist, pole: lRight * 1.2 - up * 0.5 + lf * 0.2,
-                               fingers: followerBack.fingers, palm: followerBack.palm),
-            followerLeft: .init(hand: leaderBack.wrist, pole: -fRight * 1.3 + up * 0.25 - ff * 0.1,
-                                fingers: leaderBack.fingers, palm: leaderBack.palm),
-            followerRight: .init(hand: joined + toward * 0.015, pole: -up + fRight * 0.6 - ff * 0.2,
-                                 fingers: fingersUp, palm: -toward))
+        return (.init(hand: joined - toward * 0.015, pole: -up - lRight * 0.6 - lf * 0.2, fingers: fingersUp,
+                      palm: toward),
+                .init(hand: joined + toward * 0.015, pole: -up + fRight * 0.6 - ff * 0.2, fingers: fingersUp,
+                      palm: -toward))
     }
 
     /// The back's surface at chest height, as an ellipse round the spine, measured in degrees from the

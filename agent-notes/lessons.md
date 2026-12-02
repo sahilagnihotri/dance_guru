@@ -55,3 +55,14 @@ Validator facts that shaped the authoring: every step starts with leader weight 
 - Decisions: a lesson is a step with an optional `kind: lesson`; lessons are excluded from the generator (needs a one line change in `Sequence/SequenceGenerator.swift`, outside my paths); lessons listed for every style in a "Technique" section; close and V share the close arm targets, open gets its own; chest projection is not modelled (cue text only).
 - Estimate, not measured: with pelvises 0.35 m apart and a back half depth of 0.11 m, the close embrace chest gap is about 0.13 m. Commit 3 measures it before the open embrace numbers are chosen.
 - Technique sources were web pages (listed in the plan), not a teacher. Where they differ, the plan names the choice drawn.
+
+## lessons worker 2026-12-02 (motion: open embrace and blending)
+
+- Measured close embrace start: pelvis to pelvis 0.350 m, shoulder to shoulder 0.356 m on both the closed and open side. The plan's 0.13 m chest gap estimate was for chest surfaces, not shoulder joints; the shoulder figure is what the code can measure.
+- Close embrace: the leader's right hand sits on the follower's blade in 1537 of 1568 sampled frames.
+- Open embrace targets: leader's right hand round her back at blade angle -60 degrees, 0.06 m below her shoulders; follower's left hand on the outside of his right upper arm, 0.35 of the way down, palm toward the arm.
+- Open lesson distance: the follower's feet at y 0.42, not the planned 0.45. At an extra 0.10 m the leader's hand (arm 0.251 + 0.243 m) slides round to her side. At 0.07 extra his hand is 0.05 m behind her centre line.
+- At that distance the travelling ocho frames miss the open targets by up to 0.085 m, so the reach test checks only standing frames there. The existing open figures stay at 0.35 m and miss by at most 0.015 m.
+- Blend across an embrace change: half a beat either side of the boundary. Worst hand move per 0.01 beat across close to open is 0.0019 m; with the blend forced off it is 0.19 m.
+- Falsified: skipping the open targets failed the upper arm and shoulder blade tests; flipping the blade angle to +60 failed the shoulder blade test (hand 0.0 m below her shoulders); forcing t to 0 failed the boundary test; returning a at t 1 failed the endpoints test. All restored, 120 tests in 13 suites pass, 0 skipped.
+- Main already committed the generator exclusion in 1045748, so lesson JSON can land.
