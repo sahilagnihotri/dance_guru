@@ -214,11 +214,15 @@ final class SongRecordingModel {
     }
 
     /// Finds the beats, then asks Shazam. Neither failing removes the song: it keeps its dated title,
-    /// or shows "Beat not found".
+    /// or shows "Beat not found". A beat the dancer tapped (the `.tapped` marker with a grid that reads
+    /// back) is kept and only named: a recording added back from Settings may carry one, and an analysis
+    /// would overwrite the grid and clear the marker.
     func analyseAndName(_ song: SavedSong, context: ModelContext, live: SongMatch? = nil) async {
         let audio = files.url(for: song.audioFileName)
         state = .analysing
-        if let grid = try? await MusicLibrary.analyse(audio, style: song.style) {
+        if files.isCorrected(song.audioFileName), let tapped = files.readGrid(for: song.audioFileName) {
+            try? MusicLibrary.apply(tapped, to: song, files: files, context: context, corrected: true)
+        } else if let grid = try? await MusicLibrary.analyse(audio, style: song.style) {
             try? MusicLibrary.apply(grid, to: song, files: files, context: context)
         }
         if let live {

@@ -81,6 +81,38 @@ struct MusicUnlistedTests {
         #expect(try context.fetch(FetchDescriptor<SavedSong>()).count == 1)
     }
 
+    /// Add back must not throw away a beat the dancer tapped: the grid and its marker stay, the tempo comes
+    /// from that grid, and only the name is asked for. A file with a grid but no marker is analysed as usual.
+    @Test func addingBackKeepsATappedBeatAndAnalysesAnUntappedOne() async throws {
+        try drop("tapped.m4a", seconds: 30)
+        // 97 BPM on purpose: no analysis of this 120 BPM synth could produce it.
+        let beat = 60.0 / 97
+        let tapped = BeatGrid(bpm: 97, beatTimes: (0..<40).map { 0.3 + Double($0) * beat },
+                              downbeatTimes: stride(from: 0, to: 40, by: 4).map { 0.3 + Double($0) * beat },
+                              confidence: 1, durationSeconds: 30)
+        try files.writeGrid(tapped, for: "tapped.m4a")
+        try files.setCorrected(true, for: "tapped.m4a")
+        try drop("plain.m4a", seconds: 30)
+        try files.writeGrid(tapped, for: "plain.m4a")
+
+        let model = SongRecordingModel(capture: SynthCapture(), matcher: FakeMatcher(), files: files)
+        for item in try listed() {
+            let song = try UnlistedRecordings.addBack(item, style: .tango, files: files, context: context)
+            await model.analyseAndName(song, context: context)
+        }
+        let songs = try context.fetch(FetchDescriptor<SavedSong>())
+        let kept = try #require(songs.first { $0.audioFileName == "tapped.m4a" })
+        #expect(kept.bpm == 97, "the tempo is the tapped grid's, was \(kept.bpm)")
+        #expect(files.isCorrected("tapped.m4a"), "the tap marker survives")
+        #expect(files.readGrid(for: "tapped.m4a") == tapped, "the tapped grid is not overwritten")
+        #expect(kept.title == FakeMatcher.testTango.title, "still named: \(kept.title)")
+
+        let plain = try #require(songs.first { $0.audioFileName == "plain.m4a" })
+        #expect(abs(plain.bpm - 120) < 3, "no marker: analysed again, \(plain.bpm)")
+        #expect(abs((files.readGrid(for: "plain.m4a")?.bpm ?? 0) - 120) < 3)
+        #expect(!files.isCorrected("plain.m4a"))
+    }
+
     @Test func deletingRemovesTheFileAndItsSidecarsAndNothingElse() throws {
         let doomed = try drop("doomed.m4a")
         try files.writeGrid(.empty(durationSeconds: 20), for: "doomed.m4a")
