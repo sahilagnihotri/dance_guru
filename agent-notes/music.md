@@ -182,3 +182,9 @@ audio is here, and deleting asks for confirmation (`music.confirmDelete`). Music
 the guard. The UI step in `testRecordNameAndDeleteASong` was not verified: the simulator runner was
 killed twice (once waiting for the dialog, once before connecting) at load averages 64 to 110.
 A record whose recording device is gone for good can no longer be deleted anywhere (deferred).
+
+### The 8 minute cap was never acted on
+Confirmed by reading and grep: `RecordingBox.reachedLimit` had no caller in App/Sources. Fix: `reachedLimit`
+on `AudioCapture`, `SongRecordingModel.stopIfFull`, polled every 0.5 s by the recording sheet.
+`SynthCapture` takes a `limit` for tests. `aFullRecordingStopsAndSavesItself` falsified both ways (never
+stops: fails; stops regardless of the limit: fails at "not full yet"). MusicRecordingModelTests pass.

@@ -109,6 +109,14 @@ final class SongRecordingModel {
         await analyseAndName(song, context: context)
     }
 
+    /// Stops and saves on its own once the recording is full (`MicCapture.maximumSeconds`), so the
+    /// screen never keeps counting while nothing more is written. The recording sheet calls it while
+    /// it records.
+    func stopIfFull(style: Style, context: ModelContext) async {
+        guard isRecording, capture.reachedLimit else { return }
+        await stop(style: style, context: context)
+    }
+
     /// Imports a picked file: converts it, saves it as `imported`, then analyses and names it like a
     /// recording. Nothing is saved when the file cannot be read.
     func importFile(_ source: URL, style: Style, context: ModelContext) async {

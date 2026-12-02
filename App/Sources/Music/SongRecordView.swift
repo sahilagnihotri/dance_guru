@@ -63,6 +63,13 @@ struct SongRecordView: View {
                         .accessibilityIdentifier("music.level")
                 }
             }
+            Color.clear.frame(height: 0)
+                .task(id: since) {
+                    while !Task.isCancelled {
+                        try? await Task.sleep(for: .milliseconds(500))
+                        await model.stopIfFull(style: style, context: context)
+                    }
+                }
             Picker("Style", selection: $style) {
                 ForEach(Style.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
             }

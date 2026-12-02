@@ -126,6 +126,22 @@ struct MusicRecordingModelTests {
         #expect(ok.isRecording)
     }
 
+    /// A full recording stops and saves itself instead of counting on while nothing is written.
+    @Test func aFullRecordingStopsAndSavesItself() async throws {
+        let clock = self.clock
+        let c = SynthCapture(limit: 12, now: { clock.now }, permission: { .granted }, request: { true })
+        let m = SongRecordingModel(capture: c, matcher: FakeMatcher(), files: files, now: { clock.now })
+        await m.start()
+        clock.now += 11
+        await m.stopIfFull(style: .tango, context: context)
+        #expect(m.isRecording, "not full yet")
+        clock.now += 1
+        await m.stopIfFull(style: .tango, context: context)
+        let s = try #require(try songs().first)
+        #expect(m.state == .done(s.id))
+        #expect(abs(s.durationSeconds - 12) < 0.1)
+    }
+
     @Test func cancelSavesNothing() async throws {
         let m = SongRecordingModel(capture: capture(), matcher: FakeMatcher(), files: files, now: { [clock] in clock.now })
         await m.start()

@@ -13,6 +13,8 @@ protocol AudioCapture: AnyObject {
     func stop() async throws -> Double
     /// Loudness of the latest audio, 0...1, for the meter.
     var level: Float { get }
+    /// True once the recording reached its length limit and stopped growing.
+    var reachedLimit: Bool { get }
 }
 
 /// The open file behind a lock. The audio thread writes buffers into it; the main actor opens and
@@ -134,6 +136,7 @@ final class MicCapture: AudioCapture {
     var permission: MicListener.Permission { MicListener.permission }
     func requestPermission() async -> Bool { await MicListener.requestPermission() }
     var level: Float { box.level }
+    var reachedLimit: Bool { box.reachedLimit }
 
     func start(to url: URL) throws {
         if running { _ = try? stopEngine() }
@@ -203,11 +206,13 @@ final class SynthCapture: AudioCapture {
     private var url: URL?
     private var started: Date?
     let bpm: Double
+    let limit: Double
 
-    init(bpm: Double = 120, now: @escaping () -> Date = Date.init,
+    init(bpm: Double = 120, limit: Double = MicCapture.maximumSeconds, now: @escaping () -> Date = Date.init,
          permission: @escaping () -> MicListener.Permission = { MicListener.permission },
          request: @escaping () async -> Bool = { await MicListener.requestPermission() }) {
         self.bpm = bpm
+        self.limit = limit
         self.now = now
         permissionSource = permission
         requester = request
@@ -216,6 +221,7 @@ final class SynthCapture: AudioCapture {
     var permission: MicListener.Permission { permissionSource() }
     func requestPermission() async -> Bool { await requester() }
     var level: Float { started == nil ? 0 : 0.5 }
+    var reachedLimit: Bool { started.map { now().timeIntervalSince($0) >= limit } ?? false }
 
     func start(to url: URL) throws {
         self.url = url
@@ -226,7 +232,7 @@ final class SynthCapture: AudioCapture {
         guard let url, let started else { return 0 }
         self.url = nil
         self.started = nil
-        let seconds = min(MicCapture.maximumSeconds, max(0, now().timeIntervalSince(started)))
+        let seconds = min(limit, max(0, now().timeIntervalSince(started)))
         let bpm = self.bpm
         try await Task.detached {
             let rate = 44_100.0
