@@ -1,0 +1,108 @@
+import DanceGuruAudio
+import DanceGuruKit
+import DanceGuruStore
+import Foundation
+import Observation
+import SwiftData
+
+/// What plays the song while the dancer taps, and says how far into it the dancer has heard. The real one
+/// is `SongPlayer` (output latency already taken off); tests use a fixed clock.
+@MainActor
+protocol SongClock: AnyObject {
+    /// Seconds of the song heard so far, nil until it plays.
+    var seconds: Double? { get }
+    func begin(_ file: URL) throws
+    func halt()
+}
+
+extension SongPlayer: SongClock {
+    func begin(_ file: URL) throws { try start(file: file) }
+    func halt() { stop() }
+}
+
+extension MusicLibrary {
+    /// Shifts and rescales the song's saved grid so it lands on the dancer's taps (DG-50). Analyses the
+    /// audio first when the grid is missing. Throws `BeatGridCorrection.Problem` for taps that are too few
+    /// or too uneven, and then changes nothing.
+    @MainActor
+    @discardableResult
+    static func correctBeat(of song: SavedSong, taps: [Double], files: SongFiles, context: ModelContext) async throws -> BeatGrid {
+        guard let grid = try await grid(for: song, files: files, context: context) else {
+            throw AudioFileError.unreadable
+        }
+        let fixed = try BeatGridCorrection.corrected(grid, taps: taps,
+                                                     beatsPerBar: PracticeTimeline.pattern(for: song.style).beatsPerBar)
+        try apply(fixed, to: song, files: files, context: context)
+        return fixed
+    }
+}
+
+/// Tapping the beat on a saved song while it plays. Taps are times in the song (`TapTempo` keeps the last
+/// eight and starts over after a pause of more than two seconds); saving corrects the song's grid.
+@MainActor
+@Observable
+final class BeatTapModel {
+    private(set) var tapper = TapTempo()
+    private(set) var playing = false
+    private(set) var failure: String?
+    private(set) var saving = false
+
+    @ObservationIgnored let clock: SongClock
+
+    init(clock: SongClock) { self.clock = clock }
+
+    var tapCount: Int { tapper.taps.count }
+    var bpm: Double? { tapper.bpm }
+    var canSave: Bool { tapCount >= BeatGridCorrection.minimumTaps && !saving }
+
+    func start(_ file: URL) {
+        failure = nil
+        do {
+            try clock.begin(file)
+            playing = true
+        } catch {
+            failure = "The song could not be played."
+        }
+    }
+
+    func stop() {
+        clock.halt()
+        playing = false
+    }
+
+    /// One tap, at the song's current time. Ignored until the song is playing.
+    func tap() {
+        guard let t = clock.seconds else { return }
+        tapper.tap(at: t)
+        failure = nil
+    }
+
+    func reset() {
+        tapper = TapTempo()
+        failure = nil
+    }
+
+    /// Corrects the song's grid from the taps. Nil on success, else what to tell the dancer.
+    func save(_ song: SavedSong, files: SongFiles, context: ModelContext) async -> String? {
+        guard canSave else { return Self.text(.tooFewTaps) }
+        saving = true
+        defer { saving = false }
+        do {
+            try await MusicLibrary.correctBeat(of: song, taps: tapper.taps, files: files, context: context)
+            return nil
+        } catch let problem as BeatGridCorrection.Problem {
+            failure = Self.text(problem)
+        } catch {
+            failure = "The beat could not be saved: \(error.localizedDescription)"
+        }
+        return failure
+    }
+
+    static func text(_ p: BeatGridCorrection.Problem) -> String {
+        switch p {
+        case .tooFewTaps: "Tap at least \(BeatGridCorrection.minimumTaps) beats in a row."
+        case .uneven: "Those taps were not steady. Tap again on the beat, evenly."
+        case .impossibleTempo: "That is too slow or too fast to be the beat. Tap once per beat."
+        }
+    }
+}

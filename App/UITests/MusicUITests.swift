@@ -159,6 +159,37 @@ final class MusicUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["music.tempo"].label, "120 BPM", "the beat is found again in the trimmed song")
     }
 
+    /// Tap to correct the beat (DG-50). Not run by the worker that wrote it. XCUI taps are not steady
+    /// enough to promise a correction, so this checks the sheet: the song plays, taps are counted, Save
+    /// waits for four, and Save ends in either the corrected tempo or the "not steady" explanation.
+    /// To falsify: make `BeatTapModel.canSave` always true (the disabled assertion fails), or make
+    /// `BeatTapModel.tap` ignore taps (the count assertion fails).
+    @MainActor
+    func testTapToCorrectTheBeat() throws {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .microphone)
+        openSongs(app)
+        recordASong(app).tap()
+
+        app.buttons["music.correctBeat"].tap()
+        let tap = app.buttons["music.tapBeat"]
+        XCTAssertTrue(tap.waitForExistence(timeout: 5))
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: tap)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed, "the song plays, so tapping is on")
+        XCTAssertFalse(app.buttons["music.tapSave"].isEnabled, "no taps yet")
+        for _ in 0..<4 {
+            tap.tap()
+            usleep(500_000)
+        }
+        XCTAssertEqual(app.staticTexts["music.tapCount"].label, "4 taps")
+        let save = app.buttons["music.tapSave"]
+        XCTAssertTrue(save.isEnabled, "four taps are enough to try")
+        save.tap()
+        let done = app.staticTexts["music.message"]
+        let notSteady = app.staticTexts["music.tapFailed"]
+        XCTAssertTrue(done.waitForExistence(timeout: 10) || notSteady.exists, "saved, or told the taps were not steady")
+    }
+
     @MainActor
     func testRefusedMicrophoneIsExplained() throws {
         let app = XCUIApplication()

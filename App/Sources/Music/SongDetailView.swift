@@ -15,6 +15,7 @@ struct SongDetailView: View {
     @State private var confirmingDelete = false
     @State private var confirmingRemove = false
     @State private var trimming = false
+    @State private var tapping = false
     @State private var working = false
     @State private var message: String?
 
@@ -75,6 +76,11 @@ struct SongDetailView: View {
                         .disabled(working || model.isBusy)
                         .accessibilityIdentifier("music.trim")
                 }
+                if here {
+                    Button("Correct the beat by tapping", systemImage: "hand.tap") { tapping = true }
+                        .disabled(working || model.isBusy)
+                        .accessibilityIdentifier("music.correctBeat")
+                }
                 if !song.shazamID.isEmpty {
                     Button("Add to my Shazam library", systemImage: "plus.circle") { addToShazam() }
                         .disabled(working)
@@ -119,6 +125,9 @@ struct SongDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $renaming) {
             RenameSongView(song: song)
+        }
+        .sheet(isPresented: $tapping) {
+            TapBeatView(song: song, files: model.files) { message = $0 }
         }
         .sheet(isPresented: $trimming) {
             TrimSongView(song: song, files: model.files) { message = $0 }
@@ -298,5 +307,85 @@ private struct TrimSongView: View {
     static func clock(_ seconds: Double) -> String {
         let s = Int(max(0, seconds).rounded())
         return "\(s / 60):" + String(format: "%02d", s % 60)
+    }
+}
+
+/// Plays the song while the dancer taps the beat, then moves the song's beat grid onto the taps. For a
+/// song the app got wrong: half or double time, or beats a little early or late.
+private struct TapBeatView: View {
+    let song: SavedSong
+    let files: SongFiles
+    let finished: (String) -> Void
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var model = BeatTapModel(clock: SongPlayer())
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+                Text("Tap on every beat while the song plays. Tap at least four in a row, then save. The current tempo is \(song.bpm > 0 ? "\(Int(song.bpm.rounded())) BPM" : "unknown").")
+                    .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .accessibilityIdentifier("music.tapHint")
+                Button {
+                    model.tap()
+                } label: {
+                    Text("Tap")
+                        .font(.largeTitle.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 160)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!model.playing)
+                .accessibilityIdentifier("music.tapBeat")
+                VStack(spacing: 4) {
+                    Text("\(model.tapCount) taps").monospacedDigit().accessibilityIdentifier("music.tapCount")
+                    if let bpm = model.bpm {
+                        Text("\(Int(bpm.rounded())) BPM").foregroundStyle(.secondary).monospacedDigit()
+                            .accessibilityIdentifier("music.tapTempo")
+                    }
+                }
+                if let failure = model.failure {
+                    Text(failure).foregroundStyle(.red).multilineTextAlignment(.center)
+                        .accessibilityIdentifier("music.tapFailed")
+                }
+                HStack {
+                    Button("Start over") { model.reset() }
+                        .disabled(model.tapCount == 0)
+                        .accessibilityIdentifier("music.tapReset")
+                    if !model.playing {
+                        Button("Play again", systemImage: "play.fill") { model.start(files.url(for: song.audioFileName)) }
+                            .accessibilityIdentifier("music.tapPlay")
+                    }
+                }
+                Spacer()
+            }
+            .padding()
+            .navigationTitle("Tap the beat")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { close() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .disabled(!model.canSave)
+                        .accessibilityIdentifier("music.tapSave")
+                }
+            }
+        }
+        .onAppear { model.start(files.url(for: song.audioFileName)) }
+        .onDisappear { model.stop() }
+    }
+
+    private func close() {
+        model.stop()
+        dismiss()
+    }
+
+    private func save() {
+        Task {
+            if await model.save(song, files: files, context: context) == nil {
+                model.stop()
+                finished("The beat was corrected to \(Int(song.bpm.rounded())) BPM.")
+                dismiss()
+            }
+        }
     }
 }
