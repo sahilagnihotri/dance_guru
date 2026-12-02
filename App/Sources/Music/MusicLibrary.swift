@@ -61,6 +61,20 @@ enum MusicLibrary {
         return g
     }
 
+    /// Shazam's name for the song. A title the dancer typed is kept; the Shazam id, artwork and link
+    /// are stored either way.
+    @MainActor
+    static func apply(_ match: SongMatch, to song: SavedSong, context: ModelContext) throws {
+        if !song.titleTypedByUser {
+            if !match.title.isEmpty { song.title = match.title }
+            song.artist = match.artist
+        }
+        song.shazamID = match.shazamID ?? ""
+        song.artworkURLString = match.artworkURL?.absoluteString ?? ""
+        song.appleMusicURLString = match.appleMusicURL?.absoluteString ?? ""
+        try context.save()
+    }
+
     /// The dancer's own title and artist. A later Shazam match keeps them.
     @MainActor
     static func rename(_ song: SavedSong, title: String, artist: String, context: ModelContext) throws {

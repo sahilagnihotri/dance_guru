@@ -62,3 +62,20 @@
 - Recording cap: 8 minutes (`MicCapture.maximumSeconds`), enforced in the box.
 - Falsified: tap without `nonisolated` (both tap tests fail, the run traps), cap removed (limit test
   fails), SynthCapture reporting 0 seconds (synth test fails). Each passed once restored.
+
+## 2026-12-02 Component 6: SongMatcher, SongMatch, ShazamMatcher, FakeMatcher
+
+- API checked against the iOS SDK headers and swiftinterface, not memory: `SHSession.result(from:)`
+  async returning `.match/.noMatch/.error(error, signature)`, `SHMatch.mediaItems`, the SHMediaItem keys
+  (`SHMediaItemTitle`, `Artist`, `ShazamID`, `AppleMusicURL`, `ArtworkURL`),
+  `SHSignatureGenerator.appendBuffer:atTime:error:` and `signature`, `SHErrorCodeSignatureDurationInvalid
+  = 201`, and `SHLibrary.default.addItems(_:) async throws`.
+- Windows: 12 s at 20 percent, then the start, then 60 percent, each clamped to fit the song; a song
+  shorter than 12 s is tried once from the start. A duration error moves to the next window; any other
+  error is thrown, and the recording model keeps the song with its dated title.
+- `MusicLibrary.apply(match)` keeps a typed title and artist but always stores the Shazam id, artwork
+  and Apple Music link.
+- No unit test calls the real Shazam service (the network, and an App ID service that is not yet
+  ticked). The real matcher is covered only by the hand check on the iPhone.
+- Falsified: title and artist swapped (both mapping tests fail), the window clamp removed (windows test
+  fails), the typed title guard removed (keeps title test fails). Each passed once restored.
