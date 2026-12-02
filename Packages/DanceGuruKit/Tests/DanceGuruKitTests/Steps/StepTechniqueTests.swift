@@ -121,6 +121,21 @@ struct StepTechniqueTests {
         }
     }
 
+    /// The open embrace stands only a little further apart than the close one, because the figures' arms reach
+    /// no further with the leader's hand still on her shoulder blade. The note must say so plainly, give the
+    /// distance the data actually uses, and not pass that limit off as a teacher's choice.
+    @Test func openLessonNoteNamesTheReachLimit() throws {
+        let step = try Self.bundled("tango.lesson.embrace.open")
+        let apart = step.start.follower.left.pos.y - step.start.leader.left.pos.y
+        let distance = String(format: "%.2f m", apart)
+        let note = try #require(step.teachingNotes.first { $0.contains(distance) }, "no note gives the \(distance) distance")
+        #expect(!note.hasPrefix("Where teachers differ"), "the distance is a limit of the figures, not a teacher's choice")
+        #expect(note.contains("arms") && note.contains("reach"), "the note must name the figures' reach as the limit")
+        let close = try Self.bundled("tango.lesson.embrace.close")
+        let extra = Int(((apart - (close.start.follower.left.pos.y - close.start.leader.left.pos.y)) * 100).rounded())
+        #expect(note.contains("\(extra) cm"), "the note must say how much further apart than close embrace (\(extra) cm)")
+    }
+
     /// Every lesson movement tells each role something different, and the notes say where teachers differ.
     @Test func embraceLessonsCuesPerRole() throws {
         for id in Self.embraceLessons + ["tango.lesson.walk"] {
