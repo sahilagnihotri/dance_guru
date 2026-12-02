@@ -119,7 +119,7 @@ final class MusicUITests: XCTestCase {
         XCTAssertEqual(added.label, "Added to your Shazam library.")
 
         app.buttons["music.delete"].tap()
-        let confirm = app.buttons["music.confirmDelete"]
+        let confirm = app.buttons["music.confirmDelete"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "a recording is not deleted on one tap")
         XCTAssertTrue(app.staticTexts["music.title"].exists, "nothing deleted before the confirmation")
         confirm.tap()

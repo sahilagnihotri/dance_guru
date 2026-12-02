@@ -124,6 +124,23 @@ struct MusicCaptureThreadTests {
         #expect(seconds > 0.3, "the new tap recorded: \(seconds) s")
     }
 
+    /// A call or Siri interrupting the session marks the recording as interrupted, so the sheet says
+    /// so instead of counting on in silence. Uses its own notification centre: no real session.
+    @Test func anInterruptionMarksTheMicRecording() async throws {
+        let center = NotificationCenter()
+        let mic = MicCapture(center: center)
+        mic.watchForInterruptions()
+        #expect(!mic.interrupted)
+        center.post(name: AVAudioSession.interruptionNotification, object: nil,
+                    userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.ended.rawValue])
+        for _ in 0..<5 { await Task.yield() }
+        #expect(!mic.interrupted, "an interruption ending is not a new one")
+        center.post(name: AVAudioSession.interruptionNotification, object: nil,
+                    userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
+        for _ in 0..<50 where !mic.interrupted { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(mic.interrupted)
+    }
+
     @Test func synthCaptureWritesTheRhythmForAsLongAsItRan() async throws {
         var clock = Date(timeIntervalSince1970: 0)
         let c = SynthCapture(now: { clock }, permission: { .granted }, request: { true })

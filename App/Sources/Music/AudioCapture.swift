@@ -15,6 +15,11 @@ protocol AudioCapture: AnyObject {
     var level: Float { get }
     /// True once the recording reached its length limit and stopped growing.
     var reachedLimit: Bool { get }
+    /// Seconds actually recorded so far, for the timer: a stalled recording stops the clock too.
+    var seconds: Double { get }
+    /// True when a call, Siri or another app interrupted the recording, or the audio route changed
+    /// under it, so the recording has stopped growing.
+    var interrupted: Bool { get }
 }
 
 /// The open file behind a lock. The audio thread writes buffers into it; the main actor opens and
@@ -132,14 +137,23 @@ final class MicCapture: AudioCapture {
     private let engine = AVAudioEngine()
     private let box = RecordingBox()
     private var running = false
+    private let center: NotificationCenter
+    private var observers: [NSObjectProtocol] = []
+    private(set) var interrupted = false
+
+    init(center: NotificationCenter = .default) {
+        self.center = center
+    }
 
     var permission: MicListener.Permission { MicListener.permission }
     func requestPermission() async -> Bool { await MicListener.requestPermission() }
     var level: Float { box.level }
     var reachedLimit: Bool { box.reachedLimit }
+    var seconds: Double { box.seconds }
 
     func start(to url: URL) throws {
         if running { _ = try? stopEngine() }
+        interrupted = false
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playAndRecord, mode: .measurement,
@@ -155,6 +169,30 @@ final class MicCapture: AudioCapture {
             try engine.start()
         }
         running = true
+        watchForInterruptions()
+    }
+
+    /// An interruption (a call, Siri, another app taking the microphone) or a change of audio route
+    /// stops the engine. The recording keeps what it has; the sheet says it stopped.
+    func watchForInterruptions() {
+        stopWatching()
+        #if os(iOS)
+        observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil,
+                                            queue: .main) { [weak self] note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            guard raw == AVAudioSession.InterruptionType.began.rawValue else { return }
+            MainActor.assumeIsolated { self?.interrupted = true }
+        })
+        #endif
+        observers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine,
+                                            queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.interrupted = true }
+        })
+    }
+
+    private func stopWatching() {
+        observers.forEach(center.removeObserver)
+        observers = []
     }
 
     /// Opens the box, installs the tap and starts the engine. A start that throws (another app or a
@@ -178,6 +216,7 @@ final class MicCapture: AudioCapture {
     func stop() async throws -> Double { try stopEngine() }
 
     private func stopEngine() throws -> Double {
+        stopWatching()
         if running {
             engine.inputNode.removeTap(onBus: 0)
             engine.stop()
@@ -222,6 +261,9 @@ final class SynthCapture: AudioCapture {
     func requestPermission() async -> Bool { await requester() }
     var level: Float { started == nil ? 0 : 0.5 }
     var reachedLimit: Bool { started.map { now().timeIntervalSince($0) >= limit } ?? false }
+    var seconds: Double { started.map { min(limit, max(0, now().timeIntervalSince($0))) } ?? 0 }
+    /// Set by tests to stand for a call or another app taking the microphone.
+    var interrupted = false
 
     func start(to url: URL) throws {
         self.url = url

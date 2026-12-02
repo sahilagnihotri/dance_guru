@@ -188,3 +188,23 @@ Confirmed by reading and grep: `RecordingBox.reachedLimit` had no caller in App/
 on `AudioCapture`, `SongRecordingModel.stopIfFull`, polled every 0.5 s by the recording sheet.
 `SynthCapture` takes a `limit` for tests. `aFullRecordingStopsAndSavesItself` falsified both ways (never
 stops: fails; stops regardless of the limit: fails at "not full yet"). MusicRecordingModelTests pass.
+
+### Interruptions and leaving the app went unsaid
+Partly confirmed by reading: Info.plist has only `remote-notification` in UIBackgroundModes, and nothing
+observed `AVAudioSession.interruptionNotification` or engine configuration changes, while the timer
+counted the wall clock. Fix: `MicCapture` watches interruptions (began) and configuration changes and
+sets `interrupted`; the model sets `leftApp` when the scene goes to the background while recording;
+the sheet shows `gapWarning` (`music.gap`), tells the dancer to stay on the screen, and the timer shows
+`capture.seconds` (audio actually written) instead of the wall clock. Falsified: dropping the
+`interrupted = true` fails `anInterruptionMarksTheMicRecording`; uncapping `SynthCapture.seconds` fails
+`synthSecondsFollowTheRecordingUpToTheLimit`; dropping the `leftApp` reset on start, or the warning
+itself, fails `leavingTheAppWarnsOfAGap`. Not done: the `audio` background mode (Apple documents it
+only as playing audible content, so whether it covers recording is unverified and an App Review call),
+and restarting the engine after a configuration change.
+
+### UI test for the delete confirmation
+`testRecordNameAndDeleteASong` passed alone at a load average near 11 (it also confirms the timer
+reaches 0:12 from recorded seconds). The confirm button matched two nested elements, so the test taps
+`.firstMatch`. Falsified: with Delete acting on one tap the test fails at "a recording is not deleted
+on one tap". The whole MusicUITests suite run together failed or was killed before connecting three
+times while a sibling shared the simulator; each test run alone passed.

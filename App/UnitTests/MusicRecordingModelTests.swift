@@ -142,6 +142,42 @@ struct MusicRecordingModelTests {
         #expect(abs(s.durationSeconds - 12) < 0.1)
     }
 
+    /// Leaving the app while recording is said on the sheet, and a new recording starts clean.
+    @Test func leavingTheAppWarnsOfAGap() async throws {
+        let m = SongRecordingModel(capture: capture(), matcher: FakeMatcher(), files: files, now: { [clock] in clock.now })
+        m.noteLeftApp()
+        #expect(!m.leftApp, "nothing is recording")
+        await m.start()
+        #expect(m.gapWarning == nil)
+        m.noteLeftApp()
+        #expect(m.gapWarning?.contains("left the screen") == true)
+        await m.cancel()
+        #expect(m.gapWarning == nil)
+        await m.start()
+        #expect(m.gapWarning == nil, "a new recording starts without the old warning")
+    }
+
+    /// A call or another app taking the microphone is said on the sheet.
+    @Test func anInterruptionIsSaid() async throws {
+        let c = capture()
+        let m = SongRecordingModel(capture: c, matcher: FakeMatcher(), files: files, now: { [clock] in clock.now })
+        await m.start()
+        c.interrupted = true
+        #expect(m.gapWarning?.contains("took the microphone") == true)
+    }
+
+    /// The timer shows what was recorded, capped at the limit, not the wall clock.
+    @Test func synthSecondsFollowTheRecordingUpToTheLimit() throws {
+        let clock = self.clock
+        let c = SynthCapture(limit: 12, now: { clock.now }, permission: { .granted }, request: { true })
+        #expect(c.seconds == 0)
+        try c.start(to: root.appendingPathComponent("t.m4a"))
+        clock.now += 5
+        #expect(c.seconds == 5)
+        clock.now += 30
+        #expect(c.seconds == 12)
+    }
+
     @Test func cancelSavesNothing() async throws {
         let m = SongRecordingModel(capture: capture(), matcher: FakeMatcher(), files: files, now: { [clock] in clock.now })
         await m.start()

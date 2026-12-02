@@ -25,6 +25,9 @@ final class SongRecordingModel {
     static let minimumSeconds = 10.0
 
     private(set) var state: State = .idle
+    /// The dancer left the app while recording. Without a background audio mode iOS suspends the
+    /// app, so the recording may have a gap.
+    private(set) var leftApp = false
 
     @ObservationIgnored let capture: AudioCapture
     @ObservationIgnored let matcher: SongMatcher
@@ -72,6 +75,7 @@ final class SongRecordingModel {
         }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("song-\(UUID().uuidString).m4a")
         do {
+            leftApp = false
             try capture.start(to: url)
             tempURL = url
             state = .recording(since: now())
@@ -107,6 +111,23 @@ final class SongRecordingModel {
             return
         }
         await analyseAndName(song, context: context)
+    }
+
+    /// Called when the app goes to the background while recording.
+    func noteLeftApp() {
+        if isRecording { leftApp = true }
+    }
+
+    /// Said on the recording sheet when the recording may have stopped growing.
+    var gapWarning: String? {
+        guard isRecording else { return nil }
+        if capture.interrupted {
+            return "Recording stopped: a call or another app took the microphone. Stop and save to keep what was recorded."
+        }
+        if leftApp {
+            return "Dance Guru left the screen, so the recording may have a gap. Stop and save to keep what was recorded."
+        }
+        return nil
     }
 
     /// Stops and saves on its own once the recording is full (`MicCapture.maximumSeconds`), so the

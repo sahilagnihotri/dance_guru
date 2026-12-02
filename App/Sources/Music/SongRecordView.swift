@@ -12,6 +12,7 @@ struct SongRecordView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @State private var style: Style = .tango
 
     var body: some View {
@@ -24,6 +25,9 @@ struct SongRecordView: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .task { await model.start() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { model.noteLeftApp() }
+        }
         .onChange(of: model.state) { _, new in
             if case .done = new {
                 model.reset()
@@ -49,18 +53,26 @@ struct SongRecordView: View {
             #endif
             closeButton
         case .recording(let since):
-            Text("Play the song out loud near the phone. Headphones will not work.")
+            Text("Start the song first, in Spotify or any app, out loud near the phone. Stay on this screen while it records. Headphones will not work.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("music.hint")
             TimelineView(.periodic(from: since, by: 0.1)) { tl in
                 VStack(spacing: 16) {
-                    Text(Duration.seconds(max(0, tl.date.timeIntervalSince(since))), format: .time(pattern: .minuteSecond))
+                    // The seconds actually recorded, not the wall clock: a stalled recording stops the timer.
+                    let _ = tl.date
+                    Text(Duration.seconds(model.capture.seconds), format: .time(pattern: .minuteSecond))
                         .font(.system(size: 56, weight: .semibold, design: .rounded).monospacedDigit())
                         .accessibilityIdentifier("music.timer")
                     ProgressView(value: min(1, max(0, Double(model.capture.level))))
                         .accessibilityLabel("Sound level")
                         .accessibilityIdentifier("music.level")
+                    if let warning = model.gapWarning {
+                        Text(warning)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.orange)
+                            .accessibilityIdentifier("music.gap")
+                    }
                 }
             }
             Color.clear.frame(height: 0)
