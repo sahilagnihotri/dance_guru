@@ -221,6 +221,9 @@ final class MicCapture: AudioCapture {
         guard format.sampleRate > 0, format.channelCount > 0 else { throw MicListener.ListenError.noInput }
         try box.open(url, format: format, maxSeconds: Self.maximumSeconds)
         box.setTee(liveNamer)
+        // A start that throws (another app or a call holding the microphone) takes the tap off again and
+        // closes the box, so the next try can install its own: AVAudioEngine stops the app when a bus
+        // gets a second tap. A tap left by an earlier run is taken off first for the same reason.
         engine.removeTap()
         engine.installTap(box: box, format: format)
         do {
@@ -284,24 +287,6 @@ final class MicCapture: AudioCapture {
     private func stopWatching() {
         observers.forEach(center.removeObserver)
         observers = []
-    }
-
-    /// Opens the box, installs the tap and starts the engine. A start that throws (another app or a
-    /// call holding the microphone) takes the tap off again and closes the box, so the next try can
-    /// install its own: AVAudioEngine stops the app when a bus gets a second tap.
-    nonisolated static func begin(on node: AVAudioNode, format: AVAudioFormat?, box: RecordingBox, url: URL,
-                                  maxSeconds: Double, start: () throws -> Void) throws {
-        try box.open(url, format: format ?? node.outputFormat(forBus: 0), maxSeconds: maxSeconds)
-        node.removeTap(onBus: 0)
-        installTap(on: node, format: format, box: box)
-        do {
-            try start()
-        } catch {
-            node.removeTap(onBus: 0)
-            _ = try? box.close()
-            try? FileManager.default.removeItem(at: url)
-            throw error
-        }
     }
 
     func stop() async throws -> Double { try stopEngine() }

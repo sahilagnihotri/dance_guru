@@ -81,9 +81,22 @@ struct MusicCaptureThreadTests {
         return (engine, format)
     }
 
+    /// Renders `buffers` buffers of the offline engine from a background queue, as the audio thread does.
+    func renderOnAudioThread(_ engine: AVAudioEngine, buffers: Int = 12) async {
+        let e = engine
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global(qos: .userInteractive).async {
+                let out = AVAudioPCMBuffer(pcmFormat: e.manualRenderingFormat, frameCapacity: 4096)!
+                for _ in 0..<buffers { _ = try? e.renderOffline(4096, to: out) }
+                done.resume()
+            }
+        }
+    }
+
     /// Live naming (DG-50): the tap also feeds a live namer, and its answer arrives on the audio thread.
     /// The callback the model hands over must not be main actor isolated, or Swift 6 stops the app.
-    /// The recording is unharmed and the model hears the match.
+    /// The recording is unharmed and the model hears the match. Goes through `MicCapture.start`, the
+    /// production path, which hands the namer to the box.
     @Test func theLiveNamerIsFedAndAnswersOnTheAudioThread() async throws {
         let (engine, format) = try toneEngine()
         let url = try MusicTestAudio.folder().appendingPathComponent("live.m4a")
@@ -93,69 +106,60 @@ struct MusicCaptureThreadTests {
         await m.start()
         #expect(m.isRecording && namer.began == 1)
 
-        let box = RecordingBox()
-        box.setTee(namer)
-        try MicCapture.begin(on: engine.mainMixerNode, format: format, box: box, url: url, maxSeconds: 480) {
-            try engine.start()
-        }
-        let e = engine
-        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-            DispatchQueue.global(qos: .userInteractive).async {
-                let out = AVAudioPCMBuffer(pcmFormat: e.manualRenderingFormat, frameCapacity: 4096)!
-                for _ in 0..<12 { _ = try? e.renderOffline(4096, to: out) }
-                done.resume()
-            }
-        }
+        let wrapped = OfflineToneEngine(engine, format: format)
+        let mic = MicCapture(engine: wrapped, center: NotificationCenter())
+        mic.liveNamer = namer
+        try mic.start(to: url)
+        await renderOnAudioThread(engine)
         for _ in 0..<100 where m.liveMatch == nil { try await Task.sleep(for: .milliseconds(30)) }
-        engine.mainMixerNode.removeTap(onBus: 0)
-        engine.stop()
-        let seconds = try box.close()
+        let seconds = try await mic.stop()
         #expect(m.liveMatch == FakeMatcher.testTango, "the model heard the match the audio thread raised")
         #expect(namer.buffers >= 3, "the namer got the buffers: \(namer.buffers)")
         #expect(seconds > 0.3, "the recording itself is unharmed: \(seconds) s")
         await m.cancel()
     }
 
-    /// A start that fails (the microphone held by a call) must leave no tap behind: the dancer's next
-    /// try installs one, and a second tap on a bus stops the app.
+    /// A start that fails (the microphone held by a call) must leave no tap, no tee and no file behind: the
+    /// dancer's next try installs its own tap, and a second tap on a bus stops the app. Drives `MicCapture.start`.
     @Test func aFailedStartTakesItsTapOffAgain() async throws {
         let (engine, format) = try toneEngine()
         let url = try MusicTestAudio.folder().appendingPathComponent("failed.m4a")
-        let box = RecordingBox()
-        #expect(throws: MicBusy.self) {
-            try MicCapture.begin(on: engine.mainMixerNode, format: format, box: box, url: url, maxSeconds: 480) {
-                throw MicBusy()
-            }
-        }
-        // A plain install, with nothing removing a leftover tap first: it only works when the bus is free.
-        MicCapture.installTap(on: engine.mainMixerNode, format: format, box: box)
-        engine.mainMixerNode.removeTap(onBus: 0)
-        #expect(box.seconds == 0)
+        let wrapped = OfflineToneEngine(engine, format: format)
+        wrapped.failStart = true
+        let mic = MicCapture(engine: wrapped, center: NotificationCenter())
+        let namer = FakeLiveNamer()
+        mic.liveNamer = namer
+        #expect(throws: MicBusy.self) { try mic.start(to: url) }
+        #expect(wrapped.taps == 0, "the failed start took its tap off the bus again")
         #expect(!FileManager.default.fileExists(atPath: url.path))
+        // Invariant: after a failed start the box hands nothing to the namer and writes nothing.
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 441)!
+        buffer.frameLength = 441
+        mic.box.write(buffer)
+        #expect(namer.buffers == 0, "the live namer was let go")
+        #expect(mic.box.seconds == 0)
+        // And the next try works.
+        wrapped.failStart = false
+        try mic.start(to: url)
+        await renderOnAudioThread(engine)
+        for _ in 0..<100 where mic.seconds == 0 { try await Task.sleep(for: .milliseconds(30)) }
+        let seconds = try await mic.stop()
+        #expect(seconds > 0.3, "the retry recorded: \(seconds) s")
     }
 
-    /// The next try after a failure, or any start over a tap left behind, still records.
+    /// Any start over a tap left behind still records, and puts exactly one tap on the bus.
     @Test func startingOverALeftoverTapStillRecords() async throws {
         let (engine, format) = try toneEngine()
         let url = try MusicTestAudio.folder().appendingPathComponent("retry.m4a")
-        let stale = RecordingBox()
-        MicCapture.installTap(on: engine.mainMixerNode, format: format, box: stale)
-        let box = RecordingBox()
-        try MicCapture.begin(on: engine.mainMixerNode, format: format, box: box, url: url, maxSeconds: 480) {
-            try engine.start()
-        }
-        let e = engine
-        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-            DispatchQueue.global(qos: .userInteractive).async {
-                let out = AVAudioPCMBuffer(pcmFormat: e.manualRenderingFormat, frameCapacity: 4096)!
-                for _ in 0..<12 { _ = try? e.renderOffline(4096, to: out) }
-                done.resume()
-            }
-        }
-        for _ in 0..<100 where box.seconds == 0 { try await Task.sleep(for: .milliseconds(30)) }
-        engine.mainMixerNode.removeTap(onBus: 0)
-        engine.stop()
-        let seconds = try box.close()
+        let wrapped = OfflineToneEngine(engine, format: format)
+        wrapped.installTap(box: RecordingBox(), format: format)
+        #expect(wrapped.taps == 1)
+        let mic = MicCapture(engine: wrapped, center: NotificationCenter())
+        try mic.start(to: url)
+        #expect(!wrapped.doubleTapped && wrapped.taps == 1, "the leftover tap was taken off before the new one went on")
+        await renderOnAudioThread(engine)
+        for _ in 0..<100 where mic.seconds == 0 { try await Task.sleep(for: .milliseconds(30)) }
+        let seconds = try await mic.stop()
         #expect(seconds > 0.3, "the new tap recorded: \(seconds) s")
     }
 
@@ -190,6 +194,43 @@ struct MusicCaptureThreadTests {
         let grid = try await MusicLibrary.analyse(url, style: .tango)
         #expect(abs(grid.bpm - 120) < 1.5, "\(grid.bpm)")
     }
+}
+
+/// A `CaptureEngine` over an offline engine playing a tone, so `MicCapture.start` runs the real tap on a
+/// real engine thread. Counts the taps on the bus and notes a second tap on it (which the real engine
+/// would answer by stopping the app, so the second is not installed).
+@MainActor
+final class OfflineToneEngine: CaptureEngine {
+    let engine: AVAudioEngine
+    let format: AVAudioFormat
+    var failStart = false
+    private(set) var taps = 0
+    private(set) var doubleTapped = false
+    var notificationSource: AnyObject { engine }
+
+    init(_ engine: AVAudioEngine, format: AVAudioFormat) {
+        self.engine = engine
+        self.format = format
+    }
+
+    func inputFormat() -> AVAudioFormat { format }
+    func installTap(box: RecordingBox, format: AVAudioFormat?) {
+        if taps > 0 {
+            doubleTapped = true
+            return
+        }
+        taps += 1
+        MicCapture.installTap(on: engine.mainMixerNode, format: format, box: box)
+    }
+    func removeTap() {
+        if taps > 0 { engine.mainMixerNode.removeTap(onBus: 0) }
+        taps = 0
+    }
+    func start() throws {
+        if failStart { throw MusicCaptureThreadTests.MicBusy() }
+        try engine.start()
+    }
+    func stop() { engine.stop() }
 }
 
 /// A 440 Hz tone at half scale. Built outside the main actor: the render thread calls it.
