@@ -3,7 +3,19 @@ import Foundation
 /// Drives the figures' beat position from wall clock time, at a practice speed, optionally looping a
 /// range of counts. The beat tracker can pull it into line with the music through `sync(toBeat:)`.
 public struct PlaybackClock: Equatable, Sendable {
-    public static let speedRange = 0.25...1.0
+    public static let speedRange = 0.1...1.25
+    /// The practice speeds the stage's slower and faster buttons step through.
+    public static let speedSteps: [Double] = [0.1, 0.25, 0.5, 0.75, 1.0, 1.25]
+
+    /// The next step below `speed`, or the slowest step when already there.
+    public static func slower(than speed: Double) -> Double {
+        speedSteps.last { $0 < speed - 1e-9 } ?? speedSteps[0]
+    }
+
+    /// The next step above `speed`, or the fastest step when already there.
+    public static func faster(than speed: Double) -> Double {
+        speedSteps.first { $0 > speed + 1e-9 } ?? speedSteps[speedSteps.count - 1]
+    }
 
     public var tempoBPM: Double
     /// Fraction of the music's tempo, clamped to `speedRange`.

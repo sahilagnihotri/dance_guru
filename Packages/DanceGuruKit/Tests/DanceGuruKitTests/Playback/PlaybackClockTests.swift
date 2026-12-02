@@ -61,10 +61,32 @@ struct PlaybackClockTests {
     @Test func speedIsClamped() {
         var clock = PlaybackClock(tempoBPM: 120)
         clock.speed = 3
-        #expect(clock.speed == 1)
-        clock.speed = 0.1
-        #expect(clock.speed == 0.25)
-        #expect(PlaybackClock(tempoBPM: 120, speed: 0).speed == 0.25)
+        #expect(clock.speed == 1.25)
+        clock.speed = 0.2
+        #expect(clock.speed == 0.2)
+        clock.speed = 0.01
+        #expect(clock.speed == 0.1)
+        clock.speed = 2
+        #expect(clock.speed == 1.25)
+        #expect(PlaybackClock(tempoBPM: 120, speed: 0).speed == 0.1)
+    }
+
+    @Test func speedStepsWalkTheLadderAndStopAtTheEnds() {
+        var speed = 0.5
+        speed = PlaybackClock.slower(than: speed)
+        #expect(speed == 0.25)
+        speed = PlaybackClock.slower(than: speed)
+        #expect(speed == 0.1)
+        #expect(PlaybackClock.slower(than: 0.1) == 0.1)
+        #expect(PlaybackClock.faster(than: 0.1) == 0.25)
+        #expect(PlaybackClock.faster(than: 1.0) == 1.25)
+        #expect(PlaybackClock.faster(than: 1.25) == 1.25)
+        // Off-ladder speeds snap to the neighbouring step.
+        #expect(PlaybackClock.slower(than: 0.6) == 0.5)
+        #expect(PlaybackClock.faster(than: 0.6) == 0.75)
+        var clock = PlaybackClock(tempoBPM: 120, speed: 1.25)
+        clock.advance(seconds: 1, meter: Style.tango.meter)
+        #expect(abs(clock.beat - 2.5) < 1e-9)
     }
 
     @Test func syncJumpsToTrackerBeat() {

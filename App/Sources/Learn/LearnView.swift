@@ -44,6 +44,8 @@ struct LearnView: View {
                 }
                 .frame(height: 320)
 
+                speedBar
+
                 Picker("View", selection: $showFootprints) {
                     Text("Figures").tag(false)
                     Text("Footprints").tag(true)
@@ -101,6 +103,44 @@ struct LearnView: View {
         }
     }
 
+    /// Play, slower and faster sit right under the figures so the speed can be changed while watching.
+    private var speedBar: some View {
+        let speed = session.clock.speed
+        return HStack(spacing: 16) {
+            Button {
+                session.playing.toggle()
+                lastTick = nil
+                aids.reset()
+            } label: {
+                Image(systemName: session.playing ? "pause.fill" : "play.fill").frame(width: 28)
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityLabel(session.playing ? "Pause" : "Play")
+            .accessibilityIdentifier("learn.play")
+            Spacer()
+            Button { session.clock.speed = PlaybackClock.slower(than: speed) } label: {
+                Image(systemName: "minus").frame(width: 28)
+            }
+            .buttonStyle(.bordered)
+            .disabled(speed <= PlaybackClock.speedRange.lowerBound + 1e-9)
+            .accessibilityLabel("Slower")
+            .accessibilityIdentifier("learn.slower")
+            Text("\(Int((speed * 100).rounded()))%")
+                .font(.headline.monospacedDigit())
+                .frame(minWidth: 56)
+                .accessibilityLabel("Speed")
+                .accessibilityValue("\(Int((speed * 100).rounded())) percent")
+                .accessibilityIdentifier("learn.speedValue")
+            Button { session.clock.speed = PlaybackClock.faster(than: speed) } label: {
+                Image(systemName: "plus").frame(width: 28)
+            }
+            .buttonStyle(.bordered)
+            .disabled(speed >= PlaybackClock.speedRange.upperBound - 1e-9)
+            .accessibilityLabel("Faster")
+            .accessibilityIdentifier("learn.faster")
+        }
+    }
+
     @ViewBuilder private var controls: some View {
         Picker("Show part", selection: $session.role) {
             Text("Leader").tag(Role.leader)
@@ -115,23 +155,6 @@ struct LearnView: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("learn.camera")
-        }
-
-        HStack {
-            Button {
-                session.playing.toggle()
-                lastTick = nil
-                aids.reset()
-            } label: {
-                Image(systemName: session.playing ? "pause.fill" : "play.fill").frame(width: 28)
-            }
-            .buttonStyle(.borderedProminent)
-            .accessibilityLabel(session.playing ? "Pause" : "Play")
-            .accessibilityIdentifier("learn.play")
-            Slider(value: $session.clock.speed, in: PlaybackClock.speedRange, step: 0.05)
-                .accessibilityLabel("Speed")
-                .accessibilityIdentifier("learn.speed")
-            Text("\(Int((session.clock.speed * 100).rounded()))%").monospacedDigit().frame(width: 48)
         }
 
         CountStepper(title: "Loop from count \(session.loopCounts.lowerBound)",
