@@ -92,7 +92,7 @@ public enum SequenceGenerator {
     public static func generate(_ request: SequenceRequest, library: [Step]) throws -> PracticeSequence {
         let meter = request.style.meter
         let candidates = library
-            .filter { $0.style == request.style && $0.level <= request.level && $0.durationBeats > 0 }
+            .filter { !$0.isLesson && $0.style == request.style && $0.level <= request.level && $0.durationBeats > 0 }
             .sorted { $0.id < $1.id }
         guard !candidates.isEmpty else { throw SequenceError.noStepsForStyle(request.style) }
 
