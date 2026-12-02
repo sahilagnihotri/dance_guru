@@ -17,3 +17,9 @@
 - Measurement: 240 s synth tango analysed in 0.06 s in a release build (`swift test -c release`) on My Mac, 3.9 to 5.3 s in debug with the suite running in parallel. Plan bar was under 10 s release.
 - Falsified (each failed, then passed once restored): origin forced to 0 (beatIsZeroAtTheFirstDownbeat, beatIsNegative... fail); beat numbers by raw index (aMissedBeatKeepsTheCount fails); version check removed (aNewerFormatIsNotMisread fails); analyse only the last 20 s (findsEveryBeatOfAWholeSong and findsOtherStyles fail, F 0.0); confidence forced to 1 (noiseIsNotASong fails; silence gives no estimate at all so silenceIsNotASong passes either way); final confidence instead of median (trailingSilenceKeepsTheSongUsable fails).
 - Suite: DanceGuruAudio 48 tests in 10 suites passed, 0 skipped.
+
+### 2026-12-02: component 3, SavedSong (DanceGuruStore)
+- SavedSong added to DanceGuruSchema.models. One field beyond the plan: `titleTypedByUser` (Bool, default false), the stored half of `isNamed` ("title typed by the user" needs a flag; it also stops a later Shazam match overwriting a typed title).
+- Falsified: SavedSong removed from `models` (theSchemaHoldsSongs and insertAndFetch fail, fetch count 0); origin fallback changed to .imported (unknownRawValuesFallBack fails); isNamed ignoring the typed flag (namedByShazamOrByTheDancer fails). Restored, all pass.
+- Suite: DanceGuruStore 14 tests in 2 suites passed, 0 skipped.
+- Sahil's action stays as in the plan: deploy the CloudKit schema with SavedSong before a TestFlight build.

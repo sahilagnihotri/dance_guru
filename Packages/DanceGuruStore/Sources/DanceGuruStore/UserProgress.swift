@@ -75,7 +75,7 @@ public final class SavedSession {
 
 public enum DanceGuruSchema {
     public static let cloudKitContainer = "iCloud.se.agnihotri.danceguru"
-    public static let models: [any PersistentModel.Type] = [UserSettings.self, StepProgress.self, SavedSession.self]
+    public static let models: [any PersistentModel.Type] = [UserSettings.self, StepProgress.self, SavedSession.self, SavedSong.self]
 
     public enum Storage: Sendable {
         /// Tests and UI tests: nothing touches disk or iCloud.
