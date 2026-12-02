@@ -152,4 +152,32 @@ struct HumanFigureTests {
         let plain = await CoupleScene.make(me: .leader, human: false)
         #expect(plain.leader is Mannequin && plain.follower is Mannequin)
     }
+
+    /// The scene the app draws poses each lesson's own embrace: after `CoupleScene.update`, the follower's
+    /// left hand and the leader's right hand sit on that embrace's targets, and in the open lesson they are
+    /// clearly away from where the close embrace would put them.
+    @Test(arguments: ["close", "open", "v"])
+    func sceneDrawsEachLessonsEmbrace(embrace: String) async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true)
+        let lead = try #require(scene.leader as? HumanFigure), follow = try #require(scene.follower as? HumanFigure)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.lesson.embrace.\(embrace)" })
+        let sequence = PracticeSequence.single(step), beat = 3.0
+        scene.update(sequence: sequence, beat: beat, me: .leader, camera: .orbit, orbitDegrees: 0)
+        let l = HumanRetarget.refit(solver.pose(sequence: sequence, atBeat: beat, role: .leader), to: lead.rig,
+                                    solverAnkleHeight: solver.dimensions.ankleHeight)
+        let f = HumanRetarget.refit(solver.pose(sequence: sequence, atBeat: beat, role: .follower), to: follow.rig,
+                                    solverAnkleHeight: solver.dimensions.ankleHeight)
+        let want = HumanRetarget.embrace(step.embrace, leader: l, follower: f, leaderRig: lead.rig, followerRig: follow.rig)
+        let close = HumanRetarget.embrace(.close, leader: l, follower: f, leaderRig: lead.rig, followerRig: follow.rig)
+        for (figure, joint, target, closeTarget) in [(follow, "hand_l", want.followerLeft.hand, close.followerLeft.hand),
+                                                     (lead, "hand_r", want.leaderRight.hand, close.leaderRight.hand)] {
+            let hand = SIMD3<Double>(try #require(figure.position(of: joint)))
+            #expect(simd_distance(hand, target) < 0.02,
+                    "\(figure.role) \(joint) is \(simd_distance(hand, target)) m from the \(step.embrace) target in \(step.id)")
+            if step.embrace == .open {
+                #expect(simd_distance(hand, closeTarget) > 0.05,
+                        "\(figure.role) \(joint) is only \(simd_distance(hand, closeTarget)) m from the close embrace target")
+            }
+        }
+    }
 }
