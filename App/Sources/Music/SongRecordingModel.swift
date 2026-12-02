@@ -122,7 +122,7 @@ final class SongRecordingModel {
     var gapWarning: String? {
         guard isRecording else { return nil }
         if capture.interrupted {
-            return "Recording stopped: a call or another app took the microphone. Stop and save to keep what was recorded."
+            return "Recording stopped: a call or another app took the microphone, or the microphone changed. Stop and save to keep what was recorded."
         }
         if leftApp {
             return "Dance Guru left the screen, so the recording may have a gap. Stop and save to keep what was recorded."

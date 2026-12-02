@@ -99,6 +99,17 @@ final class RecordingBox: @unchecked Sendable {
         }
     }
 
+    /// Whether buffers in `format` can still go into the open file. The file is opened in the format of
+    /// the first buffer and AVAudioFile refuses a different sample rate or channel count, so after a
+    /// route change the recording can carry on only when the input kept both. True before any buffer.
+    func accepts(_ format: AVAudioFormat) -> Bool {
+        lock.withLock {
+            guard let file else { return true }
+            return file.processingFormat.sampleRate == format.sampleRate
+                && file.processingFormat.channelCount == format.channelCount
+        }
+    }
+
     var level: Float { lock.withLock { latestLevel } }
     var reachedLimit: Bool { lock.withLock { file != nil && framesWritten >= maxFrames } }
     /// Frames written so far, for the timer.
@@ -127,6 +138,35 @@ final class RecordingBox: @unchecked Sendable {
     }
 }
 
+/// The engine under `MicCapture`, so a configuration change can be tested without a microphone.
+@MainActor
+protocol CaptureEngine: AnyObject {
+    /// The object that posts `AVAudioEngineConfigurationChange`.
+    var notificationSource: AnyObject { get }
+    /// Format of the input as it is now; sample rate 0 when there is no input.
+    func inputFormat() -> AVAudioFormat
+    func installTap(box: RecordingBox, format: AVAudioFormat?)
+    func removeTap()
+    func start() throws
+    func stop()
+}
+
+@MainActor
+final class MicEngine: CaptureEngine {
+    private let engine = AVAudioEngine()
+    var notificationSource: AnyObject { engine }
+    func inputFormat() -> AVAudioFormat { engine.inputNode.outputFormat(forBus: 0) }
+    func installTap(box: RecordingBox, format: AVAudioFormat?) {
+        MicCapture.installTap(on: engine.inputNode, format: format, box: box)
+    }
+    func removeTap() { engine.inputNode.removeTap(onBus: 0) }
+    func start() throws {
+        engine.prepare()
+        try engine.start()
+    }
+    func stop() { engine.stop() }
+}
+
 /// Records the microphone. Same audio session as `MicListener`: measurement mode, mixing with other
 /// apps, so Spotify or any other player on the same phone keeps playing through the speaker.
 @MainActor
@@ -134,14 +174,17 @@ final class MicCapture: AudioCapture {
     /// A recording stops growing at 8 minutes, longer than any tango.
     static let maximumSeconds = 480.0
 
-    private let engine = AVAudioEngine()
-    private let box = RecordingBox()
+    private let engine: CaptureEngine
+    let box = RecordingBox()
     private var running = false
     private let center: NotificationCenter
     private var observers: [NSObjectProtocol] = []
     private(set) var interrupted = false
+    /// How many times the engine was restarted after a change of audio route, for the record and tests.
+    private(set) var restarts = 0
 
-    init(center: NotificationCenter = .default) {
+    init(engine: CaptureEngine = MicEngine(), center: NotificationCenter = .default) {
+        self.engine = engine
         self.center = center
     }
 
@@ -160,20 +203,27 @@ final class MicCapture: AudioCapture {
                                 options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
         try session.setActive(true)
         #endif
-        let input = engine.inputNode
-        let format = input.outputFormat(forBus: 0)
+        let format = engine.inputFormat()
         guard format.sampleRate > 0, format.channelCount > 0 else { throw MicListener.ListenError.noInput }
-        let engine = self.engine
-        try Self.begin(on: input, format: format, box: box, url: url, maxSeconds: Self.maximumSeconds) {
-            engine.prepare()
+        try box.open(url, format: format, maxSeconds: Self.maximumSeconds)
+        engine.removeTap()
+        engine.installTap(box: box, format: format)
+        do {
             try engine.start()
+        } catch {
+            engine.removeTap()
+            _ = try? box.close()
+            try? FileManager.default.removeItem(at: url)
+            throw error
         }
+        restarts = 0
         running = true
         watchForInterruptions()
     }
 
-    /// An interruption (a call, Siri, another app taking the microphone) or a change of audio route
-    /// stops the engine. The recording keeps what it has; the sheet says it stopped.
+    /// An interruption (a call, Siri, another app taking the microphone) stops the recording: it keeps
+    /// what it has and the sheet says it stopped. A change of audio route (headphones plugged in, a
+    /// Bluetooth device connecting) stops the engine too, and is handled by `restartAfterConfigurationChange`.
     func watchForInterruptions() {
         stopWatching()
         #if os(iOS)
@@ -184,10 +234,35 @@ final class MicCapture: AudioCapture {
             MainActor.assumeIsolated { self?.interrupted = true }
         })
         #endif
-        observers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine,
-                                            queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.interrupted = true }
+        observers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange,
+                                            object: engine.notificationSource, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.restartAfterConfigurationChange() }
         })
+    }
+
+    /// The engine has stopped itself because the input hardware changed (AVFoundation: "the audio engine
+    /// stops, uninitializes itself, and issues this notification"). Puts the tap back on the new input
+    /// format and starts the engine again, into the same file. When the input's sample rate or channel
+    /// count differs from the file's, or the engine will not start, the recording stops growing and the
+    /// sheet says so, so the dancer saves what was recorded.
+    func restartAfterConfigurationChange() {
+        guard running, !interrupted else { return }
+        engine.removeTap()
+        let format = engine.inputFormat()
+        guard format.sampleRate > 0, format.channelCount > 0, box.accepts(format) else {
+            engine.stop()
+            interrupted = true
+            return
+        }
+        engine.installTap(box: box, format: format)
+        do {
+            try engine.start()
+            restarts += 1
+        } catch {
+            engine.removeTap()
+            engine.stop()
+            interrupted = true
+        }
     }
 
     private func stopWatching() {
@@ -218,7 +293,7 @@ final class MicCapture: AudioCapture {
     private func stopEngine() throws -> Double {
         stopWatching()
         if running {
-            engine.inputNode.removeTap(onBus: 0)
+            engine.removeTap()
             engine.stop()
             running = false
         }
