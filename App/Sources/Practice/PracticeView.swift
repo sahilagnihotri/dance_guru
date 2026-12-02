@@ -46,6 +46,11 @@ struct PracticeView: View {
             navigation?.practiseSong = nil
             if let song = songs.first(where: { $0.id == id }) { await play(song) }
         }
+        .task(id: navigation?.listenRequested) {
+            guard navigation?.takeListenRequest() == true else { return }
+            makeModel()
+            await model?.listen()
+        }
         .onDisappear {
             if let model {
                 Task { await recording.finish(style: model.style, level: model.level, context: context) }

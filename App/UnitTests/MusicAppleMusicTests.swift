@@ -30,4 +30,17 @@ struct MusicAppleMusicTests {
         #expect(t.contains("cannot find the beat"), "says plainly that the song itself is not tracked")
         for dash in ["\u{2014}", "\u{2013}", " - "] { #expect(!t.contains(dash), "no dashes in prose") }
     }
+
+    /// "Practise by listening" asks Practice to start Listen to music: the request opens the Practice tab,
+    /// is taken once, and a request nobody made is never taken.
+    @Test func practiseByListeningRequestsListenToMusicOnce() {
+        let nav = AppNavigation()
+        #expect(nav.tab == .learn && !nav.takeListenRequest(), "no request, nothing to start")
+        nav.listenToMusic()
+        #expect(nav.tab == .practice)
+        #expect(nav.listenRequested)
+        #expect(nav.takeListenRequest(), "Practice starts listening")
+        #expect(!nav.listenRequested && !nav.takeListenRequest(), "and only once")
+        #expect(nav.practiseSong == nil, "it is not a saved song request")
+    }
 }

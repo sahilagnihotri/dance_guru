@@ -9,7 +9,7 @@ import Foundation
 /// playing in the room through the microphone.
 enum AppleMusicHint {
     /// Said under the Apple Music link on a song's detail screen.
-    static let explanation = "Dance Guru cannot read the sound of an Apple Music song, so it cannot find the beat from the song itself. Start the song in Apple Music, come back here, then open Practice and choose Listen to music. Dance Guru follows the song through the microphone, so play it out loud near the phone."
+    static let explanation = "Dance Guru cannot read the sound of an Apple Music song, so it cannot find the beat from the song itself. Start the song in Apple Music, come back here, then tap Practise by listening, which opens Practice and starts Listen to music. Dance Guru follows the song through the microphone, so play it out loud near the phone."
 
     /// The Apple Music page for a song Shazam named, nil when Shazam gave none.
     static func link(for song: SavedSong) -> URL? { song.appleMusicURL }

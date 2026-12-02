@@ -257,4 +257,23 @@ final class MusicUITests: XCTestCase {
         row.tap()
         XCTAssertTrue(app.staticTexts["unlisted.none"].waitForExistence(timeout: 5), "an empty list says so")
     }
+
+    /// "Practise by listening" on a song Shazam linked to Apple Music starts Listen to music itself.
+    /// Falsify: make the button only set the tab (`navigation?.tab = .practice`): the status stays on the
+    /// chooser text and the assertion fails.
+    @MainActor
+    func testPractiseByListeningStartsListening() throws {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .microphone)
+        openSongs(app)
+        recordASong(app).tap()
+        app.swipeUp()
+        let button = app.buttons["music.listenToAppleMusic"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        button.tap()
+        let status = app.staticTexts["practice.status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10), "the Practice tab is shown")
+        let listening = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Listening for the beat'"), object: status)
+        XCTAssertEqual(XCTWaiter.wait(for: [listening], timeout: 10), .completed, "listening started without another tap: \(status.label)")
+    }
 }

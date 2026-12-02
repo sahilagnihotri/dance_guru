@@ -65,10 +65,25 @@ final class AppNavigation {
     var tab: TabID = .learn
     /// Set by a song's Practise button; the Practice tab plays it and clears it.
     var practiseSong: UUID?
+    /// Set by "Practise by listening" on an Apple Music song; the Practice tab starts Listen to music and
+    /// clears it.
+    var listenRequested = false
 
     func practise(_ song: UUID) {
         practiseSong = song
         tab = .practice
+    }
+
+    /// Opens the Practice tab and asks it to start Listen to music straight away.
+    func listenToMusic() {
+        listenRequested = true
+        tab = .practice
+    }
+
+    /// Reads and clears the listen request: true once per request.
+    func takeListenRequest() -> Bool {
+        defer { listenRequested = false }
+        return listenRequested
     }
 }
 

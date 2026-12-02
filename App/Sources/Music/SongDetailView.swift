@@ -91,7 +91,7 @@ struct SongDetailView: View {
                 Section {
                     Link(destination: link) { Label("Open in Apple Music", systemImage: "music.note") }
                         .accessibilityIdentifier("music.appleMusic")
-                    Button("Practise by listening", systemImage: "mic") { navigation?.tab = .practice }
+                    Button("Practise by listening", systemImage: "mic") { navigation?.listenToMusic() }
                         .accessibilityIdentifier("music.listenToAppleMusic")
                 } footer: {
                     Text(AppleMusicHint.explanation).accessibilityIdentifier("music.appleMusicNote")
