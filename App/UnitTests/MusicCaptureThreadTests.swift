@@ -81,6 +81,41 @@ struct MusicCaptureThreadTests {
         return (engine, format)
     }
 
+    /// Live naming (DG-50): the tap also feeds a live namer, and its answer arrives on the audio thread.
+    /// The callback the model hands over must not be main actor isolated, or Swift 6 stops the app.
+    /// The recording is unharmed and the model hears the match.
+    @Test func theLiveNamerIsFedAndAnswersOnTheAudioThread() async throws {
+        let (engine, format) = try toneEngine()
+        let url = try MusicTestAudio.folder().appendingPathComponent("live.m4a")
+        let namer = FakeLiveNamer(matchAfterBuffers: 3)
+        let m = SongRecordingModel(capture: SynthCapture(), matcher: FakeMatcher(), files: SongFiles(folder: url.deletingLastPathComponent()),
+                                   liveNamer: namer)
+        await m.start()
+        #expect(m.isRecording && namer.began == 1)
+
+        let box = RecordingBox()
+        box.setTee(namer)
+        try MicCapture.begin(on: engine.mainMixerNode, format: format, box: box, url: url, maxSeconds: 480) {
+            try engine.start()
+        }
+        let e = engine
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global(qos: .userInteractive).async {
+                let out = AVAudioPCMBuffer(pcmFormat: e.manualRenderingFormat, frameCapacity: 4096)!
+                for _ in 0..<12 { _ = try? e.renderOffline(4096, to: out) }
+                done.resume()
+            }
+        }
+        for _ in 0..<100 where m.liveMatch == nil { try await Task.sleep(for: .milliseconds(30)) }
+        engine.mainMixerNode.removeTap(onBus: 0)
+        engine.stop()
+        let seconds = try box.close()
+        #expect(m.liveMatch == FakeMatcher.testTango, "the model heard the match the audio thread raised")
+        #expect(namer.buffers >= 3, "the namer got the buffers: \(namer.buffers)")
+        #expect(seconds > 0.3, "the recording itself is unharmed: \(seconds) s")
+        await m.cancel()
+    }
+
     /// A start that fails (the microphone held by a call) must leave no tap behind: the dancer's next
     /// try installs one, and a second tap on a bus stops the app.
     @Test func aFailedStartTakesItsTapOffAgain() async throws {

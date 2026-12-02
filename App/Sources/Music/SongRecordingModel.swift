@@ -28,20 +28,26 @@ final class SongRecordingModel {
     /// The dancer left the app while recording. Without a background audio mode iOS suspends the
     /// app, so the recording may have a gap.
     private(set) var leftApp = false
+    /// What Shazam named the song while it was still recording (DG-50), nil until it does. Shown on the
+    /// recording sheet and used at save so the after-save match is skipped.
+    private(set) var liveMatch: SongMatch?
 
     @ObservationIgnored let capture: AudioCapture
     @ObservationIgnored let matcher: SongMatcher
     @ObservationIgnored let files: SongFiles
     @ObservationIgnored let shazamLibrary: ShazamLibraryAdder
+    @ObservationIgnored let liveNamer: LiveSongNamer?
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private(set) var tempURL: URL?
 
     init(capture: AudioCapture, matcher: SongMatcher, files: SongFiles,
-         shazamLibrary: ShazamLibraryAdder = FakeShazamLibrary(), now: @escaping () -> Date = Date.init) {
+         shazamLibrary: ShazamLibraryAdder = FakeShazamLibrary(), liveNamer: LiveSongNamer? = nil,
+         now: @escaping () -> Date = Date.init) {
         self.capture = capture
         self.matcher = matcher
         self.files = files
         self.shazamLibrary = shazamLibrary
+        self.liveNamer = liveNamer
         self.now = now
     }
 
@@ -76,12 +82,42 @@ final class SongRecordingModel {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("song-\(UUID().uuidString).m4a")
         do {
             leftApp = false
+            liveMatch = nil
+            // The namer is begun and handed to the capture before it starts, so the first buffer reaches it.
+            liveNamer?.begin(onMatch: Self.heardCallback(self))
+            capture.liveNamer = liveNamer
             try capture.start(to: url)
             tempURL = url
             state = .recording(since: now())
         } catch {
+            endLiveNaming()
             state = .failed("The microphone could not start.")
         }
+    }
+
+    /// Shazam's answer arrives on its own thread. The callback is built here, outside the main actor, so
+    /// it is not main actor isolated, and hops to the main actor itself.
+    nonisolated static func heardCallback(_ model: SongRecordingModel) -> @Sendable (SongMatch) -> Void {
+        let ref = WeakModel(model)
+        return { match in
+            Task { @MainActor in ref.model?.heard(match) }
+        }
+    }
+
+    private final class WeakModel: @unchecked Sendable {
+        weak var model: SongRecordingModel?
+        init(_ model: SongRecordingModel) { self.model = model }
+    }
+
+    /// The first live match wins, and only while recording: a late answer after Stop is dropped.
+    func heard(_ match: SongMatch) {
+        guard isRecording, liveMatch == nil, !match.title.isEmpty else { return }
+        liveMatch = match
+    }
+
+    private func endLiveNaming() {
+        capture.liveNamer = nil
+        liveNamer?.end()
     }
 
     /// Stops, then saves, analyses and names the song.
@@ -91,11 +127,14 @@ final class SongRecordingModel {
         let seconds: Double
         do {
             seconds = try await capture.stop()
+            endLiveNaming()
         } catch {
+            endLiveNaming()
             discard(url)
             state = .failed("The recording could not be finished.")
             return
         }
+        let live = liveMatch
         guard seconds >= Self.minimumSeconds else {
             discard(url)
             state = .failed("Record at least \(Int(Self.minimumSeconds)) seconds of the song.")
@@ -110,7 +149,7 @@ final class SongRecordingModel {
             state = .failed("The song could not be saved.")
             return
         }
-        await analyseAndName(song, context: context)
+        await analyseAndName(song, context: context, live: live)
     }
 
     /// Called when the app goes to the background while recording.
@@ -166,15 +205,20 @@ final class SongRecordingModel {
 
     /// Finds the beats, then asks Shazam. Neither failing removes the song: it keeps its dated title,
     /// or shows "Beat not found".
-    func analyseAndName(_ song: SavedSong, context: ModelContext) async {
+    func analyseAndName(_ song: SavedSong, context: ModelContext, live: SongMatch? = nil) async {
         let audio = files.url(for: song.audioFileName)
         state = .analysing
         if let grid = try? await MusicLibrary.analyse(audio, style: song.style) {
             try? MusicLibrary.apply(grid, to: song, files: files, context: context)
         }
-        state = .naming
-        if let match = try? await matcher.identify(fileAt: audio) {
-            try? MusicLibrary.apply(match, to: song, context: context)
+        if let live {
+            // Named while recording: no second question to Shazam.
+            try? MusicLibrary.apply(live, to: song, context: context)
+        } else {
+            state = .naming
+            if let match = try? await matcher.identify(fileAt: audio) {
+                try? MusicLibrary.apply(match, to: song, context: context)
+            }
         }
         state = .done(song.id)
     }
@@ -192,6 +236,8 @@ final class SongRecordingModel {
     /// Stops without saving anything.
     func cancel() async {
         if isRecording { _ = try? await capture.stop() }
+        endLiveNaming()
+        liveMatch = nil
         if let tempURL { discard(tempURL) }
         tempURL = nil
         state = .idle
@@ -200,6 +246,7 @@ final class SongRecordingModel {
     /// Back to the start after a finished or failed recording.
     func reset() {
         guard !isRecording, !isBusy else { return }
+        liveMatch = nil
         state = .idle
     }
 
@@ -229,9 +276,17 @@ enum MusicFactory {
         uiTesting ? FakeShazamLibrary() : SystemShazamLibrary()
     }
 
+    /// Streaming Shazam on a phone; under UI tests a fake that names the synthesised recording after 3 s.
+    /// Nil on the Mac, where the capture is synthesised and has no live microphone buffers.
+    static func liveNamer(uiTesting: Bool) -> LiveSongNamer? {
+        if uiTesting { return FakeLiveNamer(matchAfterSeconds: 3) }
+        return ProcessInfo.processInfo.isiOSAppOnMac ? nil : ShazamLiveNamer()
+    }
+
     @MainActor
     static func recordingModel(uiTesting: Bool) -> SongRecordingModel {
         SongRecordingModel(capture: capture(uiTesting: uiTesting), matcher: matcher(uiTesting: uiTesting),
-                           files: files(uiTesting: uiTesting), shazamLibrary: shazamLibrary(uiTesting: uiTesting))
+                           files: files(uiTesting: uiTesting), shazamLibrary: shazamLibrary(uiTesting: uiTesting),
+                           liveNamer: liveNamer(uiTesting: uiTesting))
     }
 }

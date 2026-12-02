@@ -67,6 +67,12 @@ struct SongRecordView: View {
                     ProgressView(value: min(1, max(0, Double(model.capture.level))))
                         .accessibilityLabel("Sound level")
                         .accessibilityIdentifier("music.level")
+                    if let heard = model.liveMatch {
+                        Text(heard.artist.isEmpty ? "Heard: \(heard.title)" : "Heard: \(heard.title) by \(heard.artist)")
+                            .font(.headline)
+                            .multilineTextAlignment(.center)
+                            .accessibilityIdentifier("music.liveName")
+                    }
                     if let warning = model.gapWarning {
                         Text(warning)
                             .multilineTextAlignment(.center)

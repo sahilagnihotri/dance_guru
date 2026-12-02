@@ -20,6 +20,8 @@ protocol AudioCapture: AnyObject {
     /// True when a call, Siri or another app interrupted the recording, or the audio route changed
     /// under it, so the recording has stopped growing.
     var interrupted: Bool { get }
+    /// Gets every buffer of the recording as it arrives, to name the song before Stop. Set before `start`.
+    var liveNamer: LiveSongNamer? { get set }
 }
 
 /// The open file behind a lock. The audio thread writes buffers into it; the main actor opens and
@@ -35,6 +37,10 @@ final class RecordingBox: @unchecked Sendable {
 
     private var url: URL?
     private var maxSeconds = 0.0
+    private var tee: LiveSongNamer?
+
+    /// Where each buffer is also sent, for live naming. Nil to stop.
+    func setTee(_ namer: LiveSongNamer?) { lock.withLock { tee = namer } }
 
     /// Prepares to record into `url`, capped at `maxSeconds`. The file itself is opened on the first
     /// buffer, in that buffer's own format: the tap's buffers do not always arrive in the format asked
@@ -57,8 +63,15 @@ final class RecordingBox: @unchecked Sendable {
         }
     }
 
-    /// Called on the audio thread for each buffer. Writes up to the cap and keeps the level.
-    func write(_ buffer: AVAudioPCMBuffer) {
+    /// Called on the audio thread for each buffer. Writes up to the cap and keeps the level, then hands
+    /// the same buffer to the live namer outside the lock.
+    func write(_ buffer: AVAudioPCMBuffer, at time: AVAudioTime? = nil) {
+        store(buffer)
+        let namer = lock.withLock { tee }
+        namer?.append(buffer, at: time)
+    }
+
+    private func store(_ buffer: AVAudioPCMBuffer) {
         lock.withLock {
             guard let url, failure == nil, buffer.frameLength > 0 else { return }
             if file == nil {
@@ -180,6 +193,7 @@ final class MicCapture: AudioCapture {
     private let center: NotificationCenter
     private var observers: [NSObjectProtocol] = []
     private(set) var interrupted = false
+    var liveNamer: LiveSongNamer?
     /// How many times the engine was restarted after a change of audio route, for the record and tests.
     private(set) var restarts = 0
 
@@ -206,12 +220,14 @@ final class MicCapture: AudioCapture {
         let format = engine.inputFormat()
         guard format.sampleRate > 0, format.channelCount > 0 else { throw MicListener.ListenError.noInput }
         try box.open(url, format: format, maxSeconds: Self.maximumSeconds)
+        box.setTee(liveNamer)
         engine.removeTap()
         engine.installTap(box: box, format: format)
         do {
             try engine.start()
         } catch {
             engine.removeTap()
+            box.setTee(nil)
             _ = try? box.close()
             try? FileManager.default.removeItem(at: url)
             throw error
@@ -292,6 +308,7 @@ final class MicCapture: AudioCapture {
 
     private func stopEngine() throws -> Double {
         stopWatching()
+        box.setTee(nil)
         if running {
             engine.removeTap()
             engine.stop()
@@ -303,8 +320,8 @@ final class MicCapture: AudioCapture {
     /// Installs the recording tap. AVAudioEngine calls it on its own audio thread, so it is written
     /// outside the main actor (see `MicListener.installTap`): it only writes into the locked box.
     nonisolated static func installTap(on node: AVAudioNode, format: AVAudioFormat?, box: RecordingBox) {
-        node.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
-            box.write(buffer)
+        node.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, time in
+            box.write(buffer, at: time)
         }
     }
 }
@@ -339,6 +356,9 @@ final class SynthCapture: AudioCapture {
     var seconds: Double { started.map { min(limit, max(0, now().timeIntervalSince($0))) } ?? 0 }
     /// Set by tests to stand for a call or another app taking the microphone.
     var interrupted = false
+    /// Kept only to satisfy the protocol: a synthesised recording has no live buffers, so the UI test's
+    /// fake namer names it by the clock instead.
+    var liveNamer: LiveSongNamer?
 
     func start(to url: URL) throws {
         self.url = url

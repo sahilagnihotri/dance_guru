@@ -190,6 +190,30 @@ final class MusicUITests: XCTestCase {
         XCTAssertTrue(done.waitForExistence(timeout: 10) || notSteady.exists, "saved, or told the taps were not steady")
     }
 
+    /// Live naming (DG-50): the fake live namer answers 3 s into the recording, so the title shows before
+    /// Stop, and the saved song carries it. Not run by the worker that wrote it. To falsify: make
+    /// `SongRecordingModel.heard` ignore matches (the label never appears), or make `analyseAndName`
+    /// ignore the live match (the title is still "Test Tango" from the after-save fake, so this half
+    /// only guards that naming still works).
+    @MainActor
+    func testTheTitleShowsBeforeStop() throws {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .microphone)
+        openSongs(app)
+        app.buttons["music.record"].firstMatch.tap()
+        answerMicAlert(allow: true)
+        let heard = app.staticTexts["music.liveName"]
+        XCTAssertTrue(heard.waitForExistence(timeout: 20), "named before Stop")
+        XCTAssertEqual(heard.label, "Heard: Test Tango by Test Orchestra")
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS '0:12'"),
+                                             object: app.staticTexts["music.timer"])
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed)
+        app.buttons["music.stop"].tap()
+        let row = app.buttons["music.row"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 60))
+        XCTAssertTrue(row.label.contains("Test Tango"), row.label)
+    }
+
     @MainActor
     func testRefusedMicrophoneIsExplained() throws {
         let app = XCUIApplication()
