@@ -3,6 +3,10 @@
 Last Updated: 2026-12-02
 Live version: none (nothing built yet)
 
+## 2026-12-02 (late): lessons and music library started
+
+Sahil approved DG-35 to DG-37. Music: record a song or part of one from any speaker (Spotify included, through the mic) and name it with ShazamKit; ShazamKit names the song, the audio comes from the recording. Dispatch in `tasks.md` (LESSONS, MUSIC).
+
 ## 2026-12-02 (evening): Sahil's look at the human figures
 
 Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smoother movement and an easier speed control. Rendering offscreen (`FigureRenderTests`, My Mac) showed the embrace fault: each wrist lands on the partner's back but the hand carries on straight through the body, the back arms cut through the partner's ribs instead of wrapping round, and the joined hands sit cramped beside the leader's head. The speed slider already exists (25% to 100%) but sits below the fold. In flight: see `tasks.md`. Sahil also asked for embrace and walk lessons and a way to build a music library (DG-35 to DG-37). Clothes, hair, smoother movement, four new steps and the speed bar are done (DG-30 to DG-34, see Fixed.md); the role highlight tint was softened to (1, 0.9, 0.8) because the strong one turned the white shirt skin coloured.
