@@ -5,7 +5,7 @@ Live version: none (nothing built yet)
 
 ## 2026-12-02 (evening): Sahil's look at the human figures
 
-Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smoother movement and an easier speed control. Rendering offscreen (`FigureRenderTests`, My Mac) showed the embrace fault: each wrist lands on the partner's back but the hand carries on straight through the body, the back arms cut through the partner's ribs instead of wrapping round, and the joined hands sit cramped beside the leader's head. The speed slider already exists (25% to 100%) but sits below the fold. In flight: see `tasks.md`. Sahil also asked for embrace and walk lessons and a way to build a music library (DG-35 to DG-37).
+Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smoother movement and an easier speed control. Rendering offscreen (`FigureRenderTests`, My Mac) showed the embrace fault: each wrist lands on the partner's back but the hand carries on straight through the body, the back arms cut through the partner's ribs instead of wrapping round, and the joined hands sit cramped beside the leader's head. The speed slider already exists (25% to 100%) but sits below the fold. In flight: see `tasks.md`. Sahil also asked for embrace and walk lessons and a way to build a music library (DG-35 to DG-37). Clothes and hair are done (DG-30, DG-31, see Fixed.md); the role highlight tint was softened to (1, 0.9, 0.8) because the strong one turned the white shirt skin coloured.
 
 ## 2026-12-02: human figures on the Learn screen
 
@@ -50,8 +50,8 @@ Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smo
 
 ## P1: Project 1, Tango basics
 
-- [ ] DG-30 Clothes on the human figures, painted into the model textures by `scripts/figures/build-human-figures.sh` (the pack has no outfits): leader shirt, trousers and shoes, follower dress and shoes.
-- [ ] DG-31 Hair on the human figures, from the pack's hair meshes, following the head joint.
+- [ ] DG-38 The follower's dress is painted onto the body texture, so the skirt cannot flare between the legs: from the side it reads as close fitting red trousers to the knee. A real skirt needs a separate mesh skinned to the pelvis and thighs (none in the CC0 pack).
+- [ ] DG-39 `scripts/figures/paint_clothes.swift` has no automated check: the outfits were judged only by eye from the `FigureRenderTests` renders. A check could sample the base colour texture in the built usdz at known chest, thigh and foot UVs.
 - [ ] DG-32 Smoother movement: the pelvis stops dead at every movement boundary; keep it moving through a step.
 - [ ] DG-33 More steps in the library.
 - [ ] DG-34 Speed control reachable without scrolling, and a slower minimum.

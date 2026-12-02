@@ -1,0 +1,284 @@
+// Paints clothes into a character's body textures. The pack has no outfits, so the build gives each figure
+// clothes by repainting the base colour, normal and roughness maps wherever cloth would cover the body.
+//
+// The characters stand in a T pose, so a point's bind pose position says what covers it: below the waist
+// height trousers, below the ankle shoes, along the arm up to the wrist a sleeve. Each texel takes the
+// position interpolated across its triangle, and the joint carrying most of the skin weight at its nearest
+// corner, which keeps the head, neck and hands bare. Triangles are filled twice in UV space: first grown by
+// a pixel so UV seams do not show a line of skin, then exactly, so the inside of every triangle is its own.
+//
+// Cloth keeps a little of the skin texture's shading, as fold and shadow detail, and a little of its normal
+// map, so the body's form still reads through it; it is otherwise flat and matte. Shoes are glossy.
+//
+// Usage: swift paint_clothes.swift CHARACTER.gltf leader|follower TEXTURE_DIR
+//   Reads the body material's three textures by file name from TEXTURE_DIR and rewrites them in place.
+import CoreGraphics
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+
+func fail(_ message: String) -> Never {
+    FileHandle.standardError.write("paint_clothes: \(message)\n".data(using: .utf8)!)
+    exit(1)
+}
+
+let args = CommandLine.arguments
+guard args.count == 4, ["leader", "follower"].contains(args[2]) else {
+    fail("usage: paint_clothes.swift CHARACTER.gltf leader|follower TEXTURE_DIR")
+}
+let gltfURL = URL(fileURLWithPath: args[1]), role = args[2], textureDir = URL(fileURLWithPath: args[3])
+
+// MARK: glTF
+
+guard let gltf = try? JSONSerialization.jsonObject(with: Data(contentsOf: gltfURL)) as? [String: Any],
+      let nodes = gltf["nodes"] as? [[String: Any]], let skins = gltf["skins"] as? [[String: Any]],
+      let meshes = gltf["meshes"] as? [[String: Any]], let accessors = gltf["accessors"] as? [[String: Any]],
+      let views = gltf["bufferViews"] as? [[String: Any]], let buffers = gltf["buffers"] as? [[String: Any]],
+      let materials = gltf["materials"] as? [[String: Any]], let textures = gltf["textures"] as? [[String: Any]],
+      let images = gltf["images"] as? [[String: Any]]
+else { fail("\(gltfURL.path) is not a glTF with a skin") }
+
+let bufferData: [Data] = buffers.map { b in
+    guard let uri = b["uri"] as? String,
+          let d = try? Data(contentsOf: gltfURL.deletingLastPathComponent().appendingPathComponent(uri))
+    else { fail("buffer \(b) not readable") }
+    return d
+}
+
+/// An accessor's values as Doubles, `components` per element.
+func read(_ index: Int) -> (values: [Double], components: Int) {
+    let a = accessors[index]
+    guard let count = a["count"] as? Int, let type = a["type"] as? String, let kind = a["componentType"] as? Int,
+          let viewIndex = a["bufferView"] as? Int else { fail("accessor \(index) incomplete") }
+    let components = ["SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4][type] ?? 0
+    let size = [5121: 1, 5123: 2, 5125: 4, 5126: 4][kind] ?? 0
+    guard components > 0, size > 0 else { fail("accessor \(index): unsupported \(type) \(kind)") }
+    let view = views[viewIndex]
+    let data = bufferData[view["buffer"] as? Int ?? 0]
+    let start = (view["byteOffset"] as? Int ?? 0) + (a["byteOffset"] as? Int ?? 0)
+    let stride = (view["byteStride"] as? Int) ?? components * size
+    var out = [Double]()
+    out.reserveCapacity(count * components)
+    data.withUnsafeBytes { raw in
+        for i in 0..<count {
+            for c in 0..<components {
+                let at = start + i * stride + c * size
+                switch kind {
+                case 5121: out.append(Double(raw.load(fromByteOffset: at, as: UInt8.self)))
+                case 5123: out.append(Double(raw.loadUnaligned(fromByteOffset: at, as: UInt16.self)))
+                case 5125: out.append(Double(raw.loadUnaligned(fromByteOffset: at, as: UInt32.self)))
+                default: out.append(Double(raw.loadUnaligned(fromByteOffset: at, as: Float.self)))
+                }
+            }
+        }
+    }
+    return (out, components)
+}
+
+let jointNames: [String] = (skins[0]["joints"] as? [Int] ?? []).map { nodes[$0]["name"] as? String ?? "" }
+
+// The body is the skinned mesh with the most vertices.
+func vertexCount(_ mesh: [String: Any]) -> Int {
+    guard let p = (mesh["primitives"] as? [[String: Any]])?.first, let attrs = p["attributes"] as? [String: Int],
+          let pos = attrs["POSITION"] else { return 0 }
+    return accessors[pos]["count"] as? Int ?? 0
+}
+guard let body = meshes.max(by: { vertexCount($0) < vertexCount($1) }),
+      let primitive = (body["primitives"] as? [[String: Any]])?.first,
+      let attrs = primitive["attributes"] as? [String: Int], let indexAccessor = primitive["indices"] as? Int,
+      let materialIndex = primitive["material"] as? Int,
+      let posA = attrs["POSITION"], let uvA = attrs["TEXCOORD_0"], let jA = attrs["JOINTS_0"], let wA = attrs["WEIGHTS_0"]
+else { fail("no body mesh with positions, uvs and skin weights") }
+
+let positions = read(posA).values, uvs = read(uvA).values, joints = read(jA).values, weights = read(wA).values
+let indices = read(indexAccessor).values.map(Int.init)
+
+// MARK: Outfit
+
+enum Part: Int { case skin = 0, top, bottom, shoes }
+
+struct Outfit {
+    /// Linear RGB, 0...1.
+    let colour: [Part: SIMD3<Double>]
+    let roughness: [Part: Double]
+    /// What covers a point, from its dominant joint, its distance from the centre line and its height (metres).
+    let part: (_ joint: String, _ x: Double, _ y: Double) -> Part
+}
+
+func isArm(_ j: String) -> Bool { j.hasPrefix("upperarm") || j.hasPrefix("lowerarm") }
+/// The head, neck, hands and fingers stay bare in both outfits.
+func isBare(_ j: String) -> Bool {
+    j == "Head" || j == "neck_01" || j.hasPrefix("hand")
+        || ["index", "middle", "pinky", "ring", "thumb"].contains { j.hasPrefix($0) }
+}
+
+// Measured from the skins' bind poses: male pelvis 0.95, wrist 0.71 out; female pelvis 0.93, shoulder
+// joint 0.15 out, knee 0.54, ankle 0.07 to 0.09.
+let outfit: Outfit = role == "leader"
+    // White shirt with long sleeves, charcoal trousers, black shoes.
+    ? Outfit(colour: [.top: SIMD3(0.86, 0.86, 0.84), .bottom: SIMD3(0.07, 0.07, 0.08), .shoes: SIMD3(0.02, 0.02, 0.02)],
+             roughness: [.top: 0.8, .bottom: 0.75, .shoes: 0.3]) { joint, x, y in
+        if isBare(joint) || x > 0.68 { return .skin }
+        if y < 0.11 { return .shoes }
+        if y < 1.0, !isArm(joint) { return .bottom }
+        return .top
+    }
+    // A sleeveless red dress to just below the knee, black heels.
+    : Outfit(colour: [.top: SIMD3(0.45, 0.03, 0.05), .bottom: SIMD3(0.45, 0.03, 0.05), .shoes: SIMD3(0.02, 0.02, 0.02)],
+             roughness: [.top: 0.6, .bottom: 0.6, .shoes: 0.3]) { joint, _, y in
+        if isBare(joint) || isArm(joint) { return .skin }
+        if y < 0.09 { return .shoes }
+        if y > 0.42, y < 1.36 { return .top }
+        return .skin
+    }
+
+func dominantJoint(_ v: Int) -> String {
+    var best = 0
+    for k in 1..<4 where weights[v * 4 + k] > weights[v * 4 + best] { best = k }
+    return jointNames[Int(joints[v * 4 + best])]
+}
+let vertexJoints = (0..<(positions.count / 3)).map(dominantJoint)
+
+// MARK: Textures
+
+func image(_ textureRef: Any?) -> URL {
+    guard let ref = textureRef as? [String: Any], let t = ref["index"] as? Int,
+          let source = textures[t]["source"] as? Int, let uri = images[source]["uri"] as? String
+    else { fail("body material is missing a texture") }
+    return textureDir.appendingPathComponent(uri)
+}
+let material = materials[materialIndex]
+let pbr = material["pbrMetallicRoughness"] as? [String: Any] ?? [:]
+let baseURL = image(pbr["baseColorTexture"]), normalURL = image(material["normalTexture"])
+let roughURL = image(pbr["metallicRoughnessTexture"])
+
+struct Pixels {
+    let width: Int, height: Int
+    var rgba: [UInt8]
+}
+
+func load(_ url: URL) -> Pixels {
+    guard let src = CGImageSourceCreateWithURL(url as CFURL, nil), let img = CGImageSourceCreateImageAtIndex(src, 0, nil)
+    else { fail("cannot read \(url.path)") }
+    var px = Pixels(width: img.width, height: img.height, rgba: [UInt8](repeating: 0, count: img.width * img.height * 4))
+    px.rgba.withUnsafeMutableBytes { raw in
+        let ctx = CGContext(data: raw.baseAddress, width: img.width, height: img.height, bitsPerComponent: 8,
+                            bytesPerRow: img.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.draw(img, in: CGRect(x: 0, y: 0, width: img.width, height: img.height))
+    }
+    return px
+}
+
+func save(_ px: Pixels, _ url: URL) {
+    var bytes = px.rgba
+    let made: CGImage? = bytes.withUnsafeMutableBytes { raw in
+        CGContext(data: raw.baseAddress, width: px.width, height: px.height, bitsPerComponent: 8,
+                  bytesPerRow: px.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.makeImage()
+    }
+    guard let img = made,
+          let dst = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)
+    else { fail("cannot write \(url.path)") }
+    CGImageDestinationAddImage(dst, img, nil)
+    guard CGImageDestinationFinalize(dst) else { fail("cannot write \(url.path)") }
+}
+
+var base = load(baseURL), normal = load(normalURL), rough = load(roughURL)
+guard normal.width == base.width, rough.width == base.width, normal.height == base.height, rough.height == base.height
+else { fail("body textures differ in size") }
+let width = base.width, height = base.height
+
+// MARK: Rasterize the parts in UV space
+
+/// -1 where no triangle lands; otherwise the Part's raw value.
+var mask = [Int8](repeating: -1, count: width * height)
+
+func distance(_ q: SIMD2<Double>, toSegment s: SIMD2<Double>, _ t: SIMD2<Double>) -> Double {
+    let e = t - s, len2 = max((e * e).sum(), 1e-12)
+    let k = min(1, max(0, ((q - s) * e).sum() / len2))
+    let d = q - (s + e * k)
+    return (d * d).sum().squareRoot()
+}
+
+/// Paints the part each texel of triangle a, b, c wears, including texels up to `grow` pixels outside it.
+func fill(_ a: Int, _ b: Int, _ c: Int, grow: Double) {
+    let corners = [a, b, c]
+    // glTF UVs put v = 0 at the top of the image, the same as pixel rows.
+    let p = corners.map { SIMD2(uvs[$0 * 2] * Double(width), uvs[$0 * 2 + 1] * Double(height)) }
+    let area = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[2].x - p[0].x) * (p[1].y - p[0].y)
+    guard abs(area) > 1e-9 else { return }
+    let x0 = max(0, Int(floor(min(p[0].x, p[1].x, p[2].x) - grow))), x1 = min(width - 1, Int(ceil(max(p[0].x, p[1].x, p[2].x) + grow)))
+    let y0 = max(0, Int(floor(min(p[0].y, p[1].y, p[2].y) - grow))), y1 = min(height - 1, Int(ceil(max(p[0].y, p[1].y, p[2].y) + grow)))
+    guard x0 <= x1, y0 <= y1 else { return }
+    for py in y0...y1 {
+        for px in x0...x1 {
+            let q = SIMD2(Double(px) + 0.5, Double(py) + 0.5)
+            // Barycentric weights; all non-negative inside the triangle.
+            var w = [0.0, 0.0, 0.0]
+            for i in 0..<3 {
+                let s = p[(i + 1) % 3], t = p[(i + 2) % 3]
+                w[i] = ((t.x - s.x) * (q.y - s.y) - (t.y - s.y) * (q.x - s.x)) / area
+            }
+            if w.contains(where: { $0 < 0 }) {
+                guard grow > 0, (0..<3).map({ distance(q, toSegment: p[$0], p[($0 + 1) % 3]) }).min()! <= grow else { continue }
+                // Just outside: take the nearest point's values by clamping onto the triangle.
+                w = w.map { max(0, $0) }
+                let total = w.reduce(0, +)
+                w = w.map { $0 / max(total, 1e-12) }
+            }
+            var x = 0.0, y = 0.0
+            for i in 0..<3 {
+                x += w[i] * positions[corners[i] * 3]
+                y += w[i] * positions[corners[i] * 3 + 1]
+            }
+            let nearest = (0..<3).max { w[$0] < w[$1] }!
+            mask[py * width + px] = Int8(outfit.part(vertexJoints[corners[nearest]], abs(x), y).rawValue)
+        }
+    }
+}
+
+for grow in [1.0, 0.0] {
+    for t in stride(from: 0, to: indices.count, by: 3) { fill(indices[t], indices[t + 1], indices[t + 2], grow: grow) }
+}
+
+// MARK: Repaint
+
+/// sRGB byte to linear and back.
+func linear(_ v: UInt8) -> Double { let c = Double(v) / 255; return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+func srgb(_ v: Double) -> UInt8 {
+    let c = min(1, max(0, v)), s = c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1 / 2.4) - 0.055
+    return UInt8((s * 255).rounded())
+}
+
+// The skin's mean brightness, so cloth shading is relative to it.
+var sum = 0.0, n = 0
+for i in 0..<(width * height) where mask[i] >= 0 {
+    sum += 0.2126 * linear(base.rgba[i * 4]) + 0.7152 * linear(base.rgba[i * 4 + 1]) + 0.0722 * linear(base.rgba[i * 4 + 2])
+    n += 1
+}
+let meanLuma = max(1e-4, sum / Double(max(n, 1)))
+
+var counts = [Part: Int]()
+for i in 0..<(width * height) {
+    guard mask[i] > 0, let part = Part(rawValue: Int(mask[i])), let colour = outfit.colour[part],
+          let r = outfit.roughness[part] else { continue }
+    counts[part, default: 0] += 1
+    let luma = 0.2126 * linear(base.rgba[i * 4]) + 0.7152 * linear(base.rgba[i * 4 + 1]) + 0.0722 * linear(base.rgba[i * 4 + 2])
+    let shade = 0.8 + 0.2 * min(1.4, luma / meanLuma)
+    for c in 0..<3 { base.rgba[i * 4 + c] = srgb(colour[c] * shade) }
+    base.rgba[i * 4 + 3] = 255
+    // Mostly flat normals: cloth hides the muscle detail but keeps a hint of the form.
+    let flat: [Double] = [128, 128, 255]
+    for c in 0..<3 { normal.rgba[i * 4 + c] = UInt8((Double(normal.rgba[i * 4 + c]) * 0.2 + flat[c] * 0.8).rounded()) }
+    // glTF metallic roughness: roughness in green, metallic in blue.
+    rough.rgba[i * 4 + 1] = UInt8((r * 255).rounded())
+    rough.rgba[i * 4 + 2] = 0
+}
+save(base, baseURL)
+save(normal, normalURL)
+save(rough, roughURL)
+let total = Double(width * height)
+print("\(role): painted " + [Part.top, .bottom, .shoes].map { p in
+    "\(p) \(String(format: "%.1f", Double(counts[p, default: 0]) / total * 100))%"
+}.joined(separator: ", ") + " of \(width)x\(height)")

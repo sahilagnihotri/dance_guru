@@ -17,6 +17,8 @@ PAD_ID = 0x1986  # extra field id for padding, the one USD's own writer uses
 
 
 def pack(out, files):
+    # Two texture references can resolve to one file (the eyebrows and the hair share a normal map).
+    files = list(dict.fromkeys(files))
     with open(out, "wb") as fp, zipfile.ZipFile(fp, "w", zipfile.ZIP_STORED) as z:
         for path in files:
             name = os.path.basename(path)

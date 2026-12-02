@@ -28,6 +28,15 @@ struct HumanFigureTests {
         }
     }
 
+    /// The build merges a hairstyle onto each character's own skin, so the hair follows the head bone.
+    /// RealityKit folds every mesh bound to the skeleton into the one skinned ModelEntity, so the hair is a
+    /// mesh model inside it, named by the build.
+    @Test(arguments: [Role.leader, .follower])
+    func bundledModelHasSkinnedHair(role: Role) async throws {
+        let ids = (try await figure(role).model.model?.mesh.contents.models.map(\.id)) ?? []
+        #expect(ids.filter { $0.contains("Hair_") }.count == 1, "\(role) mesh models: \(ids)")
+    }
+
     func degrees(_ a: SIMD3<Float>, _ b: SIMD3<Double>) -> Double {
         let u = simd_normalize(SIMD3<Double>(Double(a.x), 0, Double(a.z))), v = simd_normalize(SIMD3(b.x, 0, b.z))
         return acos(min(1, max(-1, simd_dot(u, v)))) * 180 / .pi

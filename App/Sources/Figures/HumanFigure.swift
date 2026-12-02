@@ -170,8 +170,9 @@ final class HumanFigure: DancerFigure {
 
     // MARK: Colour and marks
 
-    /// The viewer's own role wears a warm tint over the model's textures, the partner a neutral one.
-    static let mineTint = PlatformColor(red: 1, green: 0.66, blue: 0.48, alpha: 1)
+    /// The viewer's own role wears a slight warm tint over the model's textures, the partner a neutral one.
+    /// Slight, so the clothes keep their colours: a strong tint turned the white shirt skin coloured.
+    static let mineTint = PlatformColor(red: 1, green: 0.9, blue: 0.8, alpha: 1)
     static let partnerTint = PlatformColor(white: 0.85, alpha: 1)
 
     private func tint() {

@@ -5,6 +5,9 @@
 #
 # Usage: scripts/figures/build-human-figures.sh "/path/to/Universal Base Characters[Standard].zip"
 #
+# Hair (DG-31): add_hair.py merges a hairstyle from the pack's "Rigged to Head Bone" folder into the
+# character as one more mesh on its skin. Clothes (DG-30): paint_clothes.swift repaints the body textures.
+#
 # Uses only tools macOS ships: usdcat reads glTF (written to stdout, because its -o and usdzip cannot
 # write inside the Claude Code sandbox), resize.swift shrinks the 2048 px textures (sips also writes to
 # the blocked system temp folder), name_joints.py gives the joints readable paths, pack_usdz.py packs the usdz,
@@ -24,10 +27,14 @@ src=$(find "$work/pack" -type d -name "Godot - UE" | head -1)
 [ -n "$src" ] || { echo "no 'Godot - UE' glTF folder in $zip" >&2; exit 1; }
 grep -q "CC0" "$(find "$work/pack" -name 'License*.txt' | head -1)" || { echo "licence is not CC0" >&2; exit 1; }
 
-build() { # gltf base name, output name
-    local gltf=$1 name=$2 dir="$work/build/$2"
+hair_dir=$(find "$work/pack" -type d -name "glTF (Godot -Unreal)" -path "*Rigged to Head Bone*" | head -1)
+[ -n "$hair_dir" ] || { echo "no rigged hairstyles folder in $zip" >&2; exit 1; }
+
+build() { # gltf base name, output name, leader|follower, hairstyle
+    local gltf=$1 name=$2 role=$3 hair=$4 dir="$work/build/$2"
     mkdir -p "$dir"
-    (cd "$src" && usdcat "$gltf.gltf") > "$dir/$name.usda"
+    python3 -I "$repo/scripts/figures/add_hair.py" "$src/$gltf.gltf" "$hair_dir/$hair.gltf" "$src/${gltf}_Dressed.gltf"
+    (cd "$src" && usdcat "${gltf}_Dressed.gltf") > "$dir/$name.usda"
     python3 -I "$repo/scripts/figures/name_joints.py" "$dir/$name.usda"
     # usdcat turns "X_png.png" into "X.png.png". Point every texture at a file that exists.
     local files=()
@@ -42,11 +49,12 @@ build() { # gltf base name, output name
         swift -module-cache-path "$work/swift-cache" "$repo/scripts/figures/resize.swift" "$src/$real" "$dir/$real" "$texture_px"
         files+=("$dir/$real")
     done < <(grep -o '@[^@]*\.png@' "$dir/$name.usda" | tr -d @ | sort -u)
+    swift -module-cache-path "$work/swift-cache" "$repo/scripts/figures/paint_clothes.swift" "$src/$gltf.gltf" "$role" "$dir"
     python3 -I "$repo/scripts/figures/pack_usdz.py" "$dir/$name.usdz" "$dir/$name.usda" "${files[@]}"
     usdchecker "$dir/$name.usdz"
     cp "$dir/$name.usdz" "$out/$name.usdz"
     echo "$out/$name.usdz $(du -h "$out/$name.usdz" | cut -f1)"
 }
 
-build Superhero_Male_FullBody HumanLeader
-build Superhero_Female_FullBody HumanFollower
+build Superhero_Male_FullBody HumanLeader leader Hair_SimpleParted
+build Superhero_Female_FullBody HumanFollower follower Hair_Buns
