@@ -75,3 +75,23 @@ Falsified: HEAD crosswalk restored with crosswalk off the known list, `partnersL
 Whole package: 142 tests passed, 0 skipped, 2 known issues (giro.left, vals.turn).
 Teacher question: in cross system, does the leader step outside the follower's track (and to which side), or
 does she make room by collecting and closing early as modelled here?
+
+### tango.giro.left: fixed
+Cause: `giro()` in scripts/content/author_steps.py walks the follower's centre on a 0.35 m circle round the
+couple's centre (0, 0), but the leader pivots on his left foot at x -0.06 and his right foot orbits it at 0.12 m,
+so on the far side of the turn (phi about 100 to 200 degrees) her left leg passes his right leg; each 51 degree
+step is a straight chord, whose middle sits at 0.90 of the radius. Measured 0.034 m at 5.15 (leader right shin to
+follower left shin).
+Change: `giro()` takes a `widen` argument and the radius becomes 0.35 + widen * (1 - cos phi) / 2, so the turn
+starts and ends in the normal 0.35 m hold and is widest halfway round. Measured: widen 0.06 gives 0.077 m (worst
+frame 5.05); widen 0.10 also gives 0.077 m, now limited at beat 0.75 near the start, so 0.06 is enough. Chosen
+0.06 (farthest 0.384 m). Regenerating with widen 0 for both turns reproduced every bundled file byte for byte, and
+the change touched only tango.giro.left.json. Teaching note added.
+New test `StepTechniqueTests.turnsCircleTheLeaderAndWidenOnTheFarSide` (parameterised) pins: leader stays on his
+left foot, which never moves; her centre turns counterclockwise on every movement and 360 degrees in all; starts
+and ends at 0.35 m; farthest at least 0.37 m and at most 0.45 m.
+Falsified: HEAD giro restored with giro off the known list, `partnersLegsNeverMeet` fails (0.034 m at 5.15) and the
+new test fails (farthest 0.35). Fix restored: both pass.
+Whole package: 143 tests passed, 0 skipped, 1 known issue (vals.turn).
+Teacher question: in a giro in close embrace, does the follower's circle stay round the leader's axis (his
+standing foot) rather than the couple's centre, and how much further out does she walk on the far side?

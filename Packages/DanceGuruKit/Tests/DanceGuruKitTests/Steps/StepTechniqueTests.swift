@@ -156,6 +156,32 @@ struct StepTechniqueTests {
         #expect(StepValidator.issues(in: step).isEmpty)
     }
 
+    /// The turns: the leader stays on his left foot while the follower's centre goes once round him,
+    /// counterclockwise, a little further on every step, and comes back to the 0.35 m hold. On the far
+    /// side of the turn her circle widens past 0.37 m, because a 0.35 m circle round the couple's centre
+    /// passes the leader's right leg within a knee's width (he pivots 0.06 m to the left of that centre).
+    @Test(arguments: ["tango.giro.left"])
+    func turnsCircleTheLeaderAndWidenOnTheFarSide(id: String) throws {
+        let step = try Self.bundled(id)
+        #expect(Self.weights(step, .leader).allSatisfy { $0 == .left })
+        let pivot = step.start.leader.left.pos
+        #expect(step.movements.allSatisfy { $0.leader.left.pos == pivot })
+        func centre(_ p: DancerPose) -> SIMD2<Double> { (p.left.pos + p.right.pos) / 2 }
+        let centres = [centre(step.start.follower)] + step.movements.map { centre($0.follower) }
+        var turned = 0.0
+        for (a, b) in zip(centres, centres.dropFirst()) {
+            var d = atan2(-b.x, b.y) - atan2(-a.x, a.y)
+            if d < -.pi { d += 2 * .pi } else if d > .pi { d -= 2 * .pi }
+            #expect(d > -1e-9, "\(id): the follower must keep turning counterclockwise")
+            turned += d
+        }
+        #expect(abs(turned * 180 / .pi - 360) < 1, "\(id): turned \(turned * 180 / .pi) degrees")
+        let radii = centres.map { ($0 * $0).sum().squareRoot() }
+        #expect(abs(radii.first! - 0.35) < 1e-6 && abs(radii.last! - 0.35) < 1e-6)
+        #expect(radii.max()! >= 0.37, "\(id): farthest \(radii.max()!) m")
+        #expect(radii.max()! <= 0.45)
+    }
+
     static let embraceLessons = ["tango.lesson.embrace.close", "tango.lesson.embrace.open", "tango.lesson.embrace.v"]
 
     /// Shoulder to shoulder gaps at the start of a lesson, on the models' proportions.

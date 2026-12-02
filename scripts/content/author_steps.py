@@ -124,16 +124,23 @@ def ochos(back):
             cues[i][0], cues[i][1]))
     return step(idv, "tango", "intermediate", name, "open", notes, moves)
 
-def giro(idv, style, name, n_travel, beats, notes):
+def giro(idv, style, name, n_travel, beats, notes, widen):
     """Follower walks once around the leader, counterclockwise (to the leader's left).
-    The leader stays on the left foot and turns, the right foot following."""
+    The leader stays on the left foot and turns, the right foot following.
+    The leader pivots on his left foot, 0.06 m left of the couple's centre, so a circle of 0.35 m round
+    the centre passes his right leg within a knee's width on the far side of the turn, and each step's
+    straight chord cuts further inside the circle the fewer steps there are. `widen` adds that much to
+    the radius halfway round (phi 180), easing in and out so the turn starts and ends in the normal
+    0.35 m hold (agent-notes/steps.md, DG-42)."""
     R = 0.35
+    def radius(phi):
+        return R + widen * (1 - math.cos(math.radians(phi))) / 2
     def centre(phi):
         t = math.radians(phi)
-        return (-R*math.sin(t), R*math.cos(t))
+        return (-radius(phi)*math.sin(t), radius(phi)*math.cos(t))
     def ffoot(phi, side):
         cx, cy = centre(phi)
-        d = (-cx/R, -cy/R)                  # facing the leader
+        d = (-cx/radius(phi), -cy/radius(phi))  # facing the leader
         left = (-d[1], d[0])
         k = 0.06 if side == "left" else -0.06
         return foot(cx + k*left[0], cy + k*left[1], 180 + phi)
@@ -179,7 +186,8 @@ steps = [
     ("tango", ochos(back=False)),
     ("tango", giro("tango.giro.left", "tango", "Giro to the left", 7, 2,
                    ["The follower walks once around the leader: forward, side, back, side.",
-                    "The leader turns in place on the left foot and keeps the follower in front."])),
+                    "The leader turns in place on the left foot and keeps the follower in front.",
+                    "Choice made: the follower's circle widens by 0.06 m on the far side of the turn so her legs pass clear of the leader's right leg."], 0.06)),
     ("milonga", walk("milonga.walk", "milonga", 1, 0.30, "Milonga walk")),
     ("milonga", pause("milonga.pause", "milonga", 2)),
     ("milonga", rock("milonga.traspie", "milonga", "intermediate", "Traspié", 0.5, 1,
@@ -189,7 +197,7 @@ steps = [
     ("vals", pause("vals.pause", "vals", 3)),
     ("vals", giro("vals.turn", "vals", "Vals turn", 5, 1,
                   ["One step on every beat while the follower walks once around the leader.",
-                   "Two bars for the whole turn."])),
+                   "Two bars for the whole turn."], 0.0)),
 ]
 
 def dump(obj):
