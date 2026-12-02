@@ -70,7 +70,12 @@ struct HumanRigTests {
                     #expect(abs(simd_distance(knee, ankle) - rig.shin) < 1e-6, "\(role) shin at \(label)")
                 }
                 #expect(abs(simd_distance(f.leftHip, f.rightHip) - 2 * rig.hipHalfWidth) < 1e-6)
-                #expect(abs(f.pelvis.y - f.leftHip.y) < 1e-9, "pelvis left the hip line at \(label)")
+                // The hip line may tilt (DG-42), but the pelvis stays at its middle and the tilt stays
+                // within the solver's hip drop scaled to the model's leg.
+                #expect(simd_distance(f.pelvis, (f.leftHip + f.rightHip) / 2) < 1e-9, "pelvis left the hip line at \(label)")
+                let scale = (rig.thigh + rig.shin) / (solver.dimensions.thigh + solver.dimensions.shin)
+                #expect(abs(f.leftHip.y - f.rightHip.y) <= solver.dimensions.hipDrop * scale + 1e-9,
+                        "hips tilt too far at \(label)")
             }
         }
     }

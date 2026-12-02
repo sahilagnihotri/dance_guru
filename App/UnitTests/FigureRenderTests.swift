@@ -76,6 +76,17 @@ struct FigureRenderTests {
         #expect(colours(image) > 20, "the figures are in the picture")
     }
 
+    /// Mid stride in the walk, where the partners' knees used to meet (DG-42). Saved for a person to look at.
+    @Test(arguments: [(90.0, "side"), (45.0, "quarter")])
+    func renderWalkStride(degrees: Double, name: String) async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.walk" })
+        scene.update(sequence: .single(step), beat: 5.95, me: .leader, camera: .orbit, orbitDegrees: degrees)
+        let image = try render(scene)
+        try save(image, "walk-stride-\(name)")
+        #expect(colours(image) > 20, "the figures are in the picture")
+    }
+
     /// Pixels where `figure` shows: the scene rendered with and without it, compared channel by channel.
     func pixels(of figure: any DancerFigure, in scene: CoupleScene) throws -> Int {
         let with = try rgba(render(scene))

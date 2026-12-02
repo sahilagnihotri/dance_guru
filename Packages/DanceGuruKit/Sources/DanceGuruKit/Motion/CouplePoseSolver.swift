@@ -14,9 +14,15 @@ public struct BodyDimensions: Equatable, Sendable {
     public var hipHalfWidth: Double
     /// How far beside the standing foot the moving foot passes when it collects.
     public var collectGap: Double
+    /// How much lower one hip joint may sit than the other. When a wide stance means a leg cannot reach
+    /// from a level pelvis, that leg's hip drops first, up to this much, so the standing leg stays nearly
+    /// straight instead of the whole body sinking onto a bent knee (DG-42: bent standing knees met the
+    /// partner's knees in the walks).
+    public var hipDrop: Double
 
-    public init(thigh: Double = 0.45, shin: Double = 0.43, pelvisHeight: Double = 0.92, footLift: Double = 0.04,
-                ankleHeight: Double = 0.08, hipHalfWidth: Double = 0.09, collectGap: Double = 0.08) {
+    public init(thigh: Double = 0.45, shin: Double = 0.43, pelvisHeight: Double = 0.95, footLift: Double = 0.04,
+                ankleHeight: Double = 0.08, hipHalfWidth: Double = 0.09, collectGap: Double = 0.08,
+                hipDrop: Double = 0.04) {
         self.thigh = thigh
         self.shin = shin
         self.pelvisHeight = pelvisHeight
@@ -24,6 +30,7 @@ public struct BodyDimensions: Equatable, Sendable {
         self.ankleHeight = ankleHeight
         self.hipHalfWidth = hipHalfWidth
         self.collectGap = collectGap
+        self.hipDrop = hipDrop
     }
 
     public static let `default` = BodyDimensions()
@@ -66,7 +73,7 @@ public struct BodyPose: Equatable, Sendable {
 /// `footLift` at the middle. The body (pelvis floor position and torso yaw) follows one smooth curve
 /// across the whole step: it sits over the weighted foot at the end of every movement but keeps
 /// travelling through it, and rests only at the step's first and last moment or where the figure
-/// itself reverses or holds. Knees come from two-bone IK and bend the way the foot points.
+/// itself reverses or holds. Knees come from two-bone IK and bend between the way the foot points and the way the hips face.
 public struct CouplePoseSolver: Sendable {
     public let dimensions: BodyDimensions
 
@@ -222,24 +229,35 @@ public struct CouplePoseSolver: Sendable {
         let across = Self.right(hipYaw) * d.hipHalfWidth
         let leftHipFloor = pelvisFloor - across, rightHipFloor = pelvisFloor + across
 
-        // Stand as tall as both legs allow, never lower than a deep bend.
+        // Each hip as tall as its leg allows, never lower than a deep bend, and never more than `hipDrop`
+        // below the other: a leg that cannot reach lowers its own hip first, then the whole pelvis.
         let reach = 0.999 * (d.thigh + d.shin)
         func tallest(_ hip: SIMD2<Double>, _ ankle: SIMD3<Double>) -> Double {
             let flat = StepValidator.distance(hip, SIMD2(ankle.x, -ankle.z))
-            return ankle.y + max(0, reach * reach - flat * flat).squareRoot()
+            return max(d.pelvisHeight - 0.3, min(d.pelvisHeight, ankle.y + max(0, reach * reach - flat * flat).squareRoot()))
         }
-        let height = max(d.pelvisHeight - 0.3,
-                         min(d.pelvisHeight, tallest(leftHipFloor, leftAnkle), tallest(rightHipFloor, rightAnkle)))
+        let (leftHeight, rightHeight) = Self.levelled(tallest(leftHipFloor, leftAnkle),
+                                                      tallest(rightHipFloor, rightAnkle), drop: d.hipDrop)
+        let height = (leftHeight + rightHeight) / 2
 
-        let leftHip = Self.world(leftHipFloor, height: height)
-        let rightHip = Self.world(rightHipFloor, height: height)
-        let (leftKnee, leftFoot) = knee(hip: leftHip, ankle: leftAnkle, yaw: leftYaw, reach: reach)
-        let (rightKnee, rightFoot) = knee(hip: rightHip, ankle: rightAnkle, yaw: rightYaw, reach: reach)
+        let leftHip = Self.world(leftHipFloor, height: leftHeight)
+        let rightHip = Self.world(rightHipFloor, height: rightHeight)
+        // A knee points halfway between its foot and the hips, so a foot turned out in a pivot does not
+        // swing the knee sideways into the partner (DG-42).
+        let (leftKnee, leftFoot) = knee(hip: leftHip, ankle: leftAnkle,
+                                        yaw: Self.meanAngle(leftYaw, hipYaw) ?? hipYaw, reach: reach)
+        let (rightKnee, rightFoot) = knee(hip: rightHip, ankle: rightAnkle,
+                                          yaw: Self.meanAngle(rightYaw, hipYaw) ?? hipYaw, reach: reach)
 
         return BodyPose(pelvis: Self.world(pelvisFloor, height: height), torsoYaw: Self.wrap(torso),
                         leftHip: leftHip, rightHip: rightHip, leftKnee: leftKnee, rightKnee: rightKnee,
                         leftFoot: leftFoot, rightFoot: rightFoot,
                         leftFootYaw: Self.wrap(leftYaw), rightFootYaw: Self.wrap(rightYaw))
+    }
+
+    /// Two hip heights brought within `drop` of each other by lowering the higher one.
+    static func levelled(_ a: Double, _ b: Double, drop: Double) -> (Double, Double) {
+        (min(a, b + drop), min(b, a + drop))
     }
 
     /// Two-bone IK. Returns the knee and the ankle, which is pulled toward the hip if out of reach.

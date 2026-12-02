@@ -96,14 +96,14 @@ struct HumanRetargetTests {
         }
     }
 
-    /// The pelvis carries the hip joints: its right side points at the right hip, and the chest faces the
-    /// torso yaw, so dissociation shows.
+    /// The pelvis carries the hip joints: its right side points at the right hip, tilting with the hip line
+    /// when one hip sits lower (DG-42), and the chest faces the torso yaw, so dissociation shows.
     @Test func pelvisAndChestFaceTheRightWay() throws {
         let right = SIMD3<Double>(1, 0, 0)
         for (label, b) in try poses() {
             let s = HumanRetarget.solve(b)
             #expect(s.hipsPosition == b.pelvis)
-            #expect(degrees(s.hips.act(right), flat(b.rightHip - b.leftHip)) < 2, "pelvis at \(label)")
+            #expect(degrees(s.hips.act(right), b.rightHip - b.leftHip) < 0.5, "pelvis at \(label)")
             #expect(degrees(s.chest.act(HumanRetarget.restForward), HumanRetarget.forward(yaw: b.torsoYaw)) < 2,
                     "chest at \(label)")
             // Hips and chest never face more than a quarter turn apart.

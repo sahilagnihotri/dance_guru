@@ -110,26 +110,40 @@ public struct EmbraceTargets: Equatable, Sendable {
 
 extension HumanRetarget {
     /// The solver's pose fitted to a model's own proportions: the body moves up or down so the model's
-    /// ankles sit at the solver's ankle marks, the hips spread to the model's width, and each knee is
-    /// solved again for the model's thigh and shin, bending the way the solver bent it. The feet stay on
-    /// the step's marks: where the model's legs are too short to reach, the body sinks until they do.
-    public static func refit(_ b: BodyPose, to rig: HumanRig, solverAnkleHeight: Double) -> BodyPose {
+    /// ankles sit at the solver's ankle marks, each hip's height above the ankles scales with the model's leg
+    /// length so its knees bend as much as the solver's, the hips spread to the model's width, and each knee
+    /// is solved again for the model's thigh and shin, bending the way the solver bent it. The feet stay on
+    /// the step's marks: where the model's legs are too short to reach, that hip sinks until they do, and the
+    /// other comes down with it so the hips stay within `hipDrop` of level.
+    public static func refit(_ b: BodyPose, to rig: HumanRig, solverAnkleHeight: Double,
+                             solverLeg: Double = BodyDimensions.default.thigh + BodyDimensions.default.shin,
+                             hipDrop: Double = BodyDimensions.default.hipDrop) -> BodyPose {
         let lift = SIMD3<Double>(0, rig.ankleHeight - solverAnkleHeight, 0)
-        var mid = (b.leftHip + b.rightHip) / 2 + lift
+        let scale = (rig.thigh + rig.shin) / solverLeg
+        var mid = (b.leftHip + b.rightHip) / 2
+        mid.y = 0
         var across = b.rightHip - b.leftHip
         across.y = 0
         if simd_length(across) < 1e-9 {
             let r = b.torsoYaw * .pi / 180
             across = SIMD3(cos(r), 0, -sin(r))
         }
-        across = simd_normalize(across) * rig.hipHalfWidth
+        across = simd_normalize(across)
         // A model with shorter legs than the solver's sinks just enough for both feet to reach their marks.
         let reach = 0.998 * (rig.thigh + rig.shin)
-        for (hip, ankle) in [(mid - across, b.leftFoot + lift), (mid + across, b.rightFoot + lift)] {
+        func height(_ hip: SIMD3<Double>, _ ankle: SIMD3<Double>, solved: Double) -> Double {
             let flat = simd_length(SIMD2(hip.x - ankle.x, hip.z - ankle.z))
-            mid.y = min(mid.y, ankle.y + max(0, reach * reach - flat * flat).squareRoot())
+            let tallest = ankle.y + max(0, reach * reach - flat * flat).squareRoot()
+            return min(rig.ankleHeight + (solved - solverAnkleHeight) * scale, tallest)
         }
-        let leftHip = mid - across, rightHip = mid + across
+        let w = rig.hipHalfWidth
+        let (leftY, rightY) = CouplePoseSolver.levelled(
+            height(mid - across * w, b.leftFoot + lift, solved: b.leftHip.y),
+            height(mid + across * w, b.rightFoot + lift, solved: b.rightHip.y), drop: hipDrop * scale)
+        // The hip joints stay their width apart when one sits lower than the other.
+        let half = max(0, w * w - (rightY - leftY) * (rightY - leftY) / 4).squareRoot()
+        let leftHip = mid - across * half + SIMD3(0, leftY, 0), rightHip = mid + across * half + SIMD3(0, rightY, 0)
+        mid = (leftHip + rightHip) / 2
 
         func leg(hip: SIMD3<Double>, old: (hip: SIMD3<Double>, knee: SIMD3<Double>, ankle: SIMD3<Double>), yaw: Double)
             -> (knee: SIMD3<Double>, ankle: SIMD3<Double>) {

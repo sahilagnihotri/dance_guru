@@ -51,9 +51,13 @@ public enum HumanRetarget {
         // The figure's right is the rest x axis, so the pelvis faces perpendicular to left hip to right hip.
         let across = b.rightHip - b.leftHip
         let hipsFacing = simd_normalize(SIMD3(across.z, 0, -across.x))
+        // The pelvis tilts when one hip sits lower than the other: its right side points along the hip line
+        // itself, so the model's hip joints land on both hips.
+        let side = simd_normalize(across)
+        let up = simd_cross(-hipsFacing, side)
         return HumanSkeletonPose(
             hipsPosition: b.pelvis,
-            hips: aim(down: restDown, forward: hipsFacing),
+            hips: aim(down: -up, forward: hipsFacing),
             chest: aim(down: restDown, forward: forward(yaw: b.torsoYaw)),
             leftThigh: limb(from: b.leftHip, to: b.leftKnee, hip: b.leftHip, knee: b.leftKnee, ankle: b.leftFoot, toes: b.leftFootYaw),
             leftShin: limb(from: b.leftKnee, to: b.leftFoot, hip: b.leftHip, knee: b.leftKnee, ankle: b.leftFoot, toes: b.leftFootYaw),
