@@ -1,11 +1,15 @@
 # TODO
 
-Last Updated: 2026-12-02 (late)
+Last Updated: 2026-12-02 (night)
 Live version: none (nothing built yet)
 
 ## 2026-12-02 (night): fixing DG-42 to DG-52
 
 Sahil asked to fix every item left open by the lessons and music work and ticked ShazamKit for the App ID. Dispatch in `tasks.md`. DG-43 and the spacing half of DG-44 are teacher questions and DG-51 needs the phone, so code can only prepare for them.
+
+- Round 1 committed and pushed (5bab648..8c3b8b6): knees apart in the walks (27 of 32 steps clear 0.06 m), arms rise into the hold, milonga and vals walk lessons, walk extension note, one UI test run at a time, remove orphan songs, rhythm latency, trim, tap to correct, live naming, Apple Music hint. Workers report all suites green with 0 skipped; main session check owed.
+- Round 2 running (workflow wfahmjmwg, see tasks.md): the review's findings (tap sheet never stops at the song end, untested real capture path, unmarked restart seam, trim drops a tapped grid, late live match can name the next song, recordings left unlisted after a remove, Practise by listening does not listen), ui-test.sh lock fixes, a torso lean to widen the open embrace, and the five steps whose floor plans bring legs within 0.06 m.
+- Checked: Apple's UIBackgroundModes page lists `audio` with no description and the background modes article names the capability "Audio, AirPlay, and Picture in Picture"; neither says recording, so DG-47 background recording stays a phone check.
 
 ## 2026-12-02 (late): embrace and walk lessons and the music library done
 
