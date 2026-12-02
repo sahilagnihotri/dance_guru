@@ -135,3 +135,34 @@ DG-42 list), 0 skipped. App HumanFigureTests and FigureRenderTests passed (exit 
 Render looked at: lesson-open-side.png. The partners stand with a clear gap at the hips and the
 chests a little closer; the leader's right arm reaches round her left side to her back, her left
 hand on his upper arm, joined hands raised between them. Reads as an open embrace, if a modest one.
+
+## 2026-12-02 fig: DG-46 arms rise into the embrace in the embrace lessons
+
+Fix: `PracticeSequence.armsRaised(atBeat:)` (Motion/SequenceEmbrace.swift) is 0 at the first beat and
+1 at the end of the first movement (smoothstep), only when the sequence starts with a lesson whose id
+contains `.lesson.embrace.` (close, open, v; each first movement is 2 beats). Everything else is 1.
+`HumanRetarget.embrace(sequence:...)` blends from the new `HumanRetarget.hanging` targets (each hand
+hanging at 0.97 of arm length below the shoulder, slightly out from the hip, elbow back, fingers down)
+to the hold by that amount. CoupleView already goes through that call, so the app needed no change.
+
+Test added: ArmRaiseTests (DanceGuruKit, Motion). For each embrace lesson: at beat 0 every hand is
+more than 0.2 m from its hold target and more than 0.2 m below it; halfway through the first movement
+each hand is between 0.02 and 0.5 m from the hold; at the end of the first movement, half a beat later
+and at the last beat each hand is on its target (under 1e-9). A second test pins that tango.walk,
+tango.ochos.forward and tango.lesson.walk are in the hold at beat 0 (invariant: only an embrace lesson
+takes the hold on screen).
+Falsified: made `armsRaised` always 1 (`guard false`); 36 issues across all three lessons (hands 0.0 m
+from the hold at beat 0 and halfway). Restored, passes.
+
+FigureRenderTests: renderEmbraceLessons now renders at the end of the first movement (beat 0 is arms
+down now, so the hold check moved there). New renderArmsRising saves lesson-close-start.png and
+lesson-close-rising.png.
+
+Runs: DanceGuruKit 134 tests in 15 suites passed, 5 known issues (DG-42 list), 0 skipped. App
+HumanFigureTests and FigureRenderTests passed (exit 0; render files rewritten at 21:47).
+
+Renders looked at: lesson-close-start.png, side view: both partners face each other close, arms hanging
+straight at their sides, hands by the thighs. lesson-close-rising.png: the arms half way up, forearms
+forward, his right hand at her waist and her hands near his chest and arm. The orange bar between the
+heads at chest height in both is not investigated (likely the floor plan or a marker seen edge on,
+unverified).

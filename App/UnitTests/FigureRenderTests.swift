@@ -117,8 +117,10 @@ struct FigureRenderTests {
         let scene = await CoupleScene.make(me: .leader, human: true)
         #expect(scene.leader is HumanFigure)
         let step = try #require(StepCatalog.library.first { $0.id == "tango.lesson.embrace.\(embrace)" })
+        // The arms reach the hold at the end of the first movement (DG-46).
+        let held = try #require(step.movements.first).endBeat
         for (degrees, view) in Self.lessonViews {
-            scene.update(sequence: .single(step), beat: 0, me: .leader, camera: .orbit, orbitDegrees: degrees)
+            scene.update(sequence: .single(step), beat: held, me: .leader, camera: .orbit, orbitDegrees: degrees)
             let image = try render(scene)
             try save(image, "lesson-\(embrace)-\(view)")
             #expect(colours(image) > 20, "the figures are in the picture")
@@ -128,6 +130,19 @@ struct FigureRenderTests {
                 #expect(shown > 4000, "the \(role) is hidden in the \(view) view of \(step.id): \(shown) pixels")
             }
         }
+    }
+
+    /// An embrace lesson at its first beat and halfway through the first movement, arms down and then on the
+    /// way into the hold (DG-46). Saved for a person to look at.
+    @Test(arguments: [(0.0, "start"), (0.5, "rising")])
+    func renderArmsRising(fraction: Double, name: String) async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.lesson.embrace.close" })
+        let beat = fraction * (try #require(step.movements.first).endBeat)
+        scene.update(sequence: .single(step), beat: beat, me: .leader, camera: .orbit, orbitDegrees: 90)
+        let image = try render(scene)
+        try save(image, "lesson-close-\(name)")
+        #expect(colours(image) > 20, "the figures are in the picture")
     }
 
     static let lessonViews: [(Double, String)] = [(45, "closed-side"), (90, "side"), (315, "open-side")]
