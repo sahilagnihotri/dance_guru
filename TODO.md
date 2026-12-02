@@ -5,7 +5,7 @@ Live version: none (nothing built yet)
 
 ## 2026-12-02 (evening): Sahil's look at the human figures
 
-Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smoother movement and an easier speed control. Rendering offscreen (`FigureRenderTests`, My Mac) showed the embrace fault: each wrist lands on the partner's back but the hand carries on straight through the body, the back arms cut through the partner's ribs instead of wrapping round, and the joined hands sit cramped beside the leader's head. The speed slider already exists (25% to 100%) but sits below the fold. In flight: see `tasks.md`. Sahil also asked for embrace and walk lessons and a way to build a music library (DG-35 to DG-37). Clothes and hair are done (DG-30, DG-31, see Fixed.md); the role highlight tint was softened to (1, 0.9, 0.8) because the strong one turned the white shirt skin coloured.
+Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smoother movement and an easier speed control. Rendering offscreen (`FigureRenderTests`, My Mac) showed the embrace fault: each wrist lands on the partner's back but the hand carries on straight through the body, the back arms cut through the partner's ribs instead of wrapping round, and the joined hands sit cramped beside the leader's head. The speed slider already exists (25% to 100%) but sits below the fold. In flight: see `tasks.md`. Sahil also asked for embrace and walk lessons and a way to build a music library (DG-35 to DG-37). Clothes, hair, smoother movement, four new steps and the speed bar are done (DG-30 to DG-34, see Fixed.md); the role highlight tint was softened to (1, 0.9, 0.8) because the strong one turned the white shirt skin coloured.
 
 ## 2026-12-02: human figures on the Learn screen
 
@@ -50,11 +50,10 @@ Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smo
 
 ## P1: Project 1, Tango basics
 
+- [ ] DG-40 Steps left out for want of a teacher's technique (not guessed): tango giro to the right, parada, sacada simple, tango and milonga baldosa, media luna, resolucion, salida cruzada, vals ocho. The validator also requires every step to start and end with the leader's weight on the left, so a figure starting on the other foot cannot be written yet. New steps vals.box and milonga.traspie.side need a teacher's confirmation (vals box teaching, close versus cross behind).
+- [ ] DG-41 Pelvis height still has small rate kinks (0.27 m/beat jump at worst) because it comes from leg reach through min(), not from the smoothing curve (DG-32 smoothed floor position and torso yaw only).
 - [ ] DG-38 The follower's dress is painted onto the body texture, so the skirt cannot flare between the legs: from the side it reads as close fitting red trousers to the knee. A real skirt needs a separate mesh skinned to the pelvis and thighs (none in the CC0 pack).
 - [ ] DG-39 `scripts/figures/paint_clothes.swift` has no automated check: the outfits were judged only by eye from the `FigureRenderTests` renders. A check could sample the base colour texture in the built usdz at known chest, thigh and foot UVs.
-- [ ] DG-32 Smoother movement: the pelvis stops dead at every movement boundary; keep it moving through a step.
-- [ ] DG-33 More steps in the library.
-- [ ] DG-34 Speed control reachable without scrolling, and a slower minimum.
 - [ ] DG-35 Embrace lessons: close embrace, open embrace and the V (offset) embrace, each shown on the human figures with the arm positions, chest distance and cues. Builds on DG-29 (the embrace targets become a choice per lesson).
 - [ ] DG-36 A walk technique lesson (collect, extend, weight arrives, chest leads), beyond the existing `tango.walk` step.
 - [ ] DG-37 Music library: record a song or part of one with the microphone and keep it (with the beat tracker marking counts), and optionally name it with ShazamKit. ShazamKit only identifies a song, it cannot supply the audio; playing a named song needs Apple Music through MusicKit and a subscription. Needs a design doc before any code; check how it fits the existing session library and DG-3's beat tracker.
