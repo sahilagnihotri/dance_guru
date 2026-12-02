@@ -1,0 +1,108 @@
+import DanceGuruKit
+import SwiftData
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// The recording sheet: starts at once, shows the time and the sound level, then saves, finds the
+/// beat and names the song.
+struct SongRecordView: View {
+    let model: SongRecordingModel
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @State private var style: Style = .tango
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 24) {
+                content
+            }
+            .padding()
+            .navigationTitle("Record a song")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .task { await model.start() }
+        .onChange(of: model.state) { _, new in
+            if case .done = new {
+                model.reset()
+                dismiss()
+            }
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch model.state {
+        case .idle:
+            ProgressView()
+        case .micDenied:
+            Text("Dance Guru needs the microphone to record a song. Turn it on in Settings.")
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("music.micDenied")
+            #if canImport(UIKit)
+            Button("Open Settings") {
+                if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) }
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("music.openSettings")
+            #endif
+            closeButton
+        case .recording(let since):
+            Text("Play the song out loud near the phone. Headphones will not work.")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("music.hint")
+            TimelineView(.periodic(from: since, by: 0.1)) { tl in
+                VStack(spacing: 16) {
+                    Text(Duration.seconds(max(0, tl.date.timeIntervalSince(since))), format: .time(pattern: .minuteSecond))
+                        .font(.system(size: 56, weight: .semibold, design: .rounded).monospacedDigit())
+                        .accessibilityIdentifier("music.timer")
+                    ProgressView(value: min(1, max(0, Double(model.capture.level))))
+                        .accessibilityLabel("Sound level")
+                        .accessibilityIdentifier("music.level")
+                }
+            }
+            Picker("Style", selection: $style) {
+                ForEach(Style.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("music.recordStyle")
+            HStack {
+                Button("Cancel", role: .cancel) {
+                    Task {
+                        await model.cancel()
+                        dismiss()
+                    }
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("music.cancel")
+                Button {
+                    Task { await model.stop(style: style, context: context) }
+                } label: {
+                    Label("Stop and save", systemImage: "stop.circle.fill")
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("music.stop")
+            }
+            .controlSize(.large)
+        case .analysing, .naming:
+            MusicProgress(state: model.state)
+        case .done:
+            ProgressView()
+        case .failed(let why):
+            Text(why)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("music.error")
+            closeButton
+        }
+    }
+
+    private var closeButton: some View {
+        Button("Close") {
+            model.reset()
+            dismiss()
+        }
+        .accessibilityIdentifier("music.close")
+    }
+}

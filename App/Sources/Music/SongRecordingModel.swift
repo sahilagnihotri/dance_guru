@@ -136,6 +136,16 @@ final class SongRecordingModel {
         state = .done(song.id)
     }
 
+    /// Asks Shazam again for a saved song, from the detail screen. True when Shazam named it.
+    func name(_ song: SavedSong, context: ModelContext) async -> Bool {
+        guard !isRecording, !isBusy, files.exists(song.audioFileName) else { return false }
+        state = .naming
+        defer { state = .idle }
+        guard let match = try? await matcher.identify(fileAt: files.url(for: song.audioFileName)) else { return false }
+        try? MusicLibrary.apply(match, to: song, context: context)
+        return true
+    }
+
     /// Stops without saving anything.
     func cancel() async {
         if isRecording { _ = try? await capture.stop() }

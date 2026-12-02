@@ -105,3 +105,21 @@
 - Falsified: copy instead of convert (the AAC format check fails), length guard removed (limit test
   fails), the import failure message replaced by the generic save message (text file test fails).
   Each passed once restored.
+
+## 2026-12-02 Component 9: Library Videos or Songs, music views, MusicUITests record part
+
+- Library tab: `library.kind` segmented picker over `VideoLibraryView` (the old list, unchanged
+  identifiers) and `MusicLibraryView`, inside one NavigationStack titled Library. Tab icon
+  `books.vertical`. Info.plist microphone text now says songs are recorded only on Record a song.
+- `SongRecordView` starts recording as soon as the sheet opens, shows `music.timer`, `music.level`,
+  `music.hint`, a style picker (`music.recordStyle`, not in the plan: the style sets the tempo prior
+  used by the analysis), `music.stop`, `music.cancel`, then `music.progress`, and closes on done.
+- `SongDetailView`: artwork, title, artist, tempo or "Beat not found", style (re-analyses), rename
+  sheet, `music.identify` (new `SongRecordingModel.name`), Apple Music link, delete. No share button.
+- MusicUITests: record 12 s with the mic allowed, the row is "Test Tango", tempo "120 BPM", delete
+  empties the list; refused mic shows `music.micDenied` and Open Settings and saves nothing.
+- Falsified: UI test fake matcher answering nothing (record test fails on the title), refused
+  permission ignored (refused mic test fails). Both passed once restored.
+- Simulator contention: from 18:55 the load average was 95 and runs failed with "Test crashed with
+  signal kill before establishing connection", including LibraryUITests that passed alone at 19:00.
+  There is no slot lock for the simulator in scripts/dev (returned as a deferred item).

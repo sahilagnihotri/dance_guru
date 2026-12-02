@@ -27,7 +27,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Floor mode shows your footprints on the floor through the camera.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Dance Guru listens to the music you are dancing to so the figures move on its beat. Nothing is recorded unless you choose to record a practice.</string>
+	<string>Dance Guru listens to the music you are dancing to so the figures move on its beat, and records a song only when you tap Record a song. Recordings stay on this device.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Dance Guru saves your practice videos to Photos when you ask it to.</string>
 	<key>UIBackgroundModes</key>

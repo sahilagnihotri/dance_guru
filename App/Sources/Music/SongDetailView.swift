@@ -1,0 +1,137 @@
+import DanceGuruKit
+import DanceGuruStore
+import SwiftData
+import SwiftUI
+
+/// One saved song: its name, tempo and style, renaming, naming again with Shazam, the Apple Music
+/// link, and delete. Songs have no share or export button: recordings stay private on the device.
+struct SongDetailView: View {
+    @Bindable var song: SavedSong
+    let model: SongRecordingModel
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var renaming = false
+    @State private var working = false
+    @State private var message: String?
+
+    private var here: Bool { model.files.exists(song.audioFileName) }
+
+    var body: some View {
+        List {
+            Section {
+                HStack(spacing: 16) {
+                    SongArtwork(url: song.artworkURL, size: 88)
+                        .accessibilityLabel(song.artworkURL == nil ? "No artwork" : "Artwork")
+                        .accessibilityIdentifier("music.artwork")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(song.title).font(.title3.weight(.semibold)).accessibilityIdentifier("music.title")
+                        if !song.artist.isEmpty {
+                            Text(song.artist).foregroundStyle(.secondary).accessibilityIdentifier("music.artist")
+                        }
+                        Text(song.bpm > 0 ? "\(Int(song.bpm.rounded())) BPM" : "Beat not found")
+                            .font(.callout.monospacedDigit())
+                            .accessibilityIdentifier("music.tempo")
+                    }
+                }
+                if !here {
+                    Text("This song is on another device. Songs stay on the device that recorded them.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            Section {
+                Picker("Style", selection: Binding(get: { song.style }, set: { setStyle($0) })) {
+                    ForEach(Style.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                }
+                .disabled(working)
+                .accessibilityIdentifier("music.style")
+                if working || model.isBusy { MusicProgress(state: model.isBusy ? model.state : .analysing) }
+                if let message { Text(message).font(.callout).accessibilityIdentifier("music.error") }
+            }
+            Section {
+                Button("Rename", systemImage: "pencil") { renaming = true }
+                    .accessibilityIdentifier("music.rename")
+                if here {
+                    Button("Name with Shazam again", systemImage: "magnifyingglass") { identify() }
+                        .disabled(working || model.isBusy)
+                        .accessibilityIdentifier("music.identify")
+                }
+                if let link = song.appleMusicURL {
+                    Link(destination: link) { Label("Open in Apple Music", systemImage: "music.note") }
+                        .accessibilityIdentifier("music.appleMusic")
+                }
+            }
+            Section {
+                Button("Delete", systemImage: "trash", role: .destructive) { delete() }
+                    .accessibilityIdentifier("music.delete")
+            }
+        }
+        .navigationTitle(song.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $renaming) {
+            RenameSongView(song: song)
+        }
+    }
+
+    private func setStyle(_ style: Style) {
+        guard style != song.style else { return }
+        working = true
+        message = nil
+        Task {
+            do {
+                try await MusicLibrary.setStyle(style, of: song, files: model.files, context: context)
+            } catch {
+                message = "The beat could not be found again: \(error.localizedDescription)"
+            }
+            working = false
+        }
+    }
+
+    private func identify() {
+        message = nil
+        Task {
+            if !(await model.name(song, context: context)) { message = "Shazam did not recognise this song." }
+        }
+    }
+
+    private func delete() {
+        do {
+            try MusicLibrary.delete(song, files: model.files, context: context)
+            dismiss()
+        } catch {
+            message = "Could not delete: \(error.localizedDescription)"
+        }
+    }
+}
+
+private struct RenameSongView: View {
+    let song: SavedSong
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var title = ""
+    @State private var artist = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Title", text: $title).accessibilityIdentifier("music.renameTitle")
+                TextField("Artist", text: $artist).accessibilityIdentifier("music.renameArtist")
+            }
+            .navigationTitle("Rename")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        try? MusicLibrary.rename(song, title: title, artist: artist, context: context)
+                        dismiss()
+                    }
+                    .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .accessibilityIdentifier("music.renameSave")
+                }
+            }
+        }
+        .onAppear {
+            title = song.title
+            artist = song.artist
+        }
+    }
+}

@@ -7,16 +7,41 @@ import SwiftUI
 import Photos
 #endif
 
-/// Saved practice videos, newest first, with play, share, save to Photos and delete.
+/// The Library tab: practice videos or saved songs, picked at the top.
 struct LibraryView: View {
+    enum Kind: String, CaseIterable { case videos = "Videos", songs = "Songs" }
+    @State private var kind: Kind = .videos
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                Picker("Show", selection: $kind) {
+                    ForEach(Kind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+                .padding(.bottom, 8)
+                .accessibilityIdentifier("library.kind")
+                switch kind {
+                case .videos: VideoLibraryView()
+                case .songs: MusicLibraryView()
+                }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .navigationTitle("Library")
+        }
+    }
+}
+
+/// Saved practice videos, newest first, with play, share, save to Photos and delete.
+struct VideoLibraryView: View {
     @Query(sort: \SavedSession.createdAt, order: .reverse) private var sessions: [SavedSession]
     @Environment(\.modelContext) private var context
     @State private var error: String?
     private let files = RecordingFiles.forLaunch(uiTesting: LaunchOptions.current.isUITesting)
 
     var body: some View {
-        NavigationStack {
-            Group {
+        Group {
                 if sessions.isEmpty {
                     ContentUnavailableView("No videos yet", systemImage: "film",
                                            description: Text("Record a practice from the Practice tab."))
@@ -34,13 +59,11 @@ struct LibraryView: View {
                     }
                 }
             }
-            .navigationTitle("Library")
             .alert("Could not delete", isPresented: .constant(error != nil)) {
                 Button("OK") { error = nil }
             } message: {
                 Text(error ?? "")
             }
-        }
     }
 
     private func delete(_ session: SavedSession) {

@@ -68,7 +68,7 @@ struct MainTabs: View {
             Tab("Practice", systemImage: "metronome") {
                 PracticeView(settings: settings)
             }
-            Tab("Library", systemImage: "film.stack") {
+            Tab("Library", systemImage: "books.vertical") {
                 LibraryView()
             }
             Tab("Settings", systemImage: "gearshape") {
