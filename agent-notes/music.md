@@ -146,3 +146,19 @@
   about 100. `recordASong` now waits for `music.hint` (recording started) before the timer, with
   30 s for the timer. Under a load average of 175 three UI tests were killed with "Test crashed with
   signal kill"; the same suites passed (5 tests) once the load dropped.
+
+## 2026-12-02 Component 11: add to my Shazam library
+
+- SDK checked (iPhoneOS27.2): `SHLibrary.default.addItems(_:) async throws` (iOS 17) and
+  `SHMediaItem(properties:)`. `SHMediaLibrary` is deprecated in favour of `SHLibrary`.
+- `ShazamLibraryAdder` protocol with `SystemShazamLibrary` and `FakeShazamLibrary`; the factory
+  gives the fake under UI tests, so no test reaches the real library. Only songs Shazam named
+  (a `shazamID`) are sent, as the Shazam name, never the recording. Blank fields are left out.
+- `music.addToShazam` on the song detail shows only with a shazamID; the result appears in
+  `music.message` (renamed from `music.error`, since it now also says when it worked).
+- Falsified: the shazamID guard removed (unnamed song test fails), blank artist sent (item test
+  fails), the real library under UI tests (factory test fails), the add skipped (named song and
+  refusal tests fail), a refusal reported as success (refusal test fails), the message never set
+  (record UI test fails at the message, line 118). Each passed once restored.
+- Not run against the real library: whether an entitlement or capability is needed for
+  `SHLibrary.addItems` is unverified (hand check).

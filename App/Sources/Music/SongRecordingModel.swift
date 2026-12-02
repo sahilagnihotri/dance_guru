@@ -29,14 +29,28 @@ final class SongRecordingModel {
     @ObservationIgnored let capture: AudioCapture
     @ObservationIgnored let matcher: SongMatcher
     @ObservationIgnored let files: SongFiles
+    @ObservationIgnored let shazamLibrary: ShazamLibraryAdder
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private(set) var tempURL: URL?
 
-    init(capture: AudioCapture, matcher: SongMatcher, files: SongFiles, now: @escaping () -> Date = Date.init) {
+    init(capture: AudioCapture, matcher: SongMatcher, files: SongFiles,
+         shazamLibrary: ShazamLibraryAdder = FakeShazamLibrary(), now: @escaping () -> Date = Date.init) {
         self.capture = capture
         self.matcher = matcher
         self.files = files
+        self.shazamLibrary = shazamLibrary
         self.now = now
+    }
+
+    /// Adds a song Shazam named to the dancer's own Shazam library, and says how it went.
+    func addToShazam(_ song: SavedSong) async -> String {
+        guard let entry = ShazamEntry(song) else { return "Shazam has not named this song." }
+        do {
+            try await shazamLibrary.add(entry)
+            return "Added to your Shazam library."
+        } catch {
+            return "Could not add it to Shazam: \(error.localizedDescription)"
+        }
     }
 
     var isRecording: Bool { if case .recording = state { true } else { false } }
@@ -182,9 +196,13 @@ enum MusicFactory {
 
     static func files(uiTesting: Bool) -> SongFiles { .forLaunch(uiTesting: uiTesting) }
 
+    static func shazamLibrary(uiTesting: Bool) -> ShazamLibraryAdder {
+        uiTesting ? FakeShazamLibrary() : SystemShazamLibrary()
+    }
+
     @MainActor
     static func recordingModel(uiTesting: Bool) -> SongRecordingModel {
         SongRecordingModel(capture: capture(uiTesting: uiTesting), matcher: matcher(uiTesting: uiTesting),
-                           files: files(uiTesting: uiTesting))
+                           files: files(uiTesting: uiTesting), shazamLibrary: shazamLibrary(uiTesting: uiTesting))
     }
 }

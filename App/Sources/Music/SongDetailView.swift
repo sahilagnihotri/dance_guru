@@ -46,7 +46,7 @@ struct SongDetailView: View {
                 .disabled(working)
                 .accessibilityIdentifier("music.style")
                 if working || model.isBusy { MusicProgress(state: model.isBusy ? model.state : .analysing) }
-                if let message { Text(message).font(.callout).accessibilityIdentifier("music.error") }
+                if let message { Text(message).font(.callout).accessibilityIdentifier("music.message") }
             }
             if here {
                 Section {
@@ -66,6 +66,11 @@ struct SongDetailView: View {
                     Button("Name with Shazam again", systemImage: "magnifyingglass") { identify() }
                         .disabled(working || model.isBusy)
                         .accessibilityIdentifier("music.identify")
+                }
+                if !song.shazamID.isEmpty {
+                    Button("Add to my Shazam library", systemImage: "plus.circle") { addToShazam() }
+                        .disabled(working)
+                        .accessibilityIdentifier("music.addToShazam")
                 }
                 if let link = song.appleMusicURL {
                     Link(destination: link) { Label("Open in Apple Music", systemImage: "music.note") }
@@ -102,6 +107,15 @@ struct SongDetailView: View {
         message = nil
         Task {
             if !(await model.name(song, context: context)) { message = "Shazam did not recognise this song." }
+        }
+    }
+
+    private func addToShazam() {
+        message = nil
+        working = true
+        Task {
+            message = await model.addToShazam(song)
+            working = false
         }
     }
 

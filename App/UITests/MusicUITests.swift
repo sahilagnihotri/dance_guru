@@ -112,6 +112,12 @@ final class MusicUITests: XCTestCase {
         XCTAssertEqual(tempo.label, "120 BPM", "the beat of the recorded rhythm was found")
         XCTAssertEqual(app.staticTexts["music.title"].label, "Test Tango")
 
+        // Named by Shazam, so it can go to the dancer's Shazam library (a fake one under UI tests).
+        app.buttons["music.addToShazam"].tap()
+        let added = app.staticTexts["music.message"]
+        XCTAssertTrue(added.waitForExistence(timeout: 5))
+        XCTAssertEqual(added.label, "Added to your Shazam library.")
+
         app.buttons["music.delete"].tap()
         XCTAssertTrue(app.staticTexts["music.empty"].waitForExistence(timeout: 5), "the song is gone")
         XCTAssertFalse(app.buttons["music.row"].exists)
