@@ -9,9 +9,9 @@
   "reviewed": false,
   "teaching_notes": [
     "Step forward, rebound back onto the other foot, then close. The follower mirrors: back, then forward, then close.",
+    "The feet stay where they are on the rebound: only the weight bounces. The standing foot never moves, and the close returns the free foot to where it started, so the couple ends exactly where it began.",
     "The rebound is quick and elastic: the second movement is one beat, not a full count, so it reads as a bounce.",
-    "Choice made: the forward step is 0.25 m and the rebound lands 0.10 m behind the start, so the couple ends one small step back from where it began. Teachers vary on whether the rebound stays in place or travels.",
-    "The rebound keeps each dancer's feet one ordinary stride apart (0.35 m). A longer forward step with a longer rebound leaves both partners in a wide, low stance facing each other, and their knees meet."
+    "Choice made: the forward step is a short one, 0.20 m, and the follower's back step matches it so she gives him room. Each dancer's stance stays under an ordinary stride. How far to reach before the bounce depends on the embrace, the tempo and how much the leader wants to show it. The app models the transfer as a full weight change onto the forward foot, held briefly, because a floor plan can only put the weight on one foot or the other."
   ],
   "start": {
     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
@@ -19,16 +19,16 @@
   },
   "movements": [
     {"start_beat": 0, "beats": 2,
-     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0.25], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
-     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
-     "cue": {"leader": "Step forward with your right", "follower": "Step back with your left"}},
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0.2], "angle": 0}, "weight": "right", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.55], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Step forward with your right, a short step", "follower": "Step back with your left, a short step"}},
     {"start_beat": 2, "beats": 1,
-     "leader":   {"left": {"pos": [-0.06, -0.1], "angle": 0}, "right": {"pos": [0.06, 0.25], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
-     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.06, 0.25], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
-     "cue": {"leader": "Rebound back onto your left", "follower": "Rebound forward onto your right"}},
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0.2], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.55], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "cue": {"leader": "Rebound: send your weight back onto your left, the right stays where it is", "follower": "Rebound: send your weight forward onto your right, the left stays where it is"}},
     {"start_beat": 3, "beats": 1,
-     "leader":   {"left": {"pos": [-0.06, -0.1], "angle": 0}, "right": {"pos": [0.06, -0.1], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
-     "follower": {"left": {"pos": [0.06, 0.25], "angle": 180}, "right": {"pos": [-0.06, 0.25], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
+     "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, 0], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0},
      "cue": {"leader": "Close your right foot to your left, keeping your weight on the left", "follower": "Close your left foot to your right, keeping your weight on the right"}}
   ]
 }
