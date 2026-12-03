@@ -8,7 +8,6 @@ Last Updated: 2026-12-03
 |----|------|-------------|-------|--------|--------|
 | DG66-BALLROOM | Ballroom tango as its own dance with its figures | `Packages/DanceGuruKit/Sources/DanceGuruKit/Music/`, rhythm and meter code, `Packages/DanceGuruKit/Sources/DanceGuruKit/Resources/steps/ballroom/`, `scripts/content/author_steps_ballroom.py`, `BundledStepsTests`, `App/Sources/Learn/LearnSession.swift`, `App/Sources/Practice/PracticeTimeline.swift`, music style switches, `agent-notes/ballroom.md` | worker ballroom | in-progress | DG-66 |
 | DG65-TURNS | Giro right, media luna, ocho milonguero, salida cruzada, baldosa, traspie variants | `scripts/content/author_steps.py`, new step JSON it writes, `Packages/DanceGuruKit/Tests/DanceGuruKitTests/` giro tests, `agent-notes/steps-turns.md` | worker steps-turns | in-progress | DG-65 (part) |
-| DG65-SACADA | Parada, sacada, sanguchito | `scripts/content/author_steps_sacada.py`, new step JSON it writes, `agent-notes/steps-sacada.md` | worker steps-sacada | in-progress | DG-65 (part) |
 | P1-B | Phase B app (plan tasks 8 to 16) | `App/`, `project.yml` | main session | in-progress: tasks 8 and 9 code committed; iOS build and simulator tests green; tasks 10 to 16 code done and simulator verified; TestFlight upload waits on Sahil (DG-22); task 9 checkpoint (DG-15) still open, now with human figures (DG-26 done 9770c76) | DG-2, DG-15, DG-16, DG-18, DG-19, DG-20, DG-21, DG-22 |
 
 UI tests: workers do not run them; one agent runs every UI suite alone at the end.
