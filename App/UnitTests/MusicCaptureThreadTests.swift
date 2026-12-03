@@ -178,6 +178,25 @@ struct MusicCaptureThreadTests {
         #expect(!FileManager.default.fileExists(atPath: url.path))
     }
 
+    /// Starting again while a recording runs stops that recording before the session is set up again,
+    /// as `start(to:)` does: the old one does not go on recording while the new session comes up.
+    @Test func aStartWhileRecordingStopsTheOldRecordingBeforeTheSession() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let engine = FakeCaptureEngine()
+        let probe = SessionSetupProbe(hold: true, holdAfter: 1)
+        let mic = MicCapture(engine: engine, center: NotificationCenter(), sessionSetup: { probe.run() })
+        try await mic.startActivatingSession(to: folder.appendingPathComponent("first.m4a"))
+        #expect(engine.tapped && engine.stopCalls == 0, "the first recording runs")
+        let second = Task { try await mic.startActivatingSession(to: folder.appendingPathComponent("second.m4a")) }
+        try await probe.waitUntilEntered()
+        #expect(!engine.tapped && engine.stopCalls == 1, "the first recording stopped before the session came up")
+        probe.release()
+        try await second.value
+        #expect(engine.tapped && engine.tapInstalls == 2, "the second recording runs")
+        _ = try await mic.stop()
+    }
+
     /// Any start over a tap left behind still records, and puts exactly one tap on the bus.
     @Test func startingOverALeftoverTapStillRecords() async throws {
         let (engine, format) = try toneEngine()

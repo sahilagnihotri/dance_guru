@@ -229,8 +229,10 @@ final class MicCapture: AudioCapture {
     func start(to url: URL) throws { try start(to: url, activateSession: true) }
 
     /// Activates the audio session off the main thread, then starts as `start(to:)` does. A stop or
-    /// another start while the session comes up wins: this start then does nothing.
+    /// another start while the session comes up wins: this start then does nothing. A recording already
+    /// running is stopped first, as `start(to:)` does, so it does not go on while the session comes up.
     func startActivatingSession(to url: URL) async throws {
+        if running { _ = try? stopEngine() }
         ticket += 1
         let mine = ticket
         try await AudioSessionActivation.offMain(sessionSetup)

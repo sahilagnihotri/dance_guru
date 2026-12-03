@@ -220,19 +220,29 @@ final class SessionSetupProbe: @unchecked Sendable {
     private let lock = NSLock()
     private let gate = DispatchSemaphore(value: 0)
     private let hold: Bool
+    private let holdAfter: Int
     private var onMain: Bool?
     private var entered = false
+    private var calls = 0
 
-    init(hold: Bool = false) { self.hold = hold }
+    /// `holdAfter` lets that many calls through first (they do not count as entered), so a test can
+    /// start once normally and then hold the next start.
+    init(hold: Bool = false, holdAfter: Int = 0) {
+        self.hold = hold
+        self.holdAfter = holdAfter
+    }
 
     var ranOnMain: Bool? { lock.withLock { onMain } }
 
     func run() {
-        lock.withLock {
+        let held = lock.withLock {
+            calls += 1
+            guard calls > holdAfter else { return false }
             onMain = Thread.isMainThread
             entered = true
+            return hold
         }
-        if hold { gate.wait() }
+        if held { gate.wait() }
     }
 
     func release() { gate.signal() }
