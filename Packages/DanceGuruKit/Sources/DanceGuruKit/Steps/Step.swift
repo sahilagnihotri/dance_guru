@@ -152,8 +152,9 @@ public struct Step: Codable, Identifiable, Equatable, Sendable {
     /// figure must end in its start shape turned by this much about the leader's centre: same relative
     /// partner geometry, both bodies rotated, weights unchanged. Travel needs no declaring, only turn.
     /// Absent in JSON (nil) means no turn, which is every figure that ends facing the way it began.
-    /// Ballroom examples: 45 or -45 for an alignment change, 135 for an open reverse turn of three
-    /// eighths to the left, -90 for a quarter turn to the right.
+    /// Ballroom examples: 45 or -45 for an alignment change, 135 for the back corte's three eighths to
+    /// the left, 270 for the open reverse turn's three quarters to the left, -90 for a quarter turn to
+    /// the right.
     public var endsTurnedBy: Double? = nil
 
     public var isLesson: Bool { kind == .lesson }
