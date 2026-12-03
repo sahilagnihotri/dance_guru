@@ -91,17 +91,19 @@ struct StepTechniqueTests {
         #expect(StepValidator.isCollected(m[5].leader) && StepValidator.isCollected(m[5].follower))
         #expect(abs(leaderY[5] - leaderY[4]) < 0.001)
     }
-    /// Cross system: on the three walks both partners step onto the same foot. Every foot the leader puts
+    /// Cross system: on the two cross system walks both partners step onto the same foot. Every foot the leader puts
     /// down lands at least 0.1 m from both of the follower's feet, so he never steps onto her trailing foot
     /// mark (two legs in one track meet at the knee).
     @Test func crosswalkIsSameFootAndTheLeaderNeverLandsOnHerFoot() throws {
         let step = try Self.bundled("tango.crosswalk")
         #expect(step.movements.count == 7)
         let lw = Self.weights(step, .leader), fw = Self.weights(step, .follower)
-        #expect(Array(lw[2...4]) == [.right, .left, .right])
-        #expect(Array(lw[2...4]) == Array(fw[2...4]))
-        // Parallel before and after: opposite feet.
+        // Two cross system steps (an even number, see the teaching note): same foot for both partners.
+        #expect(Array(lw[2...3]) == [.right, .left])
+        #expect(Array(lw[2...3]) == Array(fw[2...3]))
+        // Parallel before and after: opposite feet, from the exit weight change to the end.
         #expect(lw[0] != fw[0])
+        for i in 4...6 { #expect(lw[i] != fw[i], "movement \(i) is still in cross system") }
         var before = step.start.leader
         for (i, m) in step.movements.enumerated() {
             for foot in Foot.allCases where before.placement(foot).pos != m.leader.placement(foot).pos {
