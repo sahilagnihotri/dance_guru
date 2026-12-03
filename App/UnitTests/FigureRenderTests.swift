@@ -87,6 +87,19 @@ struct FigureRenderTests {
         #expect(colours(image) > 20, "the figures are in the picture")
     }
 
+    /// The follower alone, mid stride, from all round: her dress and the cut away hem on her right leg (DG-63).
+    /// Saved for a person to look at.
+    @Test(arguments: [0.0, 60.0, 120.0, 180.0, 240.0, 300.0])
+    func renderFollowerDress(degrees: Double) async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.walk" })
+        scene.update(sequence: .single(step), beat: 5.95, me: .leader, camera: .orbit, orbitDegrees: degrees)
+        scene.leader.root.isEnabled = false
+        let image = try render(scene, size: 768)
+        try save(image, "dress-\(Int(degrees))")
+        #expect(colours(image) > 20, "the follower is in the picture")
+    }
+
     /// Pixels where `figure` shows: the scene rendered with and without it, compared channel by channel.
     func pixels(of figure: any DancerFigure, in scene: CoupleScene) throws -> Int {
         let with = try rgba(render(scene))
@@ -143,6 +156,47 @@ struct FigureRenderTests {
         let image = try render(scene)
         try save(image, "lesson-close-\(name)")
         #expect(colours(image) > 20, "the figures are in the picture")
+    }
+
+    /// Her dress is cut away on her right leg and falls below the knee on her left (DG-63). Standing, seen
+    /// from in front with the leader hidden, the band of the picture between her hips and her knees shows a
+    /// bare thigh on her right (the left of the picture) and red cloth on her left.
+    @Test func dressShowsHerRightLegAndCoversHerLeft() async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.pause" })
+        scene.update(sequence: .single(step), beat: 0, me: .leader, camera: .orbit, orbitDegrees: 0)
+        scene.leader.root.isEnabled = false
+        let size = 512
+        let picture = try render(scene, size: size)
+        try save(picture, "dress-check")
+        let with = rgba(picture)
+        scene.follower.root.isEnabled = false
+        let without = try rgba(render(scene, size: size))
+        // Her pixels, by row and column.
+        // Her lit pixels, as cloth (red) or skin. Pixels in deep shadow say nothing and are left out.
+        var hers = [(x: Int, y: Int, red: Bool)]()
+        for y in 0..<size {
+            for x in 0..<size {
+                let i = (y * size + x) * 4
+                guard (0..<3).contains(where: { abs(Int(with[i + $0]) - Int(without[i + $0])) > 24 }) else { continue }
+                let r = Int(with[i]), g = Int(with[i + 1]), b = Int(with[i + 2])
+                let red = r > 25 && 10 * r > 18 * g && 10 * r > 18 * b
+                if red || (r > 60 && r > g && g > b) { hers.append((x, y, red)) }
+            }
+        }
+        let top = try #require(hers.map(\.y).min()), bottom = try #require(hers.map(\.y).max())
+        let height = Double(bottom - top)
+        #expect(height > 200, "she fills a fair part of the picture")
+        // The camera looks down a little, so her thighs above the knee lie 66 to 78 percent of the way down.
+        let band = hers.filter { Double($0.y - top) > 0.66 * height && Double($0.y - top) < 0.78 * height }
+        let middle = Double(band.map(\.x).reduce(0, +)) / Double(max(band.count, 1))
+        let herRight = band.filter { Double($0.x) < middle }, herLeft = band.filter { Double($0.x) >= middle }
+        let bareRight = Double(herRight.filter { !$0.red }.count) / Double(max(herRight.count, 1))
+        let bareLeft = Double(herLeft.filter { !$0.red }.count) / Double(max(herLeft.count, 1))
+        print("DRESS thigh band: her right \(herRight.count) pixels, bare \(bareRight); her left \(herLeft.count) pixels, bare \(bareLeft)")
+        #expect(herRight.count > 100 && herLeft.count > 100)
+        #expect(bareRight > 0.5, "her right thigh shows through the cut away hem")
+        #expect(bareLeft < 0.2, "her left thigh is covered")
     }
 
     static let lessonViews: [(Double, String)] = [(45, "closed-side"), (90, "side"), (315, "open-side")]

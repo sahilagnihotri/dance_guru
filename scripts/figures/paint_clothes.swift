@@ -137,7 +137,7 @@ let outfit: Outfit = role == "leader"
 
 /// The follower's dress, as heights in her bind pose (pelvis 0.93, knee 0.54, shoulder 1.45).
 enum Dress {
-    static let hem = 0.40, slitTop = 0.84, slitInner = 0.02, slitOuter = 0.12
+    static let hem = 0.40, slitTop = 0.84, slitInner = 0.0, slitOuter = 0.07
     // The body texture has grey underwear painted up to 1.36 on the chest and round the back, so the dress
     // never dips below that.
     static let backTop = 1.36, neckCentre = 1.36, neckSlope = 0.7, bodiceTop = 1.42
