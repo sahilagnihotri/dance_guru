@@ -87,9 +87,10 @@ class Couple:
                  "weight": self.fw, "torso": r3(self.ft), "pivot": r3(fpivot)})
 
     def move(self, beats, leader_to=None, a=0.0, weight=True, torso=None, follower_angle=None, follower_torso=None,
-             pp=False, cue=("", "")):
+             pp=False, pair_a=None, cue=("", "")):
         """The leader's free foot steps to leader_to (or stays where it is when None) with the couple facing a.
-        The follower's paired foot follows by the partnering rule. Both standing feet pivot to the new facing."""
+        The follower's paired foot follows by the partnering rule, in the couple frame pair_a when given (a turn
+        the follower takes ahead of the leader). Both standing feet pivot to the new facing."""
         mfree = "left" if self.mw == "right" else "right"
         ffree = "left" if self.fw == "right" else "right"
         mstand, fstand = self.mw, self.fw
@@ -100,7 +101,7 @@ class Couple:
             self.m[mfree] = leader_to
         self.ma = {"left": a, "right": a}
         self.fa = {"left": fa, "right": fa}
-        self.f[ffree] = self.partner(mfree, a, pp)
+        self.f[ffree] = self.partner(mfree, a if pair_a is None else pair_a, pp)
         if weight:
             self.mw, self.fw = mfree, ffree
         self.mt = a if torso is None else torso
@@ -197,13 +198,18 @@ def rock_turn(c):
     r1 = (l[0] + 0.12, l[1] + WALK)
     c.move(S, r1, a=-22.5, cue=("Right foot forward, start turning right", "Left foot back, start turning right"))
     a = -45
-    c.move(Q, add(r1, (-0.25, rt(a)), (-0.05, fw(a))), a=a, torso=a,
+    # The follower's right foot is placed most of the way into the frame the couple turns to on the rock.
+    # Placed in the step 2 frame, it would be dragged a quarter metre sideways on step 4 by the rock's eighth
+    # of a turn, and their small step forward would show as a step to the side. Fully in the rock's frame it
+    # would cross in front of their left; at -80 it lands just in front of it.
+    c.move(Q, add(r1, (-0.30, rt(a)), (-0.05, fw(a))), a=a, torso=a, pair_a=-80,
            cue=("Left foot to the side and a little back", "Right foot forward and a little to the side"))
     a = -90
     c.move(Q, None, a=a, torso=a, cue=("Rock back onto your right, right side leading",
                                        "Rock back onto your left, left side leading"))
-    r = c.m["right"]
-    l4 = add(r, (-0.12, rt(a)), (-0.15, fw(a)))
+    # The turn on the rock has already left the left foot about 0.2 m behind the right, so the small step back
+    # is taken from where the left foot is, not from the right foot: it travels 0.12 m further back.
+    l4 = add(c.m["left"], (-0.12, fw(a)))
     c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20,
            cue=("Small step back with your left, shoulders turn right", "Small step forward with your right"))
     c.move(Q, add(l4, (0.12, rt(a)), (-0.22, fw(a))), a=-45, torso=-35,

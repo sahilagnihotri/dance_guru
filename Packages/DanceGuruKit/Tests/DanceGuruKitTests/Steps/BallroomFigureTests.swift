@@ -83,6 +83,36 @@ struct BallroomFigureTests {
         }
     }
 
+    /// A cue that names a direction of travel ("Small step back with your left", "Right foot forward, start
+    /// turning right") moves that foot that way: at least 0.08 m, mostly along the dancer's facing before the
+    /// step, and on the named side of it. Cues such as "Left foot to the side and a little back" say where the
+    /// foot lands beside the standing foot, as the syllabus does, so they are not travel cues and are skipped.
+    @Test func travelCuesMoveTheFootThatWay() throws {
+        let travel = #/^(?:(?:Small step|Walk) (?<dir1>forward|back) with your (?<foot1>left|right)|(?<foot2>Left|Right) foot (?<dir2>forward|back)(?:,| across|$))/#
+        var checked = 0
+        for id in Self.timing.keys {
+            let step = try Self.bundled(id)
+            var before = step.start
+            for (i, m) in step.movements.enumerated() {
+                for role in [Role.leader, .follower] {
+                    guard let match = m.cue.text(for: role).firstMatch(of: travel) else { continue }
+                    let footName = String(match.foot1 ?? match.foot2 ?? "").lowercased()
+                    let back = (match.dir1 ?? match.dir2) == "back"
+                    let from = footName == "left" ? before.pose(for: role).left : before.pose(for: role).right
+                    let to = footName == "left" ? m.end.pose(for: role).left : m.end.pose(for: role).right
+                    let d = to.pos - from.pos, a = from.angle * .pi / 180
+                    let ahead = -d.x * sin(a) + d.y * cos(a), side = d.x * cos(a) + d.y * sin(a)
+                    let along = back ? -ahead : ahead
+                    #expect(along >= 0.08 && along > abs(side),
+                            "\(id) movement \(i) \(role) \(footName): \"\(m.cue.text(for: role))\" travels \(ahead) ahead, \(side) to the side")
+                    checked += 1
+                }
+                before = m.end
+            }
+        }
+        #expect(checked >= 30, "only \(checked) travel cues found")
+    }
+
     /// Back corte: the leader walks back left, back right, and the follower walks forward, then the closed
     /// finish. It is danced here without its corner turn.
     @Test func backCorteTravelsBackForTheLeader() throws {
