@@ -42,4 +42,38 @@ final class PracticeUITests: XCTestCase {
         app.buttons["practice.stop"].tap()
         XCTAssertTrue(app.buttons["practice.useBuiltIn"].waitForExistence(timeout: 5))
     }
+
+    /// DG-71: the level is chosen on Practice itself, offering only levels with figures, and the choice
+    /// is remembered when the dancer leaves the tab and comes back.
+    @MainActor
+    func testChangingTheLevelOnPractice() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+        app.buttons["role.leader"].tap()
+        app.tabBars.buttons["Practice"].tap()
+
+        let level = app.buttons["practice.level"]
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "the Level choice is at the top of Practice")
+        XCTAssertEqual(level.value as? String, "Beginner")
+        XCTAssertEqual(app.buttons["practice.style"].value as? String, "Tango")
+        level.tap()
+        XCTAssertFalse(app.buttons["Advanced"].exists, "no figure is Advanced, so it is not offered")
+        let intermediate = app.buttons["Intermediate"].firstMatch
+        XCTAssertTrue(intermediate.waitForExistence(timeout: 5), "Intermediate is offered")
+        intermediate.tap()
+        XCTAssertEqual(level.value as? String, "Intermediate")
+
+        app.tabBars.buttons["Learn"].tap()
+        app.tabBars.buttons["Practice"].tap()
+        XCTAssertTrue(level.waitForExistence(timeout: 5))
+        XCTAssertEqual(level.value as? String, "Intermediate", "the level is remembered")
+
+        // While the figures run the header hides; it comes back after Stop.
+        app.buttons["practice.useBuiltIn"].tap()
+        XCTAssertTrue(app.staticTexts["practice.tempo"].waitForExistence(timeout: 5))
+        XCTAssertFalse(level.exists, "the header hides while dancing")
+        app.buttons["practice.stop"].tap()
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "the header is back after Stop")
+    }
 }

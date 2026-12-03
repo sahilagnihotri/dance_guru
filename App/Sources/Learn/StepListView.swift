@@ -13,7 +13,7 @@ enum StepCatalog {
     }
 
     /// Every figure of `style`, one group per level, easiest level first and each group by name. Learn lists
-    /// them all whatever level Settings has, so a dancer can see and try the harder figures; the level only
+    /// them all whatever level is chosen, so a dancer can see and try the harder figures; the level only
     /// decides what Practice puts into a sequence. Levels with no figure are left out.
     static func sections(style: Style, in library: [Step] = library) -> [(level: Level, steps: [Step])] {
         Level.allCases.compactMap { level in
@@ -69,13 +69,9 @@ struct StepListView: View {
             let lessons = StepCatalog.lessons()
             List {
                 Section {
-                    Picker("Style", selection: $settings.style) {
-                        Text("Tango").tag(Style.tango)
-                        Text("Milonga").tag(Style.milonga)
-                        Text("Vals").tag(Style.vals)
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("steplist.style")
+                    DancePicker(settings: settings, idPrefix: "steplist")
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                 }
                 if !lessons.isEmpty {
                     Section {

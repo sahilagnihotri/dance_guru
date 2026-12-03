@@ -27,16 +27,26 @@ struct PracticeView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if let model {
-                    PracticeContent(model: model, recording: recording, role: settings.role ?? .leader,
-                                    songs: playable, play: { song in Task { await play(song) } })
-                } else {
-                    ProgressView()
+            VStack(spacing: 0) {
+                // Choose what to dance before starting; while dancing the header would only get in the way.
+                if Self.showsPicker(model?.phase) {
+                    DancePicker(settings: settings, idPrefix: "practice", showsLevel: true)
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+                }
+                Group {
+                    if let model {
+                        PracticeContent(model: model, recording: recording, role: settings.role ?? .leader,
+                                        songs: playable, play: { song in Task { await play(song) } })
+                    } else {
+                        ProgressView()
+                    }
                 }
             }
             .navigationTitle("Practice")
         }
+        .onChange(of: settings.style) { makeModel() }
+        .onChange(of: settings.level) { makeModel() }
         .onAppear {
             makeModel()
             keepAwake(true)
@@ -60,7 +70,15 @@ struct PracticeView: View {
         }
     }
 
-    /// A new practice when there is none yet or the style or level changed in Settings.
+    /// The header shows while choosing how to practise, never while the figures run.
+    nonisolated static func showsPicker(_ phase: PracticePhase?) -> Bool {
+        switch phase {
+        case .choosing, .micDenied: true
+        case nil, .listening, .locked, .paused, .builtIn, .song: false
+        }
+    }
+
+    /// A new practice when there is none yet or the style or level changed.
     private func makeModel() {
         if model?.style != settings.style || model?.level != settings.level {
             model?.stop()
