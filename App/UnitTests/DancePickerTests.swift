@@ -18,6 +18,29 @@ struct DancePickerTests {
         #expect(Dance.tango.displayName == "Argentine tango")
     }
 
+    /// DG-66: ballroom tango has its own section after Argentine tango. Both dances have a "Tango", so the
+    /// menu items, labels and tags must tell them apart.
+    @Test func ballroomTangoHasItsOwnSectionAndDistinctNames() throws {
+        let sections = DanceChoice.sections()
+        #expect(sections.map(\.dance) == [.tango, .ballroom])
+        let ballroom = try #require(sections.last)
+        #expect(ballroom.dance.displayName == "Ballroom")
+        #expect(ballroom.styles == [.ballroomTango])
+        #expect(ballroom.styles.map(\.displayName) == ["Tango"])
+        #expect(DanceChoice.title(.ballroomTango, compact: false) == "Ballroom: Tango")
+        #expect(DanceChoice.title(.tango, compact: false) == "Argentine tango: Tango")
+        #expect(DanceChoice.itemID(.ballroomTango) == "style.ballroom.tango")
+        #expect(DanceChoice.itemID(.tango) == "style.tango")
+        let ids = Style.allCases.map(DanceChoice.itemID)
+        #expect(Set(ids).count == ids.count, "menu item ids must be unique: \(ids)")
+        #expect(DanceChoice.name(.ballroomTango) == "Ballroom tango")
+        #expect(DanceChoice.name(.tango) == "Tango")
+        #expect(DanceChoice.name(.milonga) == "Milonga")
+        let names = Style.allCases.map(DanceChoice.name)
+        #expect(Set(names).count == names.count, "song tags must be unique: \(names)")
+        #expect(DanceChoice.levels(for: .ballroomTango) == [.beginner, .intermediate])
+    }
+
     /// The label names the dance with the style, and just the style when the screen is narrow.
     @Test func labelNamesTheDanceUnlessNarrow() {
         #expect(DanceChoice.title(.milonga, compact: false) == "Argentine tango: Milonga")
