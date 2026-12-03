@@ -55,4 +55,10 @@ struct AnnotationMarksTests {
         let back = try AnnotationFiles.decode(AnnotationFiles.encode(a))
         #expect(back == a)
     }
+
+    /// DG-89: the Annotate rhythm picker names each rhythm as its style's song tag, so ballroom reads
+    /// "Ballroom tango" and not the capitalised raw value "Ballroomtango".
+    @MainActor @Test func rhythmPickerUsesStyleNames() {
+        #expect(RhythmPattern.allCases.map(AnnotateView.patternName) == ["Tango", "Milonga", "Vals", "Ballroom tango"])
+    }
 }

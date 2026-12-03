@@ -192,4 +192,12 @@ struct MusicLibraryTests {
         #expect(throws: AudioFileError.unreadable) { try AudioFileReader.read(u) }
         #expect(AudioFileReader.duration(of: u) == 0)
     }
+
+    /// DG-89: the record sheet's style menu reads as the style's song tag. Every label is distinct, so the two
+    /// tangos never show the same word.
+    @Test func recordStyleMenuLabelsAreDistinct() {
+        let labels = Style.allCases.map(SongStyleMenu.label)
+        #expect(labels == ["Tango", "Milonga", "Vals", "Ballroom tango"])
+        #expect(Set(labels).count == labels.count, "\(labels)")
+    }
 }

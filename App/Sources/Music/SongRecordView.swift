@@ -88,11 +88,7 @@ struct SongRecordView: View {
                         await model.stopIfFull(style: style, context: context)
                     }
                 }
-            Picker("Style", selection: $style) {
-                ForEach(Style.allCases, id: \.self) { Text(DanceChoice.name($0)).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("music.recordStyle")
+            SongStyleMenu(style: $style)
             HStack {
                 Button("Cancel", role: .cancel) {
                     Task {
@@ -129,5 +125,43 @@ struct SongRecordView: View {
             dismiss()
         }
         .accessibilityIdentifier("music.close")
+    }
+}
+
+/// The style a recording is saved under: one menu of every style grouped by dance, as on Learn and Practice.
+/// A segmented control truncated four styles on a phone and showed two "Tango" segments (DG-89).
+struct SongStyleMenu: View {
+    @Binding var style: Style
+
+    /// The menu's own label: the style's song tag, "Milonga" or "Ballroom tango", never a bare "Tango" twice.
+    static func label(_ style: Style) -> String { DanceChoice.name(style) }
+
+    var body: some View {
+        Menu {
+            ForEach(DanceChoice.sections(), id: \.dance) { section in
+                Section(section.dance.displayName) {
+                    ForEach(section.styles, id: \.self) { item in
+                        Button {
+                            style = item
+                        } label: {
+                            if item == style {
+                                Label(item.displayName, systemImage: "checkmark")
+                            } else {
+                                Text(item.displayName)
+                            }
+                        }
+                        .accessibilityIdentifier(DanceChoice.itemID(item))
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text("Style: \(Self.label(style))").lineLimit(1)
+                Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+            }
+        }
+        .accessibilityLabel("Style")
+        .accessibilityValue(Self.label(style))
+        .accessibilityIdentifier("music.recordStyle")
     }
 }

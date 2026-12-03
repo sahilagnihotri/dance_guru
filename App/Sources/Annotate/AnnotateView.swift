@@ -1,5 +1,6 @@
 import AVFoundation
 import DanceGuruAudio
+import DanceGuruKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -27,7 +28,7 @@ struct AnnotateView: View {
                 Button(recordingName ?? "Choose a recording") { picking = .recording }
                     .accessibilityIdentifier("annotate.chooseRecording")
                 Picker("Rhythm", selection: $pattern) {
-                    ForEach(RhythmPattern.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                    ForEach(RhythmPattern.allCases, id: \.self) { Text(Self.patternName($0)).tag($0) }
                 }
                 if player != nil {
                     Button(isPlaying ? "Pause" : "Play", systemImage: isPlaying ? "pause.fill" : "play.fill", action: togglePlay)
@@ -108,6 +109,18 @@ struct AnnotateView: View {
         case .phraseStart: "Phrase start"
         case nil: "Tap here"
         }
+    }
+
+    /// The picker name of a rhythm, the same as the style's song tag: "Ballroom tango", not the raw value
+    /// capitalised into "Ballroomtango" (DG-89).
+    static func patternName(_ pattern: RhythmPattern) -> String {
+        let style: Style = switch pattern {
+        case .tango: .tango
+        case .milonga: .milonga
+        case .vals: .vals
+        case .ballroomTango: .ballroomTango
+        }
+        return DanceChoice.name(style)
     }
 
     private func score(_ f: Double?) -> String { f.map { String(format: "%.2f", $0) } ?? "n/a" }
