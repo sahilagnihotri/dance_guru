@@ -21,6 +21,12 @@ All use offline engines or FakeCaptureEngine and SessionSetupProbe; none touch t
 - First run of B hung: with the refusal gone, the test's awaited second start waited on the held probe forever. Fixed in 6d79dba (second start runs in a Task, probe released twice), rerun gave the failures above.
 - Restored: app unit suite 247 tests in 39 suites passed (239 before plus the 8 new), 0 failed; the summary reports no skips.
 
+### BeatTapModel (commit 3e9e0a5, files granted by team-lead)
+- `SongClock.begin` is async; SongPlayer's conformance awaits `startActivatingSession(file:)`. `BeatTapModel.start` returns a discardable Task; `playing` turns on only once the song plays; a generation bumped by start, stop and song end makes a stop during start up win. SongDetailView call sites unchanged (they discard the task). No other SongClock or BeatTapModel.start callers exist.
+- Existing MusicBeatTapTests now await `start(...).value`; FakeSongClock.begin is async.
+- New `MusicBeatTapSessionTests` (real SongPlayer, offline engine, SessionSetupProbe): playingSetsUpTheSessionOffTheMainThreadThenTurnsOn, aStopWhileTheSongStartsLeavesTheSheetStopped.
+- Falsified: conformance back to `try start(file: file, activateSession: false)`: both FAILED. Model guard replaced by `_ = mine`: aStopWhileTheSongStarts FAILED. Restored: 249 tests in 40 suites passed, 0 failed, no skips reported.
+- Device runs: three "Test crashed with signal kill before establishing connection" in a row at 00:23 to 00:24, also on a single suite. Control: committed HEAD without my edits ran RhythmPlayerTests fine, then my edits restored also ran fine, then the full suite passed. So transient (device or a sibling's concurrent edit), not this change.
+
 ### Not done
-- BeatTapModel: its SongPlayer call is `SongClock.begin` in App/Sources/Music/BeatTapModel.swift (synchronous protocol), not in SongDetailView.swift. Outside my paths; asked team-lead for BeatTapModel.swift and MusicBeatTapTests.swift.
-- The device console warning cannot be checked from here (needs a device console while using the app). Proposed TODO: run Practice (built-in, song, mic) and Record a song on a device and confirm "setActive ... on the main thread" no longer appears; BeatTapModel's tap sheet will still log it until moved.
+- The device console warning cannot be checked from here (needs a device console while using the app). Proposed TODO: run Practice (built-in, song, mic), Record a song and the tap the beat sheet on a device, and confirm "setActive ... on the main thread" no longer appears.
