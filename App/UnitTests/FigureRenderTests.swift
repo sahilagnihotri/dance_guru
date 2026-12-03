@@ -199,6 +199,159 @@ struct FigureRenderTests {
         #expect(bareLeft < 0.2, "her left thigh is covered")
     }
 
+    // MARK: Outfits (DG-67)
+
+    /// Her pixels in one view, and which of them the outfit changes: `dressed` against the same pose with the
+    /// part under test left bare. Colour free, so a black dress counts the same as a red one.
+    struct Coverage {
+        let size: Int
+        /// Pixel index to whether the outfit covers it there.
+        let cloth: [Int: Bool]
+        let dressed: [UInt8]
+        let top: Int, bottom: Int
+
+        /// The share of her pixels the outfit covers between two fractions of her height, from the top,
+        /// optionally only in a slice of her width (as fractions of her own span in each row, so an arm
+        /// reaching into one row does not move the slice in the others).
+        func share(rows: ClosedRange<Double>, columns: ClosedRange<Double> = 0...1) -> (share: Double, count: Int) {
+            let height = Double(bottom - top)
+            var byRow: [Int: [(x: Int, covered: Bool)]] = [:]
+            for (i, covered) in cloth {
+                let y = i / size, from = Double(y - top) / height
+                if rows.contains(from) { byRow[y, default: []].append((i % size, covered)) }
+            }
+            var inside = 0, covered = 0
+            for pixels in byRow.values {
+                let lo = pixels.map(\.x).min()!, span = Double(pixels.map(\.x).max()! - lo)
+                for p in pixels where columns.contains(Double(p.x - lo) / max(span, 1)) {
+                    inside += 1
+                    covered += p.covered ? 1 : 0
+                }
+            }
+            return (Double(covered) / Double(max(inside, 1)), inside)
+        }
+
+        /// Mean sRGB colour of the covered pixels.
+        var clothColour: SIMD3<Double> {
+            var sum = SIMD3<Double>(0, 0, 0), n = 0.0
+            for (i, covered) in cloth where covered {
+                sum += SIMD3(Double(dressed[i * 4]), Double(dressed[i * 4 + 1]), Double(dressed[i * 4 + 2]))
+                n += 1
+            }
+            return sum / max(n, 1)
+        }
+    }
+
+    /// Renders the follower alone from `degrees` wearing `dress` and `shoes`, then with `bareDress` and
+    /// `bareShoes` instead, then without her.
+    func coverage(_ scene: CoupleScene, degrees: Double, dress: Dress?, shoes: Shoes?, bareDress: Dress?,
+                  bareShoes: Shoes?, name: String) async throws -> Coverage {
+        let follower = try #require(scene.follower as? HumanFigure)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.pause" })
+        scene.update(sequence: .single(step), beat: 0, me: .leader, camera: .orbit, orbitDegrees: degrees)
+        scene.leader.root.isEnabled = false
+        // The scene's one light comes from in front and to her left, and the offscreen renderer has no
+        // environment light, so seen from behind she is nearly black and cloth cannot be told from skin.
+        // A fill light at the camera, for these pictures only, lights whatever side the camera sees.
+        let fill = DirectionalLight()
+        fill.light.intensity = 2000
+        fill.look(at: SIMD3(0, 1, 0), from: scene.camera.position(relativeTo: nil), relativeTo: nil)
+        scene.root.addChild(fill)
+        defer {
+            scene.leader.root.isEnabled = true
+            fill.removeFromParent()
+        }
+        let size = 512
+        #expect(await follower.wear(dress: dress, shoes: shoes))
+        let picture = try render(scene, size: size)
+        try save(picture, name)
+        let dressed = rgba(picture)
+        #expect(await follower.wear(dress: bareDress, shoes: bareShoes))
+        let barePicture = try render(scene, size: size)
+        try save(barePicture, name + "-bare")
+        let bare = rgba(barePicture)
+        follower.root.isEnabled = false
+        let emptyPicture = try render(scene, size: size)
+        try save(emptyPicture, name + "-empty")
+        let empty = rgba(emptyPicture)
+        follower.root.isEnabled = true
+        #expect(await follower.wear(dress: dress, shoes: shoes))
+        // Alpha counts: the sky is transparent black, the same colour as her darkest skin. Renders repeat
+        // exactly, so the slightest change from the empty frame is her; cloth must change a pixel more.
+        func differs(_ a: [UInt8], _ b: [UInt8], _ i: Int, by threshold: Int) -> Bool {
+            (0..<4).contains { abs(Int(a[i * 4 + $0]) - Int(b[i * 4 + $0])) > threshold }
+        }
+        var cloth: [Int: Bool] = [:]
+        for i in 0..<(size * size) where differs(dressed, empty, i, by: 4) || differs(bare, empty, i, by: 4) {
+            cloth[i] = differs(dressed, bare, i, by: 12)
+        }
+        let rows = cloth.keys.map { $0 / size }
+        print("OUTFIT extent \(name): rows \(rows.min() ?? -1) to \(rows.max() ?? -1), her pixels \(cloth.count), cloth \(cloth.values.filter { $0 }.count)")
+        return Coverage(size: size, cloth: cloth, dressed: dressed, top: try #require(rows.min()),
+                        bottom: try #require(rows.max()))
+    }
+
+    /// Each dress covers what its cut says, seen standing with the leader hidden: her right thigh (bare in the
+    /// slit cuts), her left thigh, and the middle of her upper back (bare in the open back). Measured against
+    /// the same pose with no dress painted, so the check does not depend on the cloth's colour.
+    @Test(arguments: Dress.allCases)
+    func dressCoversWhatItsCutSays(dress: Dress) async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true, outfit: Outfit(dress: dress, shoes: .court))
+        let front = try await coverage(scene, degrees: 0, dress: dress, shoes: .court, bareDress: nil, bareShoes: .court,
+                                       name: "outfit-\(dress.rawValue)-front")
+        let back = try await coverage(scene, degrees: 180, dress: dress, shoes: .court, bareDress: nil,
+                                      bareShoes: .court, name: "outfit-\(dress.rawValue)-back")
+        #expect(front.bottom - front.top > 200, "she fills a fair part of the picture")
+        // From in front her right side is the left of the picture. Measured on these pictures: her hips are
+        // 47 percent of the way down, her knees 77, and the classic hem 76, so 55 to 68 is thigh in every cut.
+        let thighs = 0.55...0.68
+        let right = front.share(rows: thighs, columns: 0...0.45), left = front.share(rows: thighs, columns: 0.55...1)
+        let upperBack = back.share(rows: Self.upperBack, columns: 0.35...0.65)
+        let colour = front.clothColour
+        print("OUTFIT \(dress.rawValue): right thigh \(right), left thigh \(left), upper back \(upperBack), colour \(colour)")
+        #expect(right.count > 100 && left.count > 100 && upperBack.count > 100)
+        #expect(left.share > 0.8, "\(dress.title) covers her left thigh")
+        switch dress {
+        case .classic: #expect(right.share > 0.8, "the classic dress covers her right thigh")
+        case .slit, .openBack, .blackVelvet: #expect(right.share < 0.5, "\(dress.title) shows her right thigh")
+        }
+        if dress == .openBack {
+            #expect(upperBack.share < 0.3, "the open back shows her back")
+        } else {
+            #expect(upperBack.share > 0.8, "\(dress.title) covers her back")
+        }
+        if dress == .blackVelvet {
+            #expect(colour.x < 50 && colour.y < 50 && colour.z < 50, "black velvet is dark: \(colour)")
+        } else {
+            #expect(colour.x > 1.8 * colour.y && colour.x > 1.8 * colour.z && colour.x > 40, "\(dress.title) is red: \(colour)")
+        }
+    }
+
+    /// The middle of her upper back, between the shoulder blades and the waist, as fractions of her height
+    /// from the top in the view from behind. Measured: her raised arm leaves the rows at 29 percent, her waist is 44.
+    static let upperBack = 0.30...0.40
+
+    /// The court shoe covers her feet; the sandal leaves skin between its straps and at the toes.
+    @Test func sandalShowsSkinAndCourtShoeCovers() async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true)
+        var shares: [Shoes: Double] = [:]
+        for shoes in Shoes.allCases {
+            let view = try await coverage(scene, degrees: 30, dress: .slit, shoes: shoes, bareDress: .slit,
+                                          bareShoes: nil, name: "outfit-shoes-\(shoes.rawValue)")
+            let feet = view.share(rows: Self.feet)
+            print("OUTFIT shoes \(shoes.rawValue): feet \(feet)")
+            #expect(feet.count > 100, "her feet are in the picture")
+            shares[shoes] = feet.share
+        }
+        let court = try #require(shares[.court]), sandal = try #require(shares[.sandal])
+        #expect(court > 0.7, "the court shoe covers her feet")
+        #expect(sandal < court - 0.2, "the sandal shows skin")
+        #expect(sandal > 0.15, "the sandal is there at all")
+    }
+
+    /// Her feet, as fractions of her height from the top.
+    static let feet = 0.95...1.0
+
     static let lessonViews: [(Double, String)] = [(45, "closed-side"), (90, "side"), (315, "open-side")]
 }
 

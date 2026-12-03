@@ -1,12 +1,14 @@
 #!/bin/bash
 # Builds the human figures from Quaternius "Universal Base Characters" (Standard, CC0):
 #   male   -> App/Sources/Figures/Models/HumanLeader.usdz
-#   female -> App/Sources/Figures/Models/HumanFollower.usdz
+#   female -> App/Sources/Figures/Models/HumanFollower.usdz, with bare body textures, and
+#             App/Sources/Figures/Models/FollowerOutfits.png, the mask her outfits are painted from (DG-67)
 #
 # Usage: scripts/figures/build-human-figures.sh "/path/to/Universal Base Characters[Standard].zip"
 #
 # Hair (DG-31): add_hair.py merges a hairstyle from the pack's "Rigged to Head Bone" folder into the
-# character as one more mesh on its skin. Clothes (DG-30): paint_clothes.swift repaints the body textures.
+# character as one more mesh on its skin. Clothes (DG-30): paint_clothes.swift repaints the leader's body
+# textures and writes the follower's outfit mask.
 #
 # Uses only tools macOS ships: usdcat reads glTF (written to stdout, because its -o and usdzip cannot
 # write inside the Claude Code sandbox), resize.swift shrinks the 2048 px textures (sips also writes to
@@ -49,7 +51,10 @@ build() { # gltf base name, output name, leader|follower, hairstyle
         swift -module-cache-path "$work/swift-cache" "$repo/scripts/figures/resize.swift" "$src/$real" "$dir/$real" "$texture_px"
         files+=("$dir/$real")
     done < <(grep -o '@[^@]*\.png@' "$dir/$name.usda" | tr -d @ | sort -u)
-    swift -module-cache-path "$work/swift-cache" "$repo/scripts/figures/paint_clothes.swift" "$src/$gltf.gltf" "$role" "$dir"
+    # The follower's textures stay bare; her outfits are painted in the app from this mask (DG-67).
+    local mask=()
+    [ "$role" = follower ] && mask=("$out/FollowerOutfits.png")
+    swift -module-cache-path "$work/swift-cache" "$repo/scripts/figures/paint_clothes.swift" "$src/$gltf.gltf" "$role" "$dir" ${mask[@]+"${mask[@]}"}
     python3 -I "$repo/scripts/figures/pack_usdz.py" "$dir/$name.usdz" "$dir/$name.usda" "${files[@]}"
     usdchecker "$dir/$name.usdz"
     cp "$dir/$name.usdz" "$out/$name.usdz"

@@ -233,6 +233,64 @@ final class HumanFigure: DancerFigure {
         tint()
     }
 
+    // MARK: Outfit
+
+    /// What the follower wears, once `wear` has painted it; nil before that and for the leader.
+    private(set) var outfit: (dress: Dress?, shoes: Shoes?)?
+
+    private static var painter: OutfitPainter?
+    private static var painted: [String: OutfitPainter.Painted] = [:]
+
+    /// The material on the mesh part with the most vertices: the body, not the hair, brows or eyes.
+    private var bodyMaterial: PhysicallyBasedMaterial? {
+        let parts = model.model?.mesh.contents.models.flatMap { $0.parts } ?? []
+        guard let body = parts.max(by: { $0.positions.count < $1.positions.count }),
+              materials.indices.contains(body.materialIndex) else { return nil }
+        return materials[body.materialIndex] as? PhysicallyBasedMaterial
+    }
+
+    /// Paints the follower's outfit over her bare body textures (DG-67). Nil leaves that part bare, which
+    /// only the render tests ask for. The textures are replaced in place, so every clone of the bundled model
+    /// changes with them: the outfit is one setting for the whole app. Returns false when it could not paint.
+    @discardableResult
+    func wear(dress: Dress?, shoes: Shoes?) async -> Bool {
+        guard role == .follower else { return false }
+        do {
+            let painter: OutfitPainter
+            if let cached = Self.painter {
+                painter = cached
+            } else {
+                painter = try await Task.detached(priority: .userInitiated) { try OutfitPainter.bundled() }.value
+                Self.painter = painter
+            }
+            let key = "\(dress?.rawValue ?? "-") \(shoes?.rawValue ?? "-")"
+            let images: OutfitPainter.Painted
+            if let cached = Self.painted[key] {
+                images = cached
+            } else {
+                images = await Task.detached(priority: .userInitiated) { painter.paint(dress: dress, shoes: shoes) }.value
+                Self.painted[key] = images
+            }
+            guard let pbr = bodyMaterial, let base = pbr.baseColor.texture?.resource,
+                  let normal = pbr.normal.texture?.resource, let roughness = pbr.roughness.texture?.resource else {
+                Self.log.error("the follower's body material lacks its textures")
+                return false
+            }
+            try base.replace(withImage: images.base, options: .init(semantic: base.semantic ?? .color))
+            try normal.replace(withImage: images.normal, options: .init(semantic: normal.semantic ?? .normal))
+            try roughness.replace(withImage: images.roughness, options: .init(semantic: roughness.semantic ?? .raw))
+            outfit = (dress, shoes)
+            return true
+        } catch {
+            Self.log.error("painting the follower's outfit failed: \(error, privacy: .public)")
+            return false
+        }
+    }
+
+    func wear(_ outfit: Outfit) async {
+        await wear(dress: outfit.dress, shoes: outfit.shoes)
+    }
+
     // MARK: Colour and marks
 
     /// The viewer's own role wears a slight warm tint over the model's textures, the partner a neutral one.

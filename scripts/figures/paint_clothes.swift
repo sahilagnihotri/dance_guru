@@ -10,8 +10,15 @@
 // Cloth keeps a little of the skin texture's shading, as fold and shadow detail, and a little of its normal
 // map, so the body's form still reads through it; it is otherwise flat and matte. Shoes are glossy.
 //
-// Usage: swift paint_clothes.swift CHARACTER.gltf leader|follower TEXTURE_DIR
-//   Reads the body material's three textures by file name from TEXTURE_DIR and rewrites them in place.
+// The leader's clothes are painted here. The follower's are chosen in Settings (DG-67), so her textures stay
+// bare and this writes an outfit mask instead: one grey byte per texel, whose bits say which dress cuts and
+// which shoes cover it (`OutfitMask` below, read by the app's `OutfitPainter`). The app paints the chosen
+// outfit over the bare textures with the same recipe as `repaint` here. The bare body texture has grey
+// underwear; the band across her back is painted over with skin so an open back dress shows skin.
+//
+// Usage: swift paint_clothes.swift CHARACTER.gltf leader|follower TEXTURE_DIR [MASK.png]
+//   Reads the body material's three textures by file name from TEXTURE_DIR and rewrites them in place. The
+//   follower also needs MASK.png, where her outfit mask is written.
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -23,10 +30,11 @@ func fail(_ message: String) -> Never {
 }
 
 let args = CommandLine.arguments
-guard args.count == 4, ["leader", "follower"].contains(args[2]) else {
-    fail("usage: paint_clothes.swift CHARACTER.gltf leader|follower TEXTURE_DIR")
+guard (args.count == 4 && args[2] == "leader") || (args.count == 5 && args[2] == "follower") else {
+    fail("usage: paint_clothes.swift CHARACTER.gltf leader|follower TEXTURE_DIR [MASK.png for the follower]")
 }
 let gltfURL = URL(fileURLWithPath: args[1]), role = args[2], textureDir = URL(fileURLWithPath: args[3])
+let maskURL = args.count == 5 ? URL(fileURLWithPath: args[4]) : nil
 
 // MARK: glTF
 
@@ -115,35 +123,53 @@ func isBare(_ j: String) -> Bool {
 
 // Measured from the skins' bind poses: male pelvis 0.95, wrist 0.71 out; female pelvis 0.93, shoulder
 // joint 0.15 out, knee 0.54, ankle 0.07 to 0.09.
-let outfit: Outfit = role == "leader"
-    // White shirt with long sleeves, charcoal trousers, black shoes.
-    ? Outfit(colour: [.top: SIMD3(0.86, 0.86, 0.84), .bottom: SIMD3(0.07, 0.07, 0.08), .shoes: SIMD3(0.02, 0.02, 0.02)],
-             roughness: [.top: 0.8, .bottom: 0.75, .shoes: 0.3]) { joint, x, y, _ in
-        if isBare(joint) || abs(x) > 0.68 { return .skin }
-        if y < 0.11 { return .shoes }
-        if y < 1.0, !isArm(joint) { return .bottom }
-        return .top
-    }
-    // A red satin tango dress, black heels. Thin straps and a shallow sweetheart neck. The skirt falls below the
-    // knee on her left leg and is cut away on her right, the open side of the embrace: the hem climbs from
-    // the inside of the right knee to the top of the thigh on the outside, so the leg shows as she steps.
-    // The dress is painted on the body (DG-38), so the slit is drawn as that cut away hem.
-    : Outfit(colour: [.top: SIMD3(0.50, 0.02, 0.04), .bottom: SIMD3(0.50, 0.02, 0.04), .shoes: SIMD3(0.02, 0.02, 0.02)],
-             roughness: [.top: 0.42, .bottom: 0.42, .shoes: 0.3]) { joint, x, y, z in
-        if isBare(joint) || isArm(joint) { return .skin }
-        if y < 0.09 { return .shoes }
-        return Dress.covers(x: x, y: y, z: z) ? .top : .skin
-    }
+// White shirt with long sleeves, charcoal trousers, black shoes.
+let leaderOutfit = Outfit(colour: [.top: SIMD3(0.86, 0.86, 0.84), .bottom: SIMD3(0.07, 0.07, 0.08),
+                                   .shoes: SIMD3(0.02, 0.02, 0.02)],
+                          roughness: [.top: 0.8, .bottom: 0.75, .shoes: 0.3]) { joint, x, y, _ in
+    if isBare(joint) || abs(x) > 0.68 { return .skin }
+    if y < 0.11 { return .shoes }
+    if y < 1.0, !isArm(joint) { return .bottom }
+    return .top
+}
 
-/// The follower's dress, as heights in her bind pose (pelvis 0.93, knee 0.54, shoulder 1.45).
+/// The bits of the follower's outfit mask. Bit 0 marks a texel some triangle of the body covers. Keep in
+/// step with `OutfitMask` in App/Sources/Figures/Outfit.swift.
+enum OutfitMask {
+    static let body: UInt8 = 1, classic: UInt8 = 2, slit: UInt8 = 4, openBack: UInt8 = 8
+    static let sandal: UInt8 = 16, court: UInt8 = 32
+
+    static func bits(_ joint: String, _ x: Double, _ y: Double, _ z: Double) -> UInt8 {
+        var bits = body
+        if isBare(joint) || isArm(joint) { return bits }
+        if y < 0.12 {
+            if Shoes.sandal(x: x, y: y, z: z) { bits |= sandal }
+            if Shoes.court(x: x, y: y, z: z) { bits |= court }
+            return bits
+        }
+        if Dress.classic(y: y) { bits |= classic }
+        if Dress.slit(x: x, y: y, z: z) { bits |= slit }
+        if Dress.openBack(x: x, y: y, z: z) { bits |= openBack }
+        return bits
+    }
+}
+
+/// The follower's dresses, as heights in her bind pose (pelvis 0.93, knee 0.54, shoulder 1.45).
 enum Dress {
+    /// The first dress (86bd5c1): sleeveless, strapless, from just below the knee to the top of the
+    /// underwear painted on the chest.
+    static func classic(y: Double) -> Bool { y > 0.42 && y < 1.36 }
+
+    // The slit dress (DG-63): thin straps and a shallow sweetheart neck. The skirt falls below the knee on
+    // her left leg and is cut away on her right, the open side of the embrace: the hem climbs from the inside
+    // of the right knee to the top of the thigh on the outside, so the leg shows as she steps.
     static let hem = 0.40, slitTop = 0.84, slitInner = 0.0, slitOuter = 0.07
     // The body texture has grey underwear painted up to 1.36 on the chest and round the back, so the dress
-    // never dips below that.
+    // never dips below that in front.
     static let backTop = 1.36, neckCentre = 1.36, neckSlope = 0.7, bodiceTop = 1.42
     static let strapInner = 0.075, strapOuter = 0.115, strapTop = 1.52
 
-    static func covers(x: Double, y: Double, z: Double) -> Bool {
+    static func slit(x: Double, y: Double, z: Double) -> Bool {
         if y < 1.0 {
             guard x < 0 else { return y > hem }
             // Her right leg: the hem rises smoothly from the inside of the leg to the outside.
@@ -153,6 +179,37 @@ enum Dress {
         if abs(x) > strapInner, abs(x) < strapOuter, y < strapTop { return true }
         if z < 0 { return y < backTop }
         return y < min(bodiceTop, neckCentre + neckSlope * abs(x))
+    }
+
+    /// The slit dress with the back open down to the waist, where his right hand rests; the straps stay.
+    /// The opening is the back proper (the spine lies 0.06 to 0.14 behind the joints' plane), not the sides.
+    static let backOpening = -0.04, backLow = 1.04
+    static func openBack(x: Double, y: Double, z: Double) -> Bool {
+        guard slit(x: x, y: y, z: z) else { return false }
+        if y > backLow, z < backOpening { return abs(x) > strapInner && abs(x) < strapOuter }
+        return true
+    }
+}
+
+/// Her shoes, painted on the foot. Measured: the sole is at 0, the heel at z -0.13, the toes at +0.13, the
+/// instep's middle 0.121 out from the centre line and 0.06 high, the ankle 0.07 to 0.09 high behind z -0.02.
+enum Shoes {
+    static let footCentre = 0.121
+
+    /// An open toe tango sandal: a thin sole edge, a heel cup, an ankle strap, a strap over the base of the
+    /// toes and a T strap up the instep joining the two. Skin shows between the straps and at the toes.
+    static func sandal(x: Double, y: Double, z: Double) -> Bool {
+        let across = abs(x) - footCentre
+        if y < 0.012 { return true }
+        if z < -0.085, y < 0.07 { return true }
+        if y > 0.062, y < 0.088, z < -0.01 { return true }
+        if z > 0.05, z < 0.075 { return true }
+        return abs(across) < 0.012 && z > -0.03 && z <= 0.05 && y > 0.03
+    }
+
+    /// A closed court shoe: the whole foot to just under the instep, with a heel counter up the back.
+    static func court(x: Double, y: Double, z: Double) -> Bool {
+        y < 0.045 || (z < -0.05 && y < 0.08) || z > 0.03
     }
 }
 
@@ -208,6 +265,20 @@ func save(_ px: Pixels, _ url: URL) {
     guard CGImageDestinationFinalize(dst) else { fail("cannot write \(url.path)") }
 }
 
+/// One byte per pixel, as an 8 bit grey PNG with no colour conversion.
+func saveGrey(_ bytes: [UInt8], width: Int, height: Int, _ url: URL) {
+    var copy = bytes
+    let made: CGImage? = copy.withUnsafeMutableBytes { raw in
+        CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)?.makeImage()
+    }
+    guard let img = made,
+          let dst = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)
+    else { fail("cannot write \(url.path)") }
+    CGImageDestinationAddImage(dst, img, nil)
+    guard CGImageDestinationFinalize(dst) else { fail("cannot write \(url.path)") }
+}
+
 var base = load(baseURL), normal = load(normalURL), rough = load(roughURL)
 guard normal.width == base.width, rough.width == base.width, normal.height == base.height, rough.height == base.height
 else { fail("body textures differ in size") }
@@ -215,8 +286,11 @@ let width = base.width, height = base.height
 
 // MARK: Rasterize the parts in UV space
 
-/// -1 where no triangle lands; otherwise the Part's raw value.
-var mask = [Int8](repeating: -1, count: width * height)
+/// 0 where no triangle lands. The leader's texels hold 1 plus the Part's raw value; the follower's hold the
+/// bits of her outfit mask.
+var mask = [UInt8](repeating: 0, count: width * height)
+/// The follower's back above the waist, where an open back dress shows skin.
+var upperBack = [Bool](repeating: false, count: width * height)
 
 func distance(_ q: SIMD2<Double>, toSegment s: SIMD2<Double>, _ t: SIMD2<Double>) -> Double {
     let e = t - s, len2 = max((e * e).sum(), 1e-12)
@@ -258,7 +332,14 @@ func fill(_ a: Int, _ b: Int, _ c: Int, grow: Double) {
                 z += w[i] * positions[corners[i] * 3 + 2]
             }
             let nearest = (0..<3).max { w[$0] < w[$1] }!
-            mask[py * width + px] = Int8(outfit.part(vertexJoints[corners[nearest]], x, y, z).rawValue)
+            let joint = vertexJoints[corners[nearest]]
+            if role == "leader" {
+                mask[py * width + px] = UInt8(1 + leaderOutfit.part(joint, x, y, z).rawValue)
+            } else {
+                mask[py * width + px] = OutfitMask.bits(joint, x, y, z)
+                upperBack[py * width + px] = !isArm(joint) && !isBare(joint) && z < Dress.backOpening
+                    && y > Dress.backLow && y < 1.45
+            }
         }
     }
 }
@@ -276,19 +357,9 @@ func srgb(_ v: Double) -> UInt8 {
     return UInt8((s * 255).rounded())
 }
 
-// The skin's mean brightness, so cloth shading is relative to it.
-var sum = 0.0, n = 0
-for i in 0..<(width * height) where mask[i] >= 0 {
-    sum += 0.2126 * linear(base.rgba[i * 4]) + 0.7152 * linear(base.rgba[i * 4 + 1]) + 0.0722 * linear(base.rgba[i * 4 + 2])
-    n += 1
-}
-let meanLuma = max(1e-4, sum / Double(max(n, 1)))
-
-var counts = [Part: Int]()
-for i in 0..<(width * height) {
-    guard mask[i] > 0, let part = Part(rawValue: Int(mask[i])), let colour = outfit.colour[part],
-          let r = outfit.roughness[part] else { continue }
-    counts[part, default: 0] += 1
+/// The cloth recipe, shared with the app's `OutfitPainter`: the colour shaded by the skin's own brightness,
+/// mostly flat normals and an even roughness.
+func repaint(_ i: Int, colour: SIMD3<Double>, roughness r: Double, meanLuma: Double) {
     let luma = 0.2126 * linear(base.rgba[i * 4]) + 0.7152 * linear(base.rgba[i * 4 + 1]) + 0.0722 * linear(base.rgba[i * 4 + 2])
     let shade = 0.8 + 0.2 * min(1.4, luma / meanLuma)
     for c in 0..<3 { base.rgba[i * 4 + c] = srgb(colour[c] * shade) }
@@ -300,10 +371,62 @@ for i in 0..<(width * height) {
     rough.rgba[i * 4 + 1] = UInt8((r * 255).rounded())
     rough.rgba[i * 4 + 2] = 0
 }
-save(base, baseURL)
-save(normal, normalURL)
-save(rough, roughURL)
+
+// The skin's mean brightness, so cloth shading is relative to it.
+var sum = 0.0, n = 0
+for i in 0..<(width * height) where mask[i] > 0 {
+    sum += 0.2126 * linear(base.rgba[i * 4]) + 0.7152 * linear(base.rgba[i * 4 + 1]) + 0.0722 * linear(base.rgba[i * 4 + 2])
+    n += 1
+}
+let meanLuma = max(1e-4, sum / Double(max(n, 1)))
 let total = Double(width * height)
-print("\(role): painted " + [Part.top, .bottom, .shoes].map { p in
-    "\(p) \(String(format: "%.1f", Double(counts[p, default: 0]) / total * 100))%"
-}.joined(separator: ", ") + " of \(width)x\(height)")
+
+if role == "leader" {
+    var counts = [Part: Int]()
+    for i in 0..<(width * height) {
+        guard mask[i] > 1, let part = Part(rawValue: Int(mask[i]) - 1), let colour = leaderOutfit.colour[part],
+              let r = leaderOutfit.roughness[part] else { continue }
+        counts[part, default: 0] += 1
+        repaint(i, colour: colour, roughness: r, meanLuma: meanLuma)
+    }
+    save(base, baseURL)
+    save(normal, normalURL)
+    save(rough, roughURL)
+    print("\(role): painted " + [Part.top, .bottom, .shoes].map { p in
+        "\(p) \(String(format: "%.1f", Double(counts[p, default: 0]) / total * 100))%"
+    }.joined(separator: ", ") + " of \(width)x\(height)")
+} else {
+    // The underwear band across her back: grey, where skin is orange. Painted over with the back's own mean
+    // skin colour, kept a little darker or lighter by the band's own shading.
+    func isGrey(_ i: Int) -> Bool {
+        let r = Int(base.rgba[i * 4]), g = Int(base.rgba[i * 4 + 1]), b = Int(base.rgba[i * 4 + 2])
+        return r - b < 30 && abs(r - g) < 20 && r < 140
+    }
+    var skin = SIMD3<Double>(0, 0, 0), skinCount = 0.0, greyLuma = 0.0, greys = [Int]()
+    for i in 0..<(width * height) where upperBack[i] {
+        if isGrey(i) {
+            greys.append(i)
+            greyLuma += Double(base.rgba[i * 4 + 1])
+        } else {
+            for c in 0..<3 { skin[c] += linear(base.rgba[i * 4 + c]) }
+            skinCount += 1
+        }
+    }
+    guard skinCount > 0 else { fail("no skin found on her back") }
+    skin /= skinCount
+    let meanGrey = greyLuma / Double(max(greys.count, 1))
+    for i in greys {
+        let shade = 0.9 + 0.1 * Double(base.rgba[i * 4 + 1]) / max(meanGrey, 1)
+        for c in 0..<3 { base.rgba[i * 4 + c] = srgb(skin[c] * shade) }
+    }
+    save(base, baseURL)
+    guard let maskURL else { fail("the follower needs a mask path") }
+    saveGrey(mask, width: width, height: height, maskURL)
+    var line = "follower: bare textures, \(greys.count) underwear texels on her back painted as skin; mask"
+    for (name, bit) in [("classic", OutfitMask.classic), ("slit", OutfitMask.slit), ("open back", OutfitMask.openBack),
+                        ("sandal", OutfitMask.sandal), ("court", OutfitMask.court)] {
+        let share = Double(mask.filter { $0 & bit != 0 }.count) / total * 100
+        line += " \(name) \(String(format: "%.1f", share))%"
+    }
+    print(line)
+}

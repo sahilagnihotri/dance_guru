@@ -11,6 +11,10 @@ struct CoupleView: View {
     var mirrored = false
     var showMarks = true
     @Environment(\.humanFigures) private var humanFigures
+    @AppStorage(Outfit.dressKey) private var dress = Outfit.standard.dress
+    @AppStorage(Outfit.shoesKey) private var shoes = Outfit.standard.shoes
+    /// What the follower is wearing on screen, once painted.
+    @State private var worn: String?
 
     @State private var scene: CoupleScene?
     @State private var orbitDegrees = 35.0
@@ -18,12 +22,14 @@ struct CoupleView: View {
 
     var body: some View {
         RealityView { content in
-            let made = await CoupleScene.make(me: me, human: humanFigures)
+            let outfit = Outfit(dress: dress, shoes: shoes)
+            let made = await CoupleScene.make(me: me, human: humanFigures, outfit: outfit)
             content.add(made.root)
             #if os(iOS)
             content.camera = .virtual
             #endif
             scene = made
+            worn = made.worn
             made.update(sequence: sequence, beat: beat, me: me, camera: camera, orbitDegrees: orbitDegrees,
                         mirrored: mirrored, showMarks: showMarks)
         } update: { _ in
@@ -31,6 +37,12 @@ struct CoupleView: View {
                           mirrored: mirrored, showMarks: showMarks)
         }
         .id(humanFigures)
+        // Settings changes the outfit live, without building the scene again.
+        .task(id: Outfit(dress: dress, shoes: shoes)) {
+            guard let scene else { return }
+            await scene.wear(Outfit(dress: dress, shoes: shoes))
+            worn = scene.worn
+        }
         .gesture(
             DragGesture()
                 .onChanged { drag in
@@ -46,6 +58,14 @@ struct CoupleView: View {
         // What is actually on screen, after any fallback: lets a UI test check the Settings choice took effect.
         .accessibilityValue(scene.map { $0.leader is HumanFigure ? "Human figures" : "Mannequins" } ?? "Loading")
         .accessibilityIdentifier("couple.view")
+        // The follower's outfit as painted, for a UI test of the Settings pickers (DG-67).
+        .overlay(alignment: .topLeading) {
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityLabel("Follower outfit")
+                .accessibilityValue(worn ?? "None")
+                .accessibilityIdentifier("couple.outfit")
+        }
     }
 }
 
@@ -58,13 +78,26 @@ final class CoupleScene {
     private var me: Role
     private let solver = CouplePoseSolver()
 
-    /// Human figures when asked for and bundled, otherwise mannequins.
-    static func make(me: Role, human: Bool) async -> CoupleScene {
+    /// Human figures when asked for and bundled, otherwise mannequins. The human follower wears `outfit`.
+    static func make(me: Role, human: Bool, outfit: Outfit = .standard) async -> CoupleScene {
         if human, let leader = await HumanFigure.load(role: .leader, highlighted: me == .leader),
            let follower = await HumanFigure.load(role: .follower, highlighted: me == .follower) {
+            await follower.wear(outfit)
             return CoupleScene(me: me, leader: leader, follower: follower)
         }
         return CoupleScene(me: me)
+    }
+
+    /// Dresses the human follower; mannequins have no outfit.
+    func wear(_ outfit: Outfit) async {
+        await (follower as? HumanFigure)?.wear(outfit)
+    }
+
+    /// The human follower's outfit as painted, as Settings names it.
+    var worn: String? {
+        guard let figure = follower as? HumanFigure, let outfit = figure.outfit,
+              let dress = outfit.dress, let shoes = outfit.shoes else { return nil }
+        return Outfit(dress: dress, shoes: shoes).label
     }
 
     init(me: Role, leader: (any DancerFigure)? = nil, follower: (any DancerFigure)? = nil) {

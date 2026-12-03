@@ -6,6 +6,8 @@ struct SettingsView: View {
     @Bindable var settings: UserSettings
     @State private var versionTaps = 0
     @State private var showAnnotate = false
+    @AppStorage(Outfit.dressKey) private var dress = Outfit.standard.dress
+    @AppStorage(Outfit.shoesKey) private var shoes = Outfit.standard.shoes
 
     /// Tapping the version this many times opens the hidden annotate tool.
     static let annotateTaps = 7
@@ -39,6 +41,20 @@ struct SettingsView: View {
                         Text("Mannequin").tag(false)
                     }
                     .accessibilityIdentifier("settings.figures")
+                }
+                Section {
+                    Picker("Dress", selection: $dress) {
+                        ForEach(Dress.allCases) { Text($0.title).tag($0) }
+                    }
+                    .accessibilityIdentifier("settings.dress")
+                    Picker("Shoes", selection: $shoes) {
+                        ForEach(Shoes.allCases) { Text($0.title).tag($0) }
+                    }
+                    .accessibilityIdentifier("settings.shoes")
+                } header: {
+                    Text("Follower outfit")
+                } footer: {
+                    Text("What the human follower wears on the Learn and Practice stages.")
                 }
                 Section("Counting aids") {
                     Toggle("Spoken count", isOn: $settings.spokenCount)
