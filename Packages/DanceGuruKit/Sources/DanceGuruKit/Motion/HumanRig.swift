@@ -18,9 +18,11 @@ public struct HumanRig: Equatable, Sendable {
     /// The base of the spine (the lower spine joint) above the hip joints: where the upper body pivots when
     /// it leans (`BodyPose.torsoLean`).
     public var leanPivot: Double
+    /// The wrist to the middle finger's knuckle: the length of the palm, for placing one hand in another.
+    public var palm: Double
 
     public init(thigh: Double, shin: Double, hipHalfWidth: Double, ankleHeight: Double, shoulderHeight: Double,
-                shoulderHalfWidth: Double, upperArm: Double, forearm: Double, leanPivot: Double) {
+                shoulderHalfWidth: Double, upperArm: Double, forearm: Double, leanPivot: Double, palm: Double = 0.1) {
         self.thigh = thigh
         self.shin = shin
         self.hipHalfWidth = hipHalfWidth
@@ -30,16 +32,17 @@ public struct HumanRig: Equatable, Sendable {
         self.upperArm = upperArm
         self.forearm = forearm
         self.leanPivot = leanPivot
+        self.palm = palm
     }
 
     /// `HumanLeader.usdz` (Quaternius Superhero_Male_FullBody).
     public static let leader = HumanRig(thigh: 0.429, shin: 0.459, hipHalfWidth: 0.114, ankleHeight: 0.086,
                                         shoulderHeight: 0.484, shoulderHalfWidth: 0.212, upperArm: 0.251,
-                                        forearm: 0.243, leanPivot: 0.101)
+                                        forearm: 0.243, leanPivot: 0.101, palm: 0.116)
     /// `HumanFollower.usdz` (Quaternius Superhero_Female_FullBody).
     public static let follower = HumanRig(thigh: 0.410, shin: 0.466, hipHalfWidth: 0.111, ankleHeight: 0.071,
                                           shoulderHeight: 0.474, shoulderHalfWidth: 0.152, upperArm: 0.240,
-                                          forearm: 0.249, leanPivot: 0.111)
+                                          forearm: 0.249, leanPivot: 0.111, palm: 0.087)
 
     public static func `for`(_ role: Role) -> HumanRig { role == .leader ? .leader : .follower }
 }
@@ -54,20 +57,29 @@ public struct EmbraceTargets: Equatable, Sendable {
         /// Wrist to fingertips, and the way the palm faces. Nil leaves the hand in line with the forearm.
         public var fingers: SIMD3<Double>?
         public var palm: SIMD3<Double>?
+        /// How far the four fingers close toward the palm: 0 flat as the model was built, 1 closed round a
+        /// partner's hand (DG-64).
+        public var curl: Double
+        /// How far the thumb closes: 0 standing off the palm as the model was built, 1 laid along the
+        /// forefinger.
+        public var thumb: Double
 
         public init(hand: SIMD3<Double>, pole: SIMD3<Double>, fingers: SIMD3<Double>? = nil,
-                    palm: SIMD3<Double>? = nil) {
+                    palm: SIMD3<Double>? = nil, curl: Double = 0, thumb: Double = 0) {
             self.hand = hand
             self.pole = pole
             self.fingers = fingers
             self.palm = palm
+            self.curl = curl
+            self.thumb = thumb
         }
 
         /// Reflected across x. A reflected left arm is a right arm, so swap sides as well (see
         /// `EmbraceTargets.mirrored`).
         public var reflected: Arm {
             func flip(_ v: SIMD3<Double>) -> SIMD3<Double> { SIMD3(-v.x, v.y, v.z) }
-            return Arm(hand: flip(hand), pole: flip(pole), fingers: fingers.map(flip), palm: palm.map(flip))
+            return Arm(hand: flip(hand), pole: flip(pole), fingers: fingers.map(flip), palm: palm.map(flip),
+                       curl: curl, thumb: thumb)
         }
     }
 
@@ -84,8 +96,8 @@ public struct EmbraceTargets: Equatable, Sendable {
     }
 
     /// A straight blend from `a` (t 0) to `b` (t 1), t clamped to 0...1. Hands and poles move in a line;
-    /// fingers and palm turn with them and stay unit length. Where one side has no fingers or palm, the
-    /// nearer end's value is used.
+    /// fingers and palm turn with them and stay unit length; the fingers' curl and the thumb open or close in
+    /// step. Where one side has no fingers or palm, the nearer end's value is used.
     public static func blend(_ a: EmbraceTargets, _ b: EmbraceTargets, _ t: Double) -> EmbraceTargets {
         if t <= 0 { return a }
         if t >= 1 { return b }
@@ -97,7 +109,8 @@ public struct EmbraceTargets: Equatable, Sendable {
         }
         func arm(_ x: Arm, _ y: Arm) -> Arm {
             Arm(hand: mix(x.hand, y.hand), pole: mix(x.pole, y.pole), fingers: dir(x.fingers, y.fingers),
-                palm: dir(x.palm, y.palm))
+                palm: dir(x.palm, y.palm), curl: x.curl + (y.curl - x.curl) * t,
+                thumb: x.thumb + (y.thumb - x.thumb) * t)
         }
         return EmbraceTargets(leaderLeft: arm(a.leaderLeft, b.leaderLeft), leaderRight: arm(a.leaderRight, b.leaderRight),
                               followerLeft: arm(a.followerLeft, b.followerLeft),
@@ -294,7 +307,12 @@ extension HumanRetarget {
         return (simd_distance(ls.right, fs.left), simd_distance(ls.left, fs.right))
     }
 
-    /// The joined hands, the same for every embrace.
+    /// The joined hands, the same for every embrace: the leader's left hand holds the follower's right
+    /// (DG-64). The palms lie together across the line between the partners, and the hands cross: his
+    /// fingers lean out to his left, past the little finger edge of her hand, and close round it onto the
+    /// back of her hand; hers lean in, across the edge of his hand between his thumb and forefinger, and
+    /// close over it. Each `hand` is the wrist. The hold sits out to the leader's left at about the
+    /// follower's chin, both elbows down.
     static func joinedHands(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig)
         -> (leader: EmbraceTargets.Arm, follower: EmbraceTargets.Arm) {
         let up = SIMD3<Double>(0, 1, 0)
@@ -302,21 +320,57 @@ extension HumanRetarget {
         let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw)
         let lRight = simd_cross(lf, up), fRight = simd_cross(ff, up)
 
-        // Joined hands: out to the leader's left of his left shoulder and partway toward the follower, the
-        // wrists a little below shoulder height, fingers up and leaning out, palms pressed together across the
-        // line between the partners.
         let between = fs.right - ls.left
         var toward = SIMD3(between.x, 0, between.z)
         toward = simd_length(toward) > 1e-6 ? simd_normalize(toward) : lf
         let ahead = min(max(simd_dot(between, lf) * 0.5, 0.05), 0.25)
-        var joined = ls.left - lRight * 0.15 + lf * ahead
-        joined.y = min(ls.left.y, fs.right.y) - 0.1
-        let fingersUp = simd_normalize(up - lRight * 0.35)
-        return (.init(hand: joined - toward * 0.015, pole: -up - lRight * 0.6 - lf * 0.2, fingers: fingersUp,
-                      palm: toward),
-                .init(hand: joined + toward * 0.015, pole: -up + fRight * 0.6 - ff * 0.2, fingers: fingersUp,
-                      palm: -toward))
+        // Where the palms meet.
+        var joined = ls.left - lRight * holdOut + lf * ahead
+        joined.y = fs.right.y + holdAboveShoulder
+        // Out to the leader's left, square to the line between the partners.
+        var out = -lRight - toward * simd_dot(-lRight, toward)
+        out = simd_length(out) > 1e-6 ? simd_normalize(out) : simd_cross(up, toward)
+        func lean(_ degrees: Double) -> SIMD3<Double> {
+            let a = degrees * .pi / 180
+            return up * cos(a) + out * sin(a)
+        }
+        let his = lean(holdLeaderLean), hers = lean(-holdFollowerLean)
+        // His knuckles sit just past the little finger edge of her hand, hers just past the forefinger edge
+        // of his, so each hand's fingers have the other hand's edge to close round.
+        let leaderOffset = -toward * holdGap / 2 + his * (holdPastHerEdge - leaderRig.palm)
+        let followerOffset = toward * holdGap / 2 + hers * (holdPastHisEdge - followerRig.palm)
+        // When the partners travel apart the hold comes in toward whichever shoulder would otherwise have
+        // to straighten its arm, as a real couple's does, so both wrists stay in reach with the elbows bent.
+        for _ in 0..<4 {
+            for (shoulder, offset, reach) in [(fs.right, followerOffset, followerRig.upperArm + followerRig.forearm),
+                                              (ls.left, leaderOffset, leaderRig.upperArm + leaderRig.forearm)] {
+                let arm = joined + offset - shoulder
+                let over = simd_length(arm) - holdReach * reach
+                if over > 0 { joined -= simd_normalize(arm) * over }
+            }
+        }
+        let leaderWrist = joined + leaderOffset, followerWrist = joined + followerOffset
+        return (.init(hand: leaderWrist, pole: -up - lRight * 0.6 - lf * 0.2, fingers: his, palm: toward,
+                      curl: holdCurl, thumb: holdLeaderThumb),
+                .init(hand: followerWrist, pole: -up + fRight * 0.6 - ff * 0.2, fingers: hers, palm: -toward,
+                      curl: holdCurl, thumb: holdFollowerThumb))
     }
+
+    /// The hold's drawing values, chosen from the close up renders and the hand measurements in
+    /// agent-notes/hands.md, not taken from a teacher. Where the palms meet: metres out beyond the leader's
+    /// left shoulder and above the follower's right shoulder.
+    static let holdOut = 0.28, holdAboveShoulder = 0.10
+    /// The furthest either wrist sits from its shoulder in the hold, as a fraction of the arm's length.
+    static let holdReach = 0.9
+    /// The distance between the two hands' bones across the palms.
+    static let holdGap = 0.02
+    /// How far each hand's fingers lean from upright, in degrees: his out to his left, hers in.
+    static let holdLeaderLean = 40.0, holdFollowerLean = 50.0
+    /// From the middle of the partner's hand to the knuckles that close round its edge: his round her
+    /// little finger edge, hers round his forefinger edge.
+    static let holdPastHerEdge = 0.05, holdPastHisEdge = 0.04
+    /// How far the holding fingers and thumbs close (`EmbraceTargets.Arm.curl` and `.thumb`).
+    static let holdCurl = 0.95, holdLeaderThumb = 0.8, holdFollowerThumb = 1.0
 
     /// The back's surface at chest height, as an ellipse round the spine, measured in degrees from the
     /// middle of the back (positive toward the dancer's right).

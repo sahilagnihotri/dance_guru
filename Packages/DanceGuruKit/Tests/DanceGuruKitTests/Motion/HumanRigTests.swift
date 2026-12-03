@@ -323,26 +323,93 @@ struct HumanRigTests {
         #expect(worst < 0.02, "a hand jumps \(worst) m in 0.01 beat")
     }
 
-    /// The held hands meet palm to palm: the wrists sit two hand thicknesses apart across the palms, the
-    /// palms face each other, the fingers point up, and the hands are out to the leader's left, not by his
-    /// head.
+    /// The held hands meet palm to palm and hold (DG-64): the palms face each other with their middles a
+    /// hand's thickness apart, the hands cross so each one's fingers have the other's edge to close round
+    /// (his lean out to his left, hers lean in), and the hold is out to the leader's left at the follower's
+    /// shoulder to eye height, not by his head or against her chest.
+    ///
+    /// Until DG-64 this pinned flat hands: wrists 0.03 m apart and all fingers upright. Hands that hold
+    /// each other cross, so the wrists are no longer opposite each other and the fingers lean. The palm
+    /// to palm check now measures the middles of the palms.
     @Test func joinedHandsMeetPalmToPalm() throws {
-        var out = 1.0
+        var out = 1.0, crossing = (low: 180.0, high: 0.0), apart = 0.0, heights = (low: 9.0, high: -9.0)
+        var pulledIn = 0
         for (label, lead, follow, kind) in couples() {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
             let t = HumanRetarget.embrace(kind, leader: l, follower: f)
             let a = t.leaderLeft, b = t.followerRight
             let palmA = try #require(a.palm), palmB = try #require(b.palm)
-            #expect(abs(simd_distance(a.hand, b.hand) - 0.03) < 1e-9, "\(label)")
-            #expect(simd_dot(palmA, simd_normalize(b.hand - a.hand)) > 0.99, "leader's palm faces away at \(label)")
+            let fingersA = try #require(a.fingers), fingersB = try #require(b.fingers)
+            // The middle of each palm: half way from the wrist to the knuckles.
+            let middleA = a.hand + fingersA * HumanRig.leader.palm / 2
+            let middleB = b.hand + fingersB * HumanRig.follower.palm / 2
+            let across = simd_dot(middleB - middleA, palmA)
+            #expect(abs(across - HumanRetarget.holdGap) < 1e-9, "palms \(across) m apart at \(label)")
+            #expect(simd_distance(middleA, middleB) < 0.03, "palms do not overlap at \(label)")
+            apart = max(apart, simd_distance(middleA, middleB))
             #expect(simd_dot(palmA, palmB) < -0.99, "\(label)")
-            #expect(try #require(a.fingers).y > 0.8 && #require(b.fingers).y > 0.8, "fingers not up at \(label)")
-            let ls = HumanRetarget.shoulders(l, rig: .leader)
+            #expect(abs(simd_dot(palmA, fingersA)) < 1e-9 && abs(simd_dot(palmB, fingersB)) < 1e-9, "\(label)")
+            #expect(fingersA.y > 0.5 && fingersB.y > 0.5, "fingers not rising at \(label)")
+            let ls = HumanRetarget.shoulders(l, rig: .leader), fs = HumanRetarget.shoulders(f, rig: .follower)
             let lRight = simd_cross(HumanRetarget.forward(yaw: l.torsoYaw), SIMD3(0, 1, 0))
-            out = min(out, simd_dot(a.hand - ls.left, -lRight))
+            #expect(simd_dot(fingersA, -lRight) > 0.3, "his fingers do not lean out at \(label)")
+            #expect(simd_dot(fingersB, lRight) > 0.3, "her fingers do not lean in at \(label)")
+            let angle = acos(simd_dot(fingersA, fingersB)) * 180 / .pi
+            crossing = (min(crossing.low, angle), max(crossing.high, angle))
+            // Fingers and thumbs close on the holding hands only.
+            #expect(a.curl > 0.5 && a.curl <= 1 && b.curl > 0.5 && b.curl <= 1, "\(label)")
+            #expect(a.thumb > 0 && b.thumb > 0, "\(label)")
+            #expect(t.leaderRight.curl == 0 && t.followerLeft.curl == 0, "hands on the back stay flat at \(label)")
+            let height = (middleA.y + middleB.y) / 2 - fs.right.y
+            heights = (min(heights.low, height), max(heights.high, height))
+            let beyond = simd_dot(a.hand - ls.left, -lRight)
+            out = min(out, beyond)
+            if beyond < 0.2 { pulledIn += 1 }
+            // Standing in the embrace, nothing pulls the hold in.
+            if label.hasPrefix("tango.lesson.embrace.close") {
+                #expect(beyond > 0.2, "hold only \(beyond) m out at \(label)")
+            }
         }
-        print("EMBRACE joined hands at least \(out) m out beyond the leader's left shoulder")
+        print("EMBRACE joined hands pulled in below 0.2 m out in \(pulledIn) of \(couples().count) frames")
+        print("EMBRACE joined hands at least \(out) m out beyond the leader's left shoulder, hands cross at "
+            + "\(crossing.low) to \(crossing.high) degrees, palm middles at most \(apart) m apart")
+        print("EMBRACE joined palms \(heights.low) to \(heights.high) m above the follower's right shoulder")
+        #expect(heights.low > 0 && heights.high < 0.22, "hold \(heights) m above her shoulder")
+        #expect(crossing.low > 60 && crossing.high < 110, "hands cross at \(crossing)")
+        // Where the follower travels away from his left side the hold comes in toward her, never further
+        // than this.
         #expect(out > 0.06, "joined hands cramped at the leader's shoulder")
+    }
+
+    /// The fingers' curl and the thumb travel with the arm: a blend moves them in step, a mirrored couple
+    /// keeps them on the same joined hands (now the leader's right and the follower's left), and in an
+    /// embrace lesson they close as the arms rise, from the open hanging hand to the hold.
+    @Test func curlBlendsMirrorsAndRisesWithTheArms() throws {
+        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.lesson.embrace.close" })
+        let seq = CouplePoseSolverTests.single(step)
+        func targets(_ beat: Double) -> EmbraceTargets {
+            HumanRetarget.embrace(sequence: seq, atBeat: beat,
+                                  leader: fitted(solver.pose(sequence: seq, atBeat: beat, role: .leader), .leader),
+                                  follower: fitted(solver.pose(sequence: seq, atBeat: beat, role: .follower), .follower))
+        }
+        let held = try #require(step.movements.first).endBeat
+        let down = targets(0), half = targets(held / 2), hold = targets(held)
+        for (label, arm) in [("leader", \EmbraceTargets.leaderLeft), ("follower", \EmbraceTargets.followerRight)] {
+            #expect(down[keyPath: arm].curl == 0 && down[keyPath: arm].thumb == 0, "\(label) hand closed while hanging")
+            #expect(hold[keyPath: arm].curl == HumanRetarget.holdCurl, "\(label)")
+            #expect(half[keyPath: arm].curl > 0.2 * HumanRetarget.holdCurl
+                && half[keyPath: arm].curl < 0.8 * HumanRetarget.holdCurl, "\(label) curl half way: \(half[keyPath: arm].curl)")
+            #expect(half[keyPath: arm].thumb > 0 && half[keyPath: arm].thumb < hold[keyPath: arm].thumb, "\(label)")
+        }
+        #expect(hold.leaderLeft.thumb == HumanRetarget.holdLeaderThumb)
+        #expect(hold.followerRight.thumb == HumanRetarget.holdFollowerThumb)
+        let quarter = EmbraceTargets.blend(down, hold, 0.25)
+        #expect(abs(quarter.leaderLeft.curl - 0.25 * HumanRetarget.holdCurl) < 1e-12)
+        #expect(abs(quarter.followerRight.thumb - 0.25 * HumanRetarget.holdFollowerThumb) < 1e-12)
+        let mirror = hold.mirrored
+        #expect(mirror.leaderRight.curl == hold.leaderLeft.curl && mirror.leaderRight.thumb == hold.leaderLeft.thumb)
+        #expect(mirror.followerLeft.curl == hold.followerRight.curl && mirror.followerLeft.thumb == hold.followerRight.thumb)
+        #expect(mirror.leaderLeft.curl == 0 && mirror.followerRight.curl == 0)
     }
 
     /// Nothing passes through the partner: the back arm's elbow and forearm stay outside the partner's
