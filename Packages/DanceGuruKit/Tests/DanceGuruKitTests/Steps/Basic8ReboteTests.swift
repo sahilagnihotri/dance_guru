@@ -30,19 +30,32 @@ struct Basic8ReboteTests {
         #expect(step.end == start)
     }
 
-    /// Basic 8: one weight change per count, the cruzada on count 5, and on count 6 the leader's forward left
-    /// lands short of the follower's crossed foot, so his knee never passes hers (LegClearanceTests).
-    @Test func basic8CrossesOnFiveAndTheLeaderStopsShortOfTheCross() throws {
+    /// Basic 8: one weight change per count. On count 3 the leader walks forward with the right outside the
+    /// follower, one track (0.12 m) to his right of her left foot; on count 4 his left brings him back in
+    /// line, on her right foot's track. Count 5 is the cruzada, and on count 6 the leader's forward left lands
+    /// short of her crossed foot: a full stride brings the legs within 0.005 m (LegClearanceTests).
+    @Test func basic8WalksOutsideOnThreeBackInLineOnFourAndStopsShortOfTheCross() throws {
         let step = try StepTechniqueTests.bundled("tango.basic8")
         #expect(step.movements.count == 8)
         #expect(StepTechniqueTests.weights(step, .leader) == [.right, .left, .right, .left, .right, .left, .right, .left])
         #expect(StepTechniqueTests.weights(step, .follower) == [.left, .right, .left, .right, .left, .right, .left, .right])
         let m = step.movements
+        // Count 3: his right walks forward and lands one track to his right (+x) of her left, outside her.
+        let three = m[2]
+        #expect(three.leader.right.pos.y - m[1].leader.right.pos.y > 0.3)
+        let outside = three.leader.right.pos.x - three.follower.left.pos.x
+        #expect(abs(outside - 0.12) < 0.005)
+        #expect(three.leader.right.pos.x > max(three.follower.left.pos.x, three.follower.right.pos.x))
+        // Count 4: his left walks forward onto her right foot's track: back in line.
+        let four = m[3]
+        #expect(four.leader.left.pos.y - three.leader.left.pos.y > 0.3)
+        #expect(abs(four.leader.left.pos.x - four.follower.right.pos.x) < 0.005)
         // Count 5: the follower's left crosses in front of her right (she faces -y, her right side is -x).
         let cross = m[4].follower
         #expect(cross.weight == .left)
         #expect(cross.left.pos.x < cross.right.pos.x && cross.left.pos.y < cross.right.pos.y)
-        // Count 6: she steps back on the right with the left still crossed; he walks forward on the left.
+        // Count 6: she steps back on the right with the left still crossed; he walks forward on the left and
+        // stops short of her crossed foot.
         #expect(m[5].follower.left.pos == cross.left.pos)
         #expect(m[5].follower.right.pos.y > cross.right.pos.y + 0.2)
         #expect(m[5].leader.left.pos.y > m[4].leader.left.pos.y + 0.2)
