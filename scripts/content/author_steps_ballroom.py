@@ -53,7 +53,10 @@ def local(p, a, side, ahead):
 
 
 OX, D = 0.06, 0.32                 # closed hold: follower offset to the leader's right, and distance in front
-PP_L = (0.14, 0.34)               # promenade: follower's left from the leader's right, leader frame at angle 0
+# Promenade: follower's left from the leader's right, leader frame at angle 0. Moved out from (0.14, 0.34) when the
+# link's quarter turn was finished on link step 2 (DG-88): with the follower's feet already at 90 there, their left
+# knee came to 0.054 m of the leader's right thigh mid step. At (0.17, 0.36) the closest approach is 0.061 m.
+PP_L = (0.17, 0.36)
 PP_R = (0.26, 0.33)                # promenade: follower's right from the leader's left
 
 
@@ -173,9 +176,11 @@ def link_and_promenade(c):
     y0 = c.m["right"][1]
     c.move(Q, (-0.04, y0 + 0.10), cue=("Small step forward with your left across your body",
                                       "Small step back with your right across your body"))
-    # Link 2: the leader's right goes to the side and a little back; the follower turns a quarter right and
-    # the follower's left goes to the side and a little back, so the couple opens into promenade position.
-    c.move(Q, (0.14, y0 + 0.02), torso=-15, follower_angle=135, follower_torso=150, pp=True,
+    # Link 2: the leader's right goes to the side and a little back; the follower's left goes to the side and a
+    # little back, so the couple opens into promenade position. The follower's quarter turn right is complete on
+    # this step (de Boer, http://dance.djurredeboer.nl/standard/tango/progressive_link.html: a quarter turn
+    # between 1 and 2), so their feet face 90 here, not the 135 of a turn still in progress.
+    c.move(Q, (0.14, y0 + 0.02), torso=-15, follower_angle=90, follower_torso=110, pp=True,
            cue=("Right foot to the side and a little back, turn your body right to open",
                 "Start turning right into promenade, left foot to the side and a little back"))
     l, r = c.m["left"], c.m["right"]
@@ -193,29 +198,42 @@ def link_and_promenade(c):
 
 
 def rock_turn(c):
-    """Rock turn from weight on the left: S QQ S QQ S, a quarter turn right then a quarter turn left."""
+    """Rock turn from weight on the left: S QQ S QQ S, a quarter turn right then a quarter turn left.
+
+    Shape from de Boer's chart (http://dance.djurredeboer.nl/standard/tango/rock_turn.html). The follower's
+    foot is placed in a couple frame of its own (pair_a) on steps 2 to 5, because the follower turns at a
+    different moment from the leader: the leader's feet turn the rock's eighth on step 3, but the follower's
+    right on step 2 must already land forward and a little to their side, and their left on the rock must move
+    only as far as a weight change carries it. The leader's quarter turn back to the start comes between
+    steps 5 and 6, as the chart gives it, so step 5 still faces -90."""
     l = c.m["left"]
     r1 = (l[0] + 0.12, l[1] + WALK)
     c.move(S, r1, a=-22.5, cue=("Right foot forward, start turning right", "Left foot back, start turning right"))
     a = -45
-    # The follower's right foot is placed most of the way into the frame the couple turns to on the rock.
-    # Placed in the step 2 frame, it would be dragged a quarter metre sideways on step 4 by the rock's eighth
-    # of a turn, and their small step forward would show as a step to the side. Fully in the rock's frame it
-    # would cross in front of their left; at -80 it lands just in front of it.
-    c.move(Q, add(r1, (-0.30, rt(a)), (-0.05, fw(a))), a=a, torso=a, pair_a=-80,
+    # Follower step 2 in the -65 frame: their right lands about 0.07 m to their right and 0.09 m ahead of their
+    # left. In the -80 frame it landed straight ahead of it (0.00 to the side), which is a walk, not the chart's
+    # "forward and slightly to side".
+    c.move(Q, add(r1, (-0.30, rt(a)), (-0.05, fw(a))), a=a, torso=a, pair_a=-65,
            cue=("Left foot to the side and a little back", "Right foot forward and a little to the side"))
     a = -90
-    c.move(Q, None, a=a, torso=a, cue=("Rock back onto your right, right side leading",
-                                       "Rock back onto your left, left side leading"))
+    # The rock: the follower's left is paired in the -60 frame, so it moves 0.21 m. Paired in the rock's own -90
+    # frame, the eighth of a turn about the leader's standing right swung it 0.36 m.
+    c.move(Q, None, a=a, torso=a, pair_a=-60, cue=("Rock back onto your right, right side leading",
+                                                   "Rock back onto your left, left side leading"))
     # The turn on the rock has already left the left foot about 0.2 m behind the right, so the small step back
-    # is taken from where the left foot is, not from the right foot: it travels 0.12 m further back.
+    # is taken from where the left foot is, not from the right foot: it travels 0.12 m further back. The
+    # follower's right is paired in the -75 frame so their small step forward stays mostly forward (0.11 m
+    # ahead, 0.06 m to the side) after the -65 placement on step 2.
     l4 = add(c.m["left"], (-0.12, fw(a)))
-    c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20,
+    c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20, pair_a=-75,
            cue=("Small step back with your left, shoulders turn right", "Small step forward with your right"))
-    c.move(Q, add(l4, (0.12, rt(a)), (-0.22, fw(a))), a=-45, torso=-35,
+    # Step 5 keeps facing -90: the quarter turn left is between 5 and 6, with the body turning less (torso -80).
+    c.move(Q, add(l4, (0.12, rt(a)), (-0.14, fw(a))), a=a, torso=a + 10, pair_a=-80,
            cue=("Right foot back, start turning left", "Left foot forward, start turning left"))
     r = c.m["right"]
-    c.move(Q, add(r, (-0.22, rt(0)), (0.04, fw(0))), a=0,
+    # Step 6 lands 0.10 m to the left of the right foot and 0.02 m forward. A wider side step (0.22 m, as before)
+    # dragged the follower's paired right 0.76 m on one quick; this keeps it to 0.54 m.
+    c.move(Q, add(r, (-0.10, rt(0)), (0.02, fw(0))), a=0, torso=-20,
            cue=("Left foot to the side and a little forward, now facing your start",
                 "Right foot to the side and a little back"))
     l = c.m["left"]

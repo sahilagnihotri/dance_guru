@@ -58,11 +58,13 @@ struct BallroomFigureTests {
     }
 
     /// The link turns the follower to their right into promenade position (their feet a quarter turn from facing
-    /// the leader), the promenade S Q travels in it, and the last Q S closes again facing the leader.
+    /// the leader), the promenade S Q travels in it, and the last Q S closes again facing the leader. The quarter
+    /// turn is complete on link step 2 (de Boer, progressive link: a quarter turn right between 1 and 2), so the
+    /// follower's standing foot already faces 90 there, not the 135 of a turn still in progress.
     @Test func linkOpensIntoPromenadeAndTheFigureClosesAgain() throws {
         let step = try Self.bundled("ballroom.tango.promenade")
         let feet = step.movements.map { $0.follower.placement($0.follower.weight).angle }
-        #expect(feet == [180, 135, 90, 90, 180, 180], "the follower's standing foot faces \(feet)")
+        #expect(feet == [180, 90, 90, 90, 180, 180], "the follower's standing foot faces \(feet)")
         #expect(step.movements.allSatisfy { $0.leader.left.angle == 0 && $0.leader.right.angle == 0 },
                 "the leader's feet stay facing the line of dance")
         let side = step.movements[2].leader.left.pos - step.movements[1].leader.left.pos
@@ -80,6 +82,44 @@ struct BallroomFigureTests {
                 let f = m.follower.placement(m.follower.weight).angle, l = m.leader.placement(m.leader.weight).angle
                 #expect(f - l == 180, "\(id): follower faces \(f) against leader \(l)")
             }
+        }
+    }
+
+    /// Index of rock turn step `n` (1 to 7) in each figure that contains the rock turn: after the walk in, or
+    /// after the side step's Q Q S.
+    static let rockTurnStart = ["ballroom.tango.rock.turn": 1, "ballroom.tango.side.step": 3]
+
+    /// Where `foot` lands, measured from the dancer's other foot in the dancer's facing after the step:
+    /// (to their right, ahead).
+    static func landing(_ pose: DancerPose, _ foot: Foot) -> (side: Double, ahead: Double) {
+        let moved = pose.placement(foot), other = pose.placement(foot.other)
+        let d = moved.pos - other.pos, a = moved.angle * .pi / 180
+        return (d.x * cos(a) + d.y * sin(a), -d.x * sin(a) + d.y * cos(a))
+    }
+
+    /// DG-88, rock turn shape against de Boer's rock turn chart
+    /// (http://dance.djurredeboer.nl/standard/tango/rock_turn.html). Follower step 2 is forward and a little to
+    /// the side, so their right lands ahead of their left and to their right of it, not straight in line. Step 3
+    /// is a rock back onto the left: the left foot only moves as far as the eighth of a turn carries it, under a
+    /// quarter metre, not a third of a metre. Step 6 is a quick side step: the follower's right travels under
+    /// 0.6 m on one beat. The leader's quarter turn left comes between steps 5 and 6: step 5 still faces the
+    /// rock's -90 and step 6 faces the start.
+    @Test func rockTurnStepsTakeTheShapeTheChartGives() throws {
+        for (id, first) in Self.rockTurnStart {
+            let step = try Self.bundled(id)
+            func end(_ n: Int) -> CouplePose { step.movements[first + n - 1].end }
+            let two = Self.landing(end(2).follower, .right)
+            #expect(two.side >= 0.04 && two.ahead >= 0.04,
+                    "\(id): follower step 2 lands \(two.side) to the right and \(two.ahead) ahead of their left")
+            let rock = StepValidator.distance(end(3).follower.left.pos, end(2).follower.left.pos)
+            #expect(rock < 0.25, "\(id): the rock moves the follower's left \(rock) m")
+            let six = StepValidator.distance(end(6).follower.right.pos, end(5).follower.right.pos)
+            #expect(six < 0.6, "\(id): the follower's right travels \(six) m on the quick of step 6")
+            for n in [4, 5] {
+                #expect(end(n).leader.left.angle == -90 && end(n).leader.right.angle == -90,
+                        "\(id): the leader's feet face \(end(n).leader.left.angle) on step \(n)")
+            }
+            #expect(end(6).leader.left.angle == 0 && end(6).leader.right.angle == 0, "\(id): step 6 faces the start")
         }
     }
 
