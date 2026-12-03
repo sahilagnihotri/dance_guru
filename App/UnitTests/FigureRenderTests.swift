@@ -286,7 +286,6 @@ struct FigureRenderTests {
             cloth[i] = differs(dressed, bare, i, by: 12)
         }
         let rows = cloth.keys.map { $0 / size }
-        print("OUTFIT extent \(name): rows \(rows.min() ?? -1) to \(rows.max() ?? -1), her pixels \(cloth.count), cloth \(cloth.values.filter { $0 }.count)")
         return Coverage(size: size, cloth: cloth, dressed: dressed, top: try #require(rows.min()),
                         bottom: try #require(rows.max()))
     }
