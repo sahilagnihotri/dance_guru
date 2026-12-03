@@ -7,7 +7,7 @@ Live version: none (nothing built yet)
 
 - DG-63 dress slit done 95d9a0d, DG-64 hands clasp done (039170f, 1e6f064). Both moved to Fixed.md.
 - Sahil could not see giro, ochos, ocho cortado, traspie, rebote, cruzada and pause in Learn: the list showed only the Settings level, and traspie is a Milonga figure. Learn now lists every figure of the style grouped by level, with a style switch 7bb1b68.
-- Sahil asked for dress and shoe choices in Settings (DG-67), keeping the earlier dress as one choice. Then: ballroom as its own dance (DG-66, confirmed) and level chosen on screen, not in Settings (DG-71). New: DG-68 skirt mesh, DG-69 heels, DG-70 gancho engine work.
+- Sahil asked for dress and shoe choices in Settings (DG-67), keeping the earlier dress as one choice. Then: ballroom as its own dance (DG-66, confirmed) and level chosen on screen, not in Settings (DG-71). Picker done eead933: one style menu grouped by dance in the navigation bar of Learn and Practice, a level menu on Practice; unit tests 15 of 15, 0 skipped, rerun by the main session; UI tests owed (DG-74). New: DG-68 skirt mesh, DG-69 heels, DG-70 gancho engine work.
 
 ## 2026-12-03 (night, later): Sahil's look at the figures
 
@@ -120,6 +120,7 @@ Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smo
 - [ ] DG-69 Tango shoes are painted on bare feet: no heel. A raised heel changes the foot mesh and the ankle angle, and may change foot contact in the floor plans.
 - [ ] DG-70 Gancho needs engine work: an optional free leg field in the step format, ankle height in the solver, a bent knee, and a per step leg clearance allowance in `LegClearanceTests` for steps where legs touch by design (also needed for a sanguchito touch). Research: `documentation/research/2026-12-03-new-steps-research.json`.
 - [ ] DG-71 Choose dance, style and level on the Learn and Practice screens, not in Settings (asked by Sahil 2026-12-03). Plan Part C.
+- [ ] DG-74 UI tests owed, written but not run (the sandbox blocks the simulator service unless `scripts/dev/ui-test.sh` is in `sandbox.excludedCommands`; UI tests do not run on My Mac): `LearnScreenUITests.testPickingMilongaOnLearnListsTheTraspie` and `PracticeUITests.testChangingTheLevelOnPractice` (eead933), the outfits UI test when it lands, and `EndToEndUITests` once it moves off the Settings pickers. Run: `scripts/dev/ui-test.sh`.
 - [ ] DG-73 Wider redesign of navigation once all features are in (Sahil 2026-12-03: "build all functionality n then do redesign later"). Candidates: a start screen, fewer tabs, where Settings lives.
 - [ ] DG-72 Ballroom hold: the ballroom frame differs from the Argentine embrace (offset to the right, her head to her left). Ballroom figures reuse the close embrace until then.
 - [ ] DG-66 Sahil also pasted ballroom tango figures: tango basic (five steps over eight beats, slow slow quick quick slow), promenade and open fan, corte, progressive rocks and turns. Ballroom tango is a different dance from Argentine tango, with its own hold. Sahil confirmed 2026-12-03: ballroom is its own dance. Plan Part D in `documentation/plans/2026-12-03-outfits-and-new-steps.md`.
