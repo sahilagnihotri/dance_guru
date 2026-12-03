@@ -26,3 +26,23 @@ Gaps left open, not fixed here:
 - The travel test skips cues of the form "X foot forward and ..." or "to the side and a little back". Those describe where the foot lands beside the standing foot, and their travel can legitimately run the other way.
 
 Totals at the end: package 172 tests in 22 suites passed. App unit target 225 tests in 37 suites passed. No skips seen.
+
+## 2026-12-04, DG-94
+
+### 1. Open reverse turn step 1 in CBMP (commit 5a75737)
+Before (from the committed JSON): leader LF landed at (0.013, 0.145), 0.047 m short of his RF line (x 0.06). Follower RF landed at (0.002, 0.549), 0.118 m to her right of her LF line (x 0.12).
+Fix in `scripts/content/author_steps_ballroom.py`: step 1 no longer places his left from the couple centre and her right from his left in a 10 degree frame. His left goes straight forward from his right foot's line and her right straight back along her left foot's line (`STEP1_FORWARD 0.145`, `STEP1_BACK 0.23`, `STEP1_CROSS 0.0`). The forward and back distances keep the old landing depth. `STEP1_FRAME` and `STEP1_AHEAD` are gone; `ORT_FRAMES[1]` now only feeds the centre travel to step 2.
+After: leader LF (0.06, 0.145), exactly on his RF line, travels 0.188 m. Follower RF (0.12, 0.55), exactly on her LF line, travels 0.259 m. Steps 2 to 6 unchanged in the JSON. Step 3 travel: his LF 0.415 m, her RF 0.326 m. Longest travel in the figure 0.551 m (step 5, follower RF, unchanged). Partner centre gap 0.217 to 0.367 m.
+Leg clearance (LEG_TRACE run): step 1 window minimum 0.095 m at beat 0.30, step 2 0.086 m at beat 1.70. The figure's minimum is still 0.061 m at beat 5.70 (step 5), unchanged. Hand reach: embrace tests report the worst miss 0.016 m (tango.ochos.back), none over 3 cm.
+No clash, so CBMP was reached fully rather than approximated.
+
+New test `BallroomFigureTests.openReverseTurnStepOneIsInCBMPForBoth`: the moving foot at most 0.01 m short of the standing foot's line for both, and each foot travels at least 0.1 m the cued way.
+Falsified twice:
+- Old JSON (regenerated from the HEAD script): FAILED, leader 0.047 m short, follower 0.118 m to her right, the verifier's numbers.
+- `STEP1_CROSS = -0.02` (2 cm short): FAILED, 0.020 m on both. So the 1 cm bound bites.
+- Restored: PASS. Fresh generation into a scratch dir is byte identical (`diff -r`) to the committed ballroom JSON.
+
+### 2. Step.endsTurnedBy doc comment (commit 9f833d2)
+Now: 135 for the back corte's three eighths to the left, 270 for the open reverse turn's three quarters. Comment only.
+
+Package suite after both: 185 tests in 22 suites passed, 0 failed, no skips or known issues reported. App unit target not run (data and test only change inside DanceGuruKit).
