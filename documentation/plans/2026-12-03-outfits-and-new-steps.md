@@ -29,6 +29,8 @@ Sahil, 2026-12-03: level should be chosen in the UI rather than in Settings, and
 - The choice is still stored in `UserSettings` (style, level), so it is remembered between launches and both screens agree. Dance is derived from the style.
 - Settings keeps Role, Figures, outfits and counting aids. Its Level and Style pickers go once the `outfits` worker has finished with `SettingsView.swift`.
 
+Simplified the same day (Sahil: "can be even more simplified"): ONE menu button in the navigation bar, labelled with the current style, listing every style grouped by dance with a checkmark. Practice adds a small level menu beside it. No separate dance row. Any bigger redesign (navigation, a start screen) waits until the features are built: DG-73.
+
 ## Part D: ballroom tango as its own dance (DG-66), worker `ballroom`
 
 - `Dance.ballroom` with one style, `Style.ballroomTango` (raw value `ballroom.tango`, display name "Tango"). Meter: 4/4, slow = 2 beats, quick = 1 beat; a figure such as the tango basic (slow slow quick quick slow) is 8 beats. Tempo 31 to 33 bars a minute (124 to 132 bpm). Check the meter rules against sources and record them.
