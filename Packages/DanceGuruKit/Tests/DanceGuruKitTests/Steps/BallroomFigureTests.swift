@@ -17,6 +17,7 @@ struct BallroomFigureTests {
         "ballroom.tango.rock.turn": [2, 2, 1, 1, 2, 1, 1, 2],              // LF walk S, rock turn S Q Q S Q Q S
         "ballroom.tango.back.corte": [2, 1, 1, 2],                         // S Q Q S
         "ballroom.tango.pause": [2],
+        "ballroom.tango.open.reverse.turn": [1, 1, 2, 1, 1, 2],            // Q Q S, closed finish Q Q S
     ]
 
     @Test func everyFigureKeepsItsSyllabusRhythm() throws {
@@ -187,12 +188,50 @@ struct BallroomFigureTests {
         #expect(m.allSatisfy { $0.leader.left.angle == 0 && $0.leader.right.angle == 0 })
     }
 
-    /// Only the back corte is intermediate; nothing is advanced. The pause is the only filler.
+    /// Only the back corte and the open reverse turn are intermediate; nothing is advanced. The pause is the
+    /// only filler.
     @Test func levelsMatchTheSyllabus() throws {
+        let intermediate: Set = ["ballroom.tango.back.corte", "ballroom.tango.open.reverse.turn"]
         for id in Self.timing.keys {
             let step = try Self.bundled(id)
-            #expect(step.level == (id == "ballroom.tango.back.corte" ? .intermediate : .beginner), "\(id)")
+            #expect(step.level == (intermediate.contains(id) ? .intermediate : .beginner), "\(id)")
             #expect(!step.isLesson && !step.reviewed, "\(id)")
+        }
+    }
+
+    /// DG-86, open reverse turn with the closed finish, against de Boer's chart
+    /// (http://dance.djurredeboer.nl/standard/tango/open_reverse_turn.html). Three quarters of a turn to the
+    /// left, so the figure declares a net turn of 270 and ends in the closed hold turned by it. Each standing
+    /// foot takes the chart's alignment, written from the leader's DC as 0: the leader 0, 90, 135, 135, 270,
+    /// 270 and the follower 180, 315, 315, 360, 450, 450. Leg clearance is pinned for every bundled step by
+    /// LegClearanceTests. Here the reach: no foot travels more than 0.6 m on one movement, and the partners'
+    /// centres stay between 0.2 and 0.45 m apart at the end of every movement, so the hold never stretches.
+    @Test func openReverseTurnTurnsThreeQuartersLeftIntoTheClosedFinish() throws {
+        let step = try Self.bundled("ballroom.tango.open.reverse.turn")
+        #expect(step.netTurn == 270)
+        #expect(StepValidator.issues(in: step).isEmpty, "\(StepValidator.issues(in: step))")
+        let leader = step.movements.map { $0.leader.placement($0.leader.weight).angle }
+        let follower = step.movements.map { $0.follower.placement($0.follower.weight).angle }
+        #expect(leader == [0, 90, 135, 135, 270, 270], "the leader's standing foot faces \(leader)")
+        #expect(follower == [180, 315, 315, 360, 450, 450], "the follower's standing foot faces \(follower)")
+        let end = step.end
+        #expect(end.leader.left.angle == 270 && end.leader.right.angle == 270, "the leader ends facing DW")
+        #expect(end.follower.left.angle == 450 && end.follower.right.angle == 450, "the follower ends backing DW")
+        func centre(_ p: DancerPose) -> (x: Double, y: Double) {
+            ((p.left.pos.x + p.right.pos.x) / 2, (p.left.pos.y + p.right.pos.y) / 2)
+        }
+        var before = step.start
+        for (i, m) in step.movements.enumerated() {
+            for role in [Role.leader, .follower] {
+                for foot in Foot.allCases {
+                    let metres = StepValidator.distance(before.pose(for: role).placement(foot).pos, m.end.pose(for: role).placement(foot).pos)
+                    #expect(metres < 0.6, "movement \(i) \(role) \(foot) travels \(metres) m")
+                }
+            }
+            let l = centre(m.end.leader), f = centre(m.end.follower)
+            let gap = ((l.x - f.x) * (l.x - f.x) + (l.y - f.y) * (l.y - f.y)).squareRoot()
+            #expect(gap > 0.2 && gap < 0.45, "movement \(i): the partners' centres are \(gap) m apart")
+            before = m.end
         }
     }
 }

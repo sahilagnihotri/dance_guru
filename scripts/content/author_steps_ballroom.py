@@ -108,10 +108,11 @@ class Couple:
                  "weight": self.fw, "torso": r3(self.ft), "pivot": r3(fpivot)})
 
     def move(self, beats, leader_to=None, a=0.0, weight=True, torso=None, follower_angle=None, follower_torso=None,
-             pp=False, pair_a=None, cue=("", "")):
+             pp=False, pair_a=None, follower_to=None, cue=("", "")):
         """The leader's free foot steps to leader_to (or stays where it is when None) with the couple facing a.
         The follower's paired foot follows by the partnering rule, in the couple frame pair_a when given (a turn
-        the follower takes ahead of the leader). Both standing feet pivot to the new facing."""
+        the follower takes ahead of the leader), or at follower_to when given (a figure such as the open reverse
+        turn that places each foot from the couple's centre). Both standing feet pivot to the new facing."""
         mfree = "left" if self.mw == "right" else "right"
         ffree = "left" if self.fw == "right" else "right"
         mstand, fstand = self.mw, self.fw
@@ -122,7 +123,10 @@ class Couple:
             self.m[mfree] = leader_to
         self.ma = {"left": a, "right": a}
         self.fa = {"left": fa, "right": fa}
-        self.f[ffree] = self.partner(mfree, a if pair_a is None else pair_a, pp)
+        if follower_to is not None:
+            self.f[ffree] = follower_to
+        else:
+            self.f[ffree] = self.partner(mfree, a if pair_a is None else pair_a, pp)
         if weight:
             self.mw, self.fw = mfree, ffree
         self.mt = a if torso is None else torso
@@ -134,16 +138,19 @@ class Couple:
         assert self.m["left"] != self.m["right"]
 
 
-def step(id, level, name, notes, couple):
+def step(id, level, name, notes, couple, turned=None):
     beat = 0
     movements = []
     for beats, l, f, cl, cf in couple.moves:
         movements.append({"start_beat": beat, "beats": beats, "leader": l, "follower": f,
                           "cue": {"leader": cl, "follower": cf}})
         beat += beats
-    return {"schema_version": 1, "id": id, "dance": "ballroom", "style": "ballroom.tango", "level": level,
-            "name": name, "embrace": "close", "reviewed": False, "teaching_notes": notes,
-            "start": {"leader": couple.start[0], "follower": couple.start[1]}, "movements": movements}
+    s = {"schema_version": 1, "id": id, "dance": "ballroom", "style": "ballroom.tango", "level": level,
+         "name": name, "embrace": "close", "reviewed": False, "teaching_notes": notes,
+         "start": {"leader": couple.start[0], "follower": couple.start[1]}, "movements": movements}
+    if turned is not None:
+        s["ends_turned_by"] = turned
+    return s
 
 
 def dump(obj):
@@ -151,8 +158,9 @@ def dump(obj):
     def p(x):
         return json.dumps(x, ensure_ascii=False)
     lines = ["{"]
-    for k in ["schema_version", "id", "dance", "style", "level", "name", "embrace", "reviewed"]:
-        lines.append(f'  "{k}": {p(obj[k])},')
+    for k in ["schema_version", "id", "dance", "style", "level", "name", "embrace", "ends_turned_by", "reviewed"]:
+        if k in obj:
+            lines.append(f'  "{k}": {p(obj[k])},')
     lines.append('  "teaching_notes": [')
     lines.append(",\n".join(f"    {p(n)}" for n in obj["teaching_notes"]))
     lines.append("  ],")
@@ -261,6 +269,113 @@ def rock_turn(c):
     l = c.m["left"]
     c.move(S, (l[0] + 0.12, l[1] - CLOSE_BACK), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
+# The closed hold measured from the couple's centre (the mean of the four feet) in the couple frame, with the
+# leader facing ahead: (to the leader's right, ahead). This is the start shape above, so a figure that places
+# its last two steps here ends in the start shape turned by the frame's angle.
+HOLD = {"leader left": (-0.09, -0.135), "leader right": (0.03, -0.185),
+        "follower right": (-0.03, 0.185), "follower left": (0.09, 0.135)}
+HOLD_CENTRE = (0.03, 0.135)
+
+
+def held(centre, a, who, side=0.0, ahead=0.0):
+    """Where `who` stands in the closed hold about `centre` with the couple facing a, moved `side` metres to the
+    leader's right and `ahead` metres along the leader's facing."""
+    s, h = HOLD[who]
+    return local(centre, a, s + side, h + ahead)
+
+
+def open_reverse_turn(c, centres, frames):
+    """Open reverse turn, lady in line, closed finish: Q Q S Q Q S, three quarters of a turn to the left.
+
+    Chart: de Boer, http://dance.djurredeboer.nl/standard/tango/open_reverse_turn.html, and Dance Central,
+    https://www.dancecentral.info/ballroom/international-style/tango/open-reverse-turn-lady-outside/. The man
+    commences facing DC, which is angle 0 in this figure's frame, so his alignments map to: backing DW 90,
+    backing LOD 135, pointing and facing DW 270 (DW is DC turned 3/4 left). The lady's: backing DC 180, pointing
+    and facing LOD 315, facing DC 360, backing DW 450. Angles are written unwrapped (270, not -90) because the
+    solver interpolates them linearly, so a foot turns the way the chart turns it.
+
+    Each foot is placed from the couple's centre and the couple's frame (`centres`, `frames`, one per step)
+    rather than from the partner's paired foot: through three quarters of a turn the partners travel round each
+    other, and pairing to the partner's foot would drag one of them a metre on a quick."""
+    C, A = centres, frames
+    # 1 Q: LF forward in CBMP (across the body toward the right), commence turning left. Lady RF back in CBMP.
+    l1 = held(C[1], A[1], "leader left", 0.05, 0.10)
+    c.move(Q, l1, a=0, torso=20, follower_angle=180, follower_torso=200,
+           follower_to=local(l1, STEP1_FRAME, 0.06, STEP1_AHEAD),
+           cue=("Left foot forward across your body, start turning left", "Right foot back across your body, start turning left"))
+    # 2 Q: RF to side, a quarter turn between 1 and 2, backing DW. Lady LF to side and slightly forward, 3/8 turn,
+    # pointing LOD, body turns less.
+    c.move(Q, held(C[2], A[2], "leader right", *L2_OFFSET), a=90, torso=90, follower_angle=315, follower_torso=290,
+           follower_to=held(C[2], A[2], "follower left", *F2_OFFSET),
+           cue=("Right foot to the side, turning left to back the way you came", "Left foot to the side and a little forward, turning left"))
+    # 3 S: LF back, an eighth more, backing LOD, body turns less. This is the chart's lady in line variant, which
+    # drops the outside partner and the CBMP: the lady's RF forward, facing LOD, in line in front of him. Lady
+    # outside does not fit here: from outside on his right her RF has to pass round in front
+    # of his LF on step 5, and a foot travels in a straight line, so the two feet would meet.
+    l3 = held(C[3], A[3], "leader left", 0.04, -0.06)
+    c.move(S, l3, a=135, torso=125, follower_angle=315, follower_torso=305,
+           follower_to=local(l3, IN_LINE_FRAME, 0.06, IN_LINE_AHEAD),
+           cue=("Left foot back with the turn, your partner in line in front of you",
+                "Right foot forward in line with your partner, facing the way you are travelling"))
+    # 4 Q: RF back, body completes the turn, still backing LOD: a straight back step from the left foot, a little
+    # to the right of its track. Lady LF forward, facing DC, back in line in front of him, paired with his right.
+    r4 = add(l3, (-BACK4, fw(135)), (0.06, rt(135)))
+    c.move(Q, r4, a=135, torso=135, follower_angle=360, follower_torso=330,
+           follower_to=local(r4, L4_FRAME, 0.06, L4_AHEAD),
+           cue=("Right foot back, start turning left", "Left foot forward, back in line with your partner"))
+    # The couple turns its last three eighths about the point between the partners, so on 5 he steps round to
+    # his left as she steps round to her right, and the closed finish's hold is placed about that point.
+    feet = [c.m["left"], c.m["right"], c.f["left"], c.f["right"]]
+    between = (sum(p[0] for p in feet) / 4, sum(p[1] for p in feet) / 4)
+    rs, rh = HOLD["leader right"]
+    on_r4 = local(c.m["right"], 270, -rs, -rh)  # the centre that would leave his right foot where it is
+    finish = add(on_r4, (FINISH_MIX, between), (-FINISH_MIX, on_r4))
+    # 5 Q: LF to side and slightly forward, 3/8 turn between 4 and 5, pointing DW, body turns less. Lady RF to
+    # side and slightly back, backing DW. From here the feet are in the closed hold, so the figure ends in it.
+    c.move(Q, held(finish, 270, "leader left"), a=270, torso=260, follower_angle=450, follower_torso=440,
+           follower_to=held(finish, 270, "follower right"),
+           cue=("Left foot to the side and a little forward, now facing diagonally to the wall", "Right foot to the side and a little back"))
+    # 6 S: RF closes to LF slightly behind, facing DW. Lady LF closes slightly in front.
+    c.move(S, held(finish, 270, "leader right"), a=270, torso=270, follower_angle=450, follower_torso=450,
+           follower_to=held(finish, 270, "follower left"),
+           cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+
+
+# The couple frame after steps 1 to 3 (index 0 is the start), and the couple centre's travel on steps 1 to 3:
+# along DC (+y here) on 1 and 2, then along LOD, fw(-45) in this frame, on 3. Steps 4 to 6 are placed from the
+# leader's feet: a back step of BACK4, then the closed finish's hold about the point between the partners,
+# which moves FINISH_TRAVEL along LOD.
+ORT_FRAMES = [0, 30, 90, 135]
+ORT_TRAVEL = [(0.06, (0, 1)), (0.06, (0, 1)), (0.16, fw(-45))]
+BACK4, FINISH_MIX, L4_FRAME = 0.22, 0.7, 160
+IN_LINE_AHEAD, L4_AHEAD = 0.32, 0.40
+L2_OFFSET, F2_OFFSET = (0.0, -0.04), (-0.06, 0.04)
+# Step 3 pairs her right foot with his left in this frame, and step 4 her left with his right in L4_FRAME:
+# his feet point 135 on both, and she stands a little round to his left of his foot, so the pair is far enough
+# apart on 4 for the 135 degrees both turn on 5. IN_LINE_AHEAD and L4_AHEAD are how far ahead of his foot.
+IN_LINE_FRAME = 150
+# Step 1 pairs her right foot with his left the same way, in this frame, STEP1_AHEAD in front of it.
+STEP1_FRAME, STEP1_AHEAD = 10, 0.40
+
+
+def ort_centres():
+    cs = [HOLD_CENTRE]
+    for term in ORT_TRAVEL:
+        cs.append(add(cs[-1], term))
+    return cs
+
+
+def open_reverse():
+    c = Couple()
+    open_reverse_turn(c, ort_centres(), ORT_FRAMES)
+    notes = [
+        "The open reverse turn turns three quarters to the left: quick, quick, slow, then the closed finish, quick, quick, slow.",
+        "On the floor it starts facing diagonally to the centre and ends facing diagonally to the wall. Here the start is the figure's own forward.",
+        "On the slow the leader steps back and the follower steps forward in line in front of them, the lady in line version of the figure.",
+        "The leader turns a quarter on step 2 and an eighth on step 3; the follower turns three eighths on step 2. Both turn three eighths more into the closed finish.",
+    ]
+    return step("ballroom.tango.open.reverse.turn", "intermediate", "Open reverse turn", notes, c, turned=270)
+
 
 WALK_NOTES = [
     "Ballroom tango is staccato: each foot arrives sharply on its count and the body travels smoothly between, with no rise and fall and no sway.",
@@ -357,7 +472,7 @@ def pause():
 def main():
     out = os.path.join(sys.argv[1], "ballroom")
     os.makedirs(out, exist_ok=True)
-    for s in [walks_link(), closed_promenade(), side_step_rock(), walk_rock(), back_corte(), pause()]:
+    for s in [walks_link(), closed_promenade(), side_step_rock(), walk_rock(), back_corte(), pause(), open_reverse()]:
         with open(os.path.join(out, s["id"] + ".json"), "w") as fh:
             fh.write(dump(s))
         print(s["id"], sum(m["beats"] for m in s["movements"]), "beats")
