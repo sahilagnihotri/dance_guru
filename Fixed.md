@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+- DG-65 (part) Turns and traspies by steps-turns: giro right d153279, media luna fca9964, ocho milonguero a5c21ce, salida cruzada f7f4351, baldosa fd9f46b, tango traspie 12d0c97, milonga traspie box and back 4280a51. Each falsified by the worker with a failure seen (traspie: rebound foot moved fails line 166, wrong first quick weight fails 157 and 164). Main session reran DanceGuruKit: 161 tests in 21 suites, 0 skipped; both new variants clear 0.072 m. Gaps DG-81 to DG-84.
+
 - Full UI run by Sahil after DG-67 and DG-71: `scripts/dev/ui-test.sh`, 23 of 23 passed, 0 skipped, including the new Learn Milonga, Practice level, outfit pickers and end to end on Practice tests (falsification still owed, DG-74).
 - DG-65 (part) Parada with pasada 7b196a9, sacada 96ebec8, sanguchito 7287e9b. Leg clearance 0.071, 0.079, 0.063 m; joined hands 0.104, 0.086, 0.235 m beyond his shoulder. Sanguchito checks falsified by the worker (her right on the wrong side, his left moving, the sandwich never closing); main session reran DanceGuruKit, 160 of 160 with only steps-turns' unfinished milongaTraspieRebounds skipped. Gaps DG-79, DG-80.
 - DG-71 Style chosen on screen: one style menu grouped by dance in the navigation bar of Learn and Practice, a level menu on Practice before you start, Settings no longer has Level and Style 4f91fc5, eead933, 88948bb. DancePickerTests and StepListTests falsified by the worker (15 of 15); main session reran the whole app unit target, 224 of 224. UI tests written, not run (DG-74).

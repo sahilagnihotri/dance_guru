@@ -3,6 +3,10 @@
 Last Updated: 2026-12-03
 Live version: none (nothing built yet)
 
+## 2026-12-03 (afternoon): traspie done, ballroom running
+
+Milonga traspie box and back committed 4280a51 (steps-turns' work, restored from its falsified state, 161 of 161 package tests, 0 skipped). Every DG-65 step but the gancho is in. Ballroom tango (DG-66) is running as workflow wrlspzvmx: research, implement, three verifiers, fix. Gaps DG-81 to DG-84.
+
 ## 2026-12-03 (morning): dress, hands and the step list
 
 - DG-63 dress slit done 95d9a0d, DG-64 hands clasp done (039170f, 1e6f064). Both moved to Fixed.md.
@@ -114,12 +118,16 @@ Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smo
 - [ ] DG-57 The Settings count of recordings not in the library refreshes after a delete (7e34a29) but has no unit test; its UI tests might still pass with the fix removed if SwiftUI redraws the row anyway. Falsify them by computing the count in body again; if they still pass, add a test that can fail.
 - [ ] DG-60 Giro and vals turn still differ from the sources because of the 0.06 m leg rule: both use 8 steps per turn (two molinete cycles) where the textbook is 4, since four 90 degree steps reach at most 0.054 m at any radius tried; the radius stays at the hold (0.355 m) where the only sourced range is 0.15 to 0.30 m (0.30 m measures 0.023 m). The vals turn so takes six bars, not three. Options: allow closer legs in a giro (one source says leg contact there is fine), an open embrace variant, or let a figure end part turned so a half turn can be the unit (validator rule). Measurements in `agent-notes/giro.md`.
 - [ ] DG-62 Crosswalk has two cross system steps, not three: with an odd count his closing left lands on her forward left foot (0.005 m). Options: four steps (16 beats, measured 0.060 m) or a hooked close. Basic 8: count 3 lands 0.14 m outside her right foot (0.12 m measures 0.052 m), count 6 is 0.30 m not a full 0.35 m stride (full measures 0.017 m), and the figure ends 0.24 m to the leader's left of its start, which nothing tests.
-- [ ] DG-65 More Argentine steps asked by Sahil 2026-12-03: giros (right as well as left), sacadas, more ochos, traspie, rebote, cruzada, pauses, sanguchito, gancho. Several exist already (giro left, ochos, ocho cortado, traspie, rebote, cruzada, pause). Missing: giro right, sacada, sanguchito (with its parada), gancho. Blockers known: `BundledStepsTests.allFiguresStartInTheSameShape` (not the validator) wants every figure to start with the leader's weight on his left and hers on her right, the leg rule keeps legs 0.06 m apart where a sanguchito and a gancho touch, and a gancho needs a lifted, hooked free leg. See DG-40.
+- [ ] DG-65 Gancho is the only DG-65 step left: it needs a lifted, hooked free leg (DG-70) and the 0.06 m leg rule lets legs touch nowhere. Everything else is in Fixed.md.
 - [ ] DG-68 The dress is painted onto the body mesh, so it reads as a fitted bodysuit: no skirt that hangs or swings. A real skirt needs a cloth mesh skinned to her hips and thighs. Seen in the DG-63 render 2026-12-03.
 - [ ] DG-69 Tango shoes are painted on bare feet: no heel. A raised heel changes the foot mesh and the ankle angle, and may change foot contact in the floor plans.
 - [ ] DG-70 Gancho needs engine work: an optional free leg field in the step format, ankle height in the solver, a bent knee, and a per step leg clearance allowance in `LegClearanceTests` for steps where legs touch by design (also needed for a sanguchito touch). Research: `documentation/research/2026-12-03-new-steps-research.json`.
 - [ ] DG-79 Sanguchito: her right closes about 0.16 m from his ankle at roughly a right angle, not snug round his foot; the textbook placement measured 0.003 to 0.006 m leg clearance, so it needs the per step clearance allowance in DG-70. The hold distance check for this figure was relaxed from 0.15 to 0.18 m (7287e9b) for the same reason.
 - [ ] DG-80 Sanguchito leader chest: some sources have him turn his chest to his right to invite her pasada, but his chest must stay 45 degrees counterclockwise for `joinedHandsMeetPalmToPalm`; the cues are worded neutrally. Needs a hand rig that follows a turning chest. Also tight: his right forearm in the sacada reaches 0.962 of her chest ellipse (passes).
+- [ ] DG-81 Milonga quicks show a full weight change: the app has no partial weight, so the traspie box and back (4280a51) and side change weight completely on the quick and the rebound, where dancers only half transfer.
+- [ ] DG-82 The back traspie's final close is the app's own addition, so it ends in the common start shape; no source shows it. Teacher check.
+- [ ] DG-83 Tango traspie (12d0c97) has no source count sheet; its notes ask for a teacher check.
+- [ ] DG-84 Ocho milonguero's closest leg gap is exactly 0.060 m during the final hold, right on the limit; widen it slightly if the rig changes.
 - [ ] DG-75 Outfit choice is kept in AppStorage (`follower.dress`, `follower.shoes`), not `UserSettings` in DanceGuruStore, so it does not sync through iCloud like the other settings. Move it into UserSettings.
 - [ ] DG-76 `HumanFollower.usdz` now ships bare textures and is dressed only by the runtime painter in `HumanFigure.load`; anything else loading it (Quick Look, a tool) shows her undressed. Either bake the default dress back in or document it beside the file.
 - [ ] DG-77 Check on device whether she looks dark from behind: the offscreen render needed a fill light (one directional light, no image based light), the in-app scene may have the same problem.
