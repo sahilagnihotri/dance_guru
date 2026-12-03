@@ -32,3 +32,13 @@ swift test before any change: 150 tests in 18 suites passed, 0 skipped.
 - Test `ochoMilongueroCrossesHerFeetWithoutPivoting`: cross system during the ochos, her right foot at least 0.1 m to the leader's right of her left (crossed), her centre on one line, no chest or foot turn, 8 counts.
 - Tests: 153 passed in 20 suites, 0 skipped.
 - Falsified: `cross=-0.06` (her feet straight back, uncrossed). The new test failed 4 times, once per ocho; restored, all pass.
+
+## Salida cruzada (tango.salida.cruzada)
+
+- The basic eight with counts 3 and 4 in cross system. Counts 1 and 2 as in the basic eight, his solo weight change on the and of count 2 (side step 1 beat, change 1 beat, Howcast "one, two, change weight, three"), counts 3 and 4 on the same feet with his left outside her right, count 5 he closes without weight while she crosses, counts 6 to 8 are the basic eight's. 16 beats, 8 counts, beginner.
+- First draft kept the basic eight's tracks (his side step to 0.42, her count 4 right on the basic eight's diagonal). It cleared legs only by 0.061 m, and two rig tests failed: the leader's right forearm went into her chest ellipse at beat 6.19 and the joined hands came to 0.035 m beyond his left shoulder (limit 0.06). Their weight feet were 0.30 m apart sideways.
+- Fix: the crosswalk's tracks mirrored onto the open side. His left 0.12 m outside her right, his right in line with her right, her left 0.12 m to her left of her right, his side step 0.42 m to land on the outside track. Rig tests pass (joined hands 0.065 m out) and minimum leg clearance is 0.069 m at beat 11.95, leader left shin to follower left shin (in the basic eight tail).
+- Test `salidaCruzadaWalksCountsThreeAndFourInCrossSystem`: cross system only on counts 3 to 5, his change is his alone (her pose unchanged), start beats, his left at least 0.1 m outside her right on counts 3 and 4, he matches the basic eight from count 5 and she from count 6, 8 counts.
+- Tests: 156 passed in 21 suites, 0 skipped (the count includes the sibling's new sacada suite).
+- Falsified: his left walks at 0.40, 0.04 m outside her right instead of 0.12. The new test failed on counts 3 and 4 (2 issues) and LegClearanceTests failed too; restored, all pass.
+- While falsifying, the sibling's untracked SacadaFamilyTests.swift did not compile for a while, so one run built nothing; I told steps-sacada and re-ran once it compiled.

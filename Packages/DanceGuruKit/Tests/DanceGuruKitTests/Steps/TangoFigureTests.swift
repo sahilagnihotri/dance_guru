@@ -61,4 +61,32 @@ struct TangoFigureTests {
         }
         #expect(step.durationCounts == 8)
     }
+
+    /// Salida cruzada: the basic eight with counts 3 and 4 in cross system. After the side step the leader
+    /// changes weight alone (she neither moves nor changes weight), they walk counts 3 and 4 on the same feet,
+    /// his left outside her right, and on count 5 he closes without weight as she crosses. From there on his
+    /// feet and weight match the basic eight, and hers do from count 6. Every other movement is in parallel
+    /// system. Eight counts, the change on the and of count 2.
+    @Test func salidaCruzadaWalksCountsThreeAndFourInCrossSystem() throws {
+        let step = try Self.bundled("tango.salida.cruzada"), basic = try Self.bundled("tango.basic8")
+        let m = step.movements
+        #expect(m.count == 9)
+        let cross = m.map { $0.leader.weight == $0.follower.weight }
+        #expect(cross == [false, false, true, true, true, false, false, false, false], "cross system at \(cross)")
+        #expect(m[2].follower == m[1].follower && m[2].leader.weight != m[1].leader.weight, "his change is not his alone")
+        #expect(m.map(\.startBeat) == [0, 2, 3, 4, 6, 8, 10, 12, 14])
+        for i in [3, 4] {
+            #expect(m[i].follower.right.pos.x - m[i].leader.left.pos.x >= 0.1,
+                    "count \(i): his left is not outside her right")
+        }
+        for (mine, theirs) in zip(m.suffix(4), basic.movements.suffix(4)) {
+            #expect(mine.leader.left == theirs.leader.left && mine.leader.right == theirs.leader.right
+                    && mine.leader.weight == theirs.leader.weight, "beat \(mine.startBeat): he is off the basic eight")
+        }
+        for (mine, theirs) in zip(m.suffix(3), basic.movements.suffix(3)) {
+            #expect(mine.follower.left == theirs.follower.left && mine.follower.right == theirs.follower.right
+                    && mine.follower.weight == theirs.follower.weight, "beat \(mine.startBeat): she is off the basic eight")
+        }
+        #expect(step.durationCounts == 8)
+    }
 }

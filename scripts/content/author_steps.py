@@ -311,6 +311,44 @@ def ocho_milonguero(ochos=4, stride=0.25, cross=0.06):
     ]
     return step("tango.ocho.milonguero", "tango", "intermediate", "Ocho milonguero", "close", notes, moves)
 
+def salida_cruzada():
+    """The cross system salida (documentation/research/2026-12-03-new-steps-research.json, ochos-traspie-etc, 2;
+    Howcast 'one, two, change weight, three, four'). Counts 1 and 2 are the basic eight's back and side steps; the
+    leader then closes his right and changes weight alone while she stays on her right, so on counts 3 and 4 they
+    walk on the same feet, his left outside her right. On count 5 he closes his left without weight as she crosses,
+    which puts both back in parallel system; from count 6 on the figure is the basic eight's (tango.basic8.json).
+    The tracks of counts 2 to 5 mirror the crosswalk's closed side ones on the open side."""
+    moves = [
+        (2, lead(-0.06, 0, 0.06, -0.35, "right"), foll(0.06, 0, -0.06, 0.35, "left"),
+         "Count 1: step back with your right foot, a small step", "Count 1: step forward with your left foot"),
+        (1, lead(-0.48, -0.35, 0.06, -0.35, "left"), foll(0.06, 0, -0.36, 0, "right"),
+         "Count 2: side step to your left", "Count 2: side step to your right"),
+        (1, lead(-0.48, -0.35, -0.36, -0.35, "right"), foll(0.06, 0, -0.36, 0, "right"),
+         "And: close your right to your left and change weight, alone. Keep her on her right with the embrace", "Stay on your right foot, your left free"),
+        (2, lead(-0.48, 0, -0.36, -0.35, "left"), foll(-0.24, 0.35, -0.36, 0, "left"),
+         "Count 3: walk forward with your left, outside her right foot", "Count 3: walk back with your left"),
+        (2, lead(-0.48, 0, -0.36, 0.35, "right"), foll(-0.24, 0.35, -0.36, 0.7, "right"),
+         "Count 4: walk forward with your right", "Count 4: walk back with your right"),
+        (2, lead(-0.48, 0.35, -0.36, 0.35, "right"), foll(-0.54, 0.67, -0.36, 0.7, "left"),
+         "Count 5: bring your left beside your right without weight", "Count 5: cross your left foot in front of your right: the cruzada"),
+        (2, lead(-0.42, 0.65, -0.36, 0.35, "left"), foll(-0.54, 0.67, -0.42, 1.0, "right"),
+         "Count 6: walk forward with your left, in line with her", "Count 6: reach straight back with your right and uncross"),
+        (2, lead(-0.42, 0.65, -0.18, 0.65, "right"), foll(-0.18, 1.0, -0.42, 1.0, "left"),
+         "Count 7: step to the side with your right", "Count 7: step to the side with your left"),
+        (2, lead(-0.30, 0.65, -0.18, 0.65, "left"), foll(-0.18, 1.0, -0.30, 1.0, "right"),
+         "Count 8: close your left foot to your right and change weight", "Count 8: close your right foot to your left and change weight"),
+    ]
+    notes = [
+        "The salida cruzada is the basic eight walked in cross system. Counts 1 and 2 are the same: he steps back with his right and to the side with his left while she steps forward with her left and to the side with her right.",
+        "Then the leader changes weight alone: he closes his right to his left and stands on it, while she stays on her right. Now they walk on the same feet. Count 3: his left forward, outside her right foot, her left back. Count 4: his right forward, her right back.",
+        "Count 5: he brings his left beside his right without weight while she crosses her left in front of her right. That puts them back on opposite feet, and counts 6, 7 and 8 finish as in the basic eight.",
+        "The leader keeps her on her right leg during his weight change with a still embrace; if she copies it, they stay in parallel system. Teachers say level shoulders tell her there is no change.",
+        "Timing: count 1 to 8 as in the basic eight, with his weight change on the and of count 2, as Howcast counts it: one, two, change weight, three, four.",
+        "Choice made: the tracks are the crosswalk's mirrored. His left walks one foot's width (0.12 m) outside her right, his right walks in line with her right, and her left walks 0.12 m to her left of her right. Sources give no distances. With her right on the basic eight's diagonal instead, his right shin comes within 0.061 m of her left thigh on count 4.",
+        "Many teachers leave out the back step on count 1 in social dancing; it is kept here so the figure starts from the normal hold like the basic eight.",
+    ]
+    return step("tango.salida.cruzada", "tango", "beginner", "Salida cruzada", "close", notes, moves)
+
 steps = [
     ("tango", walk("tango.walk", "tango", 2, 0.35, "Walk and close")),
     ("tango", pause("tango.pause", "tango", 2)),
@@ -338,6 +376,7 @@ steps = [
                    steps_per_turn=8, beats=[2, 2, 2, 2, 2, 2, 2, 1, 1], radius=None, direction="right")),
     ("tango", media_luna()),
     ("tango", ocho_milonguero()),
+    ("tango", salida_cruzada()),
     ("milonga", walk("milonga.walk", "milonga", 1, 0.30, "Milonga walk")),
     ("milonga", pause("milonga.pause", "milonga", 2)),
     ("milonga", rock("milonga.traspie", "milonga", "intermediate", "Traspié", 0.5, 1,
