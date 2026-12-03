@@ -15,6 +15,15 @@ enum DanceChoice {
         compact ? style.displayName : "\(style.dance.displayName): \(style.displayName)"
     }
 
+    /// The accessibility id of a style's menu item, unique across dances: "style.ballroom.tango".
+    static func itemID(_ style: Style) -> String { "style.\(style.rawValue)" }
+
+    /// The style on its own, for song and session tags: "Milonga", or "Ballroom tango" where the style's
+    /// name alone would match a style of another dance. Argentine tango styles keep their short names.
+    static func name(_ style: Style) -> String {
+        style.dance == .tango ? style.displayName : "\(style.dance.displayName) \(style.displayName.lowercased())"
+    }
+
     /// The levels that have at least one figure of `style`, easiest first. Lessons do not count: Practice
     /// builds its sequence from figures, so a level with only lessons has nothing to practise.
     static func levels(for style: Style, in library: [Step] = StepCatalog.library) -> [Level] {
@@ -55,10 +64,21 @@ struct DancePicker: View {
 
     private var styleMenu: some View {
         Menu {
-            Picker("Style", selection: $settings.style) {
-                ForEach(DanceChoice.sections(), id: \.dance) { section in
-                    Section(section.dance.displayName) {
-                        ForEach(section.styles, id: \.self) { Text($0.displayName).tag($0) }
+            // Buttons, not a Picker, so each item carries its own accessibility id: two dances each have a
+            // "Tango", and UI tests pick by `style.<rawValue>` (DG-66).
+            ForEach(DanceChoice.sections(), id: \.dance) { section in
+                Section(section.dance.displayName) {
+                    ForEach(section.styles, id: \.self) { style in
+                        Button {
+                            settings.style = style
+                        } label: {
+                            if style == settings.style {
+                                Label(style.displayName, systemImage: "checkmark")
+                            } else {
+                                Text(style.displayName)
+                            }
+                        }
+                        .accessibilityIdentifier(DanceChoice.itemID(style))
                     }
                 }
             }

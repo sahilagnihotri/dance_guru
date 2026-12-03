@@ -42,24 +42,29 @@ public enum RhythmSynth {
     static func render(pattern: RhythmPattern, beatTimes beats: [Double], sampleRate: Double) -> RenderedRhythm {
         let bar = pattern.beatsPerBar
         var downbeats: [Double] = []
-        var hits: [(time: Double, amp: Double, freq: Double)] = []
+        var hits: [(time: Double, amp: Double, freq: Double, decay: Double)] = []
+        let ring = 0.018
         for (i, t) in beats.enumerated() {
             let pos = i % bar
             if pos == 0 { downbeats.append(t) }
             let beatLen = i + 1 < beats.count ? beats[i + 1] - t : (i > 0 ? t - beats[i - 1] : 0.5)
             switch pattern {
             case .tango:
-                hits.append((t, [1.0, 0.5, 0.75, 0.5][pos], pos == 0 || pos == 2 ? 180 : 320))
+                hits.append((t, [1.0, 0.5, 0.75, 0.5][pos], pos == 0 || pos == 2 ? 180 : 320, ring))
+            case .ballroomTango:
+                // Staccato: every quick a short, dry hit that dies away in under a third of the usual time,
+                // with the bar's two slows (beats 1 and 3) marked, as a ballroom tango band plays them.
+                hits.append((t, [1.0, 0.55, 0.8, 0.55][pos], pos == 0 || pos == 2 ? 200 : 400, 0.005))
             case .vals:
-                hits.append((t, pos == 0 ? 1.0 : 0.4, pos == 0 ? 180 : 360))
+                hits.append((t, pos == 0 ? 1.0 : 0.4, pos == 0 ? 180 : 360, ring))
             case .milonga:
                 // Habanera: dotted eighth, sixteenth, eighth, eighth. Onsets at 0, 0.75, 1, 1.5 beats.
                 if pos == 0 {
-                    hits.append((t, 1.0, 180))
-                    hits.append((t + 0.75 * beatLen, 0.45, 320))
+                    hits.append((t, 1.0, 180, ring))
+                    hits.append((t + 0.75 * beatLen, 0.45, 320, ring))
                 } else {
-                    hits.append((t, 0.6, 220))
-                    hits.append((t + 0.5 * beatLen, 0.5, 320))
+                    hits.append((t, 0.6, 220, ring))
+                    hits.append((t + 0.5 * beatLen, 0.5, 320, ring))
                 }
             }
         }
@@ -73,7 +78,7 @@ public enum RhythmSynth {
                 let tt = Double(k) / sampleRate
                 rng = rng &* 6364136223846793005 &+ 1442695040888963407
                 let noise = Double(Int64(bitPattern: rng) >> 11) / Double(1 << 52)
-                let env = exp(-tt / 0.018) * min(1, tt / 0.001)
+                let env = exp(-tt / h.decay) * min(1, tt / 0.001)
                 let v = h.amp * env * (0.7 * sin(2 * .pi * h.freq * tt) + 0.3 * noise)
                 out[start + k] += Float(v)
             }

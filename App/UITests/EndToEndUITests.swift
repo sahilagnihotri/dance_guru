@@ -15,11 +15,13 @@ final class EndToEndUITests: XCTestCase {
         app.buttons["role.leader"].tap()
 
         // Style and level are chosen on Practice itself (DG-71). Start from milonga so choosing tango is a
-        // real change, not the default.
+        // real change, not the default. Menu items are picked by id: Argentine tango and Ballroom both
+        // offer a "Tango" (DG-66).
         let builtIn = app.buttons["practice.useBuiltIn"]
         openTab("Practice", until: builtIn, app: app)
-        choose("Milonga", in: "practice.style", shows: "Argentine tango: Milonga", app: app)
-        choose("Tango", in: "practice.style", shows: "Argentine tango: Tango", app: app)
+        choose("style.milonga", in: "practice.style", shows: "Argentine tango: Milonga", app: app)
+        choose("style.ballroom.tango", in: "practice.style", shows: "Ballroom: Tango", app: app)
+        choose("style.tango", in: "practice.style", shows: "Argentine tango: Tango", app: app)
         choose("Beginner", in: "practice.level", shows: "Beginner", app: app)
         builtIn.tap()
         let count = app.staticTexts["practice.count"]
@@ -63,7 +65,8 @@ final class EndToEndUITests: XCTestCase {
         XCTFail("\(name) tab never showed \(shown)")
     }
 
-    /// Opens a navigation bar menu and taps an option. The menu reports its choice as its value.
+    /// Opens a navigation bar menu and taps the item whose identifier (or, failing that, label) is
+    /// `option`. The menu reports its choice as its value.
     @MainActor
     private func choose(_ option: String, in picker: String, shows value: String, app: XCUIApplication) {
         let control = app.buttons[picker]

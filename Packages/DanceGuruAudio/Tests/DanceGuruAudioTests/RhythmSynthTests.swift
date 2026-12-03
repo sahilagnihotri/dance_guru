@@ -28,6 +28,25 @@ struct RhythmSynthTests {
         #expect(p[0] > p[2] * 1.15)
     }
 
+    /// DG-66: ballroom tango is staccato. Every quick sounds, beats 1 and 3 (the bar's two slows) are
+    /// marked, and each hit is gone 20 ms after it starts, where the Argentine tango click still rings.
+    @Test func ballroomTangoIsStaccatoAndMarksTheSlows() {
+        let r = RhythmSynth.render(pattern: .ballroomTango, bpm: 128, bars: 2)
+        #expect(r.beatTimes.count == 8 && r.downbeatTimes.count == 2)
+        let p = r.beatTimes.prefix(4).map { peak(r, at: $0) }
+        #expect(p.allSatisfy { $0 > 0.1 }, "every quick sounds: \(p)")
+        #expect(p[0] > p[1] * 1.5)
+        #expect(p[2] > p[3] * 1.2)
+        func tail(_ r: RenderedRhythm) -> Float {
+            let s = Int((r.beatTimes[0] + 0.02) * 44100)
+            return r.samples[s..<(s + 441)].map { abs($0) }.max() ?? 0
+        }
+        let argentine = RhythmSynth.render(pattern: .tango, bpm: 128, bars: 2)
+        #expect(tail(r) < 0.05, "ballroom hit still sounding 20 ms on: \(tail(r))")
+        #expect(tail(argentine) > 0.2, "the Argentine click rings: \(tail(argentine))")
+        #expect(RhythmPattern.ballroomTango.tempoPrior == TempoPrior(range: 124...132, typical: 128))
+    }
+
     @Test func valsAccentsOnlyBeatOne() {
         let r = RhythmSynth.render(pattern: .vals, bpm: 160, bars: 2)
         let p = r.beatTimes.prefix(3).map { peak(r, at: $0) }

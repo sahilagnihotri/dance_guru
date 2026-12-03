@@ -13,10 +13,12 @@ public struct TempoPrior: Equatable, Sendable {
 
 public enum RhythmPattern: String, Codable, CaseIterable, Sendable {
     case tango, milonga, vals
+    /// International ballroom tango: four quicks to a bar, played staccato.
+    case ballroomTango
 
     public var beatsPerBar: Int {
         switch self {
-        case .tango: 4
+        case .tango, .ballroomTango: 4
         case .milonga: 2
         case .vals: 3
         }
@@ -27,6 +29,8 @@ public enum RhythmPattern: String, Codable, CaseIterable, Sendable {
         case .tango: TempoPrior(range: 100...140, typical: 120)
         case .milonga: TempoPrior(range: 80...120, typical: 100)
         case .vals: TempoPrior(range: 140...200, typical: 165)
+        // 31 to 33 bars a minute (WDSF, ISTD), four quicks a bar.
+        case .ballroomTango: TempoPrior(range: 124...132, typical: 128)
         }
     }
 }

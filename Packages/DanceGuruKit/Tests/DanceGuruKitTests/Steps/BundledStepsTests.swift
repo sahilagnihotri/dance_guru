@@ -27,18 +27,27 @@ struct BundledStepsTests {
         for url in urls {
             let step = try StepLibrary.decode(.init(contentsOf: url))
             #expect(url.deletingPathExtension().lastPathComponent == step.id)
-            #expect(url.deletingLastPathComponent().lastPathComponent == step.style.rawValue)
+            // Each style has its own folder, named by the style's raw value up to its first dot:
+            // steps/tango, steps/milonga, steps/vals and steps/ballroom for "ballroom.tango".
+            #expect(url.deletingLastPathComponent().lastPathComponent == step.style.stepsFolder, "\(step.id)")
+            #expect(step.id.hasPrefix(step.style.stepsFolder + "."), "\(step.id) in \(step.style)")
+            #expect(step.dance == step.style.dance, "\(step.id): dance \(step.dance), style \(step.style)")
         }
     }
 
     @Test func allFiguresStartInTheSameShape() throws {
-        // With every step ending in its start shape (validator), this makes any two figures chain without a
-        // jump. Lessons are left out: they never chain (the generator skips them) and the open and V embrace
-        // lessons stand the couple differently on purpose.
+        // With every step ending in its start shape (validator), this makes any two figures of a dance chain
+        // without a jump. Lessons are left out: they never chain (the generator skips them) and the open and V
+        // embrace lessons stand the couple differently on purpose. Each dance has its own shape: ballroom
+        // stands in its offset hold (DG-66), Argentine tango in its close embrace, and a practice sequence
+        // never mixes dances.
         let steps = try StepLibrary.loadBundled().filter { !$0.isLesson }
-        guard let first = steps.first else { Issue.record("no steps"); return }
-        for step in steps {
-            #expect(StepValidator.rolesWithDifferentShape(first.start, step.start) == [], "\(step.id)")
+        for dance in Dance.allCases {
+            let ofDance = steps.filter { $0.dance == dance }
+            guard let first = ofDance.first else { Issue.record("no \(dance) figures"); continue }
+            for step in ofDance {
+                #expect(StepValidator.rolesWithDifferentShape(first.start, step.start) == [], "\(step.id)")
+            }
         }
     }
 }

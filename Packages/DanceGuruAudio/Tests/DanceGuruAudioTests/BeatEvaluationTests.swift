@@ -23,7 +23,8 @@ struct BeatEvaluationTests {
     }
 
     @Test func patternMetadata() {
-        #expect(RhythmPattern.allCases.map(\.beatsPerBar) == [4, 2, 3])
+        #expect(RhythmPattern.allCases.map(\.beatsPerBar) == [4, 2, 3, 4])
+        #expect(RhythmPattern.ballroomTango.tempoPrior.range == 124...132, "31 to 33 bars a minute, four quicks a bar")
         #expect(RhythmPattern.vals.tempoPrior.range == 140...200)
     }
 }

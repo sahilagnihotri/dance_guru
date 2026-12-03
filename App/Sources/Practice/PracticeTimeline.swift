@@ -54,6 +54,7 @@ enum PracticeTimeline {
         case .tango: .tango
         case .milonga: .milonga
         case .vals: .vals
+        case .ballroomTango: .ballroomTango
         }
     }
 

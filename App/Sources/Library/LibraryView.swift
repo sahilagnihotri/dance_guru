@@ -81,7 +81,7 @@ private struct SessionRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(session.style.rawValue.capitalized).font(.headline)
+            Text(DanceChoice.name(session.style)).font(.headline)
             HStack {
                 Text(session.createdAt, format: .dateTime.day().month().hour().minute())
                 Text(Duration.seconds(session.durationSeconds), format: .time(pattern: .minuteSecond))
@@ -138,7 +138,7 @@ struct SessionPlayerView: View {
             Spacer()
         }
         .padding()
-        .navigationTitle(session.style.rawValue.capitalized)
+        .navigationTitle(DanceChoice.name(session.style))
         .toolbar {
             Button("Delete", systemImage: "trash", role: .destructive) {
                 onDelete()

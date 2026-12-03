@@ -11,12 +11,14 @@ struct LearnSession: Equatable {
     /// Counts to repeat, 1-based within the step. Starts as the whole step.
     private(set) var loopCounts: ClosedRange<Int>
 
-    /// Typical practice tempos, the middle of each style's range in the rhythm synth.
+    /// Typical practice tempos, the middle of each style's range in the rhythm synth. Ballroom tango is
+    /// the middle of its 31 to 33 bars a minute, 128 quicks.
     static func defaultTempo(_ style: Style) -> Double {
         switch style {
         case .tango: 120
         case .milonga: 100
         case .vals: 160
+        case .ballroomTango: 128
         }
     }
 

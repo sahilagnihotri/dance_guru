@@ -46,7 +46,7 @@ struct SongDetailView: View {
             }
             Section {
                 Picker("Style", selection: Binding(get: { song.style }, set: { setStyle($0) })) {
-                    ForEach(Style.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                    ForEach(Style.allCases, id: \.self) { Text(DanceChoice.name($0)).tag($0) }
                 }
                 .disabled(working)
                 .accessibilityIdentifier("music.style")

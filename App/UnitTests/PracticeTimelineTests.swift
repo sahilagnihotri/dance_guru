@@ -32,7 +32,7 @@ struct PracticeTimelineTests {
     }
 
     @Test func eachStyleUsesItsOwnRhythm() {
-        #expect(Style.allCases.map(PracticeTimeline.pattern(for:)) == [.tango, .milonga, .vals])
+        #expect(Style.allCases.map(PracticeTimeline.pattern(for:)) == [.tango, .milonga, .vals, .ballroomTango])
     }
 
     /// A played tango slows into its last bars: the beats are not evenly spaced, so the figures must

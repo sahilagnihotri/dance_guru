@@ -1,0 +1,321 @@
+"""Authoring aid for the ballroom (International) tango figures, DG-66.
+Usage: python3 scripts/content/author_steps_ballroom.py Packages/DanceGuruKit/Sources/DanceGuruKit/Resources/steps
+The JSON files are the source of truth; rerun this only when changing these figures, then run the DanceGuruKit tests.
+Facts and sources: agent-notes/ballroom-research.md.
+
+Frame: the leader faces +y at angle 0 (diagonal to wall, DW), the follower faces them at 180, +x is the leader's
+right, angles grow counterclockwise, so a turn to the left is positive. A foot facing angle a points along
+(-sin a, cos a); the dancer's right is (cos a, sin a).
+
+Hold: closed and offset. Each partner's right foot sits between the partner's feet, so the follower stands
+0.06 m to the leader's right and 0.30 m in front, closer than the 0.35 m of the Argentine close embrace.
+
+Partnering rule: in a closed hold the leader's left foot is paired with the follower's right and the leader's right
+with the follower's left. Each follower foot is placed from its paired leader foot in the couple frame (the leader's
+facing), so the two always step together and the shape follows the leader through a turn. In promenade position
+the follower faces a quarter turn to the leader's left and the pair offsets change."""
+import json, math, os, sys
+
+
+def r3(v):
+    v = round(v, 3)
+    return 0.0 if v == 0 else v
+
+
+def foot(p, a):
+    return {"pos": [r3(p[0]), r3(p[1])], "angle": r3(a)}
+
+
+def fw(a):
+    """The unit vector a foot facing angle a points along."""
+    r = math.radians(a)
+    return (-math.sin(r), math.cos(r))
+
+
+def rt(a):
+    """The dancer's right when facing angle a."""
+    r = math.radians(a)
+    return (math.cos(r), math.sin(r))
+
+
+def add(p, *terms):
+    """p plus each (scale, vector) term."""
+    x, y = p
+    for s, v in terms:
+        x += s * v[0]
+        y += s * v[1]
+    return (x, y)
+
+
+def local(p, a, side, ahead):
+    """The point `side` metres to the right of p and `ahead` metres in front, for a dancer facing a."""
+    return add(p, (side, rt(a)), (ahead, fw(a)))
+
+
+OX, D = 0.06, 0.32                 # closed hold: follower offset to the leader's right, and distance in front
+PP_L = (0.14, 0.34)               # promenade: follower's left from the leader's right, leader frame at angle 0
+PP_R = (0.26, 0.33)                # promenade: follower's right from the leader's left
+
+
+class Couple:
+    """Tracks both dancers' feet. Each move steps the free feet; the weighted foot only ever pivots."""
+
+    def __init__(self):
+        self.m = {"left": (-0.06, 0.0), "right": (0.06, 0.0)}
+        self.f = {}
+        self.ma = {"left": 0.0, "right": 0.0}
+        self.fa = {"left": 180.0, "right": 180.0}
+        self.mw, self.fw = "right", "left"
+        self.mt, self.ft = 0.0, 180.0
+        self.f["left"] = self.partner("right", 0)
+        self.f["right"] = self.partner("left", 0)
+        self.moves = []
+        self.start = self.poses()
+
+    def partner(self, leader_foot, a, pp=False):
+        """Where the follower's paired foot goes for the leader's foot, with the couple facing a."""
+        p = self.m[leader_foot]
+        if pp:
+            off = PP_L if leader_foot == "right" else PP_R
+            return local(p, a, off[0], off[1])
+        return local(p, a, OX, D)
+
+    def poses(self, mpivot=0.0, fpivot=0.0):
+        return ({"left": foot(self.m["left"], self.ma["left"]), "right": foot(self.m["right"], self.ma["right"]),
+                 "weight": self.mw, "torso": r3(self.mt), "pivot": r3(mpivot)},
+                {"left": foot(self.f["left"], self.fa["left"]), "right": foot(self.f["right"], self.fa["right"]),
+                 "weight": self.fw, "torso": r3(self.ft), "pivot": r3(fpivot)})
+
+    def move(self, beats, leader_to=None, a=0.0, weight=True, torso=None, follower_angle=None, follower_torso=None,
+             pp=False, cue=("", "")):
+        """The leader's free foot steps to leader_to (or stays where it is when None) with the couple facing a.
+        The follower's paired foot follows by the partnering rule. Both standing feet pivot to the new facing."""
+        mfree = "left" if self.mw == "right" else "right"
+        ffree = "left" if self.fw == "right" else "right"
+        mstand, fstand = self.mw, self.fw
+        fa = (a + 180) if follower_angle is None else follower_angle
+        mpivot = a - self.ma[mstand]
+        fpivot = fa - self.fa[fstand]
+        if leader_to is not None:
+            self.m[mfree] = leader_to
+        self.ma = {"left": a, "right": a}
+        self.fa = {"left": fa, "right": fa}
+        self.f[ffree] = self.partner(mfree, a, pp)
+        if weight:
+            self.mw, self.fw = mfree, ffree
+        self.mt = a if torso is None else torso
+        self.ft = fa if follower_torso is None else follower_torso
+        l, f = self.poses(mpivot, fpivot)
+        self.moves.append((beats, l, f, cue[0], cue[1]))
+
+    def check_free_foot_is_paired(self):
+        assert self.m["left"] != self.m["right"]
+
+
+def step(id, level, name, notes, couple):
+    beat = 0
+    movements = []
+    for beats, l, f, cl, cf in couple.moves:
+        movements.append({"start_beat": beat, "beats": beats, "leader": l, "follower": f,
+                          "cue": {"leader": cl, "follower": cf}})
+        beat += beats
+    return {"schema_version": 1, "id": id, "dance": "ballroom", "style": "ballroom.tango", "level": level,
+            "name": name, "embrace": "close", "reviewed": False, "teaching_notes": notes,
+            "start": {"leader": couple.start[0], "follower": couple.start[1]}, "movements": movements}
+
+
+def dump(obj):
+    # One pose per line, like author_steps.py.
+    def p(x):
+        return json.dumps(x, ensure_ascii=False)
+    lines = ["{"]
+    for k in ["schema_version", "id", "dance", "style", "level", "name", "embrace", "reviewed"]:
+        lines.append(f'  "{k}": {p(obj[k])},')
+    lines.append('  "teaching_notes": [')
+    lines.append(",\n".join(f"    {p(n)}" for n in obj["teaching_notes"]))
+    lines.append("  ],")
+    lines.append('  "start": {')
+    lines.append(f'    "leader":   {p(obj["start"]["leader"])},')
+    lines.append(f'    "follower": {p(obj["start"]["follower"])}')
+    lines.append("  },")
+    lines.append('  "movements": [')
+    ms = []
+    for m in obj["movements"]:
+        ms.append("\n".join([
+            f'    {{"start_beat": {p(m["start_beat"])}, "beats": {p(m["beats"])},',
+            f'     "leader":   {p(m["leader"])},',
+            f'     "follower": {p(m["follower"])},',
+            f'     "cue": {p(m["cue"])}}}']))
+    lines.append(",\n".join(ms))
+    lines.append("  ]")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+S, Q = 2, 1                        # slow and quick in app beats (4/4 reading: slow 2 beats, quick 1)
+WALK = 0.30                        # stride of a tango walk: compact, no big steps
+LOD = fw(45)                       # line of dance from a DW facing: diagonally forward to the leader's left
+
+
+def walks(c):
+    """LF walk and RF walk, slow slow."""
+    l, r = c.m["left"], c.m["right"]
+    c.move(S, (l[0], r[1] + WALK), cue=("Walk forward with your left, heel first",
+                                        "Walk back with your right, ball then heel"))
+    l, r = c.m["left"], c.m["right"]
+    c.move(S, (r[0], l[1] + WALK), cue=("Walk forward with your right, right side leading",
+                                        "Walk back with your left, left side leading"))
+
+
+def link_and_promenade(c):
+    """Progressive link (QQ) into promenade position, then the closed promenade (SQQS) back to closed."""
+    y0 = c.m["right"][1]
+    c.move(Q, (-0.04, y0 + 0.10), cue=("Small step forward with your left across your body",
+                                      "Small step back with your right across your body"))
+    # Link 2: the leader's right goes to the side and a little back; the follower turns a quarter right and
+    # the follower's left goes to the side and a little back, so the couple opens into promenade position.
+    c.move(Q, (0.14, y0 + 0.02), torso=-15, follower_angle=135, follower_torso=150, pp=True,
+           cue=("Right foot to the side and a little back, turn your body right to open",
+                "Start turning right into promenade, left foot to the side and a little back"))
+    l, r = c.m["left"], c.m["right"]
+    c.move(S, add(l, (0.30, LOD)), torso=-20, follower_angle=90, follower_torso=110, pp=True,
+           cue=("Left foot to the side in promenade, travelling along the line of dance",
+                "Right foot to the side in promenade, travelling with your partner"))
+    l = c.m["left"]
+    c.move(Q, add(l, (0.25, LOD)), torso=-20, follower_angle=90, follower_torso=110, pp=True,
+           cue=("Right foot forward and across in promenade", "Left foot forward and across in promenade"))
+    r = c.m["right"]
+    c.move(Q, add(r, (-0.20, (1, 0)), (0.04, (0, 1))),
+           cue=("Left foot to the side and a little forward, square up", "Turn a quarter left to face your partner, right foot to the side"))
+    l = c.m["left"]
+    c.move(S, (l[0] + 0.12, l[1]), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+
+
+def rock_turn(c):
+    """Rock turn from weight on the left: S QQ S QQ S, a quarter turn right then a quarter turn left."""
+    l = c.m["left"]
+    r1 = (l[0] + 0.12, l[1] + WALK)
+    c.move(S, r1, a=-22.5, cue=("Right foot forward, start turning right", "Left foot back, start turning right"))
+    a = -45
+    c.move(Q, add(r1, (-0.25, rt(a)), (-0.05, fw(a))), a=a, torso=a,
+           cue=("Left foot to the side and a little back", "Right foot forward and a little to the side"))
+    a = -90
+    c.move(Q, None, a=a, torso=a, cue=("Rock back onto your right, right side leading",
+                                       "Rock back onto your left, left side leading"))
+    r = c.m["right"]
+    l4 = add(r, (-0.12, rt(a)), (-0.15, fw(a)))
+    c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20,
+           cue=("Small step back with your left, shoulders turn right", "Small step forward with your right"))
+    c.move(Q, add(l4, (0.12, rt(a)), (-0.22, fw(a))), a=-45, torso=-35,
+           cue=("Right foot back, start turning left", "Left foot forward, start turning left"))
+    r = c.m["right"]
+    c.move(Q, add(r, (-0.22, rt(0)), (0.04, fw(0))), a=0,
+           cue=("Left foot to the side and a little forward, now facing your start",
+                "Right foot to the side and a little back"))
+    l = c.m["left"]
+    c.move(S, (l[0] + 0.12, l[1]), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+
+
+WALK_NOTES = [
+    "Ballroom tango is staccato: each foot arrives sharply on its count and the body travels smoothly between, with no rise and fall and no sway.",
+    "A slow takes two beats and a quick one. Forward walks lead with the heel, backward walks go ball then heel.",
+    "Each left walk forward is taken slightly across the body, in contra body movement position, and the walks curve gently to the left.",
+]
+
+
+def walks_link():
+    c = Couple()
+    walks(c)
+    link_and_promenade(c)
+    notes = [
+        "Two tango walks, a left and a right, then the progressive link, which opens the couple into promenade position. Slow, slow, quick, quick.",
+        "A figure here has to end in the closed hold, so the closed promenade (slow, quick, quick, slow) follows the link, as it usually does on the floor.",
+    ] + WALK_NOTES
+    return step("ballroom.tango.walks", "beginner", "Walks and progressive link", notes, c)
+
+
+def closed_promenade():
+    c = Couple()
+    link_and_promenade(c)
+    notes = [
+        "The progressive link (quick, quick) opens the couple into promenade position: the leader's body turns right and the follower turns a quarter right, so they face the same way in a V.",
+        "In promenade both step to the side along the line of dance on a slow, then forward and across on a quick.",
+        "On the next quick the follower turns a quarter left back to face the leader, and on the last slow both close.",
+        "The leader closes the right foot level with the arch of the left, otherwise it is in the follower's way.",
+    ]
+    return step("ballroom.tango.promenade", "beginner", "Closed promenade", notes, c)
+
+
+def side_step_rock():
+    c = Couple()
+    c.move(Q, (-0.03, 0.25), cue=("Left foot forward across your body", "Right foot back across your body"))
+    c.move(Q, (0.20, 0.20), cue=("Right foot to the side and a little back", "Left foot to the side and a little forward"))
+    c.move(S, (0.08, 0.50), cue=("Left foot forward across your body, a full walk", "Right foot back across your body, a full walk"))
+    rock_turn(c)
+    notes = [
+        "The progressive side step is quick, quick, slow: the leader goes forward with the left, side with the right, forward with the left; the follower mirrors it backward.",
+        "The follower's second step is a rocking side action rather than a travelling one; the third step is a full tango walk.",
+        "It ends on the leader's left foot, so the rock turn follows: slow, quick, quick, slow, quick, quick, slow.",
+        "The rock turn turns a quarter to the right on the rock, then the closed finish turns a quarter back to the left.",
+    ]
+    return step("ballroom.tango.side.step", "beginner", "Progressive side step and rock turn", notes, c)
+
+
+def walk_rock():
+    c = Couple()
+    l, r = c.m["left"], c.m["right"]
+    c.move(S, (l[0], r[1] + WALK), cue=("Walk forward with your left, heel first", "Walk back with your right, ball then heel"))
+    rock_turn(c)
+    notes = [
+        "A left walk, then the rock turn: slow, then slow, quick, quick, slow, quick, quick, slow.",
+        "The leader steps forward on the right and turns right, rocks to the side and back onto the right, then takes a small step back with the left as the shoulders turn right.",
+        "The closed finish: right back, left to the side and a little forward as the couple turns a quarter left, right closes.",
+        "Rock steps stay small. Keep the hold still and let the turn come from the body.",
+    ]
+    return step("ballroom.tango.rock.turn", "beginner", "Rock turn", notes, c)
+
+
+def back_corte():
+    c = Couple()
+    l = c.m["left"]
+    c.move(S, (l[0], l[1] - WALK), torso=-25, follower_torso=155,
+           cue=("Left foot back, left side leading, shoulders wind to the right",
+                "Right foot forward, right side leading"))
+    r = c.m["right"]
+    r2 = (r[0], c.m["left"][1] - 0.25)
+    c.move(Q, r2, torso=-10, follower_torso=170,
+           cue=("Right foot back across your body, unwind to the left",
+                "Left foot forward across your body"))
+    c.move(Q, (r2[0] - 0.22, r2[1] + 0.04),
+           cue=("Left foot to the side and a little forward", "Right foot to the side and a little back"))
+    l = c.m["left"]
+    c.move(S, (l[0] + 0.12, l[1]), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+    notes = [
+        "The back corte travels backward for the leader: left back with the shoulders winding right, right back across the body, then the closed finish. Slow, quick, quick, slow.",
+        "On the floor it is danced in a corner and turns three eighths to the left. Here it is danced straight back with the shoulders winding right and unwinding, so it ends facing where it began.",
+        "The follower walks forward: right, left across the body, right to the side, left closes.",
+    ]
+    return step("ballroom.tango.back.corte", "intermediate", "Back corte", notes, c)
+
+
+def pause():
+    c = Couple()
+    c.move(S, None, weight=False, cue=("Hold still on your right, feet together", "Hold still on your left, feet together"))
+    notes = [
+        "Nothing moves for a slow. Stay on the right foot (follower on the left) in the closed hold and listen to the music.",
+        "Not a syllabus figure: it lets a practice phrase fill out to whole bars.",
+    ]
+    return step("ballroom.tango.pause", "beginner", "Pause", notes, c)
+
+
+def main():
+    out = os.path.join(sys.argv[1], "ballroom")
+    os.makedirs(out, exist_ok=True)
+    for s in [walks_link(), closed_promenade(), side_step_rock(), walk_rock(), back_corte(), pause()]:
+        with open(os.path.join(out, s["id"] + ".json"), "w") as fh:
+            fh.write(dump(s))
+        print(s["id"], sum(m["beats"] for m in s["movements"]), "beats")
+
+
+if __name__ == "__main__":
+    main()

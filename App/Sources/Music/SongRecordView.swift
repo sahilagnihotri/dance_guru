@@ -89,7 +89,7 @@ struct SongRecordView: View {
                     }
                 }
             Picker("Style", selection: $style) {
-                ForEach(Style.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                ForEach(Style.allCases, id: \.self) { Text(DanceChoice.name($0)).tag($0) }
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("music.recordStyle")

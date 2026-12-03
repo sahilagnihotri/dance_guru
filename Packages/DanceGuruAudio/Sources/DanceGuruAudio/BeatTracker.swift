@@ -206,6 +206,7 @@ public final class BeatTracker {
         case .tango: raw = [1.0, 0.5, 0.75, 0.5]
         case .milonga: raw = [1.0, 0.6]
         case .vals: raw = [1.0, 0.4, 0.4]
+        case .ballroomTango: raw = [1.0, 0.55, 0.8, 0.55]
         }
         let m = raw.reduce(0, +) / Double(raw.count)
         return raw.map { $0 - m }
