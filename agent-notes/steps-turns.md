@@ -51,3 +51,12 @@ swift test before any change: 150 tests in 18 suites passed, 0 skipped.
 - Test `baldosaIsASixStepBoxWithoutTheCross`: six movements on even beats, parallel system, his weight foot and cue word per count (back, side, forward, forward, side, close), counts 1 to 3 equal the basic eight, his count 3 right at least 0.1 m outside her right, his count 4 left within 0.03 m of her right's track, her feet never cross, 6 counts.
 - Tests: 157 passed in 21 suites, 0 skipped.
 - Falsified: his count 4 left at -0.54 (outside, as in the eight). Only the new test failed, 1 issue on the in-her-track check; restored, all pass.
+
+## Tango traspie (tango.traspie)
+
+- Not in the research file, which covers only milonga traspies. A web search found the Tejas Tango glossary ("Cross foot; triple step", a syncopated walking step) and "weight changes of three steps in two beats" for milonga con traspie, but no count sheet for the tango walk. So this is the milonga traspie en linea (research 3b version B: step, back foot marks in place, front foot marks in place) in the tango walk. The notes say so and ask for a teacher check.
+- Count 1 slow R forward; count 2 the triple: L forward (half beat), weight back to R in place (half beat), weight forward to L in place (one beat); count 3 slow R forward; count 4 close L with weight. She mirrors backward. 8 beats, 4 counts, intermediate. Steps 0.25 m.
+- Minimum leg clearance 0.072 m at beat 6.95, leader left thigh to follower right thigh.
+- Test `tangoTraspieChangesWeightThreeTimesInOneCount`: beats [2, 0.5, 0.5, 1, 2, 2], every movement a weight change for both and in parallel system, the triple inside count 2, no foot moves in its second and third parts, its first step travels, 4 counts.
+- Tests: 158 passed in 21 suites, 0 skipped.
+- Falsified: his right steps 0.15 m forward on the triple's second quick. The new test failed (2 issues), and the validator and leg clearance tests failed too; restored, all pass.

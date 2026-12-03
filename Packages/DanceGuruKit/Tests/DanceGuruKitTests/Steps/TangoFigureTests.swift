@@ -118,4 +118,29 @@ struct TangoFigureTests {
         #expect(m.allSatisfy { $0.follower.right.pos.x < $0.follower.left.pos.x }, "her feet cross")
         #expect(step.durationCounts == 6)
     }
+
+    /// Traspie in the walk: a triple step, three weight changes in one count (quick, quick, slow) between two
+    /// slow walking steps. Only the first step of the triple travels; the other two change weight on the spot,
+    /// for both dancers at the same moment, and both stay in parallel system with every movement a weight change.
+    @Test func tangoTraspieChangesWeightThreeTimesInOneCount() throws {
+        let step = try Self.bundled("tango.traspie")
+        let m = step.movements
+        #expect(m.map(\.beats) == [2, 0.5, 0.5, 1, 2, 2], "beats \(m.map(\.beats))")
+        var lead = step.start.leader.weight, follow = step.start.follower.weight
+        for (i, mv) in m.enumerated() {
+            #expect(mv.leader.weight != lead && mv.follower.weight != follow, "movement \(i): not a weight change")
+            #expect(mv.leader.weight != mv.follower.weight, "movement \(i): out of parallel system")
+            lead = mv.leader.weight; follow = mv.follower.weight
+        }
+        let triple = Array(m[1...3])
+        #expect(triple.map { $0.startBeat / step.style.meter.beatsPerCount }.allSatisfy { $0 >= 1 && $0 < 2 },
+                "the triple is not inside count 2")
+        for i in 2...3 {
+            #expect(m[i].leader.left == m[i - 1].leader.left && m[i].leader.right == m[i - 1].leader.right
+                    && m[i].follower.left == m[i - 1].follower.left && m[i].follower.right == m[i - 1].follower.right,
+                    "movement \(i): a foot travelled in the triple")
+        }
+        #expect(m[1].leader.left.pos.y - m[0].leader.left.pos.y > 0.1, "the triple's first step does not travel")
+        #expect(step.durationCounts == 4)
+    }
 }

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "tango.traspie",
+  "dance": "tango",
+  "style": "tango",
+  "level": "intermediate",
+  "name": "Traspie in the walk",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "A traspie is a triple step: three changes of weight in the time of two steps. Here it sits in the walk on count 2, between two slow walking steps.",
+    "Leader: walk forward with the right on count 1. On count 2 step forward with the left (quick), rock back onto the right behind without moving it (quick), and rock forward onto the left again (slow). Walk forward with the right on count 3 and close the left with weight on count 4.",
+    "Follower: walk back with the left on count 1. On count 2 step back with the right (quick), rock forward onto the left in front (quick), and back onto the right again (slow). Walk back with the left on count 3 and close the right with weight on count 4.",
+    "Only the first step of the triple travels. The other two are weight changes on the spot, so the feet stay apart for the whole of count 2.",
+    "The leader leads it with his chest: a small forward pulse, back, and forward again. Both dance the same rhythm at the same moment, so keep the embrace close and the steps short.",
+    "Choice made: the timing is quick, quick, slow inside one count (half a beat, half a beat, one beat), from 'three steps in two beats'. Some teachers dance the triple evenly, or on the and before the count. Steps are 0.25 m, shorter than the plain walk, because traspies are danced compact.",
+    "Sources found describe the traspie mainly in milonga; no source gave a count sheet for the tango walk, so this figure applies the milonga traspie en linea to the tango walk. Ask a teacher to check it."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.25], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Count 1, slow: walk forward with your right, a short step", "follower": "Count 1, slow: walk back with your left"}},
+    {"start_beat": 2, "beats": 0.5,
+     "leader":   {"left": {"pos": [-0.06, 0.5], "angle": 0.0}, "right": {"pos": [0.06, 0.25], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.06, 0.85], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Count 2, quick: forward with your left, a short step", "follower": "Count 2, quick: back with your right, a short step"}},
+    {"start_beat": 2.5, "beats": 0.5,
+     "leader":   {"left": {"pos": [-0.06, 0.5], "angle": 0.0}, "right": {"pos": [0.06, 0.25], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.06, 0.85], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "And, quick: weight back onto your right behind, in place", "follower": "And, quick: weight forward onto your left in front, in place"}},
+    {"start_beat": 3.0, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.5], "angle": 0.0}, "right": {"pos": [0.06, 0.25], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.06, 0.85], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Slow: weight forward onto your left again, in place", "follower": "Slow: weight back onto your right again, in place"}},
+    {"start_beat": 4.0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.5], "angle": 0.0}, "right": {"pos": [0.06, 0.75], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 1.1], "angle": 180}, "right": {"pos": [-0.06, 0.85], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Count 3, slow: walk forward with your right", "follower": "Count 3, slow: walk back with your left"}},
+    {"start_beat": 6.0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.75], "angle": 0.0}, "right": {"pos": [0.06, 0.75], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 1.1], "angle": 180}, "right": {"pos": [-0.06, 1.1], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Count 4: close your left foot to your right and change weight", "follower": "Count 4: close your right foot to your left and change weight"}}
+  ]
+}

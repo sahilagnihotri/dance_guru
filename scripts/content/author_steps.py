@@ -380,6 +380,38 @@ def baldosa():
     ]
     return step("tango.baldosa", "tango", "beginner", "Baldosa", "close", notes, moves)
 
+def tango_traspie(stride=0.25):
+    """The walk with a traspie, a triple step (Tejas Tango glossary: 'Cross foot; triple step', a syncopated walking
+    step; Mucho Mas Que Baile's traspies en linea: the foot steps, the back foot marks in place, the front foot
+    marks in place). Three weight changes in one count, quick, quick, slow, with only the first one travelling.
+    The research file has no tango traspie (it covers the milonga ones, ochos-traspie-etc 3a to 3c), so this is
+    the milonga traspie en linea danced in the tango walk, with the 'three steps in two beats' timing."""
+    s = stride
+    moves = [
+        (2, lead(-0.06, 0, 0.06, s, "right"), foll(0.06, 0.35 + s, -0.06, 0.35, "left"),
+         "Count 1, slow: walk forward with your right, a short step", "Count 1, slow: walk back with your left"),
+        (0.5, lead(-0.06, 2 * s, 0.06, s, "left"), foll(0.06, 0.35 + s, -0.06, 0.35 + 2 * s, "right"),
+         "Count 2, quick: forward with your left, a short step", "Count 2, quick: back with your right, a short step"),
+        (0.5, lead(-0.06, 2 * s, 0.06, s, "right"), foll(0.06, 0.35 + s, -0.06, 0.35 + 2 * s, "left"),
+         "And, quick: weight back onto your right behind, in place", "And, quick: weight forward onto your left in front, in place"),
+        (1, lead(-0.06, 2 * s, 0.06, s, "left"), foll(0.06, 0.35 + s, -0.06, 0.35 + 2 * s, "right"),
+         "Slow: weight forward onto your left again, in place", "Slow: weight back onto your right again, in place"),
+        (2, lead(-0.06, 2 * s, 0.06, 3 * s, "right"), foll(0.06, 0.35 + 3 * s, -0.06, 0.35 + 2 * s, "left"),
+         "Count 3, slow: walk forward with your right", "Count 3, slow: walk back with your left"),
+        (2, lead(-0.06, 3 * s, 0.06, 3 * s, "left"), foll(0.06, 0.35 + 3 * s, -0.06, 0.35 + 3 * s, "right"),
+         "Count 4: close your left foot to your right and change weight", "Count 4: close your right foot to your left and change weight"),
+    ]
+    notes = [
+        "A traspie is a triple step: three changes of weight in the time of two steps. Here it sits in the walk on count 2, between two slow walking steps.",
+        "Leader: walk forward with the right on count 1. On count 2 step forward with the left (quick), rock back onto the right behind without moving it (quick), and rock forward onto the left again (slow). Walk forward with the right on count 3 and close the left with weight on count 4.",
+        "Follower: walk back with the left on count 1. On count 2 step back with the right (quick), rock forward onto the left in front (quick), and back onto the right again (slow). Walk back with the left on count 3 and close the right with weight on count 4.",
+        "Only the first step of the triple travels. The other two are weight changes on the spot, so the feet stay apart for the whole of count 2.",
+        "The leader leads it with his chest: a small forward pulse, back, and forward again. Both dance the same rhythm at the same moment, so keep the embrace close and the steps short.",
+        "Choice made: the timing is quick, quick, slow inside one count (half a beat, half a beat, one beat), from 'three steps in two beats'. Some teachers dance the triple evenly, or on the and before the count. Steps are 0.25 m, shorter than the plain walk, because traspies are danced compact.",
+        "Sources found describe the traspie mainly in milonga; no source gave a count sheet for the tango walk, so this figure applies the milonga traspie en linea to the tango walk. Ask a teacher to check it.",
+    ]
+    return step("tango.traspie", "tango", "intermediate", "Traspie in the walk", "close", notes, moves)
+
 steps = [
     ("tango", walk("tango.walk", "tango", 2, 0.35, "Walk and close")),
     ("tango", pause("tango.pause", "tango", 2)),
@@ -409,6 +441,7 @@ steps = [
     ("tango", ocho_milonguero()),
     ("tango", salida_cruzada()),
     ("tango", baldosa()),
+    ("tango", tango_traspie()),
     ("milonga", walk("milonga.walk", "milonga", 1, 0.30, "Milonga walk")),
     ("milonga", pause("milonga.pause", "milonga", 2)),
     ("milonga", rock("milonga.traspie", "milonga", "intermediate", "Traspié", 0.5, 1,
