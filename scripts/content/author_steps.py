@@ -265,6 +265,52 @@ def media_luna():
     ]
     return step("tango.media.luna", "tango", "intermediate", "Media luna", "close", notes, moves)
 
+def ocho_milonguero(ochos=4, stride=0.25, cross=0.06):
+    """Lazy back ochos in close embrace, no hip pivot (documentation/research/2026-12-03-new-steps-research.json,
+    ochos-traspie-etc, 1). The entry and exit are the cross system walk's (tango.crosswalk): a side step to his
+    right, one foot's width longer than hers, and a weight change of his alone, so they walk on the same feet.
+    He then walks straight forward on his two tracks while each of her back steps lands `cross` metres past her
+    centre line, behind the foot she stands on, so her feet zigzag and her centre stays on one line. After an
+    even number of ochos he changes weight alone again, steps forward with his left back in front of her, and
+    both close."""
+    assert ochos % 2 == 0, "an odd count leaves him on his right in cross system"
+    LL, LR = [0.36, 0.0], [0.48, 0.0]
+    FL, FR = [0.36, 0.35], [-0.06, 0.35]
+    c = FL[0] + cross  # her centre line: her left foot, still on its side step mark, is already crossed
+    moves = [(1, lead(-0.06, 0, *LR, "right"), foll(*FL, *FR, "left"),
+              "Side step to your right, one foot's width longer than hers", "Side step to your left"),
+             (1, lead(*LL, *LR, "left"), foll(*FL, *FR, "left"),
+              "Bring your left foot beside your right and change weight, alone, to enter cross system", "Stay on your left foot")]
+    y, fy = 0.0, 0.35
+    for i in range(ochos):
+        y += stride; fy += stride
+        if i % 2 == 0:
+            LR = [0.48, y]; FR = [c + cross, fy]
+            moves.append((2, lead(*LL, *LR, "right"), foll(*FL, *FR, "right"),
+                          "Walk forward with your right, straight, chest still", "Lazy ocho: back with your right, diagonally behind your left, hips still"))
+        else:
+            LL = [0.36, y]; FL = [c - cross, fy]
+            moves.append((2, lead(*LL, *LR, "left"), foll(*FL, *FR, "left"),
+                          "Walk forward with your left, straight, chest still", "Lazy ocho: back with your left, diagonally behind your right, hips still"))
+    LR = [0.48, y]
+    moves.append((2, lead(*LL, *LR, "right"), foll(*FL, *FR, "left"),
+                  "Bring your right foot beside your left and change weight, alone, to return to parallel system", "Stay on your left foot"))
+    LL = [FL[0] - 0.12, y + stride]; FR = [FL[0] - 0.12, fy + stride]
+    moves.append((2, lead(*LL, *LR, "left"), foll(*FL, *FR, "right"),
+                  "Walk forward with your left, back in front of her", "Walk back with your right"))
+    moves.append((2, lead(*LL, LL[0] + 0.12, LL[1], "left"), foll(FR[0] + 0.12, FR[1], *FR, "right"),
+                  "Close your right foot to your left without weight", "Close your left foot to your right without weight"))
+    notes = [
+        "Ocho milonguero is the lazy back ocho of close embrace. The follower walks back with her feet crossing behind each other, left behind right, right behind left, while her hips and chest stay facing the leader. There is no pivot: her centre goes straight back and only her legs zigzag.",
+        "The leader walks straight forward in cross system, on the same feet as her: his right with her right, his left with her left. His chest stays still and square to her; he leads with the walk, not with a turn.",
+        "Entry: a side step to his right, then he brings his left beside his right and changes weight alone while she stays on her left. Exit: after an even number of ochos he changes weight alone again, steps forward with his left back in front of her, and both close. These are the cross system walk's entry and exit.",
+        "Timing: the side step and his weight change share count 1, the four ochos take counts 2 to 5, his second weight change count 6, the step out count 7 and the close count 8.",
+        "Choice made: one ocho per count. No source gives the timing; teachers call it a walk, so it takes the walking pulse.",
+        "Choice made: steps of 0.25 m, shorter than the walk, because teachers say the steps are smaller; each of her feet lands 0.06 m past her centre line. Sources give no figures.",
+        "Choice made: the closed side (his right) with the cross system walk's entry, so the figure starts from the normal hold. The source description starts with a side step to his left from the basic eight. Teacher question: which side is taught first.",
+    ]
+    return step("tango.ocho.milonguero", "tango", "intermediate", "Ocho milonguero", "close", notes, moves)
+
 steps = [
     ("tango", walk("tango.walk", "tango", 2, 0.35, "Walk and close")),
     ("tango", pause("tango.pause", "tango", 2)),
@@ -291,6 +337,7 @@ steps = [
                     "One step on each of the eight counts of a phrase. Her last step lands her right foot on its starting mark on count 8, and her left foot closes beside it, without weight, in the second half of that count."],
                    steps_per_turn=8, beats=[2, 2, 2, 2, 2, 2, 2, 1, 1], radius=None, direction="right")),
     ("tango", media_luna()),
+    ("tango", ocho_milonguero()),
     ("milonga", walk("milonga.walk", "milonga", 1, 0.30, "Milonga walk")),
     ("milonga", pause("milonga.pause", "milonga", 2)),
     ("milonga", rock("milonga.traspie", "milonga", "intermediate", "Traspié", 0.5, 1,

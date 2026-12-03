@@ -37,4 +37,28 @@ struct TangoFigureTests {
         #expect(close.follower.weight == .right && close.cue.follower.contains("without weight"))
         #expect(step.durationCounts == 4)
     }
+
+    /// Ocho milonguero, lazy back ochos in close embrace: during the ochos the couple is in cross system (his
+    /// weight on the same foot as hers), her feet cross behind each other (her right lands on her left side of
+    /// her left foot and the other way round), her centre stays on one line, and nobody pivots: her feet and
+    /// chest face him and his chest faces her, all the way. Four ochos, the whole figure one phrase.
+    @Test func ochoMilongueroCrossesHerFeetWithoutPivoting() throws {
+        let step = try Self.bundled("tango.ocho.milonguero")
+        let ochos = step.movements.filter { $0.cue.follower.hasPrefix("Lazy ocho") }
+        #expect(ochos.count == 4)
+        var centres: [Double] = []
+        for (i, m) in ochos.enumerated() {
+            #expect(m.leader.weight == m.follower.weight, "ocho \(i + 1): not in cross system")
+            let l = m.follower.left.pos.x, r = m.follower.right.pos.x
+            // She faces down the floor, so uncrossed her right foot is on the leader's left (smaller x).
+            #expect(r - l >= 0.1, "ocho \(i + 1): her feet are not crossed, left \(l) right \(r)")
+            centres.append((l + r) / 2)
+        }
+        #expect((centres.max() ?? 0) - (centres.min() ?? 1) < 1e-9, "her centre wanders: \(centres)")
+        for (i, m) in step.movements.enumerated() {
+            #expect(m.leader.torso == 0 && m.follower.torso == 180, "movement \(i): a chest turned")
+            #expect(m.follower.left.angle == 180 && m.follower.right.angle == 180, "movement \(i): her feet pivoted")
+        }
+        #expect(step.durationCounts == 8)
+    }
 }

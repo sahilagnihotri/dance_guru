@@ -21,3 +21,14 @@ swift test before any change: 150 tests in 18 suites passed, 0 skipped.
 - New test file `TangoFigureTests.swift`, test `mediaLunaGoesHalfWayRoundToHisLeftAndBack`: her cue words and feet, QQS timing, his chest 60/120/180/120/60/0, her standing foot on the hold radius and in front of his chest.
 - Tests: 152 passed in 20 suites, 0 skipped.
 - Falsified: stopped the slow forward step at 150 degrees. Only the new test failed (chest sequence), 1 issue; the generic tests did not notice. Restored, all pass.
+
+## Ocho milonguero (tango.ocho.milonguero)
+
+- Entry and exit are the cross system walk's (side step right, his solo weight change; after the ochos his solo weight change, his left forward in front of her, close). Four lazy ochos, one per count; 8 counts in all.
+- During the ochos he walks straight forward on his tracks (right 0.48, left 0.36); her feet zigzag 0.06 m either side of her centre line 0.42, so each back step lands crossed behind the standing foot. No pivot: torsos 0 and 180, her feet stay at 180.
+- First draft put her centre line at 0.30, which left her first ocho directly behind her left foot, not crossed. The new test caught that on paper before it ran; the centre line now runs through her left foot's side step mark plus the crossing.
+- Steps 0.25 m. A sweep with the Python port: 0.30 m steps with any crossing drop to 0.052 m or less (his left shin to her right shin as his left passes her trailing right); 0.25 m and below clear.
+- Minimum leg clearance 0.060 m at beat 15.00, the final hold itself (the crosswalk and the hold measure the same).
+- Test `ochoMilongueroCrossesHerFeetWithoutPivoting`: cross system during the ochos, her right foot at least 0.1 m to the leader's right of her left (crossed), her centre on one line, no chest or foot turn, 8 counts.
+- Tests: 153 passed in 20 suites, 0 skipped.
+- Falsified: `cross=-0.06` (her feet straight back, uncrossed). The new test failed 4 times, once per ocho; restored, all pass.
