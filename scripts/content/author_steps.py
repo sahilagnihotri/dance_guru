@@ -349,6 +349,37 @@ def salida_cruzada():
     ]
     return step("tango.salida.cruzada", "tango", "beginner", "Salida cruzada", "close", notes, moves)
 
+def baldosa():
+    """The baldosa, the six count box (documentation/research/2026-12-03-new-steps-research.json,
+    ochos-traspie-etc, 4a; Dance Central's six step basic). Counts 1 to 3 are the basic eight's (tango.basic8.json):
+    his right back, his left to the side, his right forward outside her right. On count 4 his left steps forward
+    into her track, which tells her it is the six step and not the eight; count 5 is his right to the side and
+    count 6 closes the left with weight. She mirrors, in parallel system all the way, and her feet never cross."""
+    moves = [
+        (2, lead(-0.06, 0, 0.06, -0.35, "right"), foll(0.06, 0, -0.06, 0.35, "left"),
+         "Count 1: step back with your right foot, a small step", "Count 1: step forward with your left foot"),
+        (2, lead(-0.42, -0.35, 0.06, -0.35, "left"), foll(0.06, 0, -0.36, 0, "right"),
+         "Count 2: side step to your left", "Count 2: side step to your right"),
+        (2, lead(-0.42, -0.35, -0.50, 0, "right"), foll(-0.24, 0.35, -0.36, 0, "left"),
+         "Count 3: forward with your right, outside her right foot", "Count 3: back with your left"),
+        (2, lead(-0.42, 0.35, -0.50, 0, "left"), foll(-0.24, 0.35, -0.42, 0.7, "right"),
+         "Count 4: forward with your left, into her track", "Count 4: back with your right"),
+        (2, lead(-0.42, 0.35, -0.18, 0.35, "right"), foll(-0.18, 0.7, -0.42, 0.7, "left"),
+         "Count 5: side step to your right", "Count 5: side step to your left"),
+        (2, lead(-0.30, 0.35, -0.18, 0.35, "left"), foll(-0.18, 0.7, -0.30, 0.7, "right"),
+         "Count 6: close your left foot to your right and change weight", "Count 6: close your right foot to your left and change weight"),
+    ]
+    notes = [
+        "The baldosa (floor tile) is a six step box. Leader: back with the right, side with the left, forward with the right outside her, forward with the left, side with the right, close the left. Follower: forward left, side right, back left, back right, side left, close right.",
+        "It is the basic eight without the cross: counts 1, 2 and 3 are the same, and the leader's left on count 4 steps into her track instead of outside, which tells her not to cross.",
+        "One step per count, so the box takes six counts. The couple ends one step further down the line of dance than it started, which is how the box travels.",
+        "Both stay in parallel system: he always stands on the opposite foot to hers.",
+        "Many teachers leave out the back step on count 1, or start the box with the side step, because stepping back into the line of dance is risky on a crowded floor; it is kept here as Dance Central and Fredosaurus teach it.",
+        "Choice made: his right on count 3 goes 0.14 m outside her right, as in the basic eight, and his left on count 4 lands on the line her right foot travels back on. Sources say only small steps; the side steps are 0.36 m for him and 0.42 m for her as in the basic eight.",
+        "In milonga lisa the same box is danced one step per beat.",
+    ]
+    return step("tango.baldosa", "tango", "beginner", "Baldosa", "close", notes, moves)
+
 steps = [
     ("tango", walk("tango.walk", "tango", 2, 0.35, "Walk and close")),
     ("tango", pause("tango.pause", "tango", 2)),
@@ -377,6 +408,7 @@ steps = [
     ("tango", media_luna()),
     ("tango", ocho_milonguero()),
     ("tango", salida_cruzada()),
+    ("tango", baldosa()),
     ("milonga", walk("milonga.walk", "milonga", 1, 0.30, "Milonga walk")),
     ("milonga", pause("milonga.pause", "milonga", 2)),
     ("milonga", rock("milonga.traspie", "milonga", "intermediate", "Traspié", 0.5, 1,

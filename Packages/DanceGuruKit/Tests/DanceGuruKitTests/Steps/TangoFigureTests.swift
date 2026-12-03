@@ -89,4 +89,33 @@ struct TangoFigureTests {
         }
         #expect(step.durationCounts == 8)
     }
+
+    /// Baldosa, the six count box (Dance Central): his right back, left side, right forward outside her right,
+    /// left forward into her track, right side, left close, one step and one weight change per count, in
+    /// parallel system all the way. Counts 1 to 3 are the basic eight's; on count 4 his left lands on the line
+    /// her right foot travels back on (the signal that there is no cross), and her feet never cross.
+    @Test func baldosaIsASixStepBoxWithoutTheCross() throws {
+        let step = try Self.bundled("tango.baldosa"), basic = try Self.bundled("tango.basic8")
+        let m = step.movements
+        #expect(m.count == 6)
+        #expect(m.map(\.startBeat) == [0, 2, 4, 6, 8, 10])
+        #expect(m.allSatisfy { $0.leader.weight != $0.follower.weight }, "out of parallel system")
+        let his: [(Foot, String)] = [(.right, "back"), (.left, "side"), (.right, "forward"), (.left, "forward"),
+                                     (.right, "side"), (.left, "close")]
+        var standing = step.start.leader.weight
+        for (i, mv) in m.enumerated() {
+            #expect(mv.leader.weight == his[i].0 && standing != his[i].0, "count \(i + 1): his weight")
+            #expect(mv.cue.leader.contains(his[i].1), "count \(i + 1): '\(mv.cue.leader)' is not \(his[i].1)")
+            standing = mv.leader.weight
+        }
+        for (mine, theirs) in zip(m.prefix(3), basic.movements.prefix(3)) {
+            #expect(mine.leader.left == theirs.leader.left && mine.leader.right == theirs.leader.right
+                    && mine.follower.left == theirs.follower.left && mine.follower.right == theirs.follower.right,
+                    "beat \(mine.startBeat): off the basic eight")
+        }
+        #expect(m[2].follower.right.pos.x - m[2].leader.right.pos.x >= 0.1, "count 3: his right is not outside her")
+        #expect(abs(m[3].leader.left.pos.x - m[3].follower.right.pos.x) < 0.03, "count 4: his left is not in her track")
+        #expect(m.allSatisfy { $0.follower.right.pos.x < $0.follower.left.pos.x }, "her feet cross")
+        #expect(step.durationCounts == 6)
+    }
 }

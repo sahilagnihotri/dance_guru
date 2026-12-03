@@ -42,3 +42,12 @@ swift test before any change: 150 tests in 18 suites passed, 0 skipped.
 - Tests: 156 passed in 21 suites, 0 skipped (the count includes the sibling's new sacada suite).
 - Falsified: his left walks at 0.40, 0.04 m outside her right instead of 0.12. The new test failed on counts 3 and 4 (2 issues) and LegClearanceTests failed too; restored, all pass.
 - While falsifying, the sibling's untracked SacadaFamilyTests.swift did not compile for a while, so one run built nothing; I told steps-sacada and re-ran once it compiled.
+
+## Baldosa (tango.baldosa)
+
+- Dance Central's six step box: his right back, left side, right forward outside her right, left forward into her track, right side, left close with weight; she mirrors. One step per count, 12 beats, 6 counts, beginner, parallel system throughout. Counts 1 to 3 are the basic eight's coordinates. The box ends one step (0.35 m) down the line of dance, which the validator allows.
+- On count 4 his left lands at x -0.42, on the line her right travels back on. Prototype sweep: moving it 0.06 m toward her (-0.36) drops leg clearance to 0.053 m; moving his count 3 right in to -0.48 drops it to 0.052 m.
+- Minimum leg clearance 0.067 m at beat 6.00, leader right thigh to follower right thigh.
+- Test `baldosaIsASixStepBoxWithoutTheCross`: six movements on even beats, parallel system, his weight foot and cue word per count (back, side, forward, forward, side, close), counts 1 to 3 equal the basic eight, his count 3 right at least 0.1 m outside her right, his count 4 left within 0.03 m of her right's track, her feet never cross, 6 counts.
+- Tests: 157 passed in 21 suites, 0 skipped.
+- Falsified: his count 4 left at -0.54 (outside, as in the eight). Only the new test failed, 1 issue on the in-her-track check; restored, all pass.
