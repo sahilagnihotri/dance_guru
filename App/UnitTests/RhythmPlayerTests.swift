@@ -1,4 +1,5 @@
 import AVFoundation
+import DanceGuruAudio
 import DanceGuruKit
 import Foundation
 import Testing
@@ -98,6 +99,118 @@ struct MicListenerSessionTests {
         try await start.value
         #expect(probe.ranOnMain == false, "session set up off the main thread")
         #expect(!listener.running, "the stop came last, so nothing listens")
+    }
+}
+
+/// PracticeModel starts every source through the players' off main thread starters (the system warns that
+/// `setActive` on the main thread can hang the UI). Each player gets an offline engine and a stand in
+/// session setup, so no test touches the real audio session or plays a sound.
+@MainActor
+struct PracticeModelSessionTests {
+    private func offlineEngine() throws -> AVAudioEngine {
+        let engine = AVAudioEngine()
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1))
+        try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+        return engine
+    }
+
+    private func grid() -> BeatGrid {
+        BeatGrid(bpm: 120, beatTimes: (0..<12).map { Double($0) * 0.5 }, downbeatTimes: [0, 2, 4],
+                 confidence: 0.9, durationSeconds: 6)
+    }
+
+    @Test func theBuiltInRhythmSetsUpTheSessionOffTheMainThreadThenShows() async throws {
+        let probe = SessionSetupProbe(hold: true)
+        let player = RhythmPlayer(engine: try offlineEngine(), latency: { 0 }, sessionSetup: { probe.run() })
+        let model = PracticeModel(style: .tango, level: .beginner, player: player)
+        defer { model.stop() }
+        let start = model.useBuiltInRhythm()
+        try await probe.waitUntilEntered()
+        #expect(model.source == nil && !player.running, "nothing shows until the rhythm really plays")
+        probe.release()
+        await start.value
+        #expect(probe.ranOnMain == false, "session set up off the main thread")
+        #expect(model.source == .builtIn && model.phase == .builtIn)
+        #expect(player.running && model.error == nil)
+    }
+
+    @Test func aStopWhileTheRhythmStartsLeavesPracticeStopped() async throws {
+        let probe = SessionSetupProbe(hold: true)
+        let player = RhythmPlayer(engine: try offlineEngine(), latency: { 0 }, sessionSetup: { probe.run() })
+        let model = PracticeModel(style: .tango, level: .beginner, player: player)
+        let start = model.useBuiltInRhythm()
+        try await probe.waitUntilEntered()
+        model.stop()
+        probe.release()
+        await start.value
+        #expect(model.source == nil && model.phase == .choosing, "the stop came last")
+        #expect(!player.running)
+    }
+
+    /// The stepper changes the tempo before the first start has finished: the rhythm plays at the new one.
+    @Test func aTempoChangeWhileTheRhythmStartsPlaysTheNewTempo() async throws {
+        let player = RhythmPlayer(engine: try offlineEngine(), latency: { 0 }, sessionSetup: {})
+        let model = PracticeModel(style: .tango, level: .beginner, player: player)
+        defer { model.stop() }
+        let first = model.useBuiltInRhythm()
+        let again = try #require(model.setTempo(150), "a tempo change during the start restarts the rhythm")
+        await first.value
+        await again.value
+        #expect(model.source == .builtIn && player.running)
+        #expect(player.bpm == 150)
+    }
+
+    @Test func aSongSetsUpTheSessionOffTheMainThreadThenShows() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 3)
+        let probe = SessionSetupProbe(hold: true)
+        let songPlayer = SongPlayer(engine: try offlineEngine(), latency: { 0 }, sessionSetup: { probe.run() })
+        let model = PracticeModel(style: .tango, level: .beginner, songPlayer: songPlayer)
+        defer { model.stop() }
+        let id = UUID()
+        let start = try #require(model.useSong(id: id, title: "Test", grid: grid(), file: url))
+        try await probe.waitUntilEntered()
+        #expect(model.source == nil && !songPlayer.running, "nothing shows until the song really plays")
+        probe.release()
+        await start.value
+        #expect(probe.ranOnMain == false, "session set up off the main thread")
+        #expect(model.source == .song(id) && model.phase == .song(title: "Test"))
+        #expect(songPlayer.running)
+    }
+
+    @Test func aStopWhileTheSongStartsLeavesPracticeStopped() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 3)
+        let probe = SessionSetupProbe(hold: true)
+        let songPlayer = SongPlayer(engine: try offlineEngine(), latency: { 0 }, sessionSetup: { probe.run() })
+        let model = PracticeModel(style: .tango, level: .beginner, songPlayer: songPlayer)
+        let start = try #require(model.useSong(id: UUID(), title: "Test", grid: grid(), file: url))
+        try await probe.waitUntilEntered()
+        model.stop()
+        probe.release()
+        await start.value
+        #expect(model.source == nil && model.phase == .choosing, "the stop came last")
+        #expect(!songPlayer.running)
+    }
+
+    /// Only the stopped path: a full start needs the microphone. The session still comes up off main.
+    @Test func aStopWhileTheMicrophoneStartsLeavesPracticeStopped() async throws {
+        let probe = SessionSetupProbe(hold: true)
+        let listener = MicListener(sessionSetup: { probe.run() })
+        let model = PracticeModel(style: .tango, level: .beginner, listener: listener, micPermission: { .granted })
+        let start = Task { await model.listen() }
+        try await probe.waitUntilEntered()
+        #expect(model.starting == .mic && model.source == nil)
+        model.stop()
+        probe.release()
+        await start.value
+        #expect(probe.ranOnMain == false, "session set up off the main thread")
+        #expect(model.source == nil && model.phase == .choosing && model.starting == nil, "the stop came last")
+        #expect(!listener.running && model.error == nil)
     }
 }
 

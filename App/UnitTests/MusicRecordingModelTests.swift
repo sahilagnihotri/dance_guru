@@ -201,11 +201,75 @@ struct MusicRecordingModelTests {
         #expect(!FileManager.default.fileExists(atPath: temp.path))
     }
 
+    /// The recording's audio session comes up off the main thread (the system warns that `setActive` on
+    /// the main thread can hang the UI); the state says recording only once the capture really started.
+    @Test func recordingSetsUpTheSessionOffTheMainThread() async throws {
+        let probe = SessionSetupProbe(hold: true)
+        let c = SessionCapture(probe)
+        let m = SongRecordingModel(capture: c, matcher: FakeMatcher(), files: files, now: { [clock] in clock.now })
+        let start = Task { await m.start() }
+        try await probe.waitUntilEntered()
+        #expect(m.state == .idle && m.startingURL != nil, "not recording until the capture started")
+        probe.release()
+        await start.value
+        #expect(probe.ranOnMain == false, "session set up off the main thread")
+        #expect(c.syncStarts == 0, "the synchronous starter, which activates on the main thread, is not used")
+        #expect(m.state == .recording(since: clock.now) && m.tempURL != nil && m.startingURL == nil)
+        #expect(c.engine.tapInstalls == 1)
+        await m.cancel()
+    }
+
+    /// Cancel while the session comes up: nothing records, no file is left, and a new start works.
+    @Test func aCancelWhileTheSessionComesUpRecordsNothing() async throws {
+        let probe = SessionSetupProbe(hold: true)
+        let c = SessionCapture(probe)
+        let m = SongRecordingModel(capture: c, matcher: FakeMatcher(), files: files, now: { [clock] in clock.now })
+        let start = Task { await m.start() }
+        try await probe.waitUntilEntered()
+        let url = try #require(m.startingURL)
+        await m.start()
+        #expect(m.startingURL == url, "a second start while the first comes up is refused")
+        await m.cancel()
+        probe.release()
+        await start.value
+        #expect(m.state == .idle && m.tempURL == nil && m.startingURL == nil, "the cancel came last")
+        #expect(c.engine.tapInstalls == 0, "the capture never started")
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+
     @Test func theFactoryUsesFakesUnderUITests() {
         #expect(MusicFactory.capture(uiTesting: true) is SynthCapture)
         #expect(MusicFactory.matcher(uiTesting: true) is FakeMatcher)
         #expect(MusicFactory.matcher(uiTesting: false) is ShazamMatcher)
         #expect(MusicFactory.files(uiTesting: true).folder.lastPathComponent == "UITestMusic")
         #expect(MusicFactory.files(uiTesting: false).folder.lastPathComponent == "Music")
+    }
+}
+
+/// A MicCapture on a fake engine (no microphone) with a stand in session setup, granted permission. Its
+/// synchronous `start(to:)` only counts: the real one would activate the real audio session.
+@MainActor
+final class SessionCapture: AudioCapture {
+    let engine = FakeCaptureEngine()
+    let mic: MicCapture
+    private(set) var syncStarts = 0
+
+    init(_ probe: SessionSetupProbe) {
+        mic = MicCapture(engine: engine, center: NotificationCenter(), sessionSetup: { probe.run() })
+    }
+
+    var permission: MicListener.Permission { .granted }
+    func requestPermission() async -> Bool { true }
+    func start(to url: URL) throws { syncStarts += 1 }
+    func startActivatingSession(to url: URL) async throws { try await mic.startActivatingSession(to: url) }
+    func stop() async throws -> Double { try await mic.stop() }
+    var level: Float { mic.level }
+    var reachedLimit: Bool { mic.reachedLimit }
+    var seconds: Double { mic.seconds }
+    var interrupted: Bool { mic.interrupted }
+    var restarted: Bool { mic.restarted }
+    var liveNamer: LiveSongNamer? {
+        get { mic.liveNamer }
+        set { mic.liveNamer = newValue }
     }
 }

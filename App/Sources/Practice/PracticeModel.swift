@@ -17,22 +17,34 @@ final class PracticeModel {
     private(set) var error: String?
     private var taps = TapTempo()
 
-    @ObservationIgnored private let listener = MicListener()
-    @ObservationIgnored private let player = RhythmPlayer()
-    @ObservationIgnored private let songPlayer = SongPlayer()
+    @ObservationIgnored private let listener: MicListener
+    @ObservationIgnored private let player: RhythmPlayer
+    @ObservationIgnored private let songPlayer: SongPlayer
+    @ObservationIgnored private let micPermission: () -> MicListener.Permission
     /// The beat grid of the song playing, when the source is a song.
     @ObservationIgnored private var songGrid: BeatGrid?
+    /// Bumped by every start and stop. The audio session comes up off the main thread, so a source
+    /// starts a moment after it is picked; a stop or a newer start in that moment wins.
+    @ObservationIgnored private var generation = 0
+    /// The source whose audio session is coming up, nil once it plays or is stopped.
+    @ObservationIgnored private(set) var starting: PracticeSource?
 
-    init(style: Style, level: Level) {
+    /// Tests pass players with offline engines and a stand in session setup, and a fixed permission.
+    init(style: Style, level: Level, listener: MicListener? = nil, player: RhythmPlayer? = nil,
+         songPlayer: SongPlayer? = nil, micPermission: @escaping () -> MicListener.Permission = { MicListener.permission }) {
         self.style = style
         self.level = level
+        self.listener = listener ?? MicListener()
+        self.player = player ?? RhythmPlayer()
+        self.songPlayer = songPlayer ?? SongPlayer()
+        self.micPermission = micPermission
         bpm = PracticeTempo.initial(style)
     }
 
     /// Ask for the microphone if needed, then listen. A refusal offers the built-in rhythm instead.
     func listen() async {
         stop()
-        switch MicListener.permission {
+        switch micPermission() {
         case .denied:
             phase = .micDenied
             return
@@ -44,47 +56,77 @@ final class PracticeModel {
         case .granted:
             break
         }
-        do {
-            makeSequence()
-            session = PracticeSession()
-            taps = TapTempo()
-            try listener.start(style: style) { [weak self] reading in self?.heard(reading) }
-            source = .mic
+        makeSequence()
+        session = PracticeSession()
+        taps = TapTempo()
+        let listener = self.listener, style = self.style
+        let onReading: @MainActor (TrackerReading) -> Void = { [weak self] reading in self?.heard(reading) }
+        await begin(.mic, failure: "The microphone could not start") {
+            try await listener.startActivatingSession(style: style, onReading: onReading)
+        } started: { [weak self] in
+            guard let self else { return }
             phase = PracticePhase(source: .mic, session: session.state)
-        } catch {
-            fail("The microphone could not start: \(error.localizedDescription)")
-        }
+        }.value
     }
 
-    func useBuiltInRhythm() {
+    /// Starts the built-in rhythm. The returned task ends once it plays, fails or is stopped.
+    @discardableResult
+    func useBuiltInRhythm() -> Task<Void, Never> {
         stop()
-        do {
-            makeSequence()
-            try player.start(style: style, bpm: bpm)
-            source = .builtIn
-            phase = .builtIn
-        } catch {
-            fail("The rhythm could not play: \(error.localizedDescription)")
-        }
+        return playBuiltInRhythm()
+    }
+
+    /// Starts the rhythm at `bpm` from the top of a new sequence, without a stop first: a tempo change
+    /// keeps the source and phase, so the tempo control stays on screen while the rhythm restarts.
+    private func playBuiltInRhythm() -> Task<Void, Never> {
+        makeSequence()
+        let player = self.player, style = self.style, bpm = self.bpm
+        return begin(.builtIn, failure: "The rhythm could not play") {
+            try await player.startActivatingSession(style: style, bpm: bpm)
+        } started: { [weak self] in self?.phase = .builtIn }
     }
 
     /// Dance to a saved song. The figures follow the song's own beat grid, found when it was saved.
-    func useSong(id: UUID, title: String, grid: BeatGrid, file: URL) {
+    /// The returned task ends once the song plays, fails or is stopped; nil when the grid is unusable.
+    @discardableResult
+    func useSong(id: UUID, title: String, grid: BeatGrid, file: URL) -> Task<Void, Never>? {
         stop()
         guard grid.isUsable else {
             error = "Dance Guru could not find the beat in this song."
-            return
+            return nil
         }
-        do {
-            makeSequence()
-            songGrid = grid
-            bpm = grid.bpm
-            songPlayer.onFinish = { [weak self] in self?.stop() }
-            try songPlayer.start(file: file)
-            source = .song(id)
+        makeSequence()
+        songGrid = grid
+        bpm = grid.bpm
+        songPlayer.onFinish = { [weak self] in self?.stop() }
+        let songPlayer = self.songPlayer
+        return begin(.song(id), failure: "The song could not play") {
+            try await songPlayer.startActivatingSession(file: file)
+        } started: { [weak self] in
+            guard let self else { return }
             phase = PracticePhase(source: .song(id), session: session.state, songTitle: title)
-        } catch {
-            fail("The song could not play: \(error.localizedDescription)")
+        }
+    }
+
+    /// Runs `start`, which activates the audio session off the main thread and then plays. The source
+    /// and phase change only once it really plays, and only when no stop or newer start came meanwhile.
+    private func begin(_ next: PracticeSource, failure: String,
+                       start: @escaping @MainActor () async throws -> Void,
+                       started: @escaping @MainActor () -> Void) -> Task<Void, Never> {
+        generation += 1
+        let mine = generation
+        starting = next
+        return Task { [weak self] in
+            do {
+                try await start()
+                guard let self, mine == generation else { return }
+                starting = nil
+                source = next
+                started()
+            } catch {
+                guard let self, mine == generation else { return }
+                fail("\(failure): \(error.localizedDescription)")
+            }
         }
     }
 
@@ -94,13 +136,18 @@ final class PracticeModel {
         error = "This song is on another device. Songs stay on the device that recorded them."
     }
 
-    /// Built-in rhythm only: a new tempo restarts the rhythm from the top of the sequence.
-    func setTempo(_ newBPM: Double) {
+    /// Built-in rhythm only: a new tempo restarts the rhythm from the top of the sequence, also while
+    /// the rhythm is still starting. The returned task ends once it plays again.
+    @discardableResult
+    func setTempo(_ newBPM: Double) -> Task<Void, Never>? {
         bpm = PracticeTempo.clamp(newBPM)
-        if source == .builtIn { useBuiltInRhythm() }
+        guard source == .builtIn || starting == .builtIn else { return nil }
+        return playBuiltInRhythm()
     }
 
     func stop() {
+        generation += 1
+        starting = nil
         listener.stop()
         player.stop()
         songPlayer.stop()

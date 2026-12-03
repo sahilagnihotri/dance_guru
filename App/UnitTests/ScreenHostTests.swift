@@ -30,7 +30,7 @@ struct ScreenHostTests {
 
     @Test func practiceWithTheBuiltInRhythmShowsItsTempoControlWithoutStopping() async throws {
         let model = PracticeModel(style: .tango, level: .beginner)
-        model.useBuiltInRhythm()
+        await model.useBuiltInRhythm().value
         defer { model.stop() }
         #expect(model.source == .builtIn, "the tempo control only shows with the built-in rhythm")
         let recording = PracticeRecording(recorder: SyntheticRecorder(), files: .forLaunch(uiTesting: true))

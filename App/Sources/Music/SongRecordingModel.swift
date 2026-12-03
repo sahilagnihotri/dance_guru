@@ -42,6 +42,11 @@ final class SongRecordingModel {
     @ObservationIgnored let liveNamer: LiveSongNamer?
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private(set) var tempURL: URL?
+    /// The file a recording is about to write while its audio session comes up off the main thread, nil
+    /// otherwise. A second start is refused then, and a cancel stops the start.
+    @ObservationIgnored private(set) var startingURL: URL?
+    /// Bumped by every start and cancel, so a cancel while the session comes up wins.
+    @ObservationIgnored private var generation = 0
 
     init(capture: AudioCapture, matcher: SongMatcher, files: SongFiles,
          shazamLibrary: ShazamLibraryAdder = FakeShazamLibrary(), liveNamer: LiveSongNamer? = nil,
@@ -69,7 +74,7 @@ final class SongRecordingModel {
     var isBusy: Bool { state == .analysing || state == .naming }
 
     func start() async {
-        guard !isRecording, !isBusy else { return }
+        guard !isRecording, !isBusy, startingURL == nil else { return }
         switch capture.permission {
         case .denied:
             state = .micDenied
@@ -83,6 +88,8 @@ final class SongRecordingModel {
             break
         }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("song-\(UUID().uuidString).m4a")
+        generation += 1
+        let mine = generation
         do {
             leftApp = false
             liveMatch = nil
@@ -91,10 +98,17 @@ final class SongRecordingModel {
             // The namer is begun and handed to the capture before it starts, so the first buffer reaches it.
             liveNamer?.begin(onMatch: Self.heardCallback(self, recording: id))
             capture.liveNamer = liveNamer
-            try capture.start(to: url)
+            startingURL = url
+            defer { if mine == generation { startingURL = nil } }
+            try await capture.startActivatingSession(to: url)
+            guard mine == generation else {
+                discard(url)
+                return
+            }
             tempURL = url
             state = .recording(since: now())
         } catch {
+            guard mine == generation else { return }
             endLiveNaming()
             state = .failed("The microphone could not start.")
         }
@@ -249,6 +263,13 @@ final class SongRecordingModel {
 
     /// Stops without saving anything.
     func cancel() async {
+        generation += 1
+        if let startingURL {
+            // The session is still coming up: the stop cancels the capture's start, and nothing was written.
+            self.startingURL = nil
+            _ = try? await capture.stop()
+            discard(startingURL)
+        }
         if isRecording { _ = try? await capture.stop() }
         endLiveNaming()
         liveMatch = nil
