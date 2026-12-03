@@ -437,26 +437,54 @@ def walk_rock():
 
 
 def back_corte():
+    """Back corte, S Q Q S, three eighths of a turn to the left (DG-85).
+
+    Chart: agent-notes/ballroom-research.md, from the ISTD book wording and de Boer
+    (http://dance.djurredeboer.nl/standard/tango.html, the corte chart) and Dance Central
+    (https://www.dancecentral.info/ballroom/international-style/tango/back-corte/). The man commences backing LOD, which is angle 0
+    in this figure's frame (he faces against LOD), so his alignments map to: backing DC 45 on step 2, pointing
+    and facing DW 135 on 3 and 4. The lady's: 180, 225, then backing DW 315. Steps 3 and 4 are the closed finish,
+    placed in the closed hold about the point between the partners, as in the open reverse turn."""
     c = Couple()
     l = c.m["left"]
+    # 1 S: LF back, L side leading, moving down LOD, shoulders wind to the right. Lady RF forward.
     c.move(S, (l[0], l[1] - WALK), torso=-25, follower_torso=155,
            cue=("Left foot back, left side leading, shoulders wind to the right",
                 "Right foot forward, right side leading"))
-    r = c.m["right"]
-    r2 = (r[0], c.m["left"][1] - 0.25)
-    c.move(Q, r2, torso=-10, follower_torso=170,
+    # 2 Q: RF back in CBMP, backing DC: the feet turn an eighth to the left, the body unwinds. Lady LF forward in
+    # CBMP, facing DC.
+    l = c.m["left"]
+    r2 = add(l, (-BC_BACK2, fw(45)), (BC_SIDE2, rt(45)))
+    c.move(Q, r2, a=45, torso=25, follower_torso=205, pair_a=BC_PAIR2,
            cue=("Right foot back across your body, unwind to the left",
                 "Left foot forward across your body"))
-    c.move(Q, (r2[0] - 0.22, r2[1] + 0.04),
-           cue=("Left foot to the side and a little forward", "Right foot to the side and a little back"))
-    l = c.m["left"]
-    c.move(S, (l[0] + 0.12, l[1] - CLOSE_BACK), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+    # 3 Q: LF to side and slightly forward, a quarter turn between 2 and 3, pointing DW, body turns less. Lady RF
+    # to side and slightly back, backing DW. From here the feet are in the closed hold.
+    feet = [c.m["left"], c.m["right"], c.f["left"], c.f["right"]]
+    between = (sum(p[0] for p in feet) / 4, sum(p[1] for p in feet) / 4)
+    rs, rh = HOLD["leader right"]
+    on_r2 = local(c.m["right"], 135, -rs, -rh)  # the centre that would leave his right foot where it is
+    finish = add(on_r2, (BC_MIX, between), (-BC_MIX, on_r2))
+    c.move(Q, held(finish, 135, "leader left"), a=135, torso=125, follower_angle=315, follower_torso=305,
+           follower_to=held(finish, 135, "follower right"),
+           cue=("Left foot to the side and a little forward, now facing diagonally to the wall",
+                "Right foot to the side and a little back"))
+    # 4 S: RF closes to LF slightly back, facing DW. Lady LF closes slightly forward.
+    c.move(S, held(finish, 135, "leader right"), a=135, follower_angle=315,
+           follower_to=held(finish, 135, "follower left"),
+           cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
     notes = [
         "The back corte travels backward for the leader: left back with the shoulders winding right, right back across the body, then the closed finish. Slow, quick, quick, slow.",
-        "On the floor it is danced in a corner and turns three eighths to the left. Here it is danced straight back with the shoulders winding right and unwinding, so it ends facing where it began.",
+        "It turns three eighths to the left: an eighth on the second step, then a quarter into the closed finish. On the floor it starts backing the line of dance and ends facing diagonally to the wall.",
         "The follower walks forward: right, left across the body, right to the side, left closes.",
     ]
-    return step("ballroom.tango.back.corte", "intermediate", "Back corte", notes, c)
+    return step("ballroom.tango.back.corte", "intermediate", "Back corte", notes, c, turned=135)
+
+
+# Back corte step 2: the right foot's back step from the left foot along the 45 facing, how far it lands to his
+# right of that line, and the couple frame the follower's left is paired in. BC_MIX places the closed finish
+# between the partners, as FINISH_MIX does for the open reverse turn.
+BC_BACK2, BC_SIDE2, BC_PAIR2, BC_MIX = 0.25, 0.0, 45, 0.7
 
 
 def pause():

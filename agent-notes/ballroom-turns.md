@@ -58,6 +58,58 @@ regenerated JSON is byte-identical to the restored one.
 
 Kit suite after DG-86: 183 tests in 22 suites, all passed, 0 skipped.
 
+### DG-85 alignments: back corte three eighths (partial)
+
+Sources: agent-notes/ballroom-research.md lines 86 to 88. These are the ISTD book wording via Dance Central
+(https://www.dancecentral.info/ballroom/international-style/tango/), and de Boer
+(http://dance.djurredeboer.nl/standard/tango.html, corte chart). The man commences backing LOD and ends facing
+DW, for a net turn of 3/8 left. Step 2 RF back in CBMP, backing DC, is an eighth. The quarter comes between 2 and 3.
+
+Authored `ends_turned_by` 135 for `ballroom.tango.back.corte`:
+- leader standing feet 0, 45, 135, 135
+- follower standing feet 180, 225, 315, 315
+
+Steps 3 and 4 are placed with `held()` about a point 0.7 of the way from his standing right foot's hold centre to
+the four feet's mean (BC_MIX). Step 2 RF lands 0.25 m back along the 45 facing from the LF, on the LF's line
+(BC_SIDE2 0.0), for CBMP.
+
+Measured:
+
+| Step | Beats | Leader travel (m) | Follower travel (m) | Centre gap (m) |
+|---|---|---|---|---|
+| 1 | 2 | 0.300 | 0.300 | 0.326 |
+| 2 | 1 | 0.431 | 0.513 | 0.301 |
+| 3 | 1 | 0.221 | 0.541 | 0.230 |
+| 4 | 2 | 0.272 | 0.203 | 0.325 |
+
+Leg clearance is 0.074 m at beat 3.70, leader left thigh to follower right thigh. It was 0.073 m on the old
+straight version. With BC_SIDE2 0.08, off the line, it is also 0.073 m.
+
+Tests:
+- `backCorteTurnsThreeEighthsLeftIntoTheClosedFinish` (new) pins netTurn 135, no validator issues, the standing
+  angles above, and travel under 0.6 m. With the previous straight-back JSON put back: FAIL (netTurn 0, angles all
+  0 and all 180). Restored: PASS.
+- `backCorteTravelsBackForTheLeader` used to assert the straight version, with every leader angle 0. It went red
+  on the turned figure, which is correct, since it encoded the missing turn. It is rewritten to pin the backward
+  travel plus the step 2 CBMP: RF no more than 0.01 m to the right of the LF's line. With BC_SIDE2 0.08: FAIL at
+  0.080 m. Restored: PASS. The regenerated JSON is byte-identical to the restored one.
+
+Kit suite after the back corte: 184 tests in 22 suites, all passed, 0 skipped.
+
+Not done in DG-85, see Deferrals: walks curving 1/8 left, the progressive link's turn to promenade, the side
+step's 1/8 left, CBMP on the other figures' crossing steps, and an explicit net turn test for every figure.
+
 ### Deferrals
 - Open reverse turn lady outside: it needs curved foot paths, or via points, in the solver. Proposed TODO:
   "DG-86b Author the open reverse turn lady outside once the solver supports curved foot paths."
+- DG-85b: The tango walks curve 1/8 to the left (DW to LOD, [A] line 45). That needs the progressive link
+  re-authored from the LOD facing, and the source disagreement on the link's turn resolved. Research line 49 says
+  no foot turn for the man; the brief says 1/8 to promenade. Proposed TODO: "DG-85b Curve the ballroom tango walks
+  1/8 left and turn the progressive link 1/8 into promenade, after checking de Boer progressive_link against
+  ISTD."
+- DG-85c: The progressive side step turns 1/8 left over steps 1 to 3 (research line 62). rock_turn has absolute
+  angles and coordinates, so it has to take a base angle first, and the rock's clearances need retuning. Proposed
+  TODO: "DG-85c Turn the progressive side step 1/8 left and dance the rock turn in the turned frame."
+- DG-85d: CBMP on the crossing steps of walks, link and side step, plus a netTurn test for every ballroom figure.
+  Proposed TODO: "DG-85d Pin CBMP placement and the declared net turn for every ballroom tango figure."
+

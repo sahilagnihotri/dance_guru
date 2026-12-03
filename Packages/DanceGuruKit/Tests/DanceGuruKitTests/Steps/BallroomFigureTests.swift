@@ -177,15 +177,20 @@ struct BallroomFigureTests {
     }
 
     /// Back corte: the leader walks back left, back right, and the follower walks forward, then the closed
-    /// finish. It is danced here without its corner turn.
+    /// finish. Step 2's right foot goes back in CBMP: back past the left foot and onto its line, not out to the
+    /// leader's right of it. The three eighths turn is pinned by backCorteTurnsThreeEighthsLeftIntoTheClosedFinish.
     @Test func backCorteTravelsBackForTheLeader() throws {
         let step = try Self.bundled("ballroom.tango.back.corte")
         let m = step.movements
         #expect(m[0].leader.left.pos.y < step.start.leader.left.pos.y - 0.2)
-        #expect(m[1].leader.right.pos.y < m[0].leader.left.pos.y - 0.2)
+        #expect(m[1].leader.right.pos.y < step.start.leader.right.pos.y - 0.2)
+        #expect(m[1].leader.right.pos.y < m[0].leader.left.pos.y - 0.1)
         #expect(m[0].follower.right.pos.y < step.start.follower.right.pos.y - 0.2)
         #expect(step.level == .intermediate)
-        #expect(m.allSatisfy { $0.leader.left.angle == 0 && $0.leader.right.angle == 0 })
+        // Across the 45 facing of step 2: his right foot is no more than 1 cm to his right of the left foot's line.
+        let a = 45.0 * Double.pi / 180, d = m[1].leader.right.pos - m[0].leader.left.pos
+        let side = d.x * cos(a) + d.y * sin(a)
+        #expect(side <= 0.01, "the right foot lands \(side) m to the right of the left foot's line")
     }
 
     /// Only the back corte and the open reverse turn are intermediate; nothing is advanced. The pause is the
@@ -231,6 +236,30 @@ struct BallroomFigureTests {
             let l = centre(m.end.leader), f = centre(m.end.follower)
             let gap = ((l.x - f.x) * (l.x - f.x) + (l.y - f.y) * (l.y - f.y)).squareRoot()
             #expect(gap > 0.2 && gap < 0.45, "movement \(i): the partners' centres are \(gap) m apart")
+            before = m.end
+        }
+    }
+
+    /// DG-85, the back corte's three eighths to the left (agent-notes/ballroom-research.md, ISTD and de Boer).
+    /// The leader commences backing LOD, written as 0: RF back backing DC is an eighth left (45), then a quarter
+    /// more between 2 and 3 to point and face DW (135). The follower mirrors: 180, 225, 315, 315. The figure
+    /// declares the net turn of 135 and ends in the closed hold turned by it.
+    @Test func backCorteTurnsThreeEighthsLeftIntoTheClosedFinish() throws {
+        let step = try Self.bundled("ballroom.tango.back.corte")
+        #expect(step.netTurn == 135)
+        #expect(StepValidator.issues(in: step).isEmpty, "\(StepValidator.issues(in: step))")
+        let leader = step.movements.map { $0.leader.placement($0.leader.weight).angle }
+        let follower = step.movements.map { $0.follower.placement($0.follower.weight).angle }
+        #expect(leader == [0, 45, 135, 135], "the leader's standing foot faces \(leader)")
+        #expect(follower == [180, 225, 315, 315], "the follower's standing foot faces \(follower)")
+        var before = step.start
+        for (i, m) in step.movements.enumerated() {
+            for role in [Role.leader, .follower] {
+                for foot in Foot.allCases {
+                    let metres = StepValidator.distance(before.pose(for: role).placement(foot).pos, m.end.pose(for: role).placement(foot).pos)
+                    #expect(metres < 0.6, "movement \(i) \(role) \(foot) travels \(metres) m")
+                }
+            }
             before = m.end
         }
     }
