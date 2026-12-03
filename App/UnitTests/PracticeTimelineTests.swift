@@ -86,6 +86,11 @@ struct PracticeTimelineTests {
         #expect(PracticeTempo.hint(.ballroomTango, bpm: 128) == "Competition tempo, 124 to 132 BPM")
         #expect(PracticeTempo.hint(.ballroomTango, bpm: 100) == "Slower than competition tempo, 124 to 132 BPM")
         #expect(PracticeTempo.hint(.ballroomTango, bpm: 140) == "Faster than competition tempo, 124 to 132 BPM")
+        // The range's own ends are competition tempo; one BPM past either end is not.
+        #expect(PracticeTempo.hint(.ballroomTango, bpm: 124) == "Competition tempo, 124 to 132 BPM", "lower end")
+        #expect(PracticeTempo.hint(.ballroomTango, bpm: 132) == "Competition tempo, 124 to 132 BPM", "upper end")
+        #expect(PracticeTempo.hint(.ballroomTango, bpm: 123) == "Slower than competition tempo, 124 to 132 BPM")
+        #expect(PracticeTempo.hint(.ballroomTango, bpm: 133) == "Faster than competition tempo, 124 to 132 BPM")
         for style in [Style.tango, .milonga, .vals] { #expect(PracticeTempo.hint(style, bpm: 120) == nil) }
     }
 }
