@@ -41,6 +41,24 @@ final class HumanFigure: DancerFigure {
     private let index: [String: Int]
     /// `A⁻¹` for each bone driven by a limb direction.
     private let aimInverse: [Int: simd_quatf]
+    /// One finger joint's bend: the joint, the axis it closes about in the bind pose (skeleton space), and
+    /// the angle it turns through when fully closed.
+    private struct Bend {
+        var joint: Int
+        var axis: SIMD3<Float>
+        var angle: Float
+    }
+    /// By side ("l", "r"): the three joints of each of the four fingers, and the thumb's three joints.
+    private let fingerBends: [String: [Bend]]
+    private let thumbBends: [String: [Bend]]
+
+    /// A finger closed round a partner's hand (curl 1): its angles at the knuckle, the middle joint and the
+    /// last joint, in degrees. The first two turn the finger round the edge of a hand about as thick as the
+    /// first finger bone is long; the last stays nearly straight so the tip lies on the back of that hand.
+    static let gripAngles: [Float] = [90, 90, 15]
+    static let fingerNames = ["index", "middle", "ring", "pinky"]
+    /// A closed thumb's fold at its middle and last joints, in degrees.
+    static let thumbFoldAngles: [Float] = [35, 45]
 
     /// Turns the model, which faces +z, to face -z like the couple frame's yaw 0.
     static let turn = simd_quatf(angle: .pi, axis: SIMD3(0, 1, 0))
@@ -136,6 +154,51 @@ final class HumanFigure: DancerFigure {
             let a = HumanRetarget.aim(down: SIMD3<Double>(fingers), forward: SIMD3<Double>(palm))
             aimInverse[hand] = Self.float(a).inverse
         }
+        // Fingers: each joint closes about the axis square to its own bone and to the palm's normal, so the
+        // tip swings toward the palm. The palm is the side of the hand the thumb stands off, read from the
+        // bind pose. The thumb closes by swinging at its root from where it was built to lie along the fingers.
+        var fingerBends: [String: [Bend]] = [:], thumbBends: [String: [Bend]] = [:]
+        for side in ["l", "r"] {
+            guard let hand = index["hand_\(side)"], let middle = index["middle_01_\(side)"],
+                  let first = index["index_01_\(side)"], let pinky = index["pinky_01_\(side)"],
+                  let thumb = index["thumb_01_\(side)"], let thumbTip = index["thumb_04_leaf_\(side)"] else { continue }
+            let fingers = simd_normalize(position[middle] - position[hand])
+            var palm = simd_normalize(simd_cross(position[first] - position[pinky], fingers))
+            if simd_dot(palm, position[thumbTip] - position[hand]) < 0 { palm = -palm }
+            var bends: [Bend] = []
+            for finger in Self.fingerNames {
+                let chain = ["01", "02", "03", "04_leaf"].compactMap { index["\(finger)_\($0)_\(side)"] }
+                guard chain.count == 4 else { continue }
+                for k in 0..<3 {
+                    let bone = position[chain[k + 1]] - position[chain[k]]
+                    let axis = simd_cross(bone, palm)
+                    guard simd_length(axis) > 1e-6 else { continue }
+                    bends.append(Bend(joint: chain[k], axis: simd_normalize(axis), angle: Self.gripAngles[k] * .pi / 180))
+                }
+            }
+            fingerBends[side] = bends
+            let along = simd_normalize(position[thumbTip] - position[thumb])
+            let axis = simd_cross(along, fingers)
+            var thumbs: [Bend] = []
+            if simd_length(axis) > 1e-6 {
+                thumbs.append(Bend(joint: thumb, axis: simd_normalize(axis),
+                                   angle: acos(min(1, max(-1, simd_dot(along, fingers))))))
+            }
+            // Its two outer joints fold the tip across toward the little finger side, over whatever the
+            // hand holds.
+            let across = simd_normalize(position[pinky] - position[first])
+            let fold = simd_cross(along, across)
+            if simd_length(fold) > 1e-6 {
+                for (name, degrees) in zip(["02", "03"], Self.thumbFoldAngles) {
+                    guard let joint = index["thumb_\(name)_\(side)"] else { continue }
+                    thumbs.append(Bend(joint: joint, axis: simd_normalize(fold), angle: degrees * .pi / 180))
+                }
+            }
+            thumbBends[side] = thumbs
+        }
+        self.fingerBends = fingerBends
+        self.thumbBends = thumbBends
+        let palmLength = index["middle_01_l"].map { Double(simd_distance(position[$0], at("hand_l"))) }
         rig = HumanRig(
             thigh: Double(simd_distance(at("thigh_l"), at("calf_l"))),
             shin: Double(simd_distance(at("calf_l"), at("foot_l"))),
@@ -145,7 +208,8 @@ final class HumanFigure: DancerFigure {
             shoulderHalfWidth: Double(simd_distance(at("upperarm_l"), at("upperarm_r")) / 2),
             upperArm: Double(simd_distance(at("upperarm_l"), at("lowerarm_l"))),
             forearm: Double(simd_distance(at("lowerarm_l"), at("hand_l"))),
-            leanPivot: Double(at("spine_01").y - (at("thigh_l").y + at("thigh_r").y) / 2))
+            leanPivot: Double(at("spine_01").y - (at("thigh_l").y + at("thigh_r").y) / 2),
+            palm: palmLength ?? HumanRig.for(role).palm)
         self.names = names
         self.parent = parent
         self.order = order
@@ -207,13 +271,18 @@ final class HumanFigure: DancerFigure {
         index[joint].map { Self.turn.act(lastPosition[$0]) }
     }
 
+    /// The same joint in the model's bind pose, turned to the couple frame's facing.
+    func restPosition(of joint: String) -> SIMD3<Float>? {
+        index[joint].map { Self.turn.act(restPosition[$0]) }
+    }
+
     private var lastPosition: [SIMD3<Float>] = []
 
     /// Poses the figure. `pose` must be fitted to `rig` and anatomical (mirror it with
     /// `HumanRetarget.mirrored`). Without arm targets the arms hang at the sides.
     func apply(_ pose: BodyPose, left: EmbraceTargets.Arm? = nil, right: EmbraceTargets.Arm? = nil) {
         let solved = HumanRetarget.solve(pose)
-        var delta: [Int: simd_quatf] = [:]
+        var delta: [Int: simd_quatf] = [:], bend: [Int: simd_quatf] = [:]
         func skeleton(_ q: simd_quatd, _ bone: String) {
             guard let i = index[bone] else { return }
             let world = Self.float(q) * (aimInverse[i] ?? simd_quatf(ix: 0, iy: 0, iz: 0, r: 1))
@@ -256,8 +325,12 @@ final class HumanFigure: DancerFigure {
             if let fingers = arm.fingers, let palm = arm.palm {
                 skeleton(HumanRetarget.aim(down: fingers, forward: palm), "hand_\(side)")
             }
+            // The fingers and thumb close by the arm's curl; with none they stay as the model was built.
+            for (amount, bends) in [(arm.curl, fingerBends[side]), (arm.thumb, thumbBends[side])] where amount > 0 {
+                for b in bends ?? [] { bend[b.joint] = simd_quatf(angle: Float(min(amount, 1)) * b.angle, axis: b.axis) }
+            }
         }
-        pose3 = forwardKinematics(delta: delta, pelvis: pelvisAt)
+        pose3 = forwardKinematics(delta: delta, bend: bend, pelvis: pelvisAt)
         model.jointTransforms = pose3.local
         lastPosition = pose3.position
 
@@ -267,8 +340,10 @@ final class HumanFigure: DancerFigure {
     }
 
     /// Local transforms and skeleton space positions with each driven bone turned by its delta from rest.
-    private func forwardKinematics(delta: [Int: simd_quatf], pelvis pelvisAt: SIMD3<Float>)
-        -> (local: [Transform], position: [SIMD3<Float>]) {
+    /// A `bend` turns a joint against its parent instead: a rotation given in the bind pose's skeleton
+    /// space, carried round with whatever the parent does.
+    private func forwardKinematics(delta: [Int: simd_quatf], bend: [Int: simd_quatf] = [:],
+                                   pelvis pelvisAt: SIMD3<Float>) -> (local: [Transform], position: [SIMD3<Float>]) {
         var local = rest
         var rotation = restRotation, position = restPosition
         let pelvis = index["pelvis"]
@@ -278,6 +353,9 @@ final class HumanFigure: DancerFigure {
             if let d = delta[i] {
                 rotation[i] = d * restRotation[i]
                 local[i].rotation = pr.inverse * rotation[i]
+            } else if let b = bend[i] {
+                local[i].rotation = rest[i].rotation * (restRotation[i].inverse * b * restRotation[i])
+                rotation[i] = pr * local[i].rotation
             } else {
                 rotation[i] = pr * rest[i].rotation
             }
