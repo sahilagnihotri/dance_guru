@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "tango.sacada",
+  "dance": "tango",
+  "style": "tango",
+  "level": "intermediate",
+  "name": "Sacada",
+  "embrace": "open",
+  "reviewed": false,
+  "teaching_notes": [
+    "A sacada is a displacement: the leader steps into the space the follower is leaving, so his leg takes the place of hers.",
+    "Here it comes from a forward ocho. She steps forward across him with her right, and as her left trails behind, he steps forward with his right into the space it leaves.",
+    "He steps with weight, his foot landing close to her trailing foot, not on it and not past it. Start small and let the step grow as the timing gets clean.",
+    "She does not react to the sacada. His step simply leaves her room to pivot to face his left and collect.",
+    "He rocks back onto his left and closes his right, which opens the space again; she steps forward with her left to his front and closes her right to finish facing him."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.08, -0.15], "angle": 0.0}, "weight": "left", "torso": 10, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.084, 0.395], "angle": 210}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 30},
+     "cue": {"leader": "Turn your chest a little left, weight stays on your left", "follower": "Change weight onto your left and pivot toward his right"}},
+    {"start_beat": 2, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.08, -0.15], "angle": 0.0}, "weight": "left", "torso": -55, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.084, 0.395], "angle": 210}, "right": {"pos": [0.353, 0.15], "angle": 210}, "weight": "right", "torso": 138, "pivot": 0.0},
+     "cue": {"leader": "Turn your chest right to lead her across", "follower": "Step forward with your right across in front of him"}},
+    {"start_beat": 4, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.083, 0.335], "angle": -0.384}, "weight": "right", "torso": -75, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.353, 0.03], "angle": 90}, "right": {"pos": [0.353, 0.15], "angle": 90}, "weight": "right", "torso": 110, "pivot": -120},
+     "cue": {"leader": "Step forward with your right into the space her left foot is leaving", "follower": "Pivot on your right to face his left and collect your left"}},
+    {"start_beat": 6, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.083, 0.335], "angle": -0.384}, "weight": "left", "torso": -70, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.353, 0.03], "angle": 90}, "right": {"pos": [0.353, 0.15], "angle": 90}, "weight": "right", "torso": 110, "pivot": -120},
+     "cue": {"leader": "Rock back onto your left", "follower": "Wait on your right"}},
+    {"start_beat": 7, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": -60, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.353, 0.03], "angle": 90}, "right": {"pos": [0.353, 0.15], "angle": 90}, "weight": "right", "torso": 110, "pivot": -120},
+     "cue": {"leader": "Close your right beside your left, no weight, chest still toward her", "follower": "Wait on your right"}},
+    {"start_beat": 8, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 90}, "right": {"pos": [0.353, 0.15], "angle": 90}, "weight": "left", "torso": 135, "pivot": 0.0},
+     "cue": {"leader": "Turn your chest to face her and invite her back in front of you", "follower": "Step forward with your left in front of him"}},
+    {"start_beat": 10, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 90},
+     "cue": {"leader": "Stay with her as she closes", "follower": "Pivot to face him and close your right foot with weight"}}
+  ]
+}

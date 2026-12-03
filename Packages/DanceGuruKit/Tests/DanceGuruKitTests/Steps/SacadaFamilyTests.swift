@@ -33,9 +33,28 @@ struct SacadaFamilyTests {
         #expect(simd_distance(her, there) > 0.2, "her pasada is not a step")
     }
 
+    /// Sacada: after her right steps across, his right steps WITH weight into the place her trailing left
+    /// is leaving (sources: "step into the space that she vacates"), landing close to it but not past it.
+    @Test func sacadaStepsIntoTheSpaceHerTrailingLeftLeaves() throws {
+        let s = try step("tango.sacada")
+        #expect(s.level == .intermediate)
+        let i = try #require(s.movements.indices.dropFirst().first {
+            s.movements[$0].leader.weight == .right
+        }, "the leader never steps onto his right")
+        let before = s.movements[i - 1], sac = s.movements[i]
+        #expect(before.follower.weight == .right, "she is not on her right when he steps in")
+        #expect(sac.follower.weight == .right, "she is not still on her right as he arrives")
+        let vacated = before.follower.left.pos
+        let reach = simd_distance(sac.leader.right.pos, vacated)
+        #expect(reach < 0.1, "his right lands \(reach) m from where her left stood")
+        #expect(simd_distance(sac.follower.left.pos, vacated) > 0.1, "her left has not left the space")
+        let stride = simd_distance(sac.leader.right.pos, before.leader.right.pos)
+        #expect(stride > 0.3, "his sacada is not a step")
+    }
+
     /// The joined hands stay out to the leader's left while she travels round him, as for every figure
     /// in HumanRigTests; this names the figure and beat when it fails.
-    @Test(arguments: ["tango.parada"])
+    @Test(arguments: ["tango.parada", "tango.sacada"])
     func holdStaysOutBeyondHisShoulder(id: String) throws {
         let s = try step(id)
         let seq = CouplePoseSolverTests.single(s)

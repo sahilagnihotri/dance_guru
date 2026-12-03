@@ -85,12 +85,15 @@ def parada():
     L1 = around(25, 0.40)
     R2 = around(-45, 0.43)
     park = (0.08, -0.2)                       # his free right waits back, out of her path
-    f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=192.5, a=147.5, pivot=-32.5)
-    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=153, a=180, pivot=32.5)
-    # She pivots clockwise on her right to face the leader's left (angle 90) and collects her left.
+    # Her feet point along each step: left toward his left side, then a counterclockwise pivot so the
+    # right steps forward across to his right side.
+    f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=192.5, la=120, ra=147.5, pivot=-32.5)
+    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=153, a=230, pivot=110)
+    # She pivots about 140 degrees clockwise on her right to face the leader's left (angle 90) and
+    # collects her left.
     a3 = 90
     lc = (R2[0], R2[1] - 0.12)
-    f3 = foll(lc[0], lc[1], R2[0], R2[1], "right", torso=153, a=a3, pivot=-90)
+    f3 = foll(lc[0], lc[1], R2[0], R2[1], "right", torso=153, a=a3, pivot=-140)
     # His right reaches toward her right foot; 0.2 m between ankles puts his toe at her foot.
     dx, dy = R2[0] + 0.06, R2[1]
     dist = math.hypot(dx, dy)
@@ -123,7 +126,66 @@ def parada():
     ])
 
 
-FIGURES = [parada]
+def heading(frm, to):
+    """The foot angle that points from frm toward to."""
+    return math.degrees(math.atan2(-(to[0] - frm[0]), to[1] - frm[1])) % 360
+
+
+def sacada():
+    # Forward ocho sacada (Fredosaurus "WR FCross & MR Sac WL"): she changes weight onto her left and
+    # pivots, steps forward across him with her right, and as her left trails behind he steps into the
+    # space it leaves. His step stops just short of her foot, as teachers advise beginners to start.
+    L1 = around(-20, 0.42)
+    R2 = around(-70, 0.44)
+    park = (0.08, -0.15)
+    # Her feet turn 30 degrees toward the step, a little short of its line (about 48), so her hips do not
+    # swing a full quarter turn past her chest when she pivots back to face his left.
+    a2 = 210
+    f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=180, la=a2, ra=180, pivot=a2 - 180)
+    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=138, a=a2)
+    # His right lands with weight 0.06 m short of where her left stood.
+    dx, dy = L1[0] - park[0], L1[1] - park[1]
+    d = math.hypot(dx, dy)
+    land = (L1[0] - dx / d * 0.06, L1[1] - dy / d * 0.06)
+    ha = heading(park, land)
+    ha = ha - 360 if ha > 180 else ha
+    # She pivots clockwise on her right to face his left (angle 90) and her left collects beside it.
+    a3 = 90
+    lc = (R2[0], R2[1] - 0.12)
+    f3 = foll(lc[0], lc[1], R2[0], R2[1], "right", torso=110, a=a3, pivot=a3 - a2)
+    l1 = lead(-0.06, 0, park[0], park[1], "left", torso=10)
+    l2 = lead(-0.06, 0, park[0], park[1], "left", torso=-55)
+    l3 = lead(-0.06, 0, land[0], land[1], "right", torso=-75, ra=ha)
+    l4 = lead(-0.06, 0, land[0], land[1], "left", torso=-70, ra=ha)
+    l5 = lead(-0.06, 0, 0.06, 0, "left", torso=-60)
+    E = (0.06, 0.35)
+    # Her left steps along her line of dance (still facing his left) and her chest turns half way back to
+    # him, so her hips and chest stay within a quarter turn; then she pivots to face him as she closes.
+    f4 = foll(E[0], E[1], R2[0], R2[1], "left", torso=135, la=a3, ra=a3)
+    f5 = foll(E[0], E[1], -0.06, 0.35, "right", pivot=180 - a3)
+    notes = [
+        "A sacada is a displacement: the leader steps into the space the follower is leaving, so his leg takes the place of hers.",
+        "Here it comes from a forward ocho. She steps forward across him with her right, and as her left trails behind, he steps forward with his right into the space it leaves.",
+        "He steps with weight, his foot landing close to her trailing foot, not on it and not past it. Start small and let the step grow as the timing gets clean.",
+        "She does not react to the sacada. His step simply leaves her room to pivot to face his left and collect.",
+        "He rocks back onto his left and closes his right, which opens the space again; she steps forward with her left to his front and closes her right to finish facing him.",
+    ]
+    return step("tango.sacada", "intermediate", "Sacada", "open", notes, [
+        (2, l1, f1, "Turn your chest a little left, weight stays on your left",
+         "Change weight onto your left and pivot toward his right"),
+        (2, l2, f2, "Turn your chest right to lead her across",
+         "Step forward with your right across in front of him"),
+        (2, l3, f3, "Step forward with your right into the space her left foot is leaving",
+         "Pivot on your right to face his left and collect your left"),
+        (1, l4, f3, "Rock back onto your left", "Wait on your right"),
+        (1, l5, f3, "Close your right beside your left, no weight, chest still toward her", "Wait on your right"),
+        (2, LEAD0, f4, "Turn your chest to face her and invite her back in front of you",
+         "Step forward with your left in front of him"),
+        (2, LEAD0, f5, "Stay with her as she closes", "Pivot to face him and close your right foot with weight"),
+    ])
+
+
+FIGURES = [parada, sacada]
 
 
 def main(out, only=None):
