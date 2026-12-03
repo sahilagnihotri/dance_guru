@@ -5,6 +5,7 @@ import Testing
 /// The turns walk the follower round the leader's axis, his standing left foot, and not round the middle of
 /// the couple (agent-notes/giro.md, DG-42). Taught that way: he turns on his standing foot and she circles it,
 /// the same distance from him all the way round, in the molinete cycle forward, side, back, side (DG-60).
+/// The giro to the right turns the other way round the same axis, side, back, side, forward (DG-65).
 @Suite("Giro axis")
 struct GiroAxisTests {
     static func bundled(_ id: String) throws -> Step {
@@ -21,20 +22,20 @@ struct GiroAxisTests {
         return d
     }
 
-    /// He stays on his left foot, which never moves, and his chest turns counterclockwise a little on every
-    /// movement, one full turn in all. At every movement end the foot she stands on sits where it stood in the
+    /// He stays on his left foot, which never moves, and his chest turns a little on every movement, all one
+    /// way, one full turn in all: counterclockwise for `turn` +1 (to his left), clockwise for -1 (to his right). At every movement end the foot she stands on sits where it stood in the
     /// hold, turned round his standing foot by as much as his chest has turned: so she circles his axis and
     /// stays in front of him, at a constant distance: the hold distance, within 0.005 m, neither closer in
     /// nor further out. The turn is one full turn and ends in the shape it started in.
-    @Test(arguments: ["tango.giro.left", "vals.turn"])
-    func turnsCircleTheLeadersAxisAtAConstantDistance(id: String) throws {
+    @Test(arguments: [("tango.giro.left", 1.0), ("vals.turn", 1.0), ("tango.giro.right", -1.0)])
+    func turnsCircleTheLeadersAxisAtAConstantDistance(id: String, turn: Double) throws {
         let step = try Self.bundled(id)
         #expect(step.movements.allSatisfy { $0.leader.weight == .left }, "\(id): he must stay on his left")
         let axis = step.start.leader.left.pos
         #expect(step.movements.allSatisfy { $0.leader.left.pos == axis }, "\(id): his standing foot moved")
         var chest = step.start.leader.torso, nearest = Double.infinity, farthest = 0.0, worstBearing = 0.0
         for (i, m) in step.movements.enumerated() {
-            #expect(m.leader.torso > chest - 1e-9, "\(id) movement \(i): his chest turned back")
+            #expect((m.leader.torso - chest) * turn > -1e-9, "\(id) movement \(i): his chest turned back")
             chest = m.leader.torso
             let foot = m.follower.weight
             let hold = step.start.follower.placement(foot).pos - axis, now = m.follower.placement(foot).pos - axis
@@ -48,7 +49,7 @@ struct GiroAxisTests {
         }
         print("GIRO-AXIS \(id) her standing foot from his axis, against the hold: \(nearest) to \(farthest) m, "
               + "bearing off his chest at most \(worstBearing) degrees")
-        #expect(abs(chest - step.start.leader.torso - 360) < 1e-6, "\(id): turned \(chest) degrees")
+        #expect(abs(chest - step.start.leader.torso - 360 * turn) < 1e-6, "\(id): turned \(chest) degrees")
         // Back in the hold: her feet end on their start marks, on the same foot.
         for foot in [Foot.left, .right] {
             let d = step.end.follower.placement(foot).pos - step.start.follower.placement(foot).pos
@@ -74,15 +75,19 @@ struct GiroAxisTests {
     }
 
     /// One turn is two whole molinete cycles: eight travelling steps of 45 degrees each, cued forward, side,
-    /// back, side twice over. Her left foot takes the forward and back steps (it crosses in front of her, then
-    /// behind) and her right, the foot that leads round the circle, takes the side steps. A last movement
+    /// back, side twice over. Turning left, her left foot takes the forward and back steps (it crosses in front
+    /// of her, then behind) and her right, the foot that leads round the circle, takes the side steps. Turning
+    /// right the feet swap: her left leads round and takes the side steps, her right crosses, and every step
+    /// turns the couple 45 degrees clockwise. A last movement
     /// closes her left foot without weight and does not turn the couple. Eight and not the textbook four
     /// because four steps of 90 degrees leave 0.054 m between the partners' legs in this app's figures, under
     /// the 0.06 m of `LegClearanceTests` (agent-notes/giro.md round 5); seven, as before, matches no source.
     /// The vals turn starts its cycle on the back step, which is where teachers put the quick step (DG-61).
-    @Test(arguments: [("tango.giro.left", ["Forward", "Side", "Back", "Side"]),
-                      ("vals.turn", ["Back", "Side", "Forward", "Side"])])
-    func oneTurnIsTwoMolineteCycles(id: String, cycle: [String]) throws {
+    @Test(arguments: [("tango.giro.left", ["Forward", "Side", "Back", "Side"], 1.0),
+                      ("vals.turn", ["Back", "Side", "Forward", "Side"], 1.0),
+                      ("tango.giro.right", ["Side", "Back", "Side", "Forward"], -1.0)])
+    func oneTurnIsTwoMolineteCycles(id: String, cycle: [String], turn: Double) throws {
+        let sideFoot: Foot = turn > 0 ? .right : .left, crossFoot: Foot = turn > 0 ? .left : .right
         let step = try Self.bundled(id)
         let steps = Self.travelling(step)
         #expect(steps.count == 8, "\(id): \(steps.count) travelling steps in one turn")
@@ -90,23 +95,24 @@ struct GiroAxisTests {
         for (i, m) in steps.enumerated() {
             let word = cycle[i % 4]
             #expect(m.cue.follower.hasPrefix(word + " "), "\(id) step \(i + 1): cue is '\(m.cue.follower)', cycle says \(word)")
-            #expect(m.follower.weight == (word == "Side" ? .right : .left), "\(id) step \(i + 1): \(word) step on her \(m.follower.weight)")
+            #expect(m.follower.weight == (word == "Side" ? sideFoot : crossFoot), "\(id) step \(i + 1): \(word) step on her \(m.follower.weight)")
         }
         let turns = Self.turns(step)
         for (i, t) in turns.dropLast().enumerated() {
-            #expect(abs(t - 45) < 0.01, "\(id) step \(i + 1) turns the couple \(t) degrees")
+            #expect(abs(t - 45 * turn) < 0.01, "\(id) step \(i + 1) turns the couple \(t) degrees")
         }
         #expect(abs(turns.last ?? 1) < 1e-9, "\(id): the close turns the couple")
         let close = try #require(step.movements.last)
         #expect(close.follower.weight == .right && close.cue.follower.contains("without weight"))
-        print("GIRO-AXIS \(id) \(steps.count) travelling steps, \(turns.dropLast().min()!) to \(turns.max()!) degrees each")
+        print("GIRO-AXIS \(id) \(steps.count) travelling steps, \(turns.dropLast().min()!) to \(turns.dropLast().max()!) degrees each")
     }
 
     /// The tango giro steps on every count: her eight travelling steps start on counts 1 to 8, so the whole
     /// turn is one phrase of eight counts and the sequence generator can place it. The close has no count of
     /// its own; it takes the second half of count 8.
-    @Test func tangoGiroStepsOnEachCountOfOnePhrase() throws {
-        let step = try Self.bundled("tango.giro.left")
+    @Test(arguments: ["tango.giro.left", "tango.giro.right"])
+    func tangoGiroStepsOnEachCountOfOnePhrase(id: String) throws {
+        let step = try Self.bundled(id)
         let meter = step.style.meter
         let counts = Self.travelling(step).map { $0.startBeat / meter.beatsPerCount + 1 }
         #expect(counts == [1, 2, 3, 4, 5, 6, 7, 8], "her steps start on counts \(counts)")

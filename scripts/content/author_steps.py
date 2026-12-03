@@ -124,8 +124,9 @@ def ochos(back):
 
 HOLD_RADIUS = math.hypot(0.06, 0.35)  # his standing left foot to her centre in the hold, 0.355 m
 
-def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first="forward", far_side_room=0.0):
-    """Follower walks once around the leader, counterclockwise (to the leader's left).
+def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=None, far_side_room=0.0, direction="left"):
+    """Follower walks once around the leader, counterclockwise (to the leader's left) or, with
+    `direction="right"`, clockwise (to the leader's right, the closed side of the embrace).
     The leader stays on his left foot (x -0.06) and turns on it, the right foot following; that standing
     foot is his axis, and the follower circles it, not the couple's centre (agent-notes/giro.md, DG-42).
     The whole hold turns rigidly about his axis: every movement end is the start hold rotated by the
@@ -140,16 +141,22 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first="
     radius is eased: her first step walks in from the hold to the circle and her last walks out again, so
     the figure still starts and ends in the normal hold. The only sourced figure is 0.15 to 0.30 m foot to
     foot in close embrace.
-    `first` is the step the cycle starts on, "forward" or "back": forward, side, back, side or back, side,
-    forward, side. Her first step is always her left and the side steps are always her right, the foot
-    that leads round the circle; her left crosses in front or behind in turn.
+    `first` is the step the cycle starts on, "forward" or "back". Her first step is always her left, the
+    foot that is free in the hold. Turning left: forward, side, back, side or back, side, forward, side;
+    the side steps are her right, the foot that leads round the circle, and her left crosses in front or
+    behind in turn. Turning right her left is the leading foot, so her first step is a side step and
+    `first` names the cross that follows it: side, back, side, forward (the default, Tango Secrets'
+    clockwise molinete) or side, forward, side, back; her right crosses behind or in front in turn.
     `far_side_room` is extra distance from his axis halfway round (phi 180), easing in and out so the start
     and end stay in the hold. How much room the far side needs depends on the embrace, the leader, his
     footwork and the tempo; 0 is the taught ideal of equal steps on a round circle.
     The last travelling step lands her right on its start mark and her left closes beside it without
     weight, so she ends on her right, as the hold starts."""
     assert steps_per_turn in (4, 8), "sources give 4 or 8 steps per turn (6 would break the cycle)"
+    assert direction in ("left", "right")
+    first = first or ("forward" if direction == "left" else "back")
     assert first in ("forward", "back")
+    sign = 1 if direction == "left" else -1
     lengths = list(beats) if isinstance(beats, (list, tuple)) else [beats] * (steps_per_turn + 1)
     assert len(lengths) == steps_per_turn + 1
     ax, ay = -0.06, 0.0  # the leader's standing left foot
@@ -160,7 +167,7 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first="
         return (x*math.cos(t) - y*math.sin(t), x*math.sin(t) + y*math.cos(t))
 
     def room(phi):
-        on_circle = 0 < phi < 360
+        on_circle = 0 < abs(phi) < 360
         return far_side_room * (1 - math.cos(math.radians(phi))) / 2 - (inset if on_circle else 0.0)
 
     def ffoot(phi, side):
@@ -177,12 +184,14 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first="
 
     step_deg = 360 / steps_per_turn
     fl, fr = ffoot(0, "left"), ffoot(0, "right")
-    words = ["Forward around your partner with your", "Side step with your", "Back around your partner with your", "Side step with your"]
-    shift = 0 if first == "forward" else 2
+    cross = {"forward": "Forward around your partner with your", "back": "Back around your partner with your"}
+    other = "back" if first == "forward" else "forward"
+    side = "Side step with your"
+    words = [cross[first], side, cross[other], side] if direction == "left" else [side, cross[first], side, cross[other]]
     moves = []
     prev = 0
     for k in range(1, steps_per_turn + 1):
-        phi = step_deg * k
+        phi = sign * step_deg * k
         moving = "left" if k % 2 == 1 else "right"
         if moving == "left":
             fl = ffoot(phi, "left")
@@ -193,12 +202,13 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first="
         L = pose(foot(ax, ay, phi), lfoot_r(phi), "left", phi, pivot=phi - prev)
         F = pose(fl, fr, moving, 180 + phi, pivot=phi - prev)
         moves.append((lengths[k-1], L, F, "Stay on your left and turn your chest, letting your right foot follow",
-                      f"{words[(k-1+shift) % 4]} {moving}"))
+                      f"{words[(k-1) % 4]} {moving}"))
         prev = phi
-    L = pose(foot(ax, ay, 360), lfoot_r(360), "left", 360)
-    fl = ffoot(360, "left")
-    fl = {"pos": fl["pos"], "angle": r3(540)}
-    F = pose(fl, fr, "right", 540)
+    turn = sign * 360
+    L = pose(foot(ax, ay, turn), lfoot_r(turn), "left", turn)
+    fl = ffoot(turn, "left")
+    fl = {"pos": fl["pos"], "angle": r3(180 + turn)}
+    F = pose(fl, fr, "right", 180 + turn)
     moves.append((lengths[-1], L, F, "Finish facing your partner, weight still on your left",
                   "Close your left foot to your right without weight"))
     return step(idv, style, "intermediate", name, "close", notes, moves)
@@ -220,6 +230,14 @@ steps = [
                     "One step on each of the eight counts of a phrase. Her last step lands on count 8 and her left foot closes beside it, without weight, in the second half of that count.",
                     "No extra room on the far side of the turn. How much wider the far side is depends on the embrace, the leader, his footwork and the tempo."],
                    steps_per_turn=8, beats=[2, 2, 2, 2, 2, 2, 2, 1, 1], radius=None)),
+    ("tango", giro("tango.giro.right", "tango", "Giro to the right",
+                   ["The follower walks around the leader to his right, clockwise, toward the closed side of the embrace, in the molinete cycle: side, back, side, forward. Her left foot opens to the side, her right crosses behind her, her left opens to the side again, her right crosses in front of her.",
+                    "The leader turns in place on his left foot, his axis, turning his chest to the right a little ahead of her, and keeps the follower in front. She circles his standing foot at the same distance all the way round. He finishes with his weight still on his left.",
+                    "Choice made: the cycle starts with her side step because her left foot is free in the hold, and the back cross comes before the front cross, as in the clockwise molinete Tango Secrets describes. Teachers also start it from the cross with her right foot forward.",
+                    "Choice made: one turn is two cycles, eight steps of 45 degrees, as in the giro to the left. The textbook giro is one cycle of four steps of 90 degrees; in this app's figures four steps clockwise bring the legs together, under the app's 0.06 m rule. This is the app's constraint, not a teaching source.",
+                    "Teacher question: sources differ on whether the leader turns on his left foot or his right, and on which foot he finishes. This figure keeps him on his left, so it starts and ends in the normal hold.",
+                    "One step on each of the eight counts of a phrase. Her last step lands her right foot on its starting mark on count 8, and her left foot closes beside it, without weight, in the second half of that count."],
+                   steps_per_turn=8, beats=[2, 2, 2, 2, 2, 2, 2, 1, 1], radius=None, direction="right")),
     ("milonga", walk("milonga.walk", "milonga", 1, 0.30, "Milonga walk")),
     ("milonga", pause("milonga.pause", "milonga", 2)),
     ("milonga", rock("milonga.traspie", "milonga", "intermediate", "Traspié", 0.5, 1,
