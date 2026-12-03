@@ -9,7 +9,8 @@ import RealityKit
 /// It runs its own copy of the Learn clock, so the counts go on while you look at the floor.
 struct FloorModeView: View {
     @State private var session: LearnSession
-    @State private var lastTick: Date?
+    @State private var frame = FrameStep()
+    @State private var frames = FrameDriver()
     @State private var aids = CountingAids()
     @State private var placed = false
     @AppStorage("learn.speakCounts") private var speakCounts = true
@@ -37,10 +38,11 @@ struct FloorModeView: View {
     var body: some View {
         ZStack(alignment: .top) {
             if Self.isSupported {
-                TimelineView(.animation(paused: !placed)) { context in
-                    floor.onChange(of: context.date) { _, now in tick(now) }
-                }
-                .ignoresSafeArea()
+                // One tick per display frame once the step is placed (see FrameDriver).
+                floor
+                    .ignoresSafeArea()
+                    .onReceive(frames.frames) { tick($0) }
+                    .onChange(of: placed) { _, placed in frames.run(placed) }
                 overlay
             } else {
                 ContentUnavailableView("Floor mode needs an iPhone camera", systemImage: "camera.metering.unknown",
@@ -54,7 +56,10 @@ struct FloorModeView: View {
                 .padding()
                 .accessibilityIdentifier("floor.done")
         }
-        .onDisappear { aids.reset() }
+        .onDisappear {
+            frames.run(false)
+            aids.reset()
+        }
     }
 
     @ViewBuilder private var floor: some View {
@@ -82,9 +87,8 @@ struct FloorModeView: View {
     }
 
     private func tick(_ now: Date) {
-        defer { lastTick = now }
-        guard placed, let last = lastTick else { return }
-        session.advance(seconds: now.timeIntervalSince(last))
+        guard let seconds = frame.elapsed(at: now), placed else { return }
+        session.advance(seconds: seconds)
         aids.speakCounts = speakCounts
         aids.hapticTaps = hapticTaps
         aids.tick(beat: session.beat, beatsPerSecond: session.clock.tempoBPM / 60 * session.clock.speed,

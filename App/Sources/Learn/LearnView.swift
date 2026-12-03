@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
@@ -12,7 +13,8 @@ struct LearnView: View {
     @State private var showFootprints = false
     @State private var showMarks = true
     @State private var onFloor = false
-    @State private var lastTick: Date?
+    @State private var frame = FrameStep()
+    @State private var frames = FrameDriver()
     @State private var aids = CountingAids()
     @State private var notesExpanded: Bool
     @AppStorage("learn.speakCounts") private var speakCounts = true
@@ -51,10 +53,12 @@ struct LearnView: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("learn.reviewBadge")
                 }
-                TimelineView(.animation(paused: !session.playing)) { context in
-                    stage.onChange(of: context.date) { _, now in tick(now) }
-                }
-                .frame(height: 320)
+                // One tick per display frame. A TimelineView with onChange(of: date) ran the tick again
+                // whenever the state it changed redrew the view, which SwiftUI flagged as several updates
+                // in one frame.
+                stage
+                    .frame(height: 320)
+                    .onReceive(frames.frames) { tick($0) }
 
                 speedBar
 
@@ -117,9 +121,14 @@ struct LearnView: View {
         #else
         .sheet(isPresented: $onFloor) { FloorModeView(session: session) }
         #endif
-        .onAppear { keepAwake(true) }
+        .onAppear {
+            keepAwake(true)
+            frames.run(session.playing)
+        }
+        .onChange(of: session.playing) { _, playing in frames.run(playing) }
         .onDisappear {
             keepAwake(false)
+            frames.run(false)
             aids.reset()
         }
         #if os(iOS)
@@ -145,7 +154,7 @@ struct LearnView: View {
         return HStack(spacing: 16) {
             Button {
                 session.playing.toggle()
-                lastTick = nil
+                frame.reset()
                 aids.reset()
             } label: {
                 Image(systemName: session.playing ? "pause.fill" : "play.fill").frame(width: 28)
@@ -214,9 +223,8 @@ struct LearnView: View {
     }
 
     private func tick(_ now: Date) {
-        defer { lastTick = now }
-        guard session.playing, let last = lastTick else { return }
-        session.advance(seconds: now.timeIntervalSince(last))
+        guard let seconds = frame.elapsed(at: now), session.playing else { return }
+        session.advance(seconds: seconds)
         aids.speakCounts = speakCounts
         aids.hapticTaps = hapticTaps
         aids.tick(beat: session.beat, beatsPerSecond: session.clock.tempoBPM / 60 * session.clock.speed,
@@ -229,4 +237,38 @@ struct LearnView: View {
         UIApplication.shared.isIdleTimerDisabled = on
         #endif
     }
+}
+
+/// Sends the time once per display frame while running, for the Learn and floor clocks. It replaces a
+/// TimelineView whose date fed onChange: the tick there changed state, the redraw read a new date and
+/// fired the change again in the same frame.
+@MainActor final class FrameDriver {
+    let frames = PassthroughSubject<Date, Never>()
+    #if canImport(UIKit)
+    private var link: CADisplayLink?
+
+    func run(_ on: Bool) {
+        if on, link == nil {
+            let link = CADisplayLink(target: Target(self), selector: #selector(Target.frame(_:)))
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        } else if !on {
+            link?.invalidate()
+            link = nil
+        }
+    }
+
+    /// The display link holds its target strongly, so it holds this instead of the driver. Once the
+    /// driver is gone the link stops itself. The link runs on the main run loop, so the callback is on
+    /// the main actor.
+    @MainActor private final class Target: NSObject {
+        weak var driver: FrameDriver?
+        init(_ driver: FrameDriver) { self.driver = driver }
+        @objc func frame(_ link: CADisplayLink) {
+            if let driver { driver.frames.send(Date()) } else { link.invalidate() }
+        }
+    }
+    #else
+    func run(_ on: Bool) {}
+    #endif
 }

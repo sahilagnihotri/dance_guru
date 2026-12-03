@@ -1,3 +1,4 @@
+import Foundation
 import DanceGuruKit
 
 /// What the Learn screen is showing: one step, whose part is highlighted, and where playback is.
@@ -77,5 +78,25 @@ struct LearnSession: Equatable {
     var cue: String {
         guard let index = movementIndex else { return "" }
         return step.movements[index].cue.text(for: role)
+    }
+}
+
+/// Seconds of playback since the previous display frame. The first frame after a start only sets the
+/// mark, and a frame that does not move time forward gives nothing, so a frame delivered twice advances
+/// the clock once.
+struct FrameStep: Equatable {
+    private(set) var last: Date?
+
+    /// Forget the mark, so the next frame starts a fresh run instead of counting the paused time.
+    mutating func reset() { last = nil }
+
+    mutating func elapsed(at now: Date) -> TimeInterval? {
+        guard let last else {
+            self.last = now
+            return nil
+        }
+        guard now > last else { return nil }
+        self.last = now
+        return now.timeIntervalSince(last)
     }
 }

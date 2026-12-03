@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import DanceGuruKit
 @testable import DanceGuru
@@ -57,6 +58,22 @@ struct LearnSessionTests {
         session.playing = false
         session.advance(seconds: 5)
         #expect(abs(session.beat - 2) < 1e-9)
+    }
+
+    /// The frame clock advances once per frame: a frame delivered twice, or a stale one, adds no time.
+    /// This is what keeps a repeated update in one frame from running the Learn clock twice.
+    @Test func frameStepAdvancesOncePerFrame() {
+        let t0 = Date(timeIntervalSinceReferenceDate: 1000)
+        var step = FrameStep()
+        #expect(step.elapsed(at: t0) == nil)
+        #expect(step.elapsed(at: t0.addingTimeInterval(1.0 / 60)).map { abs($0 - 1.0 / 60) < 1e-9 } == true)
+        #expect(step.elapsed(at: t0.addingTimeInterval(1.0 / 60)) == nil)
+        #expect(step.elapsed(at: t0) == nil)
+        #expect(step.elapsed(at: t0.addingTimeInterval(2.0 / 60)).map { abs($0 - 1.0 / 60) < 1e-9 } == true)
+        // After a pause the paused time is not counted: the first frame only sets the mark.
+        step.reset()
+        #expect(step.elapsed(at: t0.addingTimeInterval(30)) == nil)
+        #expect(step.elapsed(at: t0.addingTimeInterval(30.5)).map { abs($0 - 0.5) < 1e-9 } == true)
     }
 
     @Test func cueFollowsTheMovement() throws {
