@@ -108,6 +108,10 @@ enum MusicLibrary {
     /// so deleting the record anywhere else would remove the song from that device too and leave its
     /// only copy of the recording behind, unseen.
     @MainActor
+    /// The style a new recording or import is saved under: the one chosen on Learn and Practice, so a
+    /// ballroom dancer's songs are not tagged tango (DG-91). Tango before the settings exist.
+    static func newSongStyle(_ settings: [UserSettings]) -> Style { settings.first?.style ?? .tango }
+
     static func canDelete(_ song: SavedSong, files: SongFiles) -> Bool { files.exists(song.audioFileName) }
 
     enum RemoveError: Error, Equatable, LocalizedError {

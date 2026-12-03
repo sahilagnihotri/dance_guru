@@ -200,4 +200,29 @@ struct MusicLibraryTests {
         #expect(labels == ["Tango", "Milonga", "Vals", "Ballroom tango"])
         #expect(Set(labels).count == labels.count, "\(labels)")
     }
+
+    /// DG-91: a new recording or import takes the style chosen on Learn and Practice, tango before settings exist.
+    @Test func newSongsTakeTheChosenStyle() {
+        #expect(MusicLibrary.newSongStyle([]) == .tango)
+        let settings = UserSettings()
+        settings.style = .ballroomTango
+        #expect(MusicLibrary.newSongStyle([settings]) == .ballroomTango)
+        settings.style = .milonga
+        #expect(MusicLibrary.newSongStyle([settings]) == .milonga)
+    }
+
+    /// DG-91: Practice offers the chosen style's songs, in their order, and every song when asked.
+    @Test func practiceSongListFollowsTheChosenStyle() {
+        func song(_ title: String, _ style: Style) -> SavedSong {
+            let s = SavedSong()
+            s.title = title
+            s.style = style
+            return s
+        }
+        let all = [song("A", .tango), song("B", .ballroomTango), song("C", .milonga), song("D", .ballroomTango)]
+        #expect(PracticeView.songs(all, style: .ballroomTango, showAll: false).map(\.title) == ["B", "D"])
+        #expect(PracticeView.songs(all, style: .tango, showAll: false).map(\.title) == ["A"])
+        #expect(PracticeView.songs(all, style: .vals, showAll: false).isEmpty)
+        #expect(PracticeView.songs(all, style: .vals, showAll: true).map(\.title) == ["A", "B", "C", "D"])
+    }
 }

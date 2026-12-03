@@ -13,7 +13,13 @@ struct SongRecordView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    @State private var style: Style = .tango
+    /// Starts as the style chosen on Learn and Practice (DG-91).
+    @State private var style: Style
+
+    init(model: SongRecordingModel, style: Style = .tango) {
+        self.model = model
+        _style = State(initialValue: style)
+    }
 
     var body: some View {
         NavigationStack {

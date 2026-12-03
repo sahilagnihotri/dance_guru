@@ -70,6 +70,11 @@ struct PracticeView: View {
         }
     }
 
+    /// The songs offered for `style`: its own songs, or every song when `showAll` is on. Order is kept.
+    static func songs(_ songs: [SavedSong], style: Style, showAll: Bool) -> [SavedSong] {
+        showAll ? songs : songs.filter { $0.style == style }
+    }
+
     /// The style and level menus show while choosing how to practise, never while the figures run.
     nonisolated static func canChoose(_ phase: PracticePhase?) -> Bool {
         switch phase {
@@ -112,6 +117,8 @@ struct PracticeContent: View {
     var songs: [SavedSong] = []
     var play: (SavedSong) -> Void = { _ in }
     @State private var choosingSong = false
+    /// The song list shows the chosen style's songs unless this is on (DG-91).
+    @State private var showAllSongs = false
     @Environment(\.openURL) private var openURL
     @Environment(\.modelContext) private var context
     @AppStorage("practice.musicNoteSeen") private var musicNoteSeen = false
@@ -184,17 +191,33 @@ struct PracticeContent: View {
         }
         .sheet(isPresented: $choosingSong) {
             NavigationStack {
-                List(songs) { song in
-                    Button {
-                        choosingSong = false
-                        play(song)
-                    } label: {
-                        VStack(alignment: .leading) {
-                            Text(song.title)
-                            Text("\(Int(song.bpm.rounded())) BPM").font(.caption).foregroundStyle(.secondary)
+                let shown = PracticeView.songs(songs, style: model.style, showAll: showAllSongs)
+                List {
+                    Section {
+                        ForEach(shown) { song in
+                            Button {
+                                choosingSong = false
+                                play(song)
+                            } label: {
+                                VStack(alignment: .leading) {
+                                    Text(song.title)
+                                    Text(showAllSongs ? "\(DanceChoice.name(song.style)), \(Int(song.bpm.rounded())) BPM"
+                                                      : "\(Int(song.bpm.rounded())) BPM")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                            .accessibilityIdentifier("practice.songRow")
+                        }
+                    } footer: {
+                        if shown.isEmpty {
+                            Text("No saved \(DanceChoice.name(model.style).lowercased()) songs yet.")
+                                .accessibilityIdentifier("practice.noStyleSongs")
                         }
                     }
-                    .accessibilityIdentifier("practice.songRow")
+                    Section {
+                        Toggle("Show songs of every style", isOn: $showAllSongs)
+                            .accessibilityIdentifier("practice.allSongs")
+                    }
                 }
                 .navigationTitle("Saved songs")
                 .toolbar {

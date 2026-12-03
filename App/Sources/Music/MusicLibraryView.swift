@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 /// Shown inside the Library's navigation stack.
 struct MusicLibraryView: View {
     @Query(sort: \SavedSong.createdAt, order: .reverse) private var songs: [SavedSong]
+    @Query(sort: \UserSettings.createdAt) private var settings: [UserSettings]
     @Environment(\.modelContext) private var context
     @State private var model = MusicFactory.recordingModel(uiTesting: LaunchOptions.current.isUITesting)
     @State private var recording = false
@@ -47,7 +48,7 @@ struct MusicLibraryView: View {
             }
         }
         .sheet(isPresented: $recording) {
-            SongRecordView(model: model)
+            SongRecordView(model: model, style: MusicLibrary.newSongStyle(settings))
                 .interactiveDismissDisabled(model.isRecording || model.isBusy)
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.audio]) { result in
@@ -55,7 +56,7 @@ struct MusicLibraryView: View {
             case .success(let url):
                 Task {
                     error = nil
-                    await model.importFile(url, style: .tango, context: context)
+                    await model.importFile(url, style: MusicLibrary.newSongStyle(settings), context: context)
                     if case .failed(let why) = model.state { error = why }
                     model.reset()
                 }
