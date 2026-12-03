@@ -104,14 +104,16 @@ enum MusicLibrary {
         var errorDescription: String? { "Delete this song on the device that recorded it." }
     }
 
+    /// The style a new recording or import is saved under: the one chosen on Learn and Practice, so a
+    /// ballroom dancer's songs are not tagged tango (DG-91). Tango before the settings exist. Main actor
+    /// because it reads a SwiftData model the views fetched on the main context.
+    @MainActor
+    static func newSongStyle(_ settings: [UserSettings]) -> Style { settings.first?.style ?? .tango }
+
     /// Only the device that holds the audio deletes a song. The record syncs and the audio does not,
     /// so deleting the record anywhere else would remove the song from that device too and leave its
     /// only copy of the recording behind, unseen.
     @MainActor
-    /// The style a new recording or import is saved under: the one chosen on Learn and Practice, so a
-    /// ballroom dancer's songs are not tagged tango (DG-91). Tango before the settings exist.
-    static func newSongStyle(_ settings: [UserSettings]) -> Style { settings.first?.style ?? .tango }
-
     static func canDelete(_ song: SavedSong, files: SongFiles) -> Bool { files.exists(song.audioFileName) }
 
     enum RemoveError: Error, Equatable, LocalizedError {
