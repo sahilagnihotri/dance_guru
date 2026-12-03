@@ -62,4 +62,30 @@ struct PracticeTimelineTests {
         #expect(phase == .song(title: "Test Tango"), "a song never waits for the tracker")
         #expect(phase.status == "Dancing to Test Tango")
     }
+
+    /// DG-90: a style with a competition range starts inside it; the others keep their typical tempo.
+    @Test func builtInTempoStartsInsideTheStylesRange() {
+        #expect(PracticeTempo.initial(typical: 120, range: 124...132) == 124)
+        #expect(PracticeTempo.initial(typical: 140, range: 124...132) == 132)
+        #expect(PracticeTempo.initial(typical: 128, range: 124...132) == 128)
+        #expect(PracticeTempo.initial(typical: 100, range: nil) == 100)
+        #expect(PracticeTempo.initial(typical: 300, range: nil) == 200, "always inside the stepper's bounds")
+        #expect(PracticeTempo.initial(.ballroomTango) == 128)
+        for style in Style.allCases {
+            let bpm = PracticeTempo.initial(style)
+            if let range = style.tempoRangeBPM { #expect(range.contains(bpm), "\(style)") }
+            else { #expect(bpm == LearnSession.defaultTempo(style), "\(style)") }
+        }
+    }
+
+    /// DG-90: the stepper still allows slower practice than the competition range, with a hint saying so.
+    @Test func tempoHintNamesTheCompetitionRange() {
+        #expect(PracticeTempo.bounds == 60...200)
+        #expect(PracticeTempo.clamp(100) == 100, "slower than ballroom's range is allowed")
+        #expect(PracticeTempo.clamp(20) == 60 && PracticeTempo.clamp(500) == 200)
+        #expect(PracticeTempo.hint(.ballroomTango, bpm: 128) == "Competition tempo, 124 to 132 BPM")
+        #expect(PracticeTempo.hint(.ballroomTango, bpm: 100) == "Slower than competition tempo, 124 to 132 BPM")
+        #expect(PracticeTempo.hint(.ballroomTango, bpm: 140) == "Faster than competition tempo, 124 to 132 BPM")
+        for style in [Style.tango, .milonga, .vals] { #expect(PracticeTempo.hint(style, bpm: 120) == nil) }
+    }
 }

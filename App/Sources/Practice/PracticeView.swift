@@ -247,8 +247,14 @@ struct PracticeContent: View {
         } else if model.source == .builtIn {
             CountStepper(title: "Tempo \(Int(model.bpm.rounded()))",
                          value: Binding(get: { model.bpm }, set: { model.setTempo($0) }),
-                         range: 60...200, step: 4)
+                         range: PracticeTempo.bounds, step: 4)
                 .accessibilityIdentifier("practice.bpm")
+            if let hint = PracticeTempo.hint(model.style, bpm: model.bpm) {
+                Text(hint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("practice.tempoHint")
+            }
         }
         HStack {
             recordButton

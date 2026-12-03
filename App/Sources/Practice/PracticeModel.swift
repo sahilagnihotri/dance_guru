@@ -26,7 +26,7 @@ final class PracticeModel {
     init(style: Style, level: Level) {
         self.style = style
         self.level = level
-        bpm = LearnSession.defaultTempo(style)
+        bpm = PracticeTempo.initial(style)
     }
 
     /// Ask for the microphone if needed, then listen. A refusal offers the built-in rhythm instead.
@@ -96,7 +96,7 @@ final class PracticeModel {
 
     /// Built-in rhythm only: a new tempo restarts the rhythm from the top of the sequence.
     func setTempo(_ newBPM: Double) {
-        bpm = min(max(newBPM, 60), 200)
+        bpm = PracticeTempo.clamp(newBPM)
         if source == .builtIn { useBuiltInRhythm() }
     }
 
@@ -147,5 +147,35 @@ final class PracticeModel {
     private func fail(_ message: String) {
         stop()
         error = message
+    }
+}
+
+/// The built-in rhythm's tempo. A style with a sourced competition range (ballroom tango, 124 to 132 quicks a
+/// minute) starts inside it, and the stepper still allows any tempo in `bounds`, so a dancer can practise
+/// slower; a hint says where the competition range is (DG-90).
+enum PracticeTempo {
+    /// What the tempo stepper allows for every style.
+    static let bounds: ClosedRange<Double> = 60...200
+
+    static func clamp(_ bpm: Double) -> Double { min(max(bpm, bounds.lowerBound), bounds.upperBound) }
+
+    /// The first tempo for `style`: its typical tempo, moved into its competition range when it has one.
+    static func initial(_ style: Style) -> Double {
+        initial(typical: LearnSession.defaultTempo(style), range: style.tempoRangeBPM)
+    }
+
+    static func initial(typical: Double, range: ClosedRange<Double>?) -> Double {
+        let bpm = clamp(typical)
+        guard let range else { return bpm }
+        return min(max(bpm, range.lowerBound), range.upperBound)
+    }
+
+    /// The line under the stepper, nil for a style with no sourced range.
+    static func hint(_ style: Style, bpm: Double) -> String? {
+        guard let range = style.tempoRangeBPM else { return nil }
+        let span = "\(Int(range.lowerBound)) to \(Int(range.upperBound)) BPM"
+        if bpm < range.lowerBound { return "Slower than competition tempo, \(span)" }
+        if bpm > range.upperBound { return "Faster than competition tempo, \(span)" }
+        return "Competition tempo, \(span)"
     }
 }
