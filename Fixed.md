@@ -2,6 +2,7 @@
 
 ## 2026-12-03
 
+- DG-71 Style chosen on screen: one style menu grouped by dance in the navigation bar of Learn and Practice, a level menu on Practice before you start, Settings no longer has Level and Style 4f91fc5, eead933, 88948bb. DancePickerTests and StepListTests falsified by the worker (15 of 15); main session reran the whole app unit target, 224 of 224. UI tests written, not run (DG-74).
 - DG-67 Dress and shoe choices in Settings, painted at runtime from a 32 KB mask bca543c, UI test 40de0ca (not run, DG-74), notes f3f3bcb. Dresses Classic, Slit, Open back, Black velvet; shoes Tango sandal, Court shoe. Render measurements (right thigh skin, left, upper back): classic 0.96/0.99/1.0, slit 0.16/0.99/1.0, open back 0.16/0.99/0.0, velvet 0.17/0.99/1.0. Every check falsified by the worker (wrong cut per dress, red velvet, sandal as court, wrong settings key); main session reran OutfitTests and FigureRenderTests: 11 functions, 0 failed, 0 skipped.
 - DG-63 Follower dress opens in a high slit on her right leg 95d9a0d. Render check `dressShowsHerRightLegAndCoversHerLeft`: right thigh band 91% skin, left 0%; fails against the old model from 96474b9.
 - DG-64 Joined hands clasp at shoulder height, fingers and thumbs curled round the partner's hand 039170f, 1e6f064 (notes 1d807a8). Checked by eye from four renders.

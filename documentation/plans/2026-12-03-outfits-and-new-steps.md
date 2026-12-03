@@ -38,3 +38,5 @@ Simplified the same day (Sahil: "can be even more simplified"): ONE menu button 
 - Ballroom has its own hold (offset to the right, her head to her left, his right hand on her shoulder blade). For now reuse the close embrace; a ballroom frame is DG-72.
 - `allFiguresStartInTheSameShape` becomes per dance: ballroom figures start in their own common shape.
 - Built-in rhythm and music library: ballroom tango gets its own staccato pattern; songs are tagged by style as now.
+- Two menu items will read "Tango". UI tests must pick by a unique id per style (for example `style.<rawValue>` on each menu item), and `EndToEndUITests` must stop tapping `app.buttons["Tango"]`.
+- `StyleNamesTests` checks display names are unique across all styles; make it unique within each dance.
