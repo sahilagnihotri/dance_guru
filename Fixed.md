@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+- DG-66 Ballroom tango as its own dance: `Dance.ballroom`, `Style.ballroomTango` (4/4, slow 2 beats, quick 1, 31 to 33 bars a minute), staccato click track, picker section with unique `style.<rawValue>` ids and a compact label 'Ballroom tango' (2b2b1d7, 16d1022). Figures from `scripts/content/author_steps_ballroom.py`: walks with link and closed promenade c065365, promenade 0322249, progressive side step e96e05d, rock turn b88f848 (travel fixed cbf8cf1), back corte 364a352, plus a pause filler. Research 92ea39f. Three independent verifiers (tests, dance, app) and a fix pass; every new test falsified with a failure seen (agent-notes/ballroom*.md). Main session reran: DanceGuruKit 172 of 172, DanceGuruTests 225 of 225, 0 skipped; leg clearance at least 0.062 m. Gaps DG-85 to DG-93; UI run DG-74.
+
 - DG-65 (part) Turns and traspies by steps-turns: giro right d153279, media luna fca9964, ocho milonguero a5c21ce, salida cruzada f7f4351, baldosa fd9f46b, tango traspie 12d0c97, milonga traspie box and back 4280a51. Each falsified by the worker with a failure seen (traspie: rebound foot moved fails line 166, wrong first quick weight fails 157 and 164). Main session reran DanceGuruKit: 161 tests in 21 suites, 0 skipped; both new variants clear 0.072 m. Gaps DG-81 to DG-84.
 
 - Full UI run by Sahil after DG-67 and DG-71: `scripts/dev/ui-test.sh`, 23 of 23 passed, 0 skipped, including the new Learn Milonga, Practice level, outfit pickers and end to end on Practice tests (falsification still owed, DG-74).
