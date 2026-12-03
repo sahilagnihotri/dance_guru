@@ -124,34 +124,46 @@ def ochos(back):
             cues[i][0], cues[i][1]))
     return step(idv, "tango", "intermediate", name, "open", notes, moves)
 
-def giro(idv, style, name, n_travel, beats, notes, widen):
+def giro(idv, style, name, n_travel, beats, notes, far_side_room=0.0):
     """Follower walks once around the leader, counterclockwise (to the leader's left).
-    The leader stays on the left foot and turns, the right foot following.
-    The leader pivots on his left foot, 0.06 m left of the couple's centre, so a circle of 0.35 m round
-    the centre passes his right leg within a knee's width on the far side of the turn, and each step's
-    straight chord cuts further inside the circle the fewer steps there are. `widen` adds that much to
-    the radius halfway round (phi 180), easing in and out so the turn starts and ends in the normal
-    0.35 m hold (agent-notes/steps.md, DG-42)."""
-    R = 0.35
-    def radius(phi):
-        return R + widen * (1 - math.cos(math.radians(phi))) / 2
-    def centre(phi):
+    The leader stays on his left foot (x -0.06) and turns on it, the right foot following; that standing
+    foot is his axis, and the follower circles it, not the couple's centre (agent-notes/giro.md, DG-42).
+    The whole hold turns rigidly about his axis: every movement end is the start hold rotated by the
+    turn, so the turn starts and ends in the normal hold and she stays at the hold distance from his
+    standing foot (0.355 m from it to her centre).
+    `far_side_room` is extra distance from his axis halfway round (phi 180), easing in and out so the start
+    and end stay in the hold. How much room the far side needs depends on the embrace, the leader, his
+    footwork and the tempo; 0 is the taught ideal of equal steps on a round circle.
+    With an even number of travelling steps the last one lands her right in place and her left closes
+    without weight; with an odd number the last lands her left and her right closes with weight. Both
+    end on her right, as the hold starts."""
+    ax, ay = -0.06, 0.0  # the leader's standing left foot
+
+    def rot(x, y, phi):
         t = math.radians(phi)
-        return (-radius(phi)*math.sin(t), radius(phi)*math.cos(t))
+        return (x*math.cos(t) - y*math.sin(t), x*math.sin(t) + y*math.cos(t))
+
+    def room(phi):
+        return far_side_room * (1 - math.cos(math.radians(phi))) / 2
+
     def ffoot(phi, side):
-        cx, cy = centre(phi)
-        d = (-cx/radius(phi), -cy/radius(phi))  # facing the leader
-        left = (-d[1], d[0])
-        k = 0.06 if side == "left" else -0.06
-        return foot(cx + k*left[0], cy + k*left[1], 180 + phi)
+        start = FOLL0[side]["pos"]
+        ox, oy = rot(start[0] - ax, start[1] - ay, phi)
+        cx, cy = rot(0.0 - ax, 0.35 - ay, phi)  # her centre, from his axis
+        n = math.hypot(cx, cy)
+        e = room(phi)
+        return foot(ax + ox + e*cx/n, ay + oy + e*cy/n, 180 + phi)
+
     def lfoot_r(phi):
-        t = math.radians(phi)
-        return foot(-0.06 + 0.12*math.cos(t), 0.12*math.sin(t), phi)
+        x, y = rot(0.12, 0.0, phi)
+        return foot(ax + x, ay + y, phi)
+
     step_deg = 360 / n_travel
     fl, fr = ffoot(0, "left"), ffoot(0, "right")
     words = ["Forward around your partner with your", "Side step with your", "Back around your partner with your", "Side step with your"]
     moves = []
     prev = 0
+    moving = "right"
     for k in range(1, n_travel + 1):
         phi = step_deg * k
         moving = "left" if k % 2 == 1 else "right"
@@ -161,18 +173,22 @@ def giro(idv, style, name, n_travel, beats, notes, widen):
             fr = ffoot(phi, "right")
         fl = {"pos": fl["pos"], "angle": r3(180 + phi)}
         fr = {"pos": fr["pos"], "angle": r3(180 + phi)}
-        L = pose(foot(-0.06, 0, phi), lfoot_r(phi), "left", phi, pivot=phi - prev)
+        L = pose(foot(ax, ay, phi), lfoot_r(phi), "left", phi, pivot=phi - prev)
         F = pose(fl, fr, moving, 180 + phi, pivot=phi - prev)
         moves.append((beats, L, F, "Stay on your left and turn your chest, letting your right foot follow",
                       f"{words[(k-1) % 4]} {moving}"))
         prev = phi
-    # close the right foot beside the left
-    fr = ffoot(360, "right")
-    fr = {"pos": fr["pos"], "angle": r3(540)}
-    L = pose(foot(-0.06, 0, 360), lfoot_r(360), "left", 360)
+    L = pose(foot(ax, ay, 360), lfoot_r(360), "left", 360)
+    if moving == "left":
+        fr = ffoot(360, "right")
+        fr = {"pos": fr["pos"], "angle": r3(540)}
+        cue = "Close your right foot to your left and change weight"
+    else:
+        fl = ffoot(360, "left")
+        fl = {"pos": fl["pos"], "angle": r3(540)}
+        cue = "Close your left foot to your right without weight"
     F = pose(fl, fr, "right", 540)
-    moves.append((beats, L, F, "Finish facing your partner, weight still on your left",
-                  "Close your right foot to your left and change weight"))
+    moves.append((beats, L, F, "Finish facing your partner, weight still on your left", cue))
     return step(idv, style, "intermediate", name, "close", notes, moves)
 
 steps = [
@@ -186,8 +202,9 @@ steps = [
     ("tango", ochos(back=False)),
     ("tango", giro("tango.giro.left", "tango", "Giro to the left", 7, 2,
                    ["The follower walks once around the leader: forward, side, back, side.",
-                    "The leader turns in place on the left foot and keeps the follower in front.",
-                    "Choice made: the follower's circle widens by 0.06 m on the far side of the turn so her legs pass clear of the leader's right leg."], 0.06)),
+                    "The leader turns in place on his left foot, his axis, and keeps the follower in front. She circles his standing foot, not the middle of the couple, staying at the distance of the hold.",
+                    "Choice made: no extra room on the far side of the turn (far side room 0 m). How much wider the far side is depends on the embrace, the leader, his footwork and the tempo; circling his axis at the hold distance already keeps her legs clear of his right leg."],
+                   far_side_room=0.0)),
     ("milonga", walk("milonga.walk", "milonga", 1, 0.30, "Milonga walk")),
     ("milonga", pause("milonga.pause", "milonga", 2)),
     ("milonga", rock("milonga.traspie", "milonga", "intermediate", "Traspié", 0.5, 1,
@@ -195,10 +212,12 @@ steps = [
                       "Keep the steps small; milonga is fast."])),
     ("vals", walk("vals.walk", "vals", 3, 0.35, "Vals walk")),
     ("vals", pause("vals.pause", "vals", 3)),
-    ("vals", giro("vals.turn", "vals", "Vals turn", 5, 1,
-                  ["One step on every beat while the follower walks once around the leader.",
-                   "Two bars for the whole turn.",
-                   "Choice made: with only five steps each step cuts across the circle, so the follower's circle widens by 0.10 m on the far side of the turn to keep her legs clear of the leader's right leg."], 0.10)),
+    ("vals", giro("vals.turn", "vals", "Vals turn", 8, 1,
+                  ["One step on every beat while the follower walks once around the leader, circling his standing foot.",
+                   "Three bars: eight steps around him, then she brings her left foot beside her right without weight.",
+                   "Choice made: eight smaller steps rather than five larger ones, so each step turns her 45 degrees. Close embrace couples often turn only half or three quarters of the way; this figure goes all the way round.",
+                   "Choice made: no extra room on the far side of the turn (far side room 0 m). How much wider the far side is depends on the embrace, the leader, his footwork and the tempo."],
+                  far_side_room=0.0)),
 ]
 
 def dump(obj):
