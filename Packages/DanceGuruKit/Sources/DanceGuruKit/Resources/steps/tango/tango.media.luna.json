@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "tango.media.luna",
+  "dance": "tango",
+  "style": "tango",
+  "level": "intermediate",
+  "name": "Media luna",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "Media luna means half moon. The follower walks half way round the leader and back. Going, she steps back with her left, sideways with her right across in front of him, and forward with her left round to his left side. Coming back she does the same on the other feet: back with her right, side with her left, forward with her right, and closes her left.",
+    "The leader turns in place on his left foot, his axis, turning his chest to the left and then back to the right, and keeps her in front of him. She circles his standing foot at the same distance all the way.",
+    "Timing: quick, quick, slow going round, then quick, quick, quick and a quick close coming back. Four counts in all.",
+    "Choice made: the figure goes there and back, as Dance Central teaches it, so the couple ends facing the line of dance as it started. Most teachers stop after the half turn and walk on from there; the app needs every figure to end where it began.",
+    "Choice made: the leader stays on his left foot and pivots, as in this app's giro. Teachers differ: some pivot on both feet, some collect and step back with the right.",
+    "Choice made: three steps of 60 degrees to the half turn. Teachers give only back, side, forward and no angle.",
+    "Teacher question: the name also covers a leg sweep in some glossaries, and the turn to the leader's right from the cross. This figure is the half giro to his left."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 60}, "right": {"pos": [0.0, 0.104], "angle": 60}, "weight": "left", "torso": 60, "pivot": 60},
+     "follower": {"left": {"pos": [-0.303, 0.279], "angle": 240}, "right": {"pos": [-0.06, 0.35], "angle": 240}, "weight": "left", "torso": 240, "pivot": 60},
+     "cue": {"leader": "Turn your chest to the left on your left foot, your right foot following", "follower": "Quick: back around your partner with your left"}},
+    {"start_beat": 1, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 120}, "right": {"pos": [-0.12, 0.104], "angle": 120}, "weight": "left", "torso": 120, "pivot": 60},
+     "follower": {"left": {"pos": [-0.303, 0.279], "angle": 300}, "right": {"pos": [-0.363, -0.175], "angle": 300}, "weight": "right", "torso": 300, "pivot": 60},
+     "cue": {"leader": "Keep turning to the left", "follower": "Quick: side step with your right, across in front of your partner"}},
+    {"start_beat": 2, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 180}, "right": {"pos": [-0.18, 0.0], "angle": 180}, "weight": "left", "torso": 180, "pivot": 60},
+     "follower": {"left": {"pos": [-0.18, -0.35], "angle": 360}, "right": {"pos": [-0.363, -0.175], "angle": 360}, "weight": "left", "torso": 360, "pivot": 60},
+     "cue": {"leader": "Keep turning, half way round, and hold her there", "follower": "Slow: forward around your partner with your left, to his left side"}},
+    {"start_beat": 4, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 120}, "right": {"pos": [-0.12, 0.104], "angle": 120}, "weight": "left", "torso": 120, "pivot": -60},
+     "follower": {"left": {"pos": [-0.18, -0.35], "angle": 300}, "right": {"pos": [-0.363, -0.175], "angle": 300}, "weight": "right", "torso": 300, "pivot": -60},
+     "cue": {"leader": "Turn your chest back to the right", "follower": "Quick: back around your partner with your right"}},
+    {"start_beat": 5, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 60}, "right": {"pos": [0.0, 0.104], "angle": 60}, "weight": "left", "torso": 60, "pivot": -60},
+     "follower": {"left": {"pos": [-0.303, 0.279], "angle": 240}, "right": {"pos": [-0.363, -0.175], "angle": 240}, "weight": "left", "torso": 240, "pivot": -60},
+     "cue": {"leader": "Keep turning to the right", "follower": "Quick: side step with your left, across in front of your partner"}},
+    {"start_beat": 6, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": -60},
+     "follower": {"left": {"pos": [-0.303, 0.279], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": -60},
+     "cue": {"leader": "Finish facing your partner, weight still on your left", "follower": "Quick: forward with your right, back in front of your partner"}},
+    {"start_beat": 7, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Stay on your left", "follower": "Quick: close your left foot to your right without weight"}}
+  ]
+}

@@ -213,6 +213,58 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=N
                   "Close your left foot to your right without weight"))
     return step(idv, style, "intermediate", name, "close", notes, moves)
 
+def hold_turned(phi):
+    """The start hold turned by `phi` degrees about the leader's standing left foot, his axis.
+    Returns (leader left, leader right, follower left, follower right) feet."""
+    ax, ay = -0.06, 0.0
+    t = math.radians(phi)
+    def rot(x, y):
+        return (ax + (x - ax)*math.cos(t) - (y - ay)*math.sin(t), ay + (x - ax)*math.sin(t) + (y - ay)*math.cos(t))
+    feet = []
+    for p, a in ((LEAD0["left"], phi), (LEAD0["right"], phi), (FOLL0["left"], 180 + phi), (FOLL0["right"], 180 + phi)):
+        x, y = rot(*p["pos"])
+        feet.append(foot(x, y, a))
+    return feet
+
+def media_luna():
+    """Half a giro there and back (Dance Central's media luna; documentation/research/2026-12-03-new-steps-research.json,
+    ochos-traspie-etc, 4b). Her left is free in the hold, so she goes to his left first: back left, side right
+    across in front of him, forward left round to his left side, a half turn. Then she comes back the same way on
+    the other feet, back right, side left, forward right, and closes her left. He turns on his left foot, the right
+    following, as in the giro. Steps of 60 degrees, three to the half turn."""
+    path = [  # (her angle round his axis, moving foot, beats, leader cue, follower cue)
+        (60, "left", 1, "Turn your chest to the left on your left foot, your right foot following", "Quick: back around your partner with your left"),
+        (120, "right", 1, "Keep turning to the left", "Quick: side step with your right, across in front of your partner"),
+        (180, "left", 2, "Keep turning, half way round, and hold her there", "Slow: forward around your partner with your left, to his left side"),
+        (120, "right", 1, "Turn your chest back to the right", "Quick: back around your partner with your right"),
+        (60, "left", 1, "Keep turning to the right", "Quick: side step with your left, across in front of your partner"),
+        (0, "right", 1, "Finish facing your partner, weight still on your left", "Quick: forward with your right, back in front of your partner"),
+    ]
+    fl, fr = FOLL0["left"], FOLL0["right"]
+    moves = []
+    prev = 0
+    for phi, moving, beats, cl, cf in path:
+        ll, lr, nl, nr = hold_turned(phi)
+        if moving == "left":
+            fl = nl
+        else:
+            fr = nr
+        fl = {"pos": fl["pos"], "angle": r3(180 + phi)}
+        fr = {"pos": fr["pos"], "angle": r3(180 + phi)}
+        moves.append((beats, pose(ll, lr, "left", phi, pivot=phi - prev), pose(fl, fr, moving, 180 + phi, pivot=phi - prev), cl, cf))
+        prev = phi
+    moves.append((1, LEAD0, FOLL0, "Stay on your left", "Quick: close your left foot to your right without weight"))
+    notes = [
+        "Media luna means half moon. The follower walks half way round the leader and back. Going, she steps back with her left, sideways with her right across in front of him, and forward with her left round to his left side. Coming back she does the same on the other feet: back with her right, side with her left, forward with her right, and closes her left.",
+        "The leader turns in place on his left foot, his axis, turning his chest to the left and then back to the right, and keeps her in front of him. She circles his standing foot at the same distance all the way.",
+        "Timing: quick, quick, slow going round, then quick, quick, quick and a quick close coming back. Four counts in all.",
+        "Choice made: the figure goes there and back, as Dance Central teaches it, so the couple ends facing the line of dance as it started. Most teachers stop after the half turn and walk on from there; the app needs every figure to end where it began.",
+        "Choice made: the leader stays on his left foot and pivots, as in this app's giro. Teachers differ: some pivot on both feet, some collect and step back with the right.",
+        "Choice made: three steps of 60 degrees to the half turn. Teachers give only back, side, forward and no angle.",
+        "Teacher question: the name also covers a leg sweep in some glossaries, and the turn to the leader's right from the cross. This figure is the half giro to his left.",
+    ]
+    return step("tango.media.luna", "tango", "intermediate", "Media luna", "close", notes, moves)
+
 steps = [
     ("tango", walk("tango.walk", "tango", 2, 0.35, "Walk and close")),
     ("tango", pause("tango.pause", "tango", 2)),
@@ -238,6 +290,7 @@ steps = [
                     "Teacher question: sources differ on whether the leader turns on his left foot or his right, and on which foot he finishes. This figure keeps him on his left, so it starts and ends in the normal hold.",
                     "One step on each of the eight counts of a phrase. Her last step lands her right foot on its starting mark on count 8, and her left foot closes beside it, without weight, in the second half of that count."],
                    steps_per_turn=8, beats=[2, 2, 2, 2, 2, 2, 2, 1, 1], radius=None, direction="right")),
+    ("tango", media_luna()),
     ("milonga", walk("milonga.walk", "milonga", 1, 0.30, "Milonga walk")),
     ("milonga", pause("milonga.pause", "milonga", 2)),
     ("milonga", rock("milonga.traspie", "milonga", "intermediate", "Traspié", 0.5, 1,
