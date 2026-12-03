@@ -2,6 +2,7 @@
 
 ## 2026-12-03
 
+- DG-4 (e) to (h) floor plans reworked to match teaching sources: crosswalk follower walks her own track while the leader takes a third track 16ecd31; giro and vals turn circle the leader's standing foot, vals turn in eight steps f209b8a; basic 8 count 3 outside partner fa592de; rebote rebounds in place c8a19a6. Open teacher points stay in DG-4 (i) to (m).
 - DG-42 Partner legs clear 0.06 m in every step: walks 5bab648; rebote 75e4ad0, basic8 89b8acf, crosswalk 2d7bda2, giro.left 99bf1cf, vals.turn 5608783. LegClearanceTests has no known issues left, each step falsified by restoring its old floor plan.
 - DG-55 EndToEnd UI flake: the Practice tab was tapped before it was hittable after a menu closed; the test now waits and retries 8c929f5.
 - Round 3 music and lock: 89a1610, 9cd3aaa, 7e34a29, 0f92a94, 7eacea4, ef011f8, a7d5a29.
