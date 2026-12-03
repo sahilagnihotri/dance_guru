@@ -2,6 +2,7 @@
 
 ## 2026-12-03
 
+- DG-67 Dress and shoe choices in Settings, painted at runtime from a 32 KB mask bca543c, UI test 40de0ca (not run, DG-74), notes f3f3bcb. Dresses Classic, Slit, Open back, Black velvet; shoes Tango sandal, Court shoe. Render measurements (right thigh skin, left, upper back): classic 0.96/0.99/1.0, slit 0.16/0.99/1.0, open back 0.16/0.99/0.0, velvet 0.17/0.99/1.0. Every check falsified by the worker (wrong cut per dress, red velvet, sandal as court, wrong settings key); main session reran OutfitTests and FigureRenderTests: 11 functions, 0 failed, 0 skipped.
 - DG-63 Follower dress opens in a high slit on her right leg 95d9a0d. Render check `dressShowsHerRightLegAndCoversHerLeft`: right thigh band 91% skin, left 0%; fails against the old model from 96474b9.
 - DG-64 Joined hands clasp at shoulder height, fingers and thumbs curled round the partner's hand 039170f, 1e6f064 (notes 1d807a8). Checked by eye from four renders.
 - Learn lists every figure of the style by level, with a style switch 7bb1b68. Test falsified: hiding intermediate figures fails it with 8 issues.
