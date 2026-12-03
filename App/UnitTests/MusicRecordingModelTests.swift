@@ -227,11 +227,15 @@ struct MusicRecordingModelTests {
         let start = Task { await m.start() }
         try await probe.waitUntilEntered()
         let url = try #require(m.startingURL)
-        await m.start()
+        // Not awaited before the release: were it let through, it would wait on the held setup too.
+        let second = Task { await m.start() }
+        try await Task.sleep(for: .milliseconds(50))
         #expect(m.startingURL == url, "a second start while the first comes up is refused")
         await m.cancel()
         probe.release()
+        probe.release()
         await start.value
+        await second.value
         #expect(m.state == .idle && m.tempURL == nil && m.startingURL == nil, "the cancel came last")
         #expect(c.engine.tapInstalls == 0, "the capture never started")
         #expect(!FileManager.default.fileExists(atPath: url.path))
