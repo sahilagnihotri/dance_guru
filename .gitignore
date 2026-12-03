@@ -6,3 +6,4 @@ DerivedData/
 *.xcworkspace/xcuserdata/
 DanceGuru.xcodeproj/
 /build/
+__pycache__/
