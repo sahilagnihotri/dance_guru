@@ -130,11 +130,60 @@ struct SequenceGeneratorTests {
             let s = try SequenceGenerator.generate(request(.tango, .intermediate, seed: seed), library: Self.library)
             #expect(s.placed.first?.offset == SIMD2(0, 0))
             for (prev, next) in zip(s.placed, s.placed.dropFirst()) {
-                let ended = prev.offset + SequenceGenerator.centre(prev.step.end)
-                let starts = next.offset + SequenceGenerator.centre(next.step.start)
+                let ended = prev.world(SequenceGenerator.centre(prev.step.end))
+                let starts = next.world(SequenceGenerator.centre(next.step.start))
                 #expect(StepValidator.distance(ended, starts) < 1e-9, "seed \(seed): \(prev.step.id) to \(next.step.id)")
             }
         }
+    }
+
+    /// True when every foot of both dancers is in the same place (within `metres`) pointing the same way,
+    /// with the same torso facing and weight.
+    static func samePlace(_ a: CouplePose, _ b: CouplePose, metres: Double = 1e-9) -> Bool {
+        Role.allCases.allSatisfy { role in
+            let pa = a.pose(for: role), pb = b.pose(for: role)
+            return pa.weight == pb.weight && StepValidator.sameAngle(pa.torso, pb.torso)
+                && Foot.allCases.allSatisfy { foot in
+                    StepValidator.distance(pa.placement(foot).pos, pb.placement(foot).pos) < metres
+                        && StepValidator.sameAngle(pa.placement(foot).angle, pb.placement(foot).angle)
+                }
+        }
+    }
+
+    @Test func turnedFigureHandsOverInTheTurnedFrame() {
+        // Figure one ends a quarter turn to the left; figure two (a walk forward) must start there, facing
+        // that way, and walk along the turned forward, which on the floor is -x.
+        let turn = Fixture.quarterTurnLeft(), walk = Fixture.step()
+        let placed = SequenceGenerator.chain([turn, walk])
+        #expect(placed.map(\.rotation) == [0, 90])
+        #expect(placed[1].startBeat == turn.durationBeats)
+        #expect(Self.samePlace(placed[0].world(turn.end), placed[1].world(walk.start)))
+        let start = placed[1].world(walk.start), end = placed[1].world(walk.end)
+        #expect(StepValidator.sameAngle(start.leader.torso, 90) && StepValidator.sameAngle(start.follower.torso, 270))
+        let travel = SequenceGenerator.centre(end) - SequenceGenerator.centre(start)
+        #expect(StepValidator.distance(travel, SIMD2(-0.30, 0)) < 1e-9, "\(travel)")
+        // Turns add up: a second quarter turn leaves the couple facing the other way.
+        let twice = SequenceGenerator.chain([turn, turn, walk])
+        #expect(twice.map(\.rotation) == [0, 90, 180])
+        #expect(Self.samePlace(twice[1].world(turn.end), twice[2].world(walk.start)))
+    }
+
+    @Test func everyFootIsContinuousAcrossTurns() throws {
+        // Generated sequences, from the bundled figures and from a library with a turning figure in it:
+        // where one figure ends, the next begins, every foot of both dancers, not only the leader's centre.
+        let turning = [Fixture.quarterTurnLeft(id: "t.turn"), Fixture.step(id: "t.walk")]
+        var turned = 0
+        for seed in UInt64(0)..<100 {
+            for (style, library) in [(Style.tango, Self.library), (.ballroomTango, Self.library), (.tango, turning)] {
+                let s = try SequenceGenerator.generate(request(style, .advanced, seed: seed), library: library)
+                for (prev, next) in zip(s.placed, s.placed.dropFirst()) {
+                    #expect(Self.samePlace(prev.world(prev.step.end), next.world(next.step.start), metres: 0.002),
+                            "seed \(seed): \(prev.step.id) to \(next.step.id)")
+                    if next.rotation != 0 { turned += 1 }
+                }
+            }
+        }
+        #expect(turned > 0, "no sequence placed a figure after a turn, so the check above proved nothing")
     }
 
     @Test func fillsPhraseWithPausesWhenFewSteps() throws {

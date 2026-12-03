@@ -76,6 +76,20 @@ struct StepDecodingTests {
         #expect(figure.isLesson == false)
     }
 
+    @Test func endsTurnedByDefaultsToNoTurn() throws {
+        let plain = try StepLibrary.decode(Self.minimalJSON(extra: ""))
+        #expect(plain.endsTurnedBy == nil)
+        #expect(plain.netTurn == 0)
+        let turned = try StepLibrary.decode(Self.minimalJSON(extra: #" "ends_turned_by": 135,"#))
+        #expect(turned.endsTurnedBy == 135)
+        #expect(turned.netTurn == 135)
+        // Encoding a figure without a turn writes no key, so existing JSON round trips unchanged.
+        let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        #expect(!String(decoding: try encoder.encode(plain), as: UTF8.self).contains("ends_turned_by"))
+        #expect(String(decoding: try encoder.encode(turned), as: UTF8.self).contains("\"ends_turned_by\":135"))
+    }
+
     @Test func decodesLessonKindAndVEmbrace() throws {
         let step = try StepLibrary.decode(Self.minimalJSON(extra: #" "kind": "lesson","#, embrace: "v"))
         #expect(step.kind == .lesson)

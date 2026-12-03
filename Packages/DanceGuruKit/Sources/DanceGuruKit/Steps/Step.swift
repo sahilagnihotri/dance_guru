@@ -1,3 +1,5 @@
+import Foundation
+
 // Coordinates are the couple frame, in metres. At the start of a figure the leader
 // faces +y and the follower faces -y. Angles are degrees, absolute in that frame:
 // 0 points along +y and positive turns counterclockwise, so the follower stands at 180.
@@ -12,6 +14,20 @@ public struct FootPlacement: Codable, Equatable, Sendable {
     public init(pos: SIMD2<Double>, angle: Double) {
         self.pos = pos
         self.angle = angle
+    }
+
+    /// The placement turned `degrees` counterclockwise about the origin of the couple frame.
+    public func rotated(by degrees: Double) -> FootPlacement {
+        FootPlacement(pos: Self.rotate(pos, by: degrees), angle: angle + degrees)
+    }
+
+    /// `p` turned `degrees` counterclockwise about the origin, matching the angle convention: a point
+    /// straight ahead at (0, 1) turned 90 degrees lands at (-1, 0), the way a dancer facing 90 looks.
+    public static func rotate(_ p: SIMD2<Double>, by degrees: Double) -> SIMD2<Double> {
+        guard degrees != 0 else { return p }
+        let a = degrees * .pi / 180
+        let c = cos(a), s = sin(a)
+        return SIMD2(c * p.x - s * p.y, s * p.x + c * p.y)
     }
 }
 
@@ -36,6 +52,17 @@ public struct DancerPose: Codable, Equatable, Sendable {
     public func placement(_ foot: Foot) -> FootPlacement {
         foot == .left ? left : right
     }
+
+    /// The same pose turned `degrees` counterclockwise about the origin of the couple frame: both feet
+    /// move round the origin and every angle grows by `degrees`. Weight and pivot are unchanged.
+    public func rotated(by degrees: Double) -> DancerPose {
+        guard degrees != 0 else { return self }
+        var p = self
+        p.left = left.rotated(by: degrees)
+        p.right = right.rotated(by: degrees)
+        p.torso += degrees
+        return p
+    }
 }
 
 public struct CouplePose: Codable, Equatable, Sendable {
@@ -49,6 +76,11 @@ public struct CouplePose: Codable, Equatable, Sendable {
 
     public func pose(for role: Role) -> DancerPose {
         role == .leader ? leader : follower
+    }
+
+    /// Both dancers turned `degrees` counterclockwise about the origin of the couple frame.
+    public func rotated(by degrees: Double) -> CouplePose {
+        CouplePose(leader: leader.rotated(by: degrees), follower: follower.rotated(by: degrees))
     }
 }
 
@@ -115,9 +147,19 @@ public struct Step: Codable, Identifiable, Equatable, Sendable {
     public var teachingNotes: [String]
     /// Absent in JSON for figures.
     public var kind: StepKind? = nil
+    /// How far the couple has turned by the end of the figure, in degrees about the vertical, positive
+    /// counterclockwise seen from above (the same convention as every angle in the couple frame). The
+    /// figure must end in its start shape turned by this much about the leader's centre: same relative
+    /// partner geometry, both bodies rotated, weights unchanged. Travel needs no declaring, only turn.
+    /// Absent in JSON (nil) means no turn, which is every figure that ends facing the way it began.
+    /// Ballroom examples: 45 or -45 for an alignment change, 135 for an open reverse turn of three
+    /// eighths to the left, -90 for a quarter turn to the right.
+    public var endsTurnedBy: Double? = nil
 
     public var isLesson: Bool { kind == .lesson }
     public var durationBeats: Double { movements.last?.endBeat ?? 0 }
     public var durationCounts: Double { durationBeats / style.meter.beatsPerCount }
     public var end: CouplePose { movements.last?.end ?? start }
+    /// The declared net turn in degrees, zero when the figure does not declare one.
+    public var netTurn: Double { endsTurnedBy ?? 0 }
 }

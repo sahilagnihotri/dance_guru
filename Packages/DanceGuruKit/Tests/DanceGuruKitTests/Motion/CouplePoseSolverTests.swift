@@ -56,7 +56,7 @@ struct CouplePoseSolverTests {
                     for role in Role.allCases {
                         let end = m.end.pose(for: role)
                         let body = solver.pose(sequence: seq, atBeat: placed.startBeat + m.endBeat, role: role)
-                        let foot = world(end.placement(end.weight).pos, placed.offset)
+                        let foot = world(placed.world(end.placement(end.weight).pos), .zero)
                         #expect(StepValidator.distance(overFeet(body), foot) < 0.001,
                                 "\(placed.step.id) \(role) at beat \(placed.startBeat + m.endBeat)")
                         checked += 1
@@ -68,24 +68,54 @@ struct CouplePoseSolverTests {
     }
 
     @Test func feetStayOnTheirMarksAtMovementEnd() throws {
-        for seq in try Self.sequences() {
-            for placed in seq.placed {
-                for m in placed.step.movements {
-                    for role in Role.allCases {
-                        let end = m.end.pose(for: role)
-                        let body = solver.pose(sequence: seq, atBeat: placed.startBeat + m.endBeat, role: role)
-                        for (foot, ankle, yaw) in [(Foot.left, body.leftFoot, body.leftFootYaw),
-                                                   (Foot.right, body.rightFoot, body.rightFootYaw)] {
-                            let mark = end.placement(foot)
-                            #expect(StepValidator.distance(ground(ankle), world(mark.pos, placed.offset)) < 0.001,
-                                    "\(placed.step.id) \(role) \(foot)")
-                            #expect(abs(ankle.y - dims.ankleHeight) < 1e-9)
-                            #expect(angleGap(yaw, mark.angle) < 0.01)
-                        }
+        for seq in try Self.sequences() { expectFeetOnMarks(seq) }
+    }
+
+    /// Every foot of both dancers on its authored mark, placed by the step's offset and rotation, at the
+    /// end of every movement.
+    func expectFeetOnMarks(_ seq: PracticeSequence) {
+        for placed in seq.placed {
+            for m in placed.step.movements {
+                for role in Role.allCases {
+                    let end = m.end.pose(for: role)
+                    let body = solver.pose(sequence: seq, atBeat: placed.startBeat + m.endBeat, role: role)
+                    for (foot, ankle, yaw) in [(Foot.left, body.leftFoot, body.leftFootYaw),
+                                               (Foot.right, body.rightFoot, body.rightFootYaw)] {
+                        let mark = end.placement(foot)
+                        #expect(StepValidator.distance(ground(ankle), world(placed.world(mark.pos), .zero)) < 0.001,
+                                "\(placed.step.id) \(role) \(foot)")
+                        #expect(abs(ankle.y - dims.ankleHeight) < 1e-9)
+                        #expect(angleGap(yaw, mark.angle + placed.rotation) < 0.01)
                     }
                 }
             }
         }
+    }
+
+    /// A figure that ends a quarter turn to the left, a walk, the turn again and the walk again.
+    static func turningSequence() -> PracticeSequence {
+        let turn = Fixture.quarterTurnLeft(), walk = Fixture.step()
+        let placed = SequenceGenerator.chain([turn, walk, turn, walk])
+        return PracticeSequence(style: .tango, placed: placed,
+                                durationBeats: placed.last!.startBeat + placed.last!.step.durationBeats)
+    }
+
+    @Test func turnedFiguresDanceInTheTurnedFrame() {
+        let seq = Self.turningSequence()
+        expectFeetOnMarks(seq)
+        expectContinuous(seq)
+        // The walk after the first turn starts with both dancers turned a quarter to the left: the leader
+        // faces 90, and the walk forward carries the body along -x on the floor plan, which is -x in 3D too.
+        let walk = seq.placed[1]
+        let start = solver.pose(sequence: seq, atBeat: walk.startBeat, role: .leader)
+        let end = solver.pose(sequence: seq, atBeat: walk.startBeat + walk.step.durationBeats - 1e-9, role: .leader)
+        #expect(angleGap(start.torsoYaw, 90) < 0.01, "\(start.torsoYaw)")
+        #expect(angleGap(solver.pose(sequence: seq, atBeat: walk.startBeat, role: .follower).torsoYaw, -90) < 0.01)
+        let travel = overFeet(end) - overFeet(start)
+        #expect(abs(travel.x + 0.30) < 0.001 && abs(travel.y) < 0.001, "\(travel)")
+        // After two quarter turns the second walk faces the other way from the first: 180.
+        let back = solver.pose(sequence: seq, atBeat: seq.placed[3].startBeat, role: .leader)
+        #expect(angleGap(back.torsoYaw, 180) < 0.01, "\(back.torsoYaw)")
     }
 
     @Test func movingFootLiftsMidway() {
@@ -148,26 +178,31 @@ struct CouplePoseSolverTests {
         var boundaries = 0
         for seq in try Self.sequences() {
             boundaries += seq.placed.count - 1
-            for role in Role.allCases {
-                var prev = solver.pose(sequence: seq, atBeat: 0, role: role)
-                var beat = 0.01
-                while beat <= seq.durationBeats {
-                    let next = solver.pose(sequence: seq, atBeat: beat, role: role)
-                    let pairs = [(prev.pelvis, next.pelvis), (prev.leftFoot, next.leftFoot),
-                                 (prev.rightFoot, next.rightFoot), (prev.leftKnee, next.leftKnee),
-                                 (prev.rightKnee, next.rightKnee)]
-                    for (a, b) in pairs {
-                        #expect(length(b - a) < 0.05, "\(role) jumps at beat \(beat)")
-                    }
-                    #expect(angleGap(prev.torsoYaw, next.torsoYaw) < 10, "\(role) torso jumps at beat \(beat)")
-                    #expect(angleGap(prev.leftFootYaw, next.leftFootYaw) < 10)
-                    #expect(angleGap(prev.rightFootYaw, next.rightFootYaw) < 10)
-                    prev = next
-                    beat += 0.01
-                }
-            }
+            expectContinuous(seq)
         }
         #expect(boundaries > 100)
+    }
+
+    /// No joint jumps more than 5 cm and no yaw more than 10 degrees in a hundredth of a beat.
+    func expectContinuous(_ seq: PracticeSequence) {
+        for role in Role.allCases {
+            var prev = solver.pose(sequence: seq, atBeat: 0, role: role)
+            var beat = 0.01
+            while beat <= seq.durationBeats {
+                let next = solver.pose(sequence: seq, atBeat: beat, role: role)
+                let pairs = [(prev.pelvis, next.pelvis), (prev.leftFoot, next.leftFoot),
+                             (prev.rightFoot, next.rightFoot), (prev.leftKnee, next.leftKnee),
+                             (prev.rightKnee, next.rightKnee)]
+                for (a, b) in pairs {
+                    #expect(length(b - a) < 0.05, "\(role) jumps at beat \(beat)")
+                }
+                #expect(angleGap(prev.torsoYaw, next.torsoYaw) < 10, "\(role) torso jumps at beat \(beat)")
+                #expect(angleGap(prev.leftFootYaw, next.leftFootYaw) < 10)
+                #expect(angleGap(prev.rightFootYaw, next.rightFootYaw) < 10)
+                prev = next
+                beat += 0.01
+            }
+        }
     }
 
     /// The body's floor point at `beat` (`overFeet`), in the solver's 3D frame (x, z).

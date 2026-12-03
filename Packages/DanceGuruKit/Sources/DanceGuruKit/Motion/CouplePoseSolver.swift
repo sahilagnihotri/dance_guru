@@ -113,7 +113,8 @@ public struct CouplePoseSolver: Sendable {
         return solve(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body, lean: lean)
     }
 
-    /// Where the body is over the floor (before the step's offset) and which way the torso faces, at
+    /// Where the body is over the floor (turned by the step's rotation, before its offset) and which way
+    /// the torso faces, at
     /// `beat`. Keys sit at the step's start and at the end of every movement, over the weighted foot,
     /// plus a key at the start of any movement that follows a pause. Between keys a cubic Hermite curve
     /// runs, with tangents chosen per axis the monotone (Fritsch and Carlson) way: velocity is shared at
@@ -126,7 +127,9 @@ public struct CouplePoseSolver: Sendable {
         let placed = seq.placed.last { $0.startBeat <= b } ?? first
         let local = b - placed.startBeat
         let keys = Self.bodyKeys(placed.step, role: role)
-        guard keys.count > 1 else { return keys.first.map { ($0.floor, $0.torso) } }
+        guard keys.count > 1 else {
+            return keys.first.map { (FootPlacement.rotate($0.floor, by: placed.rotation), $0.torso + placed.rotation) }
+        }
         let times = keys.map(\.beat)
         let xs = Self.monotoneTangents(times, keys.map(\.floor.x))
         let ys = Self.monotoneTangents(times, keys.map(\.floor.y))
@@ -142,7 +145,9 @@ public struct CouplePoseSolver: Sendable {
         let k0 = keys[i], k1 = keys[i + 1]
         let floor = SIMD2(hermite(k0.floor.x, k1.floor.x, xs[i], xs[i + 1]),
                           hermite(k0.floor.y, k1.floor.y, ys[i], ys[i + 1]))
-        return (floor, hermite(k0.torso, k1.torso, ts[i], ts[i + 1]))
+        // Curved in the step's own frame, then turned as the step is placed (the offset is added in `solve`).
+        return (FootPlacement.rotate(floor, by: placed.rotation),
+                hermite(k0.torso, k1.torso, ts[i], ts[i + 1]) + placed.rotation)
     }
 
     /// The body's keys for one step: beat, weighted foot position and torso yaw, the torso unwrapped so
@@ -176,21 +181,26 @@ public struct CouplePoseSolver: Sendable {
         return m
     }
 
-    /// The movement under `beat`: the pose it starts from, the pose it ends in, how far through it is,
-    /// and the step's offset. Beats outside the sequence are clamped to its ends.
+    /// The movement under `beat`: the pose it starts from, the pose it ends in (both turned by the step's
+    /// rotation), how far through it is, and the step's offset. Beats outside the sequence are clamped to
+    /// its ends.
     func locate(_ seq: PracticeSequence, beat: Double)
         -> (from: CouplePose, to: CouplePose, t: Double, offset: SIMD2<Double>)? {
         guard let first = seq.placed.first else { return nil }
         let b = min(max(beat, 0), seq.durationBeats)
         let placed = seq.placed.last { $0.startBeat <= b } ?? first
         let step = placed.step
-        guard !step.movements.isEmpty else { return (step.start, step.start, 0, placed.offset) }
+        let turn = placed.rotation
+        guard !step.movements.isEmpty else {
+            let start = step.start.rotated(by: turn)
+            return (start, start, 0, placed.offset)
+        }
         let local = b - placed.startBeat
         let index = step.movements.firstIndex { local < $0.endBeat } ?? step.movements.count - 1
         let m = step.movements[index]
         let from = index == 0 ? step.start : step.movements[index - 1].end
         let t = min(max((local - m.startBeat) / m.beats, 0), 1)
-        return (from, m.end, t, placed.offset)
+        return (from.rotated(by: turn), m.end.rotated(by: turn), t, placed.offset)
     }
 
     /// `body` is the floor position and torso yaw from `bodyPath`. Without it the body moves across

@@ -10,7 +10,8 @@ public enum StepIssue: Equatable, Sendable {
     case notCollected(role: Role, atEnd: Bool)
     case duplicateId(String)
     /// Relative to the leader's centre, this dancer ends in a different place, facing or weight than at
-    /// the start, so the next step in a sequence would make them jump.
+    /// the start turned by the step's declared `endsTurnedBy` (none declared means no turn), so the next
+    /// step in a sequence would make them jump.
     case endShapeDiffers(role: Role)
 }
 
@@ -67,15 +68,17 @@ public enum StepValidator {
                 found.append(.notCollected(role: role, atEnd: true))
             }
         }
-        for role in rolesWithDifferentShape(step.start, step.end) {
+        for role in rolesWithDifferentShape(step.start, step.end, turnedBy: step.netTurn) {
             found.append(.endShapeDiffers(role: role))
         }
         return found
     }
 
-    /// Roles whose pose differs between `a` and `b` once both are measured from the leader's centre:
-    /// foot positions, foot and torso angles (modulo a full turn) and the weighted foot.
-    static func rolesWithDifferentShape(_ a: CouplePose, _ b: CouplePose) -> [Role] {
+    /// Roles whose pose differs between `a` turned `turnedBy` degrees counterclockwise and `b`, once both
+    /// are measured from the leader's centre: foot positions, foot and torso angles (modulo a full turn)
+    /// and the weighted foot. The turn is about the leader's centre, so travel never counts as a difference.
+    static func rolesWithDifferentShape(_ a: CouplePose, _ b: CouplePose, turnedBy: Double = 0) -> [Role] {
+        let a = a.rotated(by: turnedBy)
         let ca = (a.leader.left.pos + a.leader.right.pos) / 2
         let cb = (b.leader.left.pos + b.leader.right.pos) / 2
         return Role.allCases.filter { role in

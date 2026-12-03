@@ -1,15 +1,48 @@
 import Foundation
 
-/// A step placed in a practice sequence: it starts at `startBeat` and its coordinates are shifted by `offset`.
+/// A step placed in a practice sequence: it starts at `startBeat`, and a point `p` of its couple frame
+/// sits on the sequence floor at `rotate(p, by: rotation) + offset`. Every angle of the step grows by
+/// `rotation`. The rotation is the turn the figures before it ended with (their declared `endsTurnedBy`),
+/// so a figure that follows a turned one starts facing the way the couple ended.
 public struct PlacedStep: Equatable, Sendable {
     public var step: Step
     public var startBeat: Double
     public var offset: SIMD2<Double>
+    /// Degrees, counterclockwise seen from above, about the step's own origin.
+    public var rotation: Double
 
-    public init(step: Step, startBeat: Double, offset: SIMD2<Double>) {
+    public init(step: Step, startBeat: Double, offset: SIMD2<Double>, rotation: Double = 0) {
         self.step = step
         self.startBeat = startBeat
         self.offset = offset
+        self.rotation = rotation
+    }
+
+    /// A point of the step's couple frame on the sequence floor.
+    public func world(_ p: SIMD2<Double>) -> SIMD2<Double> {
+        FootPlacement.rotate(p, by: rotation) + offset
+    }
+
+    /// A pose of the step on the sequence floor: positions through `world`, angles plus `rotation`.
+    public func world(_ pose: CouplePose) -> CouplePose {
+        var w = pose.rotated(by: rotation)
+        for role in Role.allCases {
+            var d = w.pose(for: role)
+            d.left.pos += offset
+            d.right.pos += offset
+            if role == .leader { w.leader = d } else { w.follower = d }
+        }
+        return w
+    }
+
+    /// Where and how the next step must be placed so its `start` sits exactly where this one ended. With
+    /// the "every figure starts in the same shape" rule, matching the leader's centre and the turn is
+    /// enough to match every foot of both dancers.
+    public func placing(_ next: Step, atBeat beat: Double) -> PlacedStep {
+        let turn = rotation + step.netTurn
+        let ended = world(SequenceGenerator.centre(step.end))
+        let offset = ended - FootPlacement.rotate(SequenceGenerator.centre(next.start), by: turn)
+        return PlacedStep(step: next, startBeat: beat, offset: offset, rotation: turn)
     }
 }
 
@@ -111,18 +144,24 @@ public enum SequenceGenerator {
             weights = phrase.last.map { Weights($0.end) }
         }
 
+        let placed = chain(steps)
+        return PracticeSequence(style: request.style, placed: placed,
+                                durationBeats: placed.last.map { $0.startBeat + $0.step.durationBeats } ?? 0)
+    }
+
+    /// Places `steps` one after another in time and on the floor: the first at the origin facing the way
+    /// it was authored, each later one where and how the one before it ended, carrying travel and any
+    /// declared turn forward.
+    public static func chain(_ steps: [Step]) -> [PlacedStep] {
         var placed: [PlacedStep] = []
-        var beat = 0.0
-        var offset = SIMD2<Double>(0, 0)
-        for (i, step) in steps.enumerated() {
-            if i > 0 {
-                let prev = placed[i - 1]
-                offset = prev.offset + centre(prev.step.end) - centre(step.start)
+        for step in steps {
+            if let prev = placed.last {
+                placed.append(prev.placing(step, atBeat: prev.startBeat + prev.step.durationBeats))
+            } else {
+                placed.append(PlacedStep(step: step, startBeat: 0, offset: .zero))
             }
-            placed.append(PlacedStep(step: step, startBeat: beat, offset: offset))
-            beat += step.durationBeats
         }
-        return PracticeSequence(style: request.style, placed: placed, durationBeats: beat)
+        return placed
     }
 
     /// Depth first search for steps that add up to exactly `counts`, trying choices in a random order.

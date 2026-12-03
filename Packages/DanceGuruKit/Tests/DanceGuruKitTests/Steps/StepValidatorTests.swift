@@ -34,6 +34,30 @@ enum Fixture {
             teachingNotes: []
         )
     }
+
+    static func dancer(_ l: (Double, Double, Double), _ r: (Double, Double, Double), _ w: Foot, torso: Double) -> DancerPose {
+        DancerPose(left: foot(l.0, l.1, l.2), right: foot(r.0, r.1, r.2), weight: w, torso: torso, pivot: 0)
+    }
+
+    /// The fixture's start, then two steps that leave the couple a quarter turn to the left (counterclockwise)
+    /// of where it began, every foot a real step from the one before and no weighted foot moving. The end is
+    /// the start turned 90 degrees about the leader's centre and moved to (0.06, 0.24): the leader's feet
+    /// (-0.06, 0) and (0.06, 0) become (0.06, 0.18) and (0.06, 0.30), the follower's (0.06, 0.35) and
+    /// (-0.06, 0.35) become (-0.29, 0.30) and (-0.29, 0.18), and every angle grows by 90. Declares
+    /// `endsTurnedBy` only when `declared` is given.
+    static func quarterTurnLeft(id: String = "test.quarterTurnLeft", declared: Double? = 90) -> Step {
+        var s = step(id: id)
+        s.movements = [
+            Movement(startBeat: 0, beats: 1,
+                     leader: dancer((-0.06, 0, 45), (0.06, 0.30, 90), .right, torso: 45),
+                     follower: dancer((-0.29, 0.30, 225), (-0.06, 0.35, 225), .left, torso: 225), cue: cue),
+            Movement(startBeat: 1, beats: 1,
+                     leader: dancer((0.06, 0.18, 90), (0.06, 0.30, 90), .left, torso: 90),
+                     follower: dancer((-0.29, 0.30, 270), (-0.29, 0.18, 270), .right, torso: 270), cue: cue),
+        ]
+        s.endsTurnedBy = declared
+        return s
+    }
 }
 
 @Suite("Step validator")
@@ -172,6 +196,38 @@ struct StepValidatorTests {
             if role == .leader { s.movements[1].leader = p } else { s.movements[1].follower = p }
         }
         #expect(StepValidator.issues(in: s) == [])
+    }
+
+    @Test func declaredTurnEndsInStartShapeTurned() {
+        // A quarter turn to the left that says so is a valid figure, with nothing else wrong with it.
+        #expect(StepValidator.issues(in: Fixture.quarterTurnLeft()) == [])
+        // The same turn plus or minus whole turns is the same end.
+        #expect(StepValidator.issues(in: Fixture.quarterTurnLeft(declared: -270)) == [])
+    }
+
+    @Test func undeclaredTurnStillFails() {
+        let issues = StepValidator.issues(in: Fixture.quarterTurnLeft(declared: nil))
+        #expect(issues == [.endShapeDiffers(role: .leader), .endShapeDiffers(role: .follower)])
+    }
+
+    @Test func wronglyDeclaredTurnFails() {
+        // Declared to the right, danced to the left.
+        let issues = StepValidator.issues(in: Fixture.quarterTurnLeft(declared: -90))
+        #expect(issues == [.endShapeDiffers(role: .leader), .endShapeDiffers(role: .follower)])
+        // A figure that does not turn but declares a turn fails too.
+        var straight = Fixture.step()
+        straight.endsTurnedBy = 45
+        #expect(StepValidator.issues(in: straight) == [.endShapeDiffers(role: .leader), .endShapeDiffers(role: .follower)])
+    }
+
+    @Test func declaredTurnKeepsRelativeGeometry() {
+        // Turning the leader alone by the declared amount is not enough: the follower must go round too.
+        var s = Fixture.quarterTurnLeft()
+        s.movements[1].follower = Fixture.dancer((0.06, 0.65, 180), (-0.06, 0.65, 180), .right, torso: 180)
+        s.movements[0].follower = Fixture.dancer((0.06, 0.65, 180), (-0.06, 0.35, 180), .left, torso: 180)
+        let issues = StepValidator.issues(in: s)
+        #expect(issues.contains(.endShapeDiffers(role: .follower)))
+        #expect(!issues.contains(.endShapeDiffers(role: .leader)))
     }
 
     @Test func endWeightMustMatchStart() {
