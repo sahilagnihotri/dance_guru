@@ -42,6 +42,15 @@ struct SequenceGeneratorTests {
 
     func ids(_ s: PracticeSequence) -> [String] { s.placed.map(\.step.id) }
 
+    /// The figures of one style and exactly one level that fit inside a phrase: the ones the generator can place.
+    static func figureIDs(_ style: Style, _ level: Level) -> Set<String> {
+        let counts = Double(style.meter.countsPerPhrase)
+        return Set(library.filter {
+            !$0.isLesson && $0.style == style && $0.level == level
+                && $0.durationBeats / style.meter.beatsPerCount <= counts + 1e-9
+        }.map(\.id))
+    }
+
     @Test func sameSeedSameSequence() throws {
         let a = try SequenceGenerator.generate(request(.tango, .intermediate, seed: 42), library: Self.library)
         let b = try SequenceGenerator.generate(request(.tango, .intermediate, seed: 42), library: Self.library)
@@ -68,7 +77,9 @@ struct SequenceGeneratorTests {
             let s = try SequenceGenerator.generate(request(.tango, .intermediate, seed: seed), library: Self.library)
             seen.formUnion(s.placed.filter { $0.step.level == .intermediate }.map(\.step.id))
         }
-        #expect(seen == ["tango.crosswalk", "tango.giro.left", "tango.ocho.cortado", "tango.ochos.back", "tango.ochos.forward", "tango.walk.syncopa"])
+        // Every intermediate figure that fits a phrase turns up, so a new figure is checked without editing this list.
+        #expect(seen == Self.figureIDs(.tango, .intermediate))
+        #expect(seen.isSuperset(of: ["tango.crosswalk", "tango.giro.left", "tango.ocho.cortado", "tango.ochos.back", "tango.ochos.forward", "tango.walk.syncopa"]))
     }
 
     @Test func fillsWholePhrases() throws {
@@ -135,7 +146,8 @@ struct SequenceGeneratorTests {
         for seed in UInt64(0)..<100 {
             seen.formUnion(try ids(SequenceGenerator.generate(request(.milonga, .beginner, seed: seed), library: Self.library)))
         }
-        #expect(seen == ["milonga.pause", "milonga.side", "milonga.walk"])
+        #expect(seen == Self.figureIDs(.milonga, .beginner))
+        #expect(seen.isSuperset(of: ["milonga.pause", "milonga.side", "milonga.walk"]))
     }
 
     @Test func focusStepRepeatsAtBeginner() throws {

@@ -12,6 +12,17 @@ enum StepCatalog {
             .sorted { ($0.level, $0.name) < ($1.level, $1.name) }
     }
 
+    /// Every figure of `style`, one group per level, easiest level first and each group by name. Learn lists
+    /// them all whatever level Settings has, so a dancer can see and try the harder figures; the level only
+    /// decides what Practice puts into a sequence. Levels with no figure are left out.
+    static func sections(style: Style, in library: [Step] = library) -> [(level: Level, steps: [Step])] {
+        Level.allCases.compactMap { level in
+            let steps = library.filter { !$0.isLesson && $0.style == style && $0.level == level }
+                .sorted { $0.name < $1.name }
+            return steps.isEmpty ? nil : (level, steps)
+        }
+    }
+
     /// The order lessons are taught in: the embraces, close first, then the walks, tango first.
     static let lessonOrder = ["tango.lesson.embrace.close", "tango.lesson.embrace.open", "tango.lesson.embrace.v",
                               "tango.lesson.walk", "milonga.lesson.walk", "vals.lesson.walk"]
@@ -24,7 +35,7 @@ enum StepCatalog {
     }
 }
 
-/// The steps for the chosen style, up to the chosen level, each opening the Learn screen.
+/// Every step of the chosen style, grouped by level, each opening the Learn screen.
 struct StepListView: View {
     @Bindable var settings: UserSettings
 
@@ -32,6 +43,15 @@ struct StepListView: View {
     nonisolated static func countsLabel(_ counts: Double) -> String {
         let n = Int(counts)
         return n == 1 ? "1 count" : "\(n) counts"
+    }
+
+    /// "Beginner steps", "Intermediate steps".
+    nonisolated static func sectionTitle(_ level: Level) -> String {
+        switch level {
+        case .beginner: "Beginner steps"
+        case .intermediate: "Intermediate steps"
+        case .advanced: "Advanced steps"
+        }
     }
 
     /// "Lesson, 5 counts" for a lesson, "4 counts" for a figure.
@@ -45,9 +65,18 @@ struct StepListView: View {
 
     var body: some View {
         NavigationStack {
-            let steps = StepCatalog.steps(style: settings.style, level: settings.level)
+            let sections = StepCatalog.sections(style: settings.style)
             let lessons = StepCatalog.lessons()
             List {
+                Section {
+                    Picker("Style", selection: $settings.style) {
+                        Text("Tango").tag(Style.tango)
+                        Text("Milonga").tag(Style.milonga)
+                        Text("Vals").tag(Style.vals)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("steplist.style")
+                }
                 if !lessons.isEmpty {
                     Section {
                         ForEach(lessons) { row($0) }
@@ -55,16 +84,19 @@ struct StepListView: View {
                         Text("Technique").accessibilityIdentifier("steplist.lessons")
                     }
                 }
-                Section {
-                    ForEach(steps) { row($0) }
-                } header: {
-                    Text("Steps").accessibilityIdentifier("steplist.steps")
+                ForEach(sections, id: \.level) { section in
+                    Section {
+                        ForEach(section.steps) { row($0) }
+                    } header: {
+                        Text(Self.sectionTitle(section.level))
+                            .accessibilityIdentifier("steplist.steps.\(section.level.rawValue)")
+                    }
                 }
             }
             .overlay {
-                if Self.showsEmptyState(steps: steps.count, lessons: lessons.count) {
+                if Self.showsEmptyState(steps: sections.count, lessons: lessons.count) {
                     ContentUnavailableView("No steps yet", systemImage: "figure.dance",
-                                           description: Text("Pick another style or level in Settings."))
+                                           description: Text("Pick another style."))
                 }
             }
             .navigationTitle("Learn")

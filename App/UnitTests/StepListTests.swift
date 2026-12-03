@@ -19,6 +19,29 @@ struct StepListTests {
         #expect(steps.map(\.level) == steps.map(\.level).sorted())
     }
 
+    /// Learn lists every figure of the style whatever level Settings has: Sahil could not find the giro, the
+    /// ochos and the ocho cortado because a Beginner setting hid every Intermediate figure.
+    @Test func learnListsEveryFigureOfTheStyleGroupedByLevel() {
+        for style in Style.allCases {
+            let sections = StepCatalog.sections(style: style)
+            let listed = sections.flatMap(\.steps).map(\.id)
+            let figures = StepCatalog.library.filter { !$0.isLesson && $0.style == style }.map(\.id)
+            #expect(Set(listed) == Set(figures), "\(style)")
+            #expect(listed.count == figures.count, "\(style) lists a figure twice")
+            #expect(sections.map(\.level) == sections.map(\.level).sorted(), "\(style) levels out of order")
+            for section in sections {
+                #expect(section.steps.allSatisfy { $0.level == section.level })
+                #expect(section.steps.map(\.name) == section.steps.map(\.name).sorted())
+            }
+        }
+        let tango = Set(StepCatalog.sections(style: .tango).flatMap(\.steps).map(\.id))
+        #expect(tango.isSuperset(of: ["tango.giro.left", "tango.ochos.forward", "tango.ochos.back",
+                                      "tango.ocho.cortado", "tango.rebote", "tango.cruzada", "tango.pause"]))
+        let milonga = Set(StepCatalog.sections(style: .milonga).flatMap(\.steps).map(\.id))
+        #expect(milonga.contains("milonga.traspie"))
+        #expect(StepListView.sectionTitle(.intermediate) == "Intermediate steps")
+    }
+
     /// Lessons have their own section, in teaching order, for every style and level; the figure list never
     /// shows one.
     @Test func lessonsAreListedSeparatelyForEveryStyle() {
