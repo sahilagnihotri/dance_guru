@@ -101,8 +101,9 @@ struct Outfit {
     /// Linear RGB, 0...1.
     let colour: [Part: SIMD3<Double>]
     let roughness: [Part: Double]
-    /// What covers a point, from its dominant joint, its distance from the centre line and its height (metres).
-    let part: (_ joint: String, _ x: Double, _ y: Double) -> Part
+    /// What covers a point, from its dominant joint and its bind pose position in metres: x to the dancer's
+    /// left, y up, z forward.
+    let part: (_ joint: String, _ x: Double, _ y: Double, _ z: Double) -> Part
 }
 
 func isArm(_ j: String) -> Bool { j.hasPrefix("upperarm") || j.hasPrefix("lowerarm") }
@@ -117,20 +118,43 @@ func isBare(_ j: String) -> Bool {
 let outfit: Outfit = role == "leader"
     // White shirt with long sleeves, charcoal trousers, black shoes.
     ? Outfit(colour: [.top: SIMD3(0.86, 0.86, 0.84), .bottom: SIMD3(0.07, 0.07, 0.08), .shoes: SIMD3(0.02, 0.02, 0.02)],
-             roughness: [.top: 0.8, .bottom: 0.75, .shoes: 0.3]) { joint, x, y in
-        if isBare(joint) || x > 0.68 { return .skin }
+             roughness: [.top: 0.8, .bottom: 0.75, .shoes: 0.3]) { joint, x, y, _ in
+        if isBare(joint) || abs(x) > 0.68 { return .skin }
         if y < 0.11 { return .shoes }
         if y < 1.0, !isArm(joint) { return .bottom }
         return .top
     }
-    // A sleeveless red dress to just below the knee, black heels.
-    : Outfit(colour: [.top: SIMD3(0.45, 0.03, 0.05), .bottom: SIMD3(0.45, 0.03, 0.05), .shoes: SIMD3(0.02, 0.02, 0.02)],
-             roughness: [.top: 0.6, .bottom: 0.6, .shoes: 0.3]) { joint, _, y in
+    // A red satin tango dress, black heels. Thin straps and a shallow sweetheart neck. The skirt falls below the
+    // knee on her left leg and is cut away on her right, the open side of the embrace: the hem climbs from
+    // the inside of the right knee to the top of the thigh on the outside, so the leg shows as she steps.
+    // The dress is painted on the body (DG-38), so the slit is drawn as that cut away hem.
+    : Outfit(colour: [.top: SIMD3(0.50, 0.02, 0.04), .bottom: SIMD3(0.50, 0.02, 0.04), .shoes: SIMD3(0.02, 0.02, 0.02)],
+             roughness: [.top: 0.42, .bottom: 0.42, .shoes: 0.3]) { joint, x, y, z in
         if isBare(joint) || isArm(joint) { return .skin }
         if y < 0.09 { return .shoes }
-        if y > 0.42, y < 1.36 { return .top }
-        return .skin
+        return Dress.covers(x: x, y: y, z: z) ? .top : .skin
     }
+
+/// The follower's dress, as heights in her bind pose (pelvis 0.93, knee 0.54, shoulder 1.45).
+enum Dress {
+    static let hem = 0.40, slitTop = 0.84, slitInner = 0.02, slitOuter = 0.12
+    // The body texture has grey underwear painted up to 1.36 on the chest and round the back, so the dress
+    // never dips below that.
+    static let backTop = 1.36, neckCentre = 1.36, neckSlope = 0.7, bodiceTop = 1.42
+    static let strapInner = 0.075, strapOuter = 0.115, strapTop = 1.52
+
+    static func covers(x: Double, y: Double, z: Double) -> Bool {
+        if y < 1.0 {
+            guard x < 0 else { return y > hem }
+            // Her right leg: the hem rises smoothly from the inside of the leg to the outside.
+            let t = min(1, max(0, (-x - slitInner) / (slitOuter - slitInner)))
+            return y > hem + (slitTop - hem) * t * t * (3 - 2 * t)
+        }
+        if abs(x) > strapInner, abs(x) < strapOuter, y < strapTop { return true }
+        if z < 0 { return y < backTop }
+        return y < min(bodiceTop, neckCentre + neckSlope * abs(x))
+    }
+}
 
 func dominantJoint(_ v: Int) -> String {
     var best = 0
@@ -227,13 +251,14 @@ func fill(_ a: Int, _ b: Int, _ c: Int, grow: Double) {
                 let total = w.reduce(0, +)
                 w = w.map { $0 / max(total, 1e-12) }
             }
-            var x = 0.0, y = 0.0
+            var x = 0.0, y = 0.0, z = 0.0
             for i in 0..<3 {
                 x += w[i] * positions[corners[i] * 3]
                 y += w[i] * positions[corners[i] * 3 + 1]
+                z += w[i] * positions[corners[i] * 3 + 2]
             }
             let nearest = (0..<3).max { w[$0] < w[$1] }!
-            mask[py * width + px] = Int8(outfit.part(vertexJoints[corners[nearest]], abs(x), y).rawValue)
+            mask[py * width + px] = Int8(outfit.part(vertexJoints[corners[nearest]], x, y, z).rawValue)
         }
     }
 }
