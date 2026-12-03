@@ -91,6 +91,8 @@ Tests:
 * The first run with the new start pose failed `travelCuesMoveTheFootThatWay` (link step 1 moved only 0.05 m),
   which is what led to the `max` fix above.
 * Kit suite: 182 tests, 0 failures, 0 skipped.
+* App unit suite (DanceGuruTests, run once with the test slot, after a1419d6): 239 tests in 38 suites passed;
+  the summary reports no failures or skips.
 
 ### Deferrals
 
