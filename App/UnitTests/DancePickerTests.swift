@@ -2,23 +2,29 @@ import Testing
 import DanceGuruKit
 @testable import DanceGuru
 
-/// DG-71: the dance header on Learn and Practice.
+/// DG-71: the dance menu on Learn and Practice.
 struct DancePickerTests {
-    /// Every style sits under exactly one dance, in the enum's order, so a new style appears on its own.
-    @Test func eachDanceListsItsStylesAndEveryStyleIsListedOnce() {
-        let listed = Dance.allCases.flatMap(DanceChoice.styles(of:))
-        #expect(listed == Style.allCases)
-        #expect(DanceChoice.styles(of: .tango) == [.tango, .milonga, .vals])
-        #expect(DanceChoice.styles(of: .tango).map(\.displayName) == ["Tango", "Milonga", "Vals"])
+    /// The menu lists every style once, grouped under its own dance, in the enums' order, so a new dance or
+    /// style appears on its own.
+    @Test func menuGroupsEveryStyleUnderItsDance() {
+        let sections = DanceChoice.sections()
+        #expect(sections.map(\.dance) == Dance.allCases.filter { !$0.styles.isEmpty })
+        #expect(sections.flatMap(\.styles) == Style.allCases)
+        for section in sections {
+            #expect(section.styles.allSatisfy { $0.dance == section.dance }, "\(section.dance)")
+        }
+        let tango = sections.first { $0.dance == .tango }
+        #expect(tango?.styles.map(\.displayName) == ["Tango", "Milonga", "Vals"])
+        #expect(Dance.tango.displayName == "Argentine tango")
     }
 
-    /// A row with one option hides: one dance today means no Dance row, three tango styles mean a Style row.
-    @Test func rowsWithOneOptionHide() {
-        #expect(!DanceChoice.shows([Dance.tango]))
-        #expect(DanceChoice.shows(DanceChoice.dances()) == (Dance.allCases.count > 1))
-        #expect(DanceChoice.shows(DanceChoice.styles(of: .tango)))
-        #expect(!DanceChoice.shows([Style.tango]), "a dance with a single style shows no Style row")
-        #expect(!DanceChoice.shows([Level]()))
+    /// The label names the dance with the style, and just the style when the screen is narrow.
+    @Test func labelNamesTheDanceUnlessNarrow() {
+        #expect(DanceChoice.title(.milonga, compact: false) == "Argentine tango: Milonga")
+        #expect(DanceChoice.title(.milonga, compact: true) == "Milonga")
+        for style in Style.allCases {
+            #expect(DanceChoice.title(style, compact: false) == "\(style.dance.displayName): \(style.displayName)")
+        }
     }
 
     /// Only levels with figures are offered: no style has an advanced figure, so Advanced is never offered.
@@ -50,35 +56,13 @@ struct DancePickerTests {
         #expect(DanceChoice.level(.beginner, offered: []) == nil)
     }
 
-    /// Changing the dance selects its first style; picking the dance already chosen keeps the style.
-    /// Strings stand in for a second dance until ballroom (DG-66) adds one to the enum.
-    @Test func changingTheDanceResetsTheStyle() {
-        let dances = ["argentine": ["tango", "milonga", "vals"], "ballroom": ["ballroom.tango"]]
-        func danceOf(_ style: String) -> String { dances.first { $0.value.contains(style) }!.key }
-        #expect(DanceChoice.style(afterChoosing: "ballroom", current: "milonga",
-                                  danceOf: danceOf, stylesOf: { dances[$0]! }) == "ballroom.tango")
-        #expect(DanceChoice.style(afterChoosing: "argentine", current: "ballroom.tango",
-                                  danceOf: danceOf, stylesOf: { dances[$0]! }) == "tango")
-        #expect(DanceChoice.style(afterChoosing: "argentine", current: "vals",
-                                  danceOf: danceOf, stylesOf: { dances[$0]! }) == "vals")
-        // The real enums, through the concrete wrapper.
-        for style in Style.allCases {
-            #expect(DanceChoice.style(afterChoosing: style.dance, current: style) == style)
-        }
-        for dance in Dance.allCases {
-            for style in Style.allCases where style.dance != dance {
-                #expect(DanceChoice.style(afterChoosing: dance, current: style) == dance.styles.first)
-            }
-        }
-    }
-
-    /// Practice shows the header only while choosing, never over the running figures.
-    @Test func practiceShowsThePickerOnlyWhileChoosing() {
-        #expect(PracticeView.showsPicker(.choosing))
-        #expect(PracticeView.showsPicker(.micDenied))
-        #expect(!PracticeView.showsPicker(nil))
+    /// Practice lets the dancer choose only before starting, never over the running figures.
+    @Test func practiceAllowsChoosingOnlyBeforeStarting() {
+        #expect(PracticeView.canChoose(.choosing))
+        #expect(PracticeView.canChoose(.micDenied))
+        #expect(!PracticeView.canChoose(nil))
         for phase: PracticePhase in [.listening, .locked, .paused, .builtIn, .song(title: "x")] {
-            #expect(!PracticeView.showsPicker(phase), "\(phase)")
+            #expect(!PracticeView.canChoose(phase), "\(phase)")
         }
     }
 }

@@ -27,23 +27,23 @@ struct PracticeView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                // Choose what to dance before starting; while dancing the header would only get in the way.
-                if Self.showsPicker(model?.phase) {
-                    DancePicker(settings: settings, idPrefix: "practice", showsLevel: true)
-                        .padding(.horizontal)
-                        .padding(.top, 8)
-                }
-                Group {
-                    if let model {
-                        PracticeContent(model: model, recording: recording, role: settings.role ?? .leader,
-                                        songs: playable, play: { song in Task { await play(song) } })
-                    } else {
-                        ProgressView()
-                    }
+            Group {
+                if let model {
+                    PracticeContent(model: model, recording: recording, role: settings.role ?? .leader,
+                                    songs: playable, play: { song in Task { await play(song) } })
+                } else {
+                    ProgressView()
                 }
             }
             .navigationTitle("Practice")
+            .toolbar {
+                // Choose what to dance before starting; a change while dancing would restart the practice.
+                if Self.canChoose(model?.phase) {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        DancePicker(settings: settings, idPrefix: "practice", showsLevel: true)
+                    }
+                }
+            }
         }
         .onChange(of: settings.style) { makeModel() }
         .onChange(of: settings.level) { makeModel() }
@@ -70,8 +70,8 @@ struct PracticeView: View {
         }
     }
 
-    /// The header shows while choosing how to practise, never while the figures run.
-    nonisolated static func showsPicker(_ phase: PracticePhase?) -> Bool {
+    /// The style and level menus show while choosing how to practise, never while the figures run.
+    nonisolated static func canChoose(_ phase: PracticePhase?) -> Bool {
         switch phase {
         case .choosing, .micDenied: true
         case nil, .listening, .locked, .paused, .builtIn, .song: false

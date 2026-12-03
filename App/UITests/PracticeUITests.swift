@@ -54,9 +54,9 @@ final class PracticeUITests: XCTestCase {
         app.tabBars.buttons["Practice"].tap()
 
         let level = app.buttons["practice.level"]
-        XCTAssertTrue(level.waitForExistence(timeout: 5), "the Level choice is at the top of Practice")
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "the level menu is in the navigation bar of Practice")
         XCTAssertEqual(level.value as? String, "Beginner")
-        XCTAssertEqual(app.buttons["practice.style"].value as? String, "Tango")
+        XCTAssertEqual(app.buttons["practice.style"].value as? String, "Argentine tango: Tango")
         level.tap()
         XCTAssertFalse(app.buttons["Advanced"].exists, "no figure is Advanced, so it is not offered")
         let intermediate = app.buttons["Intermediate"].firstMatch
@@ -69,11 +69,12 @@ final class PracticeUITests: XCTestCase {
         XCTAssertTrue(level.waitForExistence(timeout: 5))
         XCTAssertEqual(level.value as? String, "Intermediate", "the level is remembered")
 
-        // While the figures run the header hides; it comes back after Stop.
+        // The menus show before you start only; after Stop they are back.
         app.buttons["practice.useBuiltIn"].tap()
         XCTAssertTrue(app.staticTexts["practice.tempo"].waitForExistence(timeout: 5))
-        XCTAssertFalse(level.exists, "the header hides while dancing")
+        XCTAssertFalse(level.exists, "no level menu while dancing")
+        XCTAssertFalse(app.buttons["practice.style"].exists, "no style menu while dancing")
         app.buttons["practice.stop"].tap()
-        XCTAssertTrue(level.waitForExistence(timeout: 5), "the header is back after Stop")
+        XCTAssertTrue(level.waitForExistence(timeout: 5), "the level menu is back after Stop")
     }
 }

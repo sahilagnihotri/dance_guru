@@ -63,7 +63,8 @@ final class LearnScreenUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["floor.unavailable"].exists)
     }
 
-    /// DG-71: the style is chosen on Learn itself. Picking Milonga lists the traspie and drops tango's Basic 8.
+    /// DG-71: the style is chosen from the menu in Learn's navigation bar. Picking Milonga lists the traspie
+    /// and drops tango's Basic 8.
     @MainActor
     func testPickingMilongaOnLearnListsTheTraspie() throws {
         let app = XCUIApplication()
@@ -72,15 +73,14 @@ final class LearnScreenUITests: XCTestCase {
         app.buttons["role.leader"].tap()
 
         XCTAssertTrue(app.buttons["step.tango.basic8"].waitForExistence(timeout: 5), "tango is the default style")
-        XCTAssertFalse(app.buttons["steplist.dance"].exists, "one dance means no Dance choice")
         let style = app.buttons["steplist.style"]
-        XCTAssertTrue(style.waitForExistence(timeout: 5), "the Style choice is at the top of Learn")
-        XCTAssertEqual(style.value as? String, "Tango")
+        XCTAssertTrue(style.waitForExistence(timeout: 5), "the style menu is in the navigation bar of Learn")
+        XCTAssertEqual(style.value as? String, "Argentine tango: Tango")
         style.tap()
         let milonga = app.buttons["Milonga"].firstMatch
         XCTAssertTrue(milonga.waitForExistence(timeout: 5), "Milonga is offered")
         milonga.tap()
-        XCTAssertEqual(style.value as? String, "Milonga")
+        XCTAssertEqual(style.value as? String, "Argentine tango: Milonga")
 
         let traspie = app.buttons["step.milonga.traspie"]
         for _ in 0..<5 where !traspie.isHittable { app.swipeUp() }

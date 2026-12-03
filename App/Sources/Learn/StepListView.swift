@@ -68,11 +68,6 @@ struct StepListView: View {
             let sections = StepCatalog.sections(style: settings.style)
             let lessons = StepCatalog.lessons()
             List {
-                Section {
-                    DancePicker(settings: settings, idPrefix: "steplist")
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                }
                 if !lessons.isEmpty {
                     Section {
                         ForEach(lessons) { row($0) }
@@ -96,6 +91,11 @@ struct StepListView: View {
                 }
             }
             .navigationTitle("Learn")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    DancePicker(settings: settings, idPrefix: "steplist")
+                }
+            }
         }
     }
 
