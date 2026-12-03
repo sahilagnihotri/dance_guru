@@ -193,6 +193,29 @@ struct BallroomFigureTests {
         #expect(side <= 0.01, "the right foot lands \(side) m to the right of the left foot's line")
     }
 
+    /// Open reverse turn step 1 is in CBMP for both partners (de Boer: LF forward in CBMP, lady RF back in
+    /// CBMP), as the cues say, "across your body". The leader's left lands on or across his right foot's line
+    /// and the follower's right on or across her left foot's line, each measured along the step's facing and
+    /// allowed at most 1 cm short of it, the same bound as the back corte's step 2. Each foot still travels the
+    /// way the cue says, at least 0.1 m.
+    @Test func openReverseTurnStepOneIsInCBMPForBoth() throws {
+        let step = try Self.bundled("ballroom.tango.open.reverse.turn")
+        let m = step.movements[0]
+        #expect(m.leader.weight == .left && m.follower.weight == .right)
+        func across(_ moved: FootPlacement, from standing: FootPlacement) -> (side: Double, ahead: Double) {
+            let d = moved.pos - standing.pos, a = standing.angle * .pi / 180
+            return (d.x * cos(a) + d.y * sin(a), -d.x * sin(a) + d.y * cos(a))
+        }
+        // His left: to his right of his right foot's line is across, so side >= -0.01.
+        let leader = across(m.leader.left, from: m.leader.right)
+        #expect(leader.side >= -0.01, "the leader's left lands \(-leader.side) m short of his right foot's line")
+        // Her right: to her left of her left foot's line is across, so side <= 0.01.
+        let follower = across(m.follower.right, from: m.follower.left)
+        #expect(follower.side <= 0.01, "the follower's right lands \(follower.side) m to her right of her left foot's line")
+        #expect(m.leader.left.pos.y - step.start.leader.left.pos.y >= 0.1, "the leader's left goes forward")
+        #expect(m.follower.right.pos.y - step.start.follower.right.pos.y >= 0.1, "the follower's right goes back")
+    }
+
     /// Only the back corte and the open reverse turn are intermediate; nothing is advanced. The pause is the
     /// only filler.
     @Test func levelsMatchTheSyllabus() throws {

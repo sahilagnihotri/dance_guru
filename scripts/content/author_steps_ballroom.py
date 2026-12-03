@@ -299,9 +299,11 @@ def open_reverse_turn(c, centres, frames):
     other, and pairing to the partner's foot would drag one of them a metre on a quick."""
     C, A = centres, frames
     # 1 Q: LF forward in CBMP (across the body toward the right), commence turning left. Lady RF back in CBMP.
-    l1 = held(C[1], A[1], "leader left", 0.05, 0.10)
-    c.move(Q, l1, a=0, torso=20, follower_angle=180, follower_torso=200,
-           follower_to=local(l1, STEP1_FRAME, 0.06, STEP1_AHEAD),
+    # CBMP puts the moving foot on the standing foot's line: his left lands straight in front of his right, her
+    # right straight behind her left, each STEP1_CROSS past that line toward the other side.
+    l1 = add(c.m["right"], (STEP1_FORWARD + CLOSE_BACK, fw(0)), (STEP1_CROSS, rt(0)))
+    f1 = add(c.f["left"], (-STEP1_BACK - CLOSE_BACK, fw(180)), (-STEP1_CROSS, rt(180)))
+    c.move(Q, l1, a=0, torso=20, follower_angle=180, follower_torso=200, follower_to=f1,
            cue=("Left foot forward across your body, start turning left", "Right foot back across your body, start turning left"))
     # 2 Q: RF to side, a quarter turn between 1 and 2, backing DW. Lady LF to side and slightly forward, 3/8 turn,
     # pointing LOD, body turns less.
@@ -354,8 +356,9 @@ L2_OFFSET, F2_OFFSET = (0.0, -0.04), (-0.06, 0.04)
 # his feet point 135 on both, and she stands a little round to his left of his foot, so the pair is far enough
 # apart on 4 for the 135 degrees both turn on 5. IN_LINE_AHEAD and L4_AHEAD are how far ahead of his foot.
 IN_LINE_FRAME = 150
-# Step 1 pairs her right foot with his left the same way, in this frame, STEP1_AHEAD in front of it.
-STEP1_FRAME, STEP1_AHEAD = 10, 0.40
+# Step 1: how far his left lands in front of where it started, how far her right lands behind where it
+# started, and how far each crosses past the standing foot's line (0 is on the line).
+STEP1_FORWARD, STEP1_BACK, STEP1_CROSS = 0.145, 0.23, 0.0
 
 
 def ort_centres():
