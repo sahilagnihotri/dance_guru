@@ -2,6 +2,9 @@
 
 ## 2026-12-03
 
+- DG-63 Follower dress opens in a high slit on her right leg 95d9a0d. Render check `dressShowsHerRightLegAndCoversHerLeft`: right thigh band 91% skin, left 0%; fails against the old model from 96474b9.
+- DG-64 Joined hands clasp at shoulder height, fingers and thumbs curled round the partner's hand 039170f, 1e6f064 (notes 1d807a8). Checked by eye from four renders.
+- Learn lists every figure of the style by level, with a style switch 7bb1b68. Test falsified: hiding intermediate figures fails it with 8 issues.
 - DG-58 Basic 8 count 3 passes outside her right leg on the open side, count 5 is a pure close, count 6 in line 618fe7e (test falsified against the mirrored file).
 - DG-59 Crosswalk: side step entry, full length last cross system step, taught walking exit, follower untouched d1dd7c5.
 - DG-61 Vals turn steps on 1, 2, then 1 and 1 (one quick per cycle) 5203111. Giro in whole molinete cycles, eight steps on eight counts 9a37fbf (remaining gap: DG-60).
