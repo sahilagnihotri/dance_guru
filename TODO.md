@@ -1,11 +1,13 @@
 # TODO
 
-Last Updated: 2026-12-03
+Last Updated: 2026-12-04
 Live version: none (nothing built yet)
 
 ## 2026-12-03 (evening): closing the ballroom gaps DG-85 to DG-93
 
 Sahil asked to finish DG-85 to DG-93. Slot lock for app unit runs committed 88ee859 (`scripts/dev/test-slot.sh`, its test falsified three ways); DG-93 stays open until the workers have used it without a launch clash. A workflow with five workers is running, see `tasks.md`. Sahil's Xcode console log from a device run showed only system noise plus two app warnings: `setActive` on the main thread (worker `beat-audio`) and "onChange(of: Date) action tried to update multiple times per frame" from the TimelineView ticks in `LearnView` and `FloorModeView` (worker `turned-figures`). The run ended "killed, code 9", which is Xcode stopping it, not a crash we can see.
+
+Status 2026-12-04 00:05: ballroom-shape, turned-figures, app-style and beat-audio have reported done (commits 2f45af3, a1419d6, 040bbaf, 926e2d3, 8fd289f, 52b628d, 4f792fb, b9a6f7b, e118ae6), awaiting my own gate run. ballroom-turns (DG-85, DG-86) is in progress; three checkers follow it. A fifth worker, audio-callsites, moves PracticeModel, SongRecordingModel and BeatTapModel onto the off main audio starters, because the setActive warning stays until the call sites switch. Worker deferrals get TODO IDs once verified.
 
 Sahil's UI run at 23:12 (while workers were editing): 22 of 23 passed. EndToEndUITests failed: "style.milonga is offered". SwiftUI does not pass a menu Button's accessibility id on to the system menu, so items must be picked by label; the two "Tango" items are told apart by section order. Fixed in 3dc3003 (UI targets build); EndToEndUITests needs one more real run (DG-74).
 
