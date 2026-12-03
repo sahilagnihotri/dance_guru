@@ -3,6 +3,10 @@
 Last Updated: 2026-12-03
 Live version: none (nothing built yet)
 
+## 2026-12-03 (night, later): Sahil's look at the figures
+
+- Sahil asked for a nicer follower dress with a slit showing the leg (DG-63), and said the joined hands only touch flat, palm to palm, and should hold each other (DG-64). Both in flight, see `tasks.md`.
+
 ## 2026-12-03 (night): second research pass, corrections in progress
 
 - Full verified research (5 questions, every quote opened by a second agent): `documentation/research/2026-12-03-tango-geometry-research.json`.
@@ -104,6 +108,8 @@ Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smo
 - [ ] DG-57 The Settings count of recordings not in the library refreshes after a delete (7e34a29) but has no unit test; its UI tests might still pass with the fix removed if SwiftUI redraws the row anyway. Falsify them by computing the count in body again; if they still pass, add a test that can fail.
 - [ ] DG-60 Giro and vals turn still differ from the sources because of the 0.06 m leg rule: both use 8 steps per turn (two molinete cycles) where the textbook is 4, since four 90 degree steps reach at most 0.054 m at any radius tried; the radius stays at the hold (0.355 m) where the only sourced range is 0.15 to 0.30 m (0.30 m measures 0.023 m). The vals turn so takes six bars, not three. Options: allow closer legs in a giro (one source says leg contact there is fine), an open embrace variant, or let a figure end part turned so a half turn can be the unit (validator rule). Measurements in `agent-notes/giro.md`.
 - [ ] DG-62 Crosswalk has two cross system steps, not three: with an odd count his closing left lands on her forward left foot (0.005 m). Options: four steps (16 beats, measured 0.060 m) or a hooked close. Basic 8: count 3 lands 0.14 m outside her right foot (0.12 m measures 0.052 m), count 6 is 0.30 m not a full 0.35 m stride (full measures 0.017 m), and the figure ends 0.24 m to the leader's left of its start, which nothing tests.
+- [ ] DG-63 Follower's dress: a tango dress with a slit that shows one leg (asked by Sahil 2026-12-03). Painted in `scripts/figures/paint_clothes.swift`; rebuild `HumanFollower.usdz`.
+- [ ] DG-64 Joined hands: the leader's left and the follower's right press flat palm to palm at chest height with straight fingers. They should hold each other, fingers wrapped round the partner's hand (asked by Sahil 2026-12-03, with a screenshot).
 - [ ] DG-28 Feed each figure's real shoulder positions (from the loaded skeleton) into `HumanRetarget.embrace` instead of the package's estimate from `HumanRig`. Today the hand can stop up to 5 cm short of its target in tango ochos (leader right hand 5.1 cm, follower left 2.2 cm), with the arm straight. `HumanFigureTests.skeletonLandsOnThePose` allows that; tighten it to 1 cm once fixed.
 - [ ] DG-27 A human model load (`Entity(contentsOf:)`, follower) failed once, on the first test run after install, and did not reproduce in 48 concurrent loads. `HumanFigure.load` now logs the error (subsystem DanceGuru, category figures) and retries once; the scene falls back to mannequins if both tries fail. If the log line ever shows up, read the error and fix the cause.
 - [ ] DG-23 Rerun on My Mac and on the iPhone and confirm the crashes are gone: Learn > a lesson (the Stepper crash, unit tested on My Mac), Practice > built-in rhythm (tempo control), Practice > Listen to music (the mic tap, unit tested), then Record and Stop (ReplayKit completions) and Library > a video > Save to Photos (Photos change block). The last two are not testable in the simulator; a trap there would show as a crash with no message, like the first one. If the Mac still crashes, copy the stack from Xcode's debug navigator (the red thread), since the console never prints the reason for this kind of trap.
