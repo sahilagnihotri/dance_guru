@@ -12,13 +12,13 @@
     "Not a syllabus figure: it lets a practice phrase fill out to whole bars."
   ],
   "start": {
-    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
-    "follower": {"left": {"pos": [0.12, 0.32], "angle": 180.0}, "right": {"pos": [0.0, 0.32], "angle": 180.0}, "weight": "left", "torso": 180.0, "pivot": 0.0}
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, -0.05], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.12, 0.27], "angle": 180.0}, "right": {"pos": [0.0, 0.32], "angle": 180.0}, "weight": "left", "torso": 180.0, "pivot": 0.0}
   },
   "movements": [
     {"start_beat": 0, "beats": 2,
-     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
-     "follower": {"left": {"pos": [0.12, 0.32], "angle": 180.0}, "right": {"pos": [0.0, 0.32], "angle": 180.0}, "weight": "left", "torso": 180.0, "pivot": 0.0},
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, -0.05], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.12, 0.27], "angle": 180.0}, "right": {"pos": [0.0, 0.32], "angle": 180.0}, "weight": "left", "torso": 180.0, "pivot": 0.0},
      "cue": {"leader": "Hold still on your right, feet together", "follower": "Hold still on your left, feet together"}}
   ]
 }

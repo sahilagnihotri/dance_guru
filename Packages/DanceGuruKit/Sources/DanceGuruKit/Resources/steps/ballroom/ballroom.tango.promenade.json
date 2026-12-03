@@ -14,13 +14,13 @@
     "The leader closes the right foot level with the arch of the left, otherwise it is in the follower's way."
   ],
   "start": {
-    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
-    "follower": {"left": {"pos": [0.12, 0.32], "angle": 180.0}, "right": {"pos": [0.0, 0.32], "angle": 180.0}, "weight": "left", "torso": 180.0, "pivot": 0.0}
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, -0.05], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.12, 0.27], "angle": 180.0}, "right": {"pos": [0.0, 0.32], "angle": 180.0}, "weight": "left", "torso": 180.0, "pivot": 0.0}
   },
   "movements": [
     {"start_beat": 0, "beats": 1,
-     "leader":   {"left": {"pos": [-0.04, 0.1], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
-     "follower": {"left": {"pos": [0.12, 0.32], "angle": 180.0}, "right": {"pos": [0.02, 0.42], "angle": 180.0}, "weight": "right", "torso": 180.0, "pivot": 0.0},
+     "leader":   {"left": {"pos": [-0.04, 0.1], "angle": 0.0}, "right": {"pos": [0.06, -0.05], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.12, 0.27], "angle": 180.0}, "right": {"pos": [0.02, 0.42], "angle": 180.0}, "weight": "right", "torso": 180.0, "pivot": 0.0},
      "cue": {"leader": "Small step forward with your left across your body", "follower": "Small step back with your right across your body"}},
     {"start_beat": 1, "beats": 1,
      "leader":   {"left": {"pos": [-0.04, 0.1], "angle": 0.0}, "right": {"pos": [0.14, 0.02], "angle": 0.0}, "weight": "right", "torso": -15, "pivot": 0.0},
@@ -39,8 +39,8 @@
      "follower": {"left": {"pos": [-0.259, 0.849], "angle": 180.0}, "right": {"pos": [-0.569, 0.849], "angle": 180.0}, "weight": "right", "torso": 180.0, "pivot": 90.0},
      "cue": {"leader": "Left foot to the side and a little forward, square up", "follower": "Turn a quarter left to face your partner, right foot to the side"}},
     {"start_beat": 6, "beats": 2,
-     "leader":   {"left": {"pos": [-0.629, 0.529], "angle": 0.0}, "right": {"pos": [-0.509, 0.529], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
-     "follower": {"left": {"pos": [-0.449, 0.849], "angle": 180.0}, "right": {"pos": [-0.569, 0.849], "angle": 180.0}, "weight": "left", "torso": 180.0, "pivot": 0.0},
+     "leader":   {"left": {"pos": [-0.629, 0.529], "angle": 0.0}, "right": {"pos": [-0.509, 0.479], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [-0.449, 0.799], "angle": 180.0}, "right": {"pos": [-0.569, 0.849], "angle": 180.0}, "weight": "left", "torso": 180.0, "pivot": 0.0},
      "cue": {"leader": "Close your right foot to your left, flat", "follower": "Close your left foot to your right, flat"}}
   ]
 }

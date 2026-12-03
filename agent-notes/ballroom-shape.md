@@ -48,6 +48,50 @@ Trade offs left in: on step 7 the follower's left closes 0.422 m (was 0.346 m), 
 only 0.028 m, because the narrower step 6 leaves their right foot almost beside their left already. Deferred
 below.
 
+### DG-87, sourced hold and the tango close
+
+Sources:
+* de Boer, rock turn step 7: man "RF closes to LF, slightly behind", lady "LF closes to RF, slightly in front":
+  http://dance.djurredeboer.nl/standard/tango/rock_turn.html
+* Finch, advanced tango: "each turns 1/8 to the left, which slips the right foot slightly back" and "the ball of
+  the right foot is at the instep of the left foot"; "When feet close, they will be offset to allow for the
+  flexed knees": https://rounddancing.net/dance/articles/guest/finch/advancedtango.html
+* Wikipedia, Close embrace (right foot between the partner's feet): https://en.wikipedia.org/wiki/Close_embrace
+* Wikipedia, Glossary of partner dance terms, Closed position ("offset about a half body width", "in tango, the
+  offset is somewhat larger"): https://en.wikipedia.org/wiki/Glossary_of_partner_dance_terms
+* Blackford, Dancing Tango ("no big steps"): https://www.rounddancing.net/dance/articles/guest/blackford/dancingtango.html
+
+What changed:
+* New `CLOSE_BACK = 0.05`. Closed feet now have the leader's right 0.05 m behind the left. The follower's paired
+  left therefore lands 0.05 m in front of their right. This applies to the start pose of every ballroom figure
+  and to the closes in the rock turn, the promenade (and walks) and the back corte. The number is a judgement of
+  ball to instep: no source gives metres, and I could not open a foot length table (ANSUR summary report blocked,
+  HTTP 403), so no foot length figure is quoted.
+* OX is now commented as source derived: with each right foot between the partner's feet and the feet 0.12 m
+  apart, the offset is 0.06 m. D (0.32), PP_L, PP_R and WALK (0.30) are commented as not sourced, with what the
+  sources do say, and carry the teacher check below.
+* The link now measures from the leading foot (`max` of both feet's y), so the link's first step is unchanged in
+  the standalone figure.
+* Side effect: a walk lands WALK ahead of the standing foot, so the first walk from the closed feet moves the left
+  0.25 m instead of 0.30 m (the stride between the feet is still 0.30 m).
+* The module docstring said 0.30 m in front; it now says 0.32 m, which is D.
+
+Measured after:
+* Last close, leader right / follower left travel: rock.turn and side.step 0.036 / 0.383 m (was 0.028 / 0.422),
+  promenade and walks 0.081 / 0.196 m, back.corte 0.100 / 0.100 m.
+* Leg clearance (minimum 0.06 m): back.corte 0.073 (was 0.064), promenade 0.061, rock.turn 0.062, side.step
+  0.062, walks 0.061, pause 0.210. Hand reach: worst 0.016 m, all within 3 cm (unchanged).
+
+Tests:
+* New `closedFeetFollowTheTangoClose`: at the start and end of every ballroom figure the leader's right is 0.03 to
+  0.08 m behind the left and the follower's left 0.03 to 0.08 m in front of the right, along each dancer's facing.
+* Falsified: regenerating with `CLOSE_BACK = 0.0` from a scratch copy of the script (which reproduces the HEAD
+  JSON byte for byte) made the test fail with 24 issues (6 figures, start and end, both roles). Regenerating with
+  the real script made it pass.
+* The first run with the new start pose failed `travelCuesMoveTheFootThatWay` (link step 1 moved only 0.05 m),
+  which is what led to the `max` fix above.
+* Kit suite: 182 tests, 0 failures, 0 skipped.
+
 ### Deferrals
 
 * DG-88 follow up: rock turn step 7 close is 0.028 m for the leader and 0.422 m for the follower; rebalance
@@ -57,3 +101,10 @@ below.
 * DG-88 follow up: the bounds in `rockTurnStepsTakeTheShapeTheChartGives` (step 2 at least 0.04 m to the side,
   rock under 0.25 m, step 6 under 0.6 m) are read from the chart's words, not its numbers; the chart gives no
   lengths. Proposed TODO: "Teacher check of the ballroom rock turn foot placements against a live demonstration."
+* DG-87 follow up: CLOSE_BACK (0.05), D (0.32), PP_L, PP_R and WALK (0.30) are not sourced numbers; the sources
+  give only words ("slightly behind", "no big steps"). The test band 0.03 to 0.08 m is also a judgement.
+  Proposed TODO: "Teacher check of the ballroom tango hold distance, promenade offsets, walk stride and the 0.05 m
+  close (scripts/content/author_steps_ballroom.py, agent-notes/ballroom-shape.md)."
+* DG-87 follow up: the hold offset is modelled at the feet only (OX 0.06 m). The sources' "half a body width,
+  larger in tango" offset at the torso is not represented by any torso shift. Proposed TODO: "Ballroom tango hold:
+  decide whether the half body width torso offset needs its own parameter beyond the 0.06 m foot offset."

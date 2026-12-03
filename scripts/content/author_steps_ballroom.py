@@ -8,7 +8,9 @@ right, angles grow counterclockwise, so a turn to the left is positive. A foot f
 (-sin a, cos a); the dancer's right is (cos a, sin a).
 
 Hold: closed and offset. Each partner's right foot sits between the partner's feet, so the follower stands
-0.06 m to the leader's right and 0.30 m in front, closer than the 0.35 m of the Argentine close embrace.
+0.06 m to the leader's right and 0.32 m in front, closer than the 0.35 m of the Argentine close embrace. With the
+feet closed the leader's right is CLOSE_BACK behind the left and the follower's left the same in front of the
+right (see the constants below for sources).
 
 Partnering rule: in a closed hold the leader's left foot is paired with the follower's right and the leader's right
 with the follower's left. Each follower foot is placed from its paired leader foot in the couple frame (the leader's
@@ -52,10 +54,26 @@ def local(p, a, side, ahead):
     return add(p, (side, rt(a)), (ahead, fw(a)))
 
 
-OX, D = 0.06, 0.32                 # closed hold: follower offset to the leader's right, and distance in front
+# Closed position, tango stance: the leader's right foot closes slightly behind the left and the follower's left
+# slightly in front of the right (de Boer, rock turn step 7: "RF closes to LF, slightly behind" and "LF closes to
+# RF, slightly in front", http://dance.djurredeboer.nl/standard/tango/rock_turn.html), the ball of the right at
+# the instep of the left (https://rounddancing.net/dance/articles/guest/finch/advancedtango.html). Neither gives
+# metres; 0.05 m is a judgement of ball to instep on an adult foot, awaiting a teacher check (DG-87). The
+# follower's paired left follows the leader's right, so it lands the same 0.05 m in front of their right.
+CLOSE_BACK = 0.05
+# Closed hold, follower's foot from the leader's opposite foot. OX is source derived: each partner's right foot
+# sits between the partner's feet (https://en.wikipedia.org/wiki/Close_embrace, and "the bodies are also offset
+# about a half body width", https://en.wikipedia.org/wiki/Glossary_of_partner_dance_terms), and with the feet
+# 0.12 m apart that puts the follower's feet 0.06 m to the leader's right of his. D is not sourced: no source
+# gives a distance in metres (agent-notes/ballroom-research.md); 0.32 m is body contact, closer than the 0.35 m
+# of the Argentine close embrace, and every figure keeps 0.06 m leg clearance with it. Teacher check (DG-87).
+OX, D = 0.06, 0.32
 # Promenade: follower's left from the leader's right, leader frame at angle 0. Moved out from (0.14, 0.34) when the
 # link's quarter turn was finished on link step 2 (DG-88): with the follower's feet already at 90 there, their left
 # knee came to 0.054 m of the leader's right thigh mid step. At (0.17, 0.36) the closest approach is 0.061 m.
+# Neither promenade offset is sourced: the sources say only that the couple opens into a V
+# (http://dance.djurredeboer.nl/standard/tango/progressive_link.html). Both are set for leg clearance and the
+# hand reach, and wait for the same teacher check (DG-87).
 PP_L = (0.17, 0.36)
 PP_R = (0.26, 0.33)                # promenade: follower's right from the leader's left
 
@@ -64,7 +82,7 @@ class Couple:
     """Tracks both dancers' feet. Each move steps the free feet; the weighted foot only ever pivots."""
 
     def __init__(self):
-        self.m = {"left": (-0.06, 0.0), "right": (0.06, 0.0)}
+        self.m = {"left": (-0.06, 0.0), "right": (0.06, -CLOSE_BACK)}
         self.f = {}
         self.ma = {"left": 0.0, "right": 0.0}
         self.fa = {"left": 180.0, "right": 180.0}
@@ -157,7 +175,10 @@ def dump(obj):
 
 
 S, Q = 2, 1                        # slow and quick in app beats (4/4 reading: slow 2 beats, quick 1)
-WALK = 0.30                        # stride of a tango walk: compact, no big steps
+# Stride of a tango walk. Not sourced as a number: tango is compact with "no big steps"
+# (https://www.rounddancing.net/dance/articles/guest/blackford/dancingtango.html). 0.30 m is an estimate a little
+# under the app's 0.35 m Argentine stride. Teacher check (DG-87).
+WALK = 0.30
 LOD = fw(45)                       # line of dance from a DW facing: diagonally forward to the leader's left
 
 
@@ -173,7 +194,8 @@ def walks(c):
 
 def link_and_promenade(c):
     """Progressive link (QQ) into promenade position, then the closed promenade (SQQS) back to closed."""
-    y0 = c.m["right"][1]
+    # Measured from the leading foot: with the feet closed the right is CLOSE_BACK behind the left.
+    y0 = max(c.m["left"][1], c.m["right"][1])
     c.move(Q, (-0.04, y0 + 0.10), cue=("Small step forward with your left across your body",
                                       "Small step back with your right across your body"))
     # Link 2: the leader's right goes to the side and a little back; the follower's left goes to the side and a
@@ -194,7 +216,7 @@ def link_and_promenade(c):
     c.move(Q, add(r, (-0.20, (1, 0)), (0.04, (0, 1))),
            cue=("Left foot to the side and a little forward, square up", "Turn a quarter left to face your partner, right foot to the side"))
     l = c.m["left"]
-    c.move(S, (l[0] + 0.12, l[1]), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+    c.move(S, (l[0] + 0.12, l[1] - CLOSE_BACK), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
 
 def rock_turn(c):
@@ -237,7 +259,7 @@ def rock_turn(c):
            cue=("Left foot to the side and a little forward, now facing your start",
                 "Right foot to the side and a little back"))
     l = c.m["left"]
-    c.move(S, (l[0] + 0.12, l[1]), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+    c.move(S, (l[0] + 0.12, l[1] - CLOSE_BACK), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
 
 WALK_NOTES = [
@@ -313,7 +335,7 @@ def back_corte():
     c.move(Q, (r2[0] - 0.22, r2[1] + 0.04),
            cue=("Left foot to the side and a little forward", "Right foot to the side and a little back"))
     l = c.m["left"]
-    c.move(S, (l[0] + 0.12, l[1]), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+    c.move(S, (l[0] + 0.12, l[1] - CLOSE_BACK), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
     notes = [
         "The back corte travels backward for the leader: left back with the shoulders winding right, right back across the body, then the closed finish. Slow, quick, quick, slow.",
         "On the floor it is danced in a corner and turns three eighths to the left. Here it is danced straight back with the shoulders winding right and unwinding, so it ends facing where it began.",

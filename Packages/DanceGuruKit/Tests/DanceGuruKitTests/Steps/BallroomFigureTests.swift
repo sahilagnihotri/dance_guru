@@ -123,6 +123,28 @@ struct BallroomFigureTests {
         }
     }
 
+    /// DG-87, the tango close. de Boer's rock turn step 7 (http://dance.djurredeboer.nl/standard/tango/rock_turn.html)
+    /// closes the leader's right "slightly behind" the left and the follower's left "slightly in front" of the
+    /// right; Finch (https://rounddancing.net/dance/articles/guest/finch/advancedtango.html) puts the ball of the
+    /// right at the instep of the left. So at the start and the end of every figure the leader's right sits 0.03
+    /// to 0.08 m behind their left, and the follower's left the same distance in front of their right, each
+    /// measured along the dancer's own facing. The band is a judgement of "slightly", not a sourced number.
+    @Test func closedFeetFollowTheTangoClose() throws {
+        func ahead(_ pose: DancerPose, of foot: Foot) -> Double {
+            let d = pose.placement(foot.other).pos - pose.placement(foot).pos
+            let a = pose.placement(foot).angle * .pi / 180
+            return -d.x * sin(a) + d.y * cos(a)
+        }
+        for id in Self.timing.keys {
+            let step = try Self.bundled(id)
+            for (when, pose) in [("start", step.start), ("end", step.end)] {
+                let leader = ahead(pose.leader, of: .left), follower = ahead(pose.follower, of: .right)
+                #expect(leader <= -0.03 && leader >= -0.08, "\(id) \(when): the leader's right is \(leader) ahead of their left")
+                #expect(follower >= 0.03 && follower <= 0.08, "\(id) \(when): the follower's left is \(follower) ahead of their right")
+            }
+        }
+    }
+
     /// A cue that names a direction of travel ("Small step back with your left", "Right foot forward, start
     /// turning right") moves that foot that way: at least 0.08 m, mostly along the dancer's facing before the
     /// step, and on the named side of it. Cues such as "Left foot to the side and a little back" say where the
