@@ -143,4 +143,29 @@ struct TangoFigureTests {
         #expect(m[1].leader.left.pos.y - m[0].leader.left.pos.y > 0.1, "the triple's first step does not travel")
         #expect(step.durationCounts == 4)
     }
+
+    /// The milonga traspies (research 3a and 3b): a quick step and a quick rebound that sends the weight back to
+    /// the foot it came from without moving the feet, then a slow, both dancers at the same moment in parallel
+    /// system. On the box the quick step lands beside his right, to his left; going back his right lands
+    /// straight behind his left, and the slow takes the weight onto it again. Each ends in the start shape in two counts.
+    @Test(arguments: [("milonga.traspie.box", [1.0, 0.5, 0.5, 2], SIMD2(-0.36, 0.0)),
+                      ("milonga.traspie.back", [0.5, 0.5, 1, 2], SIMD2(0.12, -0.25))])
+    func milongaTraspieRebounds(id: String, beats: [Double], quick: SIMD2<Double>) throws {
+        let step = try Self.bundled(id)
+        let m = step.movements
+        #expect(m.map(\.beats) == beats, "\(id): beats \(m.map(\.beats))")
+        #expect(m.allSatisfy { $0.leader.weight != $0.follower.weight }, "\(id): out of parallel system")
+        let k = try #require(m.firstIndex { $0.beats == 0.5 }), rebound = m[k + 1]
+        let before = k == 0 ? step.start : m[k - 1].end
+        // Where his quick foot lands, measured from his other foot: beside it on the box, behind it going back.
+        let foot = m[k].leader.weight, other: Foot = foot == .left ? .right : .left
+        let moved = m[k].leader.placement(foot).pos - m[k].leader.placement(other).pos
+        #expect(((moved - quick) * (moved - quick)).sum() < 1e-12, "\(id): his quick step landed at \(moved)")
+        #expect(rebound.beats == 0.5 && rebound.leader.weight == before.leader.weight
+                && rebound.follower.weight == before.follower.weight, "\(id): no rebound to the foot before")
+        #expect(rebound.leader.left == m[k].leader.left && rebound.leader.right == m[k].leader.right
+                && rebound.follower.left == m[k].follower.left && rebound.follower.right == m[k].follower.right,
+                "\(id): a foot moved on the rebound")
+        #expect(step.durationCounts == 2)
+    }
 }

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "milonga.traspie.box",
+  "dance": "tango",
+  "style": "milonga",
+  "level": "intermediate",
+  "name": "Traspié on the box",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "The first traspie most teachers show: a forward step, a side step that rebounds, and a close.",
+    "Leader: forward with the right (slow). Side step left with only part of the weight (quick) and push straight back onto the right (quick). Close the left to the right and take the weight (slow).",
+    "Follower: back with the left (slow). Side step right, light (quick), and rebound onto the left (quick). Close the right to the left with weight (slow).",
+    "Both rebound in the same direction at the same moment; the leader leads it with the embrace, not the arms.",
+    "Choice made: in the app the side step takes the weight for its half beat, because a figure cannot show part weight. Side steps are 0.24 m, short, as milonga steps are.",
+    "The close takes a whole count, so the figure is two counts and the next figure starts on a count. It ends where the baldosa begins, so it chains with the box."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.25], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Slow: forward with your right", "follower": "Slow: back with your left"}},
+    {"start_beat": 1, "beats": 0.5,
+     "leader":   {"left": {"pos": [-0.3, 0.25], "angle": 0.0}, "right": {"pos": [0.06, 0.25], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.3, 0.6], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Quick: side step to your left with part of your weight", "follower": "Quick: side step to your right, light, part of your weight"}},
+    {"start_beat": 1.5, "beats": 0.5,
+     "leader":   {"left": {"pos": [-0.3, 0.25], "angle": 0.0}, "right": {"pos": [0.06, 0.25], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.3, 0.6], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Quick: rebound, push off the left back onto your right", "follower": "Quick: rebound back onto your left"}},
+    {"start_beat": 2.0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, 0.25], "angle": 0.0}, "right": {"pos": [0.06, 0.25], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.6], "angle": 180}, "right": {"pos": [-0.06, 0.6], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Slow: close your left to your right and change weight", "follower": "Slow: close your right to your left and change weight"}}
+  ]
+}

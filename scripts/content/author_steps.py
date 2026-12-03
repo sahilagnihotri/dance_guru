@@ -412,6 +412,58 @@ def tango_traspie(stride=0.25):
     ]
     return step("tango.traspie", "tango", "intermediate", "Traspie in the walk", "close", notes, moves)
 
+def milonga_traspie_box():
+    """The traspie on the box (documentation/research/2026-12-03-new-steps-research.json, ochos-traspie-etc, 3a;
+    Yang, Tanguito, Fredosaurus): forward step slow, side step with part weight and a rebound quick quick, close
+    slow. The app has no partial weight, so the side step takes the weight for its half beat and the rebound
+    gives it back to the other foot without moving the feet. The close takes a full count so the figure is
+    whole counts."""
+    moves = [
+        (1, lead(-0.06, 0, 0.06, 0.25, "right"), foll(0.06, 0.6, -0.06, 0.35, "left"),
+         "Slow: forward with your right", "Slow: back with your left"),
+        (0.5, lead(-0.30, 0.25, 0.06, 0.25, "left"), foll(0.06, 0.6, -0.30, 0.6, "right"),
+         "Quick: side step to your left with part of your weight", "Quick: side step to your right, light, part of your weight"),
+        (0.5, lead(-0.30, 0.25, 0.06, 0.25, "right"), foll(0.06, 0.6, -0.30, 0.6, "left"),
+         "Quick: rebound, push off the left back onto your right", "Quick: rebound back onto your left"),
+        (2, lead(-0.06, 0.25, 0.06, 0.25, "left"), foll(0.06, 0.6, -0.06, 0.6, "right"),
+         "Slow: close your left to your right and change weight", "Slow: close your right to your left and change weight"),
+    ]
+    notes = [
+        "The first traspie most teachers show: a forward step, a side step that rebounds, and a close.",
+        "Leader: forward with the right (slow). Side step left with only part of the weight (quick) and push straight back onto the right (quick). Close the left to the right and take the weight (slow).",
+        "Follower: back with the left (slow). Side step right, light (quick), and rebound onto the left (quick). Close the right to the left with weight (slow).",
+        "Both rebound in the same direction at the same moment; the leader leads it with the embrace, not the arms.",
+        "Choice made: in the app the side step takes the weight for its half beat, because a figure cannot show part weight. Side steps are 0.24 m, short, as milonga steps are.",
+        "The close takes a whole count, so the figure is two counts and the next figure starts on a count. It ends where the baldosa begins, so it chains with the box.",
+    ]
+    return step("milonga.traspie.box", "milonga", "intermediate", "Traspié on the box", "close", notes, moves)
+
+
+def milonga_traspie_back():
+    """The traspie back, version A (documentation/research/2026-12-03-new-steps-research.json,
+    ochos-traspie-etc, 3b; Yang): his right back with part weight (quick), rebound onto the left (quick), full
+    weight back onto the right (slow). Version A ends on the other foot, so the left then closes to the right
+    with weight to come home to the start shape."""
+    moves = [
+        (0.5, lead(-0.06, 0, 0.06, -0.25, "right"), foll(0.06, 0.1, -0.06, 0.35, "left"),
+         "Quick: back with your right, part of your weight", "Quick: forward with your left, part of your weight"),
+        (0.5, lead(-0.06, 0, 0.06, -0.25, "left"), foll(0.06, 0.1, -0.06, 0.35, "right"),
+         "Quick: rebound forward onto your left", "Quick: rebound back onto your right"),
+        (1, lead(-0.06, 0, 0.06, -0.25, "right"), foll(0.06, 0.1, -0.06, 0.35, "left"),
+         "Slow: push from the left and take all your weight back onto the right", "Slow: all your weight forward onto your left"),
+        (2, lead(-0.06, -0.25, 0.06, -0.25, "left"), foll(0.06, 0.1, -0.06, 0.1, "right"),
+         "Close your left to your right and change weight", "Close your right to your left and change weight"),
+    ]
+    notes = [
+        "The traspie back: the leader rocks back, quick, quick, slow, and the follower rocks forward with him.",
+        "Leader: right foot back with about half the weight (quick), push back onto the left, which never moved (quick), then push from the left and take all the weight on the right behind (slow). Close the left back to the right with weight.",
+        "Follower: left foot forward with part of the weight (quick), back onto the right (quick), all the weight forward onto the left (slow). Close the right forward to the left with weight.",
+        "Only the first step travels; the rebound and the slow change weight between feet that stay where they are.",
+        "The leader steps back against the line of dance, so look before you step; on a crowded floor dance it small.",
+        "Choice made: the close at the end is the app's, so the figure ends in the shape it starts in. Yang's traspie ends on the right foot one step back, and teachers go on with a side step or repeat it on the other foot. The app shows the half weight as a full change for the quick.",
+    ]
+    return step("milonga.traspie.back", "milonga", "intermediate", "Traspié back", "close", notes, moves)
+
 steps = [
     ("tango", walk("tango.walk", "tango", 2, 0.35, "Walk and close")),
     ("tango", pause("tango.pause", "tango", 2)),
@@ -447,6 +499,8 @@ steps = [
     ("milonga", rock("milonga.traspie", "milonga", "intermediate", "Traspié", 0.5, 1,
                      ["Quick, quick, slow: rock forward and back in double time, then bring the foot home.",
                       "Keep the steps small; milonga is fast."])),
+    ("milonga", milonga_traspie_box()),
+    ("milonga", milonga_traspie_back()),
     ("vals", walk("vals.walk", "vals", 3, 0.35, "Vals walk")),
     ("vals", pause("vals.pause", "vals", 3)),
     ("vals", giro("vals.turn", "vals", "Vals turn",

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "milonga.traspie.back",
+  "dance": "tango",
+  "style": "milonga",
+  "level": "intermediate",
+  "name": "Traspié back",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "The traspie back: the leader rocks back, quick, quick, slow, and the follower rocks forward with him.",
+    "Leader: right foot back with about half the weight (quick), push back onto the left, which never moved (quick), then push from the left and take all the weight on the right behind (slow). Close the left back to the right with weight.",
+    "Follower: left foot forward with part of the weight (quick), back onto the right (quick), all the weight forward onto the left (slow). Close the right forward to the left with weight.",
+    "Only the first step travels; the rebound and the slow change weight between feet that stay where they are.",
+    "The leader steps back against the line of dance, so look before you step; on a crowded floor dance it small.",
+    "Choice made: the close at the end is the app's, so the figure ends in the shape it starts in. Yang's traspie ends on the right foot one step back, and teachers go on with a side step or repeat it on the other foot. The app shows the half weight as a full change for the quick."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 0.5,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, -0.25], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.1], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Quick: back with your right, part of your weight", "follower": "Quick: forward with your left, part of your weight"}},
+    {"start_beat": 0.5, "beats": 0.5,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, -0.25], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.1], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Quick: rebound forward onto your left", "follower": "Quick: rebound back onto your right"}},
+    {"start_beat": 1.0, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, -0.25], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.1], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Slow: push from the left and take all your weight back onto the right", "follower": "Slow: all your weight forward onto your left"}},
+    {"start_beat": 2.0, "beats": 2,
+     "leader":   {"left": {"pos": [-0.06, -0.25], "angle": 0.0}, "right": {"pos": [0.06, -0.25], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.1], "angle": 180}, "right": {"pos": [-0.06, 0.1], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Close your left to your right and change weight", "follower": "Close your right to your left and change weight"}}
+  ]
+}
