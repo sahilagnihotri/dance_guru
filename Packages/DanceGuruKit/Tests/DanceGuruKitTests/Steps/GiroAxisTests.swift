@@ -79,7 +79,9 @@ struct GiroAxisTests {
     /// closes her left foot without weight and does not turn the couple. Eight and not the textbook four
     /// because four steps of 90 degrees leave 0.054 m between the partners' legs in this app's figures, under
     /// the 0.06 m of `LegClearanceTests` (agent-notes/giro.md round 5); seven, as before, matches no source.
-    @Test(arguments: [("tango.giro.left", ["Forward", "Side", "Back", "Side"])])
+    /// The vals turn starts its cycle on the back step, which is where teachers put the quick step (DG-61).
+    @Test(arguments: [("tango.giro.left", ["Forward", "Side", "Back", "Side"]),
+                      ("vals.turn", ["Back", "Side", "Forward", "Side"])])
     func oneTurnIsTwoMolineteCycles(id: String, cycle: [String]) throws {
         let step = try Self.bundled(id)
         let steps = Self.travelling(step)
@@ -111,15 +113,28 @@ struct GiroAxisTests {
         #expect(step.durationCounts == Double(meter.countsPerPhrase), "\(step.durationCounts) counts")
     }
 
-    /// The vals turn takes more, smaller steps rather than larger ones: one step a beat, whole bars of three,
-    /// and no step turns the couple more than 45 degrees round his axis.
-    @Test func valsTurnTakesSmallStepsOnEveryBeat() throws {
+    /// The vals turn has one quick step in each cycle, on beat 2, and never steps on every beat (DG-61): back
+    /// on beat 1, side on beat 2, forward on the next beat 1, side on the beat 1 after, so a cycle takes three
+    /// bars and the two cycles of the full turn take six. No step falls on beat 3 and no bar holds more than
+    /// two steps. Her last step is on a beat 1 and the close, which has no weight, stays inside that bar, so
+    /// the figure is whole bars and the next one starts on a beat 1.
+    @Test func valsTurnHasOneQuickOnBeatTwoInEachCycle() throws {
         let step = try Self.bundled("vals.turn")
-        #expect(step.movements.allSatisfy { $0.beats == 1 })
-        #expect(step.durationBeats.truncatingRemainder(dividingBy: 3) == 0, "\(step.durationBeats) beats")
-        let chests = [step.start.leader.torso] + step.movements.map(\.leader.torso)
-        let turns = zip(chests, chests.dropFirst()).map { $1 - $0 }
-        print("GIRO-AXIS vals.turn \(turns.filter { $0 > 1 }.count) turning steps, largest \(turns.max()!) degrees")
-        #expect(turns.max()! <= 45 + 1e-6, "a step turns the couple \(turns.max()!) degrees")
+        let perBar = Double(step.style.meter.beatsPerBar)
+        let steps = Self.travelling(step)
+        let beatInBar = steps.map { Int($0.startBeat.truncatingRemainder(dividingBy: perBar)) + 1 }
+        let bar = steps.map { Int($0.startBeat / perBar) + 1 }
+        print("GIRO-AXIS vals.turn steps on beats \(beatInBar) of bars \(bar), \(step.durationBeats) beats in all")
+        #expect(beatInBar == [1, 2, 1, 1, 1, 2, 1, 1], "her steps fall on beats \(beatInBar)")
+        #expect(bar == [1, 1, 2, 3, 4, 4, 5, 6], "her steps fall in bars \(bar)")
+        for (i, m) in steps.enumerated() where beatInBar[i] == 2 {
+            #expect(m.beats == 2 && i > 0 && steps[i - 1].beats == 1, "step \(i + 1): the quick pair is one beat then two")
+            #expect(steps[i - 1].cue.follower.hasPrefix("Back ") && m.cue.follower.hasPrefix("Side "),
+                    "step \(i + 1): the quick is not the back step and the side step after it")
+        }
+        #expect(step.durationBeats == 6 * perBar, "\(step.durationBeats) beats")
+        let close = try #require(step.movements.last)
+        #expect(close.follower.weight == steps.last?.follower.weight, "the close takes weight")
+        #expect(Int(close.startBeat / perBar) + 1 == bar.last, "the close is outside the bar of her last step")
     }
 }

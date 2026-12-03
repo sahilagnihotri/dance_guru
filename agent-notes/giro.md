@@ -116,3 +116,54 @@ the step count.
 
 Whole package after task 1: 149 tests in 18 suites, 0 skipped, 0 failures. tango.giro.left 0.074 m, vals.turn
 0.074 m (unchanged file).
+
+### Task 2, vals.turn (DG-61)
+
+Measured first, the taught turn: four steps of 90 degrees, back first, at the hold radius, three timings.
+
+| lengths in beats (4 steps, close) | bars | clearance (m) | where |
+| --- | --- | --- | --- |
+| 1, 2, 3, 2, 1 | 3 | 0.054 | beat 7.55, leader left shin to follower right thigh |
+| 1, 2, 3, 1, 2 | 3 | 0.053 | beat 6.80, leader left shin to follower right shin |
+| 1, 2, 3, 3, 3 | 4 | 0.054 | beat 8.35, leader left shin to follower right thigh |
+
+Other radii, same three timings: 0.30 m 0.012 to 0.017; 0.33 m 0.042 to 0.047; 0.36 m 0.052; 0.37 m 0.050; 0.38 m
+0.048; 0.39 m 0.045 to 0.046; 0.40 m 0.043; 0.42 m 0.038 to 0.039. So the four step turn does not clear 0.06 m at any
+radius or timing, for the reason measured under task 1 (the stride of a 90 degree step, not the timing).
+
+Fallback, 8 steps at the hold radius, two timings measured:
+- taught timing twice, lengths 1, 2, 3, 3, 1, 2, 3, 2, 1 (18 beats, 6 bars): 0.074 m at beat 4.10.
+- one slow step then a run of seven on every beat, lengths 3, 1, 1, 1, 1, 1, 1, 2, 1 (12 beats, 4 bars): 0.074 m at
+  beat 8.35.
+- at 0.34 m both give 0.059 m (fails); at 0.345 m both give 0.064 m.
+
+Chosen: 8 steps, taught timing twice, hold radius. Her steps fall on beats 1, 2, 1, 1, 1, 2, 1, 1 of bars 1, 1, 2,
+3, 4, 4, 5, 6: back on 1, side on 2 (the quick), forward on the next 1, side on the 1 after, per cycle. No step on a
+beat 3, last step on beat 1 of bar 6, close without weight on beat 3 of bar 6, 18 beats, whole bars. The run of seven
+was not chosen because it still steps on every beat, which is what DG-61 says sources call rare. The cycle starts on
+the back step (`first="back"`) so the quick pair is back then side, as Wartluft and the research model put it.
+Deviation from the taught turn, stated in the JSON as "Choice made:" and the app's constraint: each cycle turns a
+half turn, not a full one, so the full turn takes six bars and not three.
+
+Regenerated with the script: only vals.turn.json differs from the tree; all other generated files byte for byte the
+same.
+
+Tests: `valsTurnTakesSmallStepsOnEveryBeat` removed (its name described what DG-61 says is wrong) and replaced by
+`valsTurnHasOneQuickOnBeatTwoInEachCycle`; vals.turn added to `oneTurnIsTwoMolineteCycles` with the cycle back,
+side, forward, side. Falsified: with the previous vals.turn.json in place (8 steps, one per beat, forward first) the
+suite fails with 12 issues: steps on beats 1, 2, 3, 1, 2, 3, 1, 2 of bars 1, 1, 1, 2, 2, 2, 3, 3, 9 beats and not
+18, the quick pair not one beat then two, step 1 cued Forward where the cycle says Back. New file in: all four
+GiroAxis tests pass.
+
+Whole package after task 2: 149 tests in 18 suites, 0 skipped, 0 failures. LEG-CLEARANCE tango.giro.left 0.074 m at
+beat 8.70, vals.turn 0.074 m at beat 4.10. bundledStepsHaveNoIssues, allFiguresStartInTheSameShape and the Human rig
+suite pass.
+
+Not checked: that the sequence generator places the 6 bar vals turn in a vals phrase (it fits, 6 of 8 counts, but
+no test names it). The floor plan is still a rigid turn of the hold: forward and back steps differ only in the cue,
+her hips do not pivot and her foot does not cross in front or behind in the JSON.
+
+Teacher questions: is two cycles per turn acceptable for the close embrace giro, or should the app loosen the hold
+(a larger hold distance in an open embrace variant) so the four step turn fits? Is the vals quick better on beat 2
+(1 2 . 1) or beat 3 (1 . 3 1)? Should the vals figure be a half or three quarter turn (needs a figure that may end
+turned, which the validator's end shape rule does not allow today)?

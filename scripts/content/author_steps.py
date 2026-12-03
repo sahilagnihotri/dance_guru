@@ -228,11 +228,13 @@ steps = [
     ("vals", walk("vals.walk", "vals", 3, 0.35, "Vals walk")),
     ("vals", pause("vals.pause", "vals", 3)),
     ("vals", giro("vals.turn", "vals", "Vals turn",
-                  ["One step on every beat while the follower walks once around the leader, circling his standing foot.",
-                   "Three bars: eight steps around him, then she brings her left foot beside her right without weight.",
-                   "Choice made: eight smaller steps rather than five larger ones, so each step turns her 45 degrees. Close embrace couples often turn only half or three quarters of the way; this figure goes all the way round.",
-                   "Choice made: no extra room on the far side of the turn (far side room 0 m). How much wider the far side is depends on the embrace, the leader, his footwork and the tempo."],
-                  steps_per_turn=8, beats=1)),
+                  ["The follower walks around the leader in the molinete cycle, starting with the back step: back, side, forward, side. He turns in place on his left foot and she circles it, the same distance from it all the way round.",
+                   "Timing: back on beat 1, side on beat 2, the one quick step, then forward on the next beat 1 and side on the beat 1 after. Count 1 2 . 1 . . 1 . . for each cycle. Never step on all three beats of a bar.",
+                   "Choice made: the cycle is danced twice, eight steps of 45 degrees, so each cycle is a half turn in three bars and the full turn takes six bars. Teachers describe four steps of 90 degrees, a full turn in three bars. In this app's figures four steps leave at best 0.054 m between her arriving knee and his standing leg, and the app's own rule asks for 0.06 m between the partners' legs. This is the app's constraint, not a teaching source.",
+                   "Her last step lands on beat 1 of bar six. Her left foot closes beside it, without weight, on beat 3 of that bar, and the next figure starts on beat 1.",
+                   "Choice made: she circles at the distance of the hold, 0.355 m from his standing foot to the middle of her feet. The only figure a source gives is 0.15 to 0.30 m foot to foot in close embrace; at 0.30 m her legs pass 0.023 m from his right leg in this app's figures. The app's leg clearance rule and the hold set this radius, not a source.",
+                   "Close embrace couples often turn only half or three quarters of the way; this figure goes all the way round."],
+                  steps_per_turn=8, beats=[1, 2, 3, 3, 1, 2, 3, 2, 1], radius=None, first="back")),
 ]
 
 def dump(obj):
