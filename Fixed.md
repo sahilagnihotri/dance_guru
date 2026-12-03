@@ -1,5 +1,18 @@
 # Fixed
 
+## 2026-12-04
+
+- DG-86 Ballroom tango open reverse turn, lady in line, with the closed finish 4a91021: Q Q S Q Q S, ends turned 270 left, sourced from de Boer and Dance Central; leg clearance 0.061 m, travel at most 0.551 m. Built on figures that may end turned 040bbaf (`ends_turned_by`, validator compares the end shape turned, the generator chains in the turned frame). Worker tests falsified four ways; verify-ballroom chained ORT, walks, back corte, ORT and rock turn with boundary jumps at most 0.0007 m. Lady outside is DG-96, step 1 CBMP DG-94.
+- DG-88 Ballroom rock turn follows de Boer 2f45af3: her step 2 opens to the side, smaller rock (0.209 m), her step 6 0.540 m, his turn between 5 and 6, the link quarter turn done on step 2. Tests falsified against the old JSON (9 issues). Closed finish DG-100.
+- DG-89 Ballroom labels: the record sheet uses the grouped style menu, Annotate names rhythms by style 8fd289f. Tests falsified.
+- DG-90 Practice built in rhythm starts inside the style's competition tempo range and shows it 52b628d. Tests falsified; boundary tests DG-95.
+- DG-91 New songs take the chosen style and Practice lists that style's songs, with "Show songs of every style" 4f792fb. Tests falsified; old songs DG-106.
+- Learn and floor mode clocks run from a display link, one time per frame, instead of onChange of the timeline date 926e2d3 (frameStepAdvancesOncePerFrame falsified twice). Device check DG-104.
+- AVAudioSession activation off the main thread: starters e118ae6, Practice and song recording 88fb8fe, 6d79dba, tap the beat sheet 3e9e0a5. 12 tests, each seen failing with the main thread start put back. Device check DG-104.
+- Ballroom back corte turns 3/8 left with RF back in CBMP dfdf532 (part of DG-85). Closes follow de Boer and Finch a1419d6 (part of DG-87).
+- EndToEndUITests picks style menu items by label 3dc3003, since the system menu hides item ids. Needs a real run (DG-74).
+- Gates for all of the above, run by the independent checkers at HEAD 64aa074: DanceGuruKit 184 of 184, DanceGuruAudio 60 of 60, DanceGuruTests 249 of 249, 0 skipped.
+
 ## 2026-12-03
 
 - DG-66 Ballroom tango as its own dance: `Dance.ballroom`, `Style.ballroomTango` (4/4, slow 2 beats, quick 1, 31 to 33 bars a minute), staccato click track, picker section with unique `style.<rawValue>` ids and a compact label 'Ballroom tango' (2b2b1d7, 16d1022). Figures from `scripts/content/author_steps_ballroom.py`: walks with link and closed promenade c065365, promenade 0322249, progressive side step e96e05d, rock turn b88f848 (travel fixed cbf8cf1), back corte 364a352, plus a pause filler. Research 92ea39f. Three independent verifiers (tests, dance, app) and a fix pass; every new test falsified with a failure seen (agent-notes/ballroom*.md). Main session reran: DanceGuruKit 172 of 172, DanceGuruTests 225 of 225, 0 skipped; leg clearance at least 0.062 m. Gaps DG-85 to DG-93; UI run DG-74.
