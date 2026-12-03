@@ -59,3 +59,10 @@ App unit suite: 238 tests in 38 suites passed, 0 failed, 0 skipped lines in the 
 ### Deferrals (item 2)
 - Proposed TODO: Move PracticeModel, SongRecordingModel and BeatTapModel onto the `startActivatingSession` starters so AVAudioSession.setActive leaves the main thread, then confirm on a device that the "UI unresponsiveness" warning is gone.
 - Proposed TODO: When the deployment target reaches iOS 27, consider AVAudioSession.activate(options:completionHandler:) in AudioSessionActivation.offMain instead of a detached task.
+
+### Item 2 falsification (after commit e118ae6)
+- Ticket guards replaced by `_ = mine` in all four starters: the 4 cancel tests FAILED (RhythmPlayer, SongPlayer, MicCapture, MicListener). Restored.
+- `offMain` changed to call setup inline: the 3 off main tests still PASSED. That is expected. A nonisolated async function already runs off the main actor (SE-0338), so inline is not a regression. The real regression is setup on the main actor.
+- `offMain` changed to `try await MainActor.run { try setup() }`: the 3 off main tests FAILED (RhythmPlayer, SongPlayer, MicCapture). Restored. The MicListener off main assertion sits only in its hold test and was not falsified separately, because a held setup on the main actor would deadlock the test.
+- Restored code: app unit suite 239 tests in 38 suites passed, no skips reported; DanceGuruAudio 60 tests in 12 suites passed, 0 skipped.
+- Swift Testing ids for `-only-testing:` need the trailing `()`. Without it xcodebuild runs 0 tests and reports success.
