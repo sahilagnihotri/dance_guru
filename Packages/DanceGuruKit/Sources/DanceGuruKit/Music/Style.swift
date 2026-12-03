@@ -1,6 +1,16 @@
 /// The dance family. Only tango ships in release 1; the data model keeps room for others.
 public enum Dance: String, Codable, Sendable, CaseIterable {
     case tango
+
+    /// The name shown in pickers.
+    public var displayName: String {
+        switch self {
+        case .tango: "Argentine tango"
+        }
+    }
+
+    /// The styles of this dance, in picker order.
+    public var styles: [Style] { Style.allCases.filter { $0.dance == self } }
 }
 
 /// A style inside a dance. Milonga and vals are sub-styles of tango.
@@ -8,6 +18,15 @@ public enum Style: String, Codable, Sendable, CaseIterable {
     case tango, milonga, vals
 
     public var dance: Dance { .tango }
+
+    /// The name shown in pickers.
+    public var displayName: String {
+        switch self {
+        case .tango: "Tango"
+        case .milonga: "Milonga"
+        case .vals: "Vals"
+        }
+    }
 
     /// Musical time for this style, exactly as the design's "Musical time" table.
     public var meter: Meter {
@@ -29,6 +48,9 @@ public enum Level: String, Codable, Sendable, CaseIterable, Comparable {
         case .advanced: 2
         }
     }
+
+    /// The name shown in pickers.
+    public var displayName: String { rawValue.capitalized }
 
     public static func < (lhs: Level, rhs: Level) -> Bool { lhs.rank < rhs.rank }
 }
