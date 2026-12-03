@@ -45,3 +45,14 @@ Measured:
   level: levelsOfferedAreThoseWithFigures and lessonsDoNotMakeALevelOffered failed. Restored: 15 passed.
 - UI tests updated, not run: values are now "Argentine tango: Tango" style titles, and the Practice test
   checks the menus are absent while dancing and back after Stop. build-for-testing compiles.
+
+## Settings cleanup after outfits finished (f3f3bcb), 2026-12-03
+
+- SettingsView: removed the Level and Style pickers (`settings.level`, `settings.style`). Role, Figures,
+  Follower outfit and counting aids stay. `UserSettings.level` and `style` are unchanged in storage.
+- EndToEndUITests now opens Practice first and picks Milonga, Tango, Beginner from `practice.style` and
+  `practice.level`, checking each menu's `.value` ("Argentine tango: Tango", "Beginner").
+- No unit test referred to the Settings pickers. Other Settings UI tests (figures, dress, shoes, unlisted
+  recordings) use other ids and are untouched.
+- Measured: whole DanceGuruTests target 224 passed in 37 suites, 0 failed. build-for-testing compiles the
+  UI target. No new unit test, so nothing new to falsify; the E2E change is a UI test, not run here.

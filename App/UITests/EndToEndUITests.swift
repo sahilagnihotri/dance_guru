@@ -1,6 +1,6 @@
 import XCTest
 
-/// Plan task 16: a new leader picks tango for beginners, practises two phrases to the built-in
+/// Plan task 16: a new leader picks tango for beginners on Practice, practises two phrases to the built-in
 /// rhythm while recording, and finds the video in the Library.
 final class EndToEndUITests: XCTestCase {
     override func setUp() {
@@ -14,14 +14,13 @@ final class EndToEndUITests: XCTestCase {
         app.launch()
         app.buttons["role.leader"].tap()
 
-        // Start from milonga so choosing tango is a real change, not the default.
-        app.tabBars.buttons["Settings"].tap()
-        choose("Milonga", in: "settings.style", app: app)
-        choose("Tango", in: "settings.style", app: app)
-        choose("Beginner", in: "settings.level", app: app)
-
+        // Style and level are chosen on Practice itself (DG-71). Start from milonga so choosing tango is a
+        // real change, not the default.
         let builtIn = app.buttons["practice.useBuiltIn"]
         openTab("Practice", until: builtIn, app: app)
+        choose("Milonga", in: "practice.style", shows: "Argentine tango: Milonga", app: app)
+        choose("Tango", in: "practice.style", shows: "Argentine tango: Tango", app: app)
+        choose("Beginner", in: "practice.level", shows: "Beginner", app: app)
         builtIn.tap()
         let count = app.staticTexts["practice.count"]
         XCTAssertTrue(count.waitForExistence(timeout: 5))
@@ -47,7 +46,7 @@ final class EndToEndUITests: XCTestCase {
     }
 
     /// Taps a tab until `shown` appears. Twice in full target runs (ui-b round 2, ui-c round 3) the tap
-    /// on Practice right after the Beginner menu closed was synthesized at hit point {-1, -1}: the tab
+    /// on Practice right after the Settings Beginner menu closed was synthesized at hit point {-1, -1}: the tab
     /// button was not hittable while the menu was still going away, the tab never changed and
     /// `practice.useBuiltIn` was not found (line 25). So wait for the tab to be hittable, and tap again
     /// only when the screen did not change. A Practice tab that never shows the button still fails.
@@ -64,15 +63,15 @@ final class EndToEndUITests: XCTestCase {
         XCTFail("\(name) tab never showed \(shown)")
     }
 
-    /// Opens a Form picker and taps an option. Form pickers show as a menu button.
+    /// Opens a navigation bar menu and taps an option. The menu reports its choice as its value.
     @MainActor
-    private func choose(_ option: String, in picker: String, app: XCUIApplication) {
+    private func choose(_ option: String, in picker: String, shows value: String, app: XCUIApplication) {
         let control = app.buttons[picker]
         XCTAssertTrue(control.waitForExistence(timeout: 5), "\(picker) is on screen")
         control.tap()
         let item = app.buttons[option].firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: 5), "\(option) is offered")
         item.tap()
-        XCTAssertTrue(control.label.contains(option), "\(picker) shows \(option): \(control.label)")
+        XCTAssertEqual(control.value as? String, value, "\(picker) shows \(option)")
     }
 }

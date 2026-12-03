@@ -25,17 +25,6 @@ struct SettingsView: View {
                         Text("Follower").tag(Role.follower)
                     }
                     .accessibilityIdentifier("settings.role")
-                    Picker("Level", selection: $settings.level) {
-                        Text("Beginner").tag(Level.beginner)
-                        Text("Intermediate").tag(Level.intermediate)
-                    }
-                    .accessibilityIdentifier("settings.level")
-                    Picker("Style", selection: $settings.style) {
-                        Text("Tango").tag(Style.tango)
-                        Text("Milonga").tag(Style.milonga)
-                        Text("Vals").tag(Style.vals)
-                    }
-                    .accessibilityIdentifier("settings.style")
                     Picker("Figures", selection: $settings.humanFigures) {
                         Text("Human").tag(true)
                         Text("Mannequin").tag(false)
