@@ -10,9 +10,10 @@ enum DanceChoice {
         dances.compactMap { dance in dance.styles.isEmpty ? nil : (dance, dance.styles) }
     }
 
-    /// "Argentine tango: Milonga", or just "Milonga" on a narrow screen.
+    /// "Argentine tango: Milonga", or on a narrow screen the style's own name, "Milonga" or
+    /// "Ballroom tango", so the two tangos still read differently.
     static func title(_ style: Style, compact: Bool) -> String {
-        compact ? style.displayName : "\(style.dance.displayName): \(style.displayName)"
+        compact ? name(style) : "\(style.dance.displayName): \(style.displayName)"
     }
 
     /// The accessibility id of a style's menu item, unique across dances: "style.ballroom.tango".

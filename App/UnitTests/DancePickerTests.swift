@@ -45,9 +45,13 @@ struct DancePickerTests {
     @Test func labelNamesTheDanceUnlessNarrow() {
         #expect(DanceChoice.title(.milonga, compact: false) == "Argentine tango: Milonga")
         #expect(DanceChoice.title(.milonga, compact: true) == "Milonga")
+        #expect(DanceChoice.title(.ballroomTango, compact: true) == "Ballroom tango")
         for style in Style.allCases {
             #expect(DanceChoice.title(style, compact: false) == "\(style.dance.displayName): \(style.displayName)")
         }
+        // A phone shows the compact label, so it alone has to tell every style apart.
+        let compact = Style.allCases.map { DanceChoice.title($0, compact: true) }
+        #expect(Set(compact).count == compact.count, "compact labels repeat: \(compact)")
     }
 
     /// Only levels with figures are offered: no style has an advanced figure, so Advanced is never offered.
