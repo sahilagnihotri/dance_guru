@@ -1,0 +1,1117 @@
+[
+ {
+  "key": "cross-side",
+  "found": {
+   "verdict": "No source gives one mandatory side for a plain cross system walk: the sources that address it say three tracks, on either side. The side is fixed only when the leader is heading for the cruzada: then he is on HER RIGHT, which is HIS LEFT and the open (hand hold) side of the embrace. The app's choice (0.12 m to his right, which is her left and the closed side) is a legitimate and attested variant, and 0.12 m (one foot track in the app's geometry) matches what the sources call three track or \"inline\" cross walking, not a true outside partner (four track) walk.\n\nOne correction to the earlier summary. It said \"some say walking on his left is more common among experienced social dancers\". The Tango-L source (Huck Kennedy) says the opposite once his terminology is read correctly. He defines \"right side\" as the leader walking on HER right with her positioned to HIS right, so his \"left side\" is her left, which is the leader displaced to HIS RIGHT. His claim is that experienced social dancers who walk on that side (her left, his right, the app's side) do it in crossed feet, on three tracks. So that source supports the app's current side for a plain cross walk and does not argue for his left.\n\nSide naming, to stop the confusion: open side = leader's left arm and joined hands = her right. Closed side = leader's right arm round her back = her left. \"Outside partner right\" in Tango-L usage = leader on her right = leader shifted to his own left.",
+   "recommended_model": "1. Plain cross system walk (tango.crosswalk, no cruzada): keep three tracks with the leader exactly one foot track to the side, which is 0.12 m in the app (his feet at 0.06 and 0.18, her feet at -0.06 and 0.06, so the two LEFT feet share the centre track). Keeping his right is defensible. Do not widen it: sources reserve a bigger offset (four tracks) for a real outside partner walk, and Huck Kennedy says that once the leader's foot leaves the shared centre rail he is outside partner and probably leading a cross.\n2. If the app ever adds a salida cruzada or a cross system walk that ends in her cross on 5, the offset must be the mirror image: leader one track to HIS LEFT (her right, open side), with the two RIGHT feet sharing the centre track, and with his last right foot kept left so it does not block her cross (Keith on Tango-L). Wikipedia puts the leader's LEFT leg outside the follower at position 3 of the salida cruzada.\n3. Make the side a named setting (left or right, default right, 0.12 m) with a note that either side is danced. No source gives a distance in centimetres. The only quantity is structural: one shared track (three track) versus no shared track (four track), so in the app's geometry 0.12 m is three track and 0.24 m would be four track.\n4. Geometry of the couple inside the three tracks, from Homer and Cristina Ladas' drill: the leader's forward foot lands on the track of the follower's same foot that has just left, with three depth options (whole foot touching hers, heel to heel, or foot going past hers so the thighs are close). The app's landing rule (his foot at least 0.1 m from hers) corresponds to the first or second option.\n5. Separate finding outside this question, worth checking before a teacher sees it: agent-notes/basic8-rebote.md says basic 8 count 3 puts the leader's right foot 0.12 m to HIS RIGHT, \"to the right of both her feet\". Every source found puts the parallel walk to the cross on the other side: his right foot goes outside HER RIGHT leg, on the open side, after his side step LEFT on count 2. If the notes describe the file correctly, the basic 8 is mirrored. I read the notes only and did not run or open the step file.",
+   "depends_on": "Whether he is heading for the cross: yes, strongly. To the cruzada the leader is on her right (his left, open side) in both parallel and cross system. Sources: Tango-L (Kennedy, Keith), Tangology101, Wikipedia, Philadelphia Tango School.\n\nWhich foot he changed weight on: indirectly. In the salida cruzada he changes weight after the side step left on 2 and then leads with his LEFT on 3 (Marcelo Solis, Wikipedia), which leaves him on her right. Homer Ladas has the leader start the cross walk with his left \"because that's where he has the most space\" and describes a \"shift to the left\". A cross walk entered from a side step to the leader's right puts him on the closed side (Tango-L, David).\n\nEmbrace: Homer and Cristina Ladas say the cross walk and snake walk are easier in open embrace and harder in close embrace. Tango-L (David, Mario) describes walking outside on the closed side in crossed system in close embrace as something that \"takes some practice\", done for only a couple of steps. Kennedy says crossed feet on the left side takes less space and feels more intimate than parallel there.\n\nSchool (milonguero, salon, nuevo): I found no source that ties the side to a school. Not found, so no claim.",
+   "evidence": [
+    {
+     "url": "https://fredosaurus.com/?p=145",
+     "quote": "Walking with cross system footwork is usually done in three tracks with the leader offset to either the open or closed side.",
+     "says": "Three tracks, either side. Also says: \"Three-track is cross system. Can be on either side.\" and \"Four-track when leader is very outside follower can be either.\" No preferred side, no distance."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004787.html",
+     "quote": "The standard terminology is to call that right side, since you are walking on her right side, and she is positioned to your right.",
+     "says": "Huck Kennedy, 24 Aug 2007. Defines the naming: \"right side\" means leader on HER right, follower to HIS right, so the leader is shifted to his own left. This is the side of the walk to the cross."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004787.html",
+     "quote": "Most social dancers who aren't rank beginners only dance in crossed feet on the left side.",
+     "says": "Kennedy. On the \"left side\" (her left, leader shifted to his right, the app's side) experienced social dancers use crossed feet, not parallel. He adds it \"takes up less space\" and \"has much more of an intimate feel\". This is the sentence the earlier research read as \"his left\"."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004787.html",
+     "quote": "No, if you're on three tracks, you're blocking the cross. Not only that, you're inline, and not outside partner",
+     "says": "Kennedy. Three track cross walking counts as inline, not outside partner. He continues: \"If you as the leader take your foot away from the central rail and towards the outside, you're no longer inline on three tracks, you're outside partner, and ... probably in the process of leading a cross.\" Jake Spatz replies in the same thread that this is \"only one way to style it\"."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004773.html",
+     "quote": "if you're in crossed feet, you're typically not really outside partner, but rather working in a three-track system, as it were, and thus blocking the cross.",
+     "says": "Kennedy. Same post: the cross is treated as automatic \"when walking 'outside partner' ... on the right side\" (her right), and nobody walks \"outside partner on the left side in parallel feet, at least not in a social setting\"."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004776.html",
+     "quote": "When I walk a woman to the cross, i.e. outside partner right side, I'm also usually in crossed feet, but I don't block the cross. I merely keep my right foot to the left to permit the cross.",
+     "says": "Keith (HK). To the cross he is on her right side, usually in cross system, and keeps his right foot left of the shared track so she can cross. (Quote assembled from the fetch summary of his post; wording of the first clause is as returned by the fetch tool.)"
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-March/007219.html",
+     "quote": "Now it's just walking on the outside closed side, in crossed system. This takes some practice.",
+     "says": "David, 4 Mar 2008, describing a video. Entry: \"a side step to his right (the follower does a pivot & back step), (which gets him to outside on the closed side). Make your side step a little bigger than the follower's.\" He adds: \"I usually only take a couple steps when on outside closed, before doing something else.\" So the closed side (leader's right) cross walk exists and is treated as the harder side."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2018/05/cross-system-elements-explored-all.html",
+     "quote": "Leader steps left foot forward in the inside position. The Leader is walking in three tracks. Leader walks outside partner, shift to the left, and then back into parallel walking with the Leader's right foot forward.",
+     "says": "Class notes of Homer and Cristina Ladas, May 2018. Three tracks, a shift to the left, and \"Leader starts with his left foot because that's where he has the most space.\" Depth options: \"(1) Leader whole foot touching Follower's whole foot (2) Leader's back half of the foot touching the Follower's back half ... (3) Leader's whole foot going past the Follower's whole foot (so they are more thigh to thigh).\" Also: \"This is easier in open embrace, and harder in close embrace.\" Follower \"walks straight back\"."
+    },
+    {
+     "url": "https://www.tangology101.com/playlists/classes/The%20Structure%20of%20Tango-Part%20I.pdf",
+     "quote": "The man would step forward with his right to the open side of the embrace and to the left of the woman's right leg.",
+     "says": "Tangology101, The Structure of Tango Part I. This is the man's forward cross of the 8 count basic step 3 (\"3. Forward Cross Step with Right\"): outside partner is on the open side, left of her right leg. The same PDF names the other side explicitly: \"the close side of the embrace (Man's right)\"."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Figures_of_Argentine_tango",
+     "quote": "Salida cruzada (cross system): Beginning with the leader's left leg outside the follow (in position 3 of the basic step).",
+     "says": "Wikipedia. In cross system heading to the cross his LEFT leg is the outside one, which only works with the leader on her right (his left). For the parallel salida: \"the leader's right leg outside the follow (in position 3 of the basic step)\"."
+    },
+    {
+     "url": "https://escuelatangoba.com/marcelosolis/how-to-dance-argentine-tango-salida-cruzada/",
+     "quote": "After movement \"Two\", the leader changes weight to his right foot, leaving the left foot free of weight.",
+     "says": "Marcelo Solis. Then \"Movement 'Three' is with the left, and movement 'Four' is with the right for the leader\" and \"For the follower, the Salida cruzada is same as Salida b\u00e1sica.\" He does not state the side or any distance. The follower doing nothing different is stated."
+    },
+    {
+     "url": "https://www.ultimatetango.com/blog/the-invisible-lead",
+     "quote": "When walking outside partner, both right feet share one track, and both left feet enjoy a separate track to the outside.",
+     "says": "Anita Flejter (Ultimate Tango), 2026. \"Three tracks instead of two.\" Shared RIGHT feet means the leader is on her right (his left), the mirror of the app, where the LEFT feet share. She introduces it as \"the leader steps outside the follower on their right side\"."
+    },
+    {
+     "url": "https://www.ultimatetango.com/pre-intermediate-intro-to-cross-system",
+     "quote": "Walking outside partner left, outside partner right, and transition between the two (all in cross-system).",
+     "says": "Ultimate Tango course outline. Both sides are taught, followed by \"Basic to the cross in cross-system\". No default side stated."
+    },
+    {
+     "url": "https://tangotopics.com/topics-dictionary/cross-system/",
+     "quote": "the partnership stays on three tracks where the center track is shared by both partners at the same time",
+     "says": "Tango Topics (Miles Tangos), free preview only. Also names a variant: \"Cross System on 4 tracks where the partnership walks together on same feet on 4 separate walking tracks\". Described as \"Lead left steps into Follower Left, and then Lead Right steps into Follower Right.\" Side not given in the preview; the rest is behind a paywall."
+    },
+    {
+     "url": "https://endretango.com/en/basics-of-argentine-tango-parallel-and-cross-systems/",
+     "quote": "three lanes in cross system (4th & 5th column) the leader slightly beside the follower with the \"middle\" foot moving in harmony",
+     "says": "Endre Szeghalmi. Two lanes parallel in front, three lanes cross system, \"four lanes in parallel system (2nd & 3rd column) leader is walking on the outside of the follower\". Two diagram columns for cross system implies both sides are shown. \"Slightly beside\" is the only wording on distance."
+    },
+    {
+     "url": "https://www.argentinetangosoutheast.co.uk/tango-lexicon.html",
+     "quote": "This is when we walk 'offset', in three tracks. The couple walks on 'non-parallel' feet, eg. leader walks forward with L, follower walks back with L.",
+     "says": "Argentine Tango South East lexicon. For the parallel outside walk it says the man is \"positioned on the outside of his partner (usually to her right)\". No side given for the cross walk."
+    },
+    {
+     "url": "https://www.dance-forums.com/threads/the-lead-for-the-cruzada.40582/page-2",
+     "quote": "going from 4 tracks (outside parallel) or 3 tracks (cross system) to 2 tracks (parallel)",
+     "says": "Dance Forums, dchester. Confirms the track count convention: outside partner in parallel is four tracks, cross system is three. Poster Gssh: \"assume a 3-track with Track 1 leader left foot, track 2 leader right foot\", which places the leader on his left with his right foot on the shared track."
+    },
+    {
+     "url": "https://philadelphiatangoschool.com/line-of-dance",
+     "quote": "by progressing slightly to your left in the walk to the cross",
+     "says": "Philadelphia Tango School, on floorcraft: the walk to the cross drifts to the leader's left, \"instead of to your right (which moves you into an inner lane)\". Also \"The width of each lane is about 3.5 feet.\" (a dance floor lane, not a foot track)."
+    },
+    {
+     "url": "https://red-daisy-tpf5.squarespace.com/blog/the-mysterious-world-of-cross-system",
+     "quote": "only one of the partners needs to be crossing while the other is preserving the original walk",
+     "says": "Anita Flejter, 2021, a different model: the couple stays on TWO tracks and one partner steps slightly across (\"Slight crossing over, just barely\", \"No pivoting\"), either the follower crossing back or the leader crossing forward. This is a dissenting description from the three track model."
+    }
+   ],
+   "disagreements": "1. Three tracks versus two. Fredosaurus, Homer and Cristina Ladas, Endre Szeghalmi, Tango Topics, Argentine Tango South East, Dance Forums and Anita Flejter (2026) all describe three tracks with one shared centre track. Anita Flejter's 2021 article instead keeps two tracks and has one partner step slightly across the line with no pivot. Homer Ladas' \"snake walk\" (leader does forward cross steps while she walks straight back) is a similar idea taught as a separate variant.\n2. Is three track \"outside partner\"? Huck Kennedy says no: three tracks is inline and blocks the cross, and outside partner starts only when the leader's foot leaves the centre rail. Jake Spatz answers that this is \"only one way to style it\". Keith says he walks to the cross in crossed feet without blocking it by keeping his right foot to the left. Tango Topics lists a separate four track cross system walk.\n3. Which side. No source ranks the two sides for a plain cross walk. Fredosaurus and Ultimate Tango say both. Kennedy says the left side (her left, leader's right) is where crossed feet is the norm, and the right side (her right) is the side of the cross. David on Tango-L treats the closed side cross walk as needing practice and good for a couple of steps. Homer Ladas' notes mention a shift to the left and starting with the left foot for space.\n4. Naming. Jake Spatz calls the standard side \"left-ward of my partner\"; Kennedy says the agreed standard is \"right side\" because it is her right. Any teacher answer on \"left or right\" has to be pinned to whose left.",
+   "inferences": "1. The mapping of \"open side\" to the leader's left and \"closed side\" to the leader's right comes from Tangology101 (\"the close side of the embrace (Man's right)\") and from David's post (a side step to the leader's right gets him to the outside closed side). I applied that mapping to Fredosaurus' \"open or closed side\".\n2. That the app's 0.12 m equals exactly one track, and so models the three track or inline form, is my reading of agent-notes/crosswalk.md (his feet at 0.06 and 0.18) combined with the sources' track definitions. No source states a width in centimetres.\n3. That the app has the two LEFT feet sharing the centre track assumes her feet sit at -0.06 and 0.06 opposite his starting feet. I inferred that from the notes and did not open the step file.\n4. The recommendation to mirror the offset for a salida cruzada combines Wikipedia (left leg outside at position 3), Keith and Kennedy (cross belongs to her right side) and Flejter (right feet share the track). No single source states the full geometry.\n5. The suspected mirrored basic 8 is an inference from agent-notes/basic8-rebote.md (\"0.12 m to his right, and to the right of both her feet\") against Tangology101, Kennedy, the lexicon and Philadelphia Tango School. I executed nothing and did not read the step JSON, so treat it as a candidate to check, not a confirmed defect.\n6. Reading Kennedy's \"only dance in crossed feet on the left side\" as \"on the left side they use only crossed feet\" (and not \"they use crossed feet only on the left side\") follows from the sentence before it and the one after it, both about parallel versus crossed on the left. The other reading is grammatically possible and would also favour the app's side.",
+   "confidence": "medium",
+   "not_found": "1. No measured lateral offset or track width in cm or foot lengths for the cross system walk, in any language searched (English, Spanish, German, Russian). The only distance words are \"slightly beside\" (Endre) and \"very outside\" for four tracks (Fredosaurus).\n2. No biomechanics or motion capture data on partner lateral offset. The Laguna paper on tango walking (European Review of Artistic Studies, ria.ua.pt handle 10773/36682) could not be read: the PDF came back as binary through the fetch tool and the direct download failed on a certificate error (curl exit 60). Its abstract concerns step timing, not lateral geometry.\n3. No statement tying the side to a school (milonguero, salon, nuevo), and nothing located from Naveira and Salas, Dinzel, Castro or Tango Discovery on this point.\n4. Tango Topics' full article is behind a paywall, so its account of sides was not seen. home.csulb.edu walk.pdf failed to download (certificate error) and users.skynet.be \"Tango Secrets, walking in line\" refused the connection. words.tejastango.com failed to load.\n5. No Reddit thread and no reachable YouTube transcript on the side question. Spanish searches for \"tres carriles\", \"tres l\u00edneas\", \"tres pistas\" and German \"drei Spuren\" returned nothing on topic.\n6. No source describes how the leader's last cross system step clears her forward leg on the exit back to parallel (open question (j) in DG-4)."
+  },
+  "check": {
+   "verdict_holds": true,
+   "checked": [
+    {
+     "url": "https://fredosaurus.com/?p=145",
+     "quote_found": true,
+     "note": "Verbatim. Also verified \"Three-track is cross system. Can be on either side.\" and \"Four-track when leader is very outside follower can be either.\" Extra detail the answer left out: the page says the Howcast video by Diego Blanco and Ana Padron \"shows one way for the leader to change to cross foot and walk on the open side\", and that the couple is \"typically offset with either both left sides together or both right sides together\"."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004787.html",
+     "quote_found": true,
+     "note": "All three Kennedy quotes are verbatim (standard terminology, \"only dance in crossed feet on the left side\", \"if you're on three tracks, you're blocking the cross\"). The answer's reading of the naming is right: \"right side\" means leader on HER right with her to HIS right, so leader shifted to his own left. The next sentence (\"walking on the left in crossed feet rather than parallel\") confirms the reading that on her left side dancers use crossed feet. Note the limit: it says closed side implies crossed feet. It does not say crossed feet implies closed side."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004773.html",
+     "quote_found": true,
+     "note": "Verbatim. Means what is claimed."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004776.html",
+     "quote_found": true,
+     "note": "Verbatim, including the first clause the answer was unsure of. Keith also writes \"it's rare to walk outside partner's left side in anything other than crossed feet\". Kennedy's reply (004786) says that keeping the right foot to the left is already outside partner, not three track."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-March/007219.html",
+     "quote_found": true,
+     "note": "Verbatim. The quoted question from Mario in the same post says \"the lead moves outside left of the follow and continues walking outside on the closed side\", which independently confirms closed side equals her left equals leader shifted to his right."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2018/05/cross-system-elements-explored-all.html",
+     "quote_found": true,
+     "note": "Quotes are verbatim, but two are stretched. (1) \"This is easier in open embrace, and harder in close embrace\" is said of the full SNAKE WALK only. The plain cross system walk was \"drilled in any embrace, open or close\". (2) The three depth options come from a fingertip hold exercise where the leader \"walks forward touching the Follower's forward foot\". The page does not say his foot lands on the track of her same foot, that is the answer's reading. \"Shift to the left\" is ambiguous in the notes."
+    },
+    {
+     "url": "https://www.tangology101.com/playlists/classes/The%20Structure%20of%20Tango-Part%20I.pdf",
+     "quote_found": true,
+     "note": "Verbatim (read from the PDF text). The sentence sits in the parallel system one step exercise \"MFC & WBC\", and the PDF then lists basic 8 count 3 for the man as \"Forward Cross Step with Right\", so the link to count 3 holds. \"close side of the embrace (Man's right)\" is also there."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Figures_of_Argentine_tango",
+     "quote_found": true,
+     "note": "Present, as table cells: \"Salida cruzada / Cross system salida / Beginning with the leader's left leg outside the follow (in position 3 of the basic step)\" and for salida simple \"the leader's right leg outside the follow\". The answer's inference (left leg outside means leader on her right) is geometry, not stated."
+    },
+    {
+     "url": "https://escuelatangoba.com/marcelosolis/how-to-dance-argentine-tango-salida-cruzada/",
+     "quote_found": true,
+     "note": "Verbatim. It is true that THIS page gives no side. But the answer's wider claim that Solis does not state a side is wrong: his walking class page does (see counter evidence)."
+    },
+    {
+     "url": "https://www.ultimatetango.com/blog/the-invisible-lead",
+     "quote_found": true,
+     "note": "Verbatim. Weak source: the same passage says \"The follower steps forward on their left\", which does not fit a leader forward walk, so the text is loosely written. The shared right feet geometry does put the leader on her right (his left)."
+    },
+    {
+     "url": "https://www.ultimatetango.com/pre-intermediate-intro-to-cross-system",
+     "quote_found": true,
+     "note": "Verbatim. Both sides taught, no default stated."
+    },
+    {
+     "url": "https://tangotopics.com/topics-dictionary/cross-system/",
+     "quote_found": true,
+     "note": "Verbatim, including the four varieties and \"Lead left steps into Follower Left\". No side in the free text."
+    },
+    {
+     "url": "https://endretango.com/en/basics-of-argentine-tango-parallel-and-cross-systems/",
+     "quote_found": true,
+     "note": "Verbatim. The lane diagram is credited to worcestertango.org. Extra detail: the page gives an entry by \"leader takes slightly bigger step to the left while shifting his weight\", which puts him on the open side."
+    },
+    {
+     "url": "https://www.argentinetangosoutheast.co.uk/tango-lexicon.html",
+     "quote_found": true,
+     "note": "Verbatim, both the three track entry and \"usually to her right\" for the parallel outside walk."
+    },
+    {
+     "url": "https://www.dance-forums.com/threads/the-lead-for-the-cruzada.40582/page-2",
+     "quote_found": true,
+     "note": "Both quotes verbatim (dchester and Gssh). Gssh's layout has the two right feet on the shared track 2, so the leader is to his left, heading for the cross."
+    },
+    {
+     "url": "https://philadelphiatangoschool.com/line-of-dance",
+     "quote_found": true,
+     "note": "Quote is there but MISREAD. The bullet is addressed to FOLLOWERS (\"Followers should not assume that the leader is doing all the work! Do your part ... by progressing slightly to your left in the walk to the cross\"). The follower's left is the leader's RIGHT. So it does not say the walk to the cross drifts to the leader's left. Drop it as support for the cruzada side."
+    },
+    {
+     "url": "https://red-daisy-tpf5.squarespace.com/blog/the-mysterious-world-of-cross-system",
+     "quote_found": true,
+     "note": "Verbatim. It is a two track teaching exercise (\"do not cheat, do not walk around, we are respecting the two tracks\"), fairly described as a dissenting model."
+    }
+   ],
+   "counter_evidence": [
+    {
+     "url": "https://escuelatangoba.com/marcelosolis/argentine-tango-class-on-walking-fundamentals/",
+     "quote": "Our next walk is to walk on the closed side of the embrace. We need to do it in the crossed system. We can start with a backward ocho. In the second half backward ocho, I place myself on the right side of the couple. If we walk in the direction of the line of dance, the follower will be position on the inside of the dance floor."
+    },
+    {
+     "url": "https://escuelatangoba.com/marcelosolis/argentine-tango-class-on-walking-fundamentals/",
+     "quote": "Another possibility of walking in Tango is the crossed system. The crossed system is essentially a backward ocho. We will exit the crossed system walk with a salida cruzada."
+    },
+    {
+     "url": "https://escuelatangoba.com/marcelosolis/argentine-tango-class-on-walking-fundamentals/",
+     "quote": "When walking on the closed side of the embrace, a difficulty could be that your partner gets too much in front of you and you cannot walk. In order to avoid that we will place our partner on our left side."
+    },
+    {
+     "url": "https://fredosaurus.com/?p=145",
+     "quote": "It shows one way for the leader to change to cross foot and walk on the open side."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2006-November/002403.html",
+     "quote": "A common salida in crossed walking is Man opens to the left (steps to his left with lt. foot), woman opens to her right with her rt foot. (# 2 step of the base). The man changes his weight in place and walks forward with his left foot again (#3 of the base), the woman walks back with her lt. as usual. They continue to walk to the cross."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004786.html",
+     "quote": "I not only said walking in crossed feet, I also said using three tracks (which is the \"inline\" of crossed feet, and the automatic cross only occurs when outside partner). As soon as you start to \"keep your right foot to the left,\" as you put it, you are at that point outside partner."
+    },
+    {
+     "url": "https://escuelatangoba.com/marcelosolis/how-to-dance-argentine-tango-salida-basica/",
+     "quote": "Three: forward with your right, stepping outside your partner. Four: left forward. Five: feet together."
+    },
+    {
+     "url": "https://philadelphiatangoschool.com/line-of-dance",
+     "quote": "Followers should not assume that the leader is doing all the work! Do your part to help stay in your lane, for example, by progressing slightly to your left in the walk to the cross"
+    }
+   ],
+   "corrected_verdict": "The answer stands on its main points. I opened all 17 cited pages and every quote is really there. Nothing I found says the plain cross system walk has one mandatory side, and nothing gives a distance in centimetres. Side naming in the answer is correct: open side is the leader's left arm and her right; closed side is the leader's right arm and her left. The app's 0.12 m to his right is the closed side, three track form (I read tango.crosswalk notes and the coordinates: his feet 0.06 and 0.18, her left at 0.06, so the two left feet share a track).\n\nFour amendments.\n\n1. A named teacher does state the side, and the answer missed it. Marcelo Solis, walking fundamentals class: the first cross system walk he teaches exits with a salida cruzada (so it runs on the open side, leader to his left). The walk on the closed side comes second, and he says \\\"We need to do it in the crossed system\\\", with the leader \\\"on the right side of the couple\\\". That is the app's side, taught by the app's main source. He also names its difficulty: the partner gets too much in front.\n\n2. The two sides are not equal in the sources. SOURCED: the open side (his left) is the one taught first and the one that leads to the cross (Solis, the Howcast video as described by Fredosaurus, Sergio Vandekier on Tango-L, Wikipedia, Gssh). The closed side (his right) is described as needing practice, used for a couple of steps (David), or as having a specific difficulty (Solis). SOURCED: when a leader is on the closed side he is almost always in crossed feet (Kennedy, Keith, Solis). INFERENCE: for a plain walk with no cruzada the closed side is the cleaner choice, because on the open side a follower may expect the cross. So \\\"keep his right\\\" is still defensible, but the note should say it is the less commonly first taught side, not that the sides are interchangeable.\n\n3. Two readings in the answer are wrong or stretched. The Philadelphia Tango School line is addressed to followers, so \\\"to your left\\\" is the leader's right; it is no evidence for the leader drifting left to the cross. The Ladas \\\"easier in open embrace\\\" line is about the snake walk only; the plain cross walk was drilled in any embrace. The Ladas depth options come from a foot touching drill and do not state which track the foot lands on.\n\n4. The correction about Kennedy is right as worded, with one limit: he says closed side walking is done in crossed feet, not that crossed feet walking is mostly done on the closed side.\n\nThe suspected mirrored basic 8 is now confirmed by reading the step file (read, not run). tango.basic8.json count 3 has the leader's right at x -0.06 with her left at -0.18 and her right at -0.36, and the cues say \\\"outside her to your right\\\" and \\\"he passes outside on your left\\\". Every source that names a side puts count 3 outside her RIGHT leg on the open side (Tangology101, Wikipedia, the lexicon, Kennedy). Solis only says \\\"stepping outside your partner\\\" and gives no side, so the earlier claim that the new count 3 matches Solis is not supported for the side.\n\nNot found, same as the answer: any link between side and school (milonguero, salon, nuevo), any measured offset, any description of how the leader's last cross step clears her leg on the exit. Spanish and German searches for three track wording returned nothing on topic.",
+   "corrected_model": "SOURCED parts and INFERRED parts are marked.\n\n1. tango.crosswalk (plain walk, no cruzada). Keep three tracks, leader one track (0.12 m) to his right, two left feet sharing the centre track. SOURCED as a real variant: Solis (closed side walk, done in crossed system, leader on the right side of the couple), David and Mario on Tango-L, Kennedy, Fredosaurus (either side). Do not widen it: 0.24 m would be four tracks, which sources treat as true outside partner (Fredosaurus, Tango Topics, Kennedy). INFERENCE: 0.12 m equals one track only in the app's own geometry; no source gives centimetres.\n\n2. Change the teaching note. Replace \\\"either side is danced, sources give no rule\\\" with: either side is danced; the open side (his left) is usually taught first and is the side that leads to the cross; the closed side (his right, used here) is the side where cross system is the norm and it is harder to hold for long (Solis, David). Keep the side as a named setting, default right.\n\n3. Entry. SOURCED: Solis and David both get to the closed side from a side step to the leader's right or from a back ocho, not from a forward step that drifts right. The app's entry (right forward a little to his right, then close) is INFERRED and unattested. Add it to the teacher questions.\n\n4. If a salida cruzada or a cross walk ending in her cross is added: mirror it. Leader one track to his LEFT, right feet sharing the centre track, entry by side step left then weight change then left foot forward (Solis, Vandekier, Wikipedia). SOURCED disagreement to model as a setting: Kennedy says a strict three track blocks the cross, so the leader's right must move off the shared track before count 5 (Keith: \\\"keep my right foot to the left\\\").\n\n5. Fix tango.basic8 count 3: it is mirrored. After the side step left his right should go forward outside her RIGHT leg, on the open side, which in the file's coordinates means x below her right foot at -0.36 (about -0.48 for one track), not -0.06. Cues should read \\\"outside her, on your left\\\" and \\\"he passes outside on your right\\\". The test basic8WalksOutsideOnThreeBackInLineOnFourAndStopsShortOfTheCross currently asserts the mirrored side, so it encodes the defect and must change with the fix. Counts 4 to 8 were shifted to match and need rechecking for leg clearance. I did not run anything.\n\n6. Drop from the evidence list: Philadelphia Tango School as support for the cruzada side. Narrow the Ladas embrace claim to the snake walk.\n\n7. Teacher questions to add to DG-4: which side would you teach first for a walk with no cross; how do you enter the closed side walk; is \\\"his right\\\" in the brief meant as his right foot or his right side (the basic 8 defect likely came from that wording).",
+   "confidence": "medium"
+  }
+ },
+ {
+  "key": "cross-exit",
+  "found": {
+   "verdict": "No source found describes the app's exit (a last cross system step shortened from 0.70 m to 0.63 m plus a 0.04 m drift back). Nothing contradicts it either, because no source gives any distance for this moment. What the sources do teach is that the system only changes when one partner takes one more or one fewer step than the other, and they name three exits. (1) The leader adds a step in double time: step, close or hook the feet with a weight change, step, and that last step goes back in front of her (Howcast Blanco and Padron, Wartluft, Tango Secrets, Ladas). (2) The leader leaves a step out at the cruzada: he walks left, right, then does not step while she crosses and changes weight (Wartluft, Tango Scales, Vandekier on Tango-L). (3) He leads her into a turn. Among the options tested, 'he changes weight in place', 'he takes a double time step' and 'she is led to the cross' are all supported. 'He steps back onto his own track' is supported as where the first parallel step lands (Howcast, Ladas), but not as a 4 cm drift during the last cross system step. 'He shortens his last step' is supported only in one reading: Tango Secrets says that if steps are split at foot landing, the extra step and the next one are each half length (a chasse). 'The follower collects or eases her foot to make room' was not found anywhere; the sources that mention her say nothing changes for her and she should not try to correct. On clearance, the sources do not describe the leader avoiding her leg by a margin: Ladas drills have the side of his foot touching her foot, Wartluft says she sometimes feels the outside of her partner's foot against her own, and Tango Secrets says the leader steps close to her standing leg and simply chooses to pass it left or right on each step.",
+   "recommended_model": "Replace the shortened and drifting last step with a taught exit, and keep the current one only as a fallback labelled as the app's own invention. Option A, walking exit by leader double step: keep his last cross system step full length on his outside track, then at collection insert a weight change in place with feet together (or hooked behind) on the half beat, so the three steps read quick, quick, slow; his next step is a normal length step that lands back in line in front of her. In waltz the extra step falls on 1/3 or 2/3 between normal steps. She walks her own track unchanged throughout. An equivalent rendering per Tango Secrets is two half length steps by him (0.35 m and 0.35 m for a 0.70 m stride) against her one full step; that half length figure is my arithmetic from their 'half as long', not a number they print. Option B, exit at the cross: he steps left, right, then stays on his right foot with no step while she crosses left over right and changes weight; they are then in parallel. The lateral move back in line should happen on the first parallel step, not during the last cross system step. No source supports a clearance margin: sources describe his foot passing beside or touching her foot, so the 6 cm leg clearance rule is an app constraint, not a taught one. Do not animate the follower easing or collecting early to make room.",
+   "depends_on": "Whether the app wants the walk to continue after the exit (then the leader double step) or to resolve (then the cruzada). Tempo: the weight change in place is described as naturally double time, which needs a half beat in the animation. Which side he walks on: Ladas notes have him go left foot forward first 'because that's where he has the most space' and return with the right foot forward; Howcast shows the open side; Huck Kennedy on Tango-L says most social dancers walk crossed feet on the left side. Embrace: Ladas says the cross system walk is easier in open embrace and that how the follower holds her frame decides how far she steps.",
+   "evidence": [
+    {
+     "url": "https://www.howcast.com/videos/505764-how-to-walk-in-parallel-cross-system-argentine-tango",
+     "quote": "You take a step forward with the left, bring your right foot in, and here you change the weight, so you take two forward steps with the left. Left, change weight, left. [...] OK, you want to go back to the parallel you do the same thing, step, cross, but here you want to make sure that you go back in front of her.",
+     "says": "Diego Blanco and Ana Padron: the leader leaves cross system the same way he entered, with step, cross (hook) weight change, step, and the step after it returns in front of the follower. Also says the follower's walk stays the same in either system."
+    },
+    {
+     "url": "https://www.elizabethwartlufttango.com/blog/2008/11/12/getting-into-traveling-back-ochos-and-exiting-salem-tango-ii",
+     "quote": "Leader double-steps to return to parallel system and continues walking. / Continue in crossed system to the outside for a walk. / Cross to the inside, walking to the cross in crossed system and leaving a step out at the cross, get back into parallel system",
+     "says": "Three taught exits from crossed system. Same page: 'Step near your partner's feet: when I lead traveling back ochos, sometimes I even feel the outside of my partner's foot against the outside of my foot.'"
+    },
+    {
+     "url": "https://www.elizabethwartlufttango.com/blog/2009/12/20/tango-fundamentals-review-dec09",
+     "quote": "In order to switch systems in tango, one dancer has to take one more step than the partner, whether by having the leader double-time a step (step together step--three steps) while the follower takes two steps, or by the leader leaving a step out (for example, leading to the cross but not changing feet when the follower is led to cross).",
+     "says": "Only two mechanisms exist. Also: 'The leader walks forward on the left, forward on the right, and then does not step while the follower crosses (some of you call this the kickstand). As the follower just took a step and you did not, you are now back in parallel system.' And: 'I don't usually lead back into parallel walks to exit because it isn't very elegant.' And: 'Leader walks in a SLIGHTLY wider stance'."
+    },
+    {
+     "url": "https://web.archive.org/web/2020id_/http://users.skynet.be/fa550465/content/tango/structure/walking-system.html",
+     "quote": "Mostly, the leader will lead or do the smallest step possible (a weight shift in place). In that case, it is only natural to do it in double tempo. [...] If you split consecutive steps when feet land on the ground, the traspi\u00e9 and the next step will both have to be half as long in distance too. This is called a chass\u00e9 step. [...] it is much more logical to split consecutive steps when the free leg collects, and then the traspi\u00e9 is a very small step (a weight change with your feet together), and the steps before and after are normal steps.",
+     "says": "Tango Secrets: the change is an extra step by the leader (traspie) or a skipped step; counted quick quick slow; in waltz on 1/3 or 2/3 between steps. Gives the only step length statement found: half length for the two quick steps, or normal steps either side of an in place weight change."
+    },
+    {
+     "url": "https://web.archive.org/web/2020id_/http://users.skynet.be/fa550465/content/tango/structure/walking-in-line.html",
+     "quote": "The leader typically steps close to the standing leg of the follower, because it is considered more beautiful if the steps are at least that deep. In that case he needs to choose whether to pass the standing leg of the follower left or right with every step, irrespective of his free leg, and irrespective of her free leg.",
+     "says": "Clearance is handled by choosing a side of her standing leg per step, not by shortening. Also: 'the length of any step can be chosen without any problem' and 'walking outside partner allows for both dancers to stay in their own private 100% straight lane'. Table: crossed outside is taught as 3 lanes (1 shared, 2 private) but is 2 private lanes in reality."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2018/05/cross-system-elements-explored-all.html",
+     "quote": "The Leader is walking in three tracks. Leader walks outside partner, shift to the left, and then back into parallel walking with the Leader's right foot forward.",
+     "says": "Homer and Cristina Ladas class notes: entry by 'sneak attack weight change, where he quickly changes weight without letting the Follower change her weight', and return to parallel with his right foot forward. Drill: 'walks forward touching the Follower's forward foot as she walks back', in three depths: whole foot to whole foot, heel to heel, or his foot going past hers 'so they are more thigh to thigh'. 'Leader starts with his left foot because that's where he has the most space.' 'How the Follower holds her frame will determine the texture of the embrace and how far she needs to step.'"
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2024/06/cross-explored-intermediate.html",
+     "quote": "the Leader trying to touch the side Follower's opposite weighted foot (not the one that is moving simultaneously with his) with the side of his stepping foot. Then we would gradually close the embrace, and the Leader would walk farther in, his stepping foot aiming to step farther in, closer toward her ankle.",
+     "says": "Ladas 2024 notes: the leader's foot is taught to touch the side of her weighted foot and go deeper as the embrace closes. This drill is described in parallel system; it shows contact, not a gap, is the taught relationship. Also: 'Walk to the cross, but eliminate the unnecessary steps, which we did by the Leader doing a weight change.'"
+    },
+    {
+     "url": "https://tangoscales.wordpress.com/cross-system-basico/",
+     "quote": "Position two, step sideways towards the left with the left foot. While lifting the follower and keeping them on their same leg, the leader will change weight onto the right foot in order to liberate the left foot. [...] Position four, Step forwards with the right foot. Position five, the leader will keep left foot pointing backwards while leading the follower into the cross",
+     "says": "Alexander Richardson: in the cross system basic the leader does not step at 5 while she crosses, which returns the couple to parallel. Position three has three size options: 'normal sized step forwards', 'small sized step forwards', 'step in place with a 1/4 turn out of the left foot'. Followers 'dance the same eight positions as in the parallel basico'."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2006-November/002403.html",
+     "quote": "The man changes his weight in place and walks forward with his left foot again (#3 of the base), the woman walks back with her lt. as usual. They continue to walk to the cross. I use Rt. foot forward ((#4) she uses her rt. as well and then as as wait she crosses her lt. foot in front at the cross (#5).",
+     "says": "Sergio Vandekier: crossed salida. Entry by his weight change in place; exit by him waiting while she crosses."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2009-October/010697.html",
+     "quote": "To have her change weight with you, close your feet, switch the weight to the free foot and make a pronounced move down with the appropriate shoulder. To have her not switch the weight, keep the shoulders level.",
+     "says": "Sergey Kazachenko: the system change is a weight change with feet closed. He calls lifting the follower's side 'cheating' in the eyes of experienced followers."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004787.html",
+     "quote": "Most social dancers who aren't rank beginners only dance in crossed feet on the left side. [...] if you're on three tracks, you're blocking the cross. Not only that, you're inline, and not outside partner",
+     "says": "Huck Kennedy: three track crossed walking counts as inline, not outside partner; taking the foot 'away from the central rail and towards the outside' makes it outside partner and tends to lead a cross."
+    },
+    {
+     "url": "https://tanguito.co.uk/blog/class-video-notes-19112014-improver-intermediate-class/",
+     "quote": "For followers, there is no change whether the cross is led in parallel or crossed system.",
+     "says": "Tanguito class notes (read through a summarising fetch, short quotes only): also 'You are going to change your weight after the side step rather than at the cross' and 'When changing weight, you need to lift your partner slightly otherwise she'll change her weight with you.'"
+    },
+    {
+     "url": "https://fredosaurus.com/?p=145",
+     "quote": "Walking with cross system footwork is usually done in three tracks with the leader offset to either the open or closed side. [...] Follower: Don't freak out and don't try to \"correct\" back to parallel.",
+     "says": "Fredosaurus: three tracks, either side, and the follower is told not to adjust. Entry listed as 'quick foot change at 2'; exit listed as 'Going to Cruzada in cross system'."
+    },
+    {
+     "url": "https://www.learningtango.com/our-syllabus.html",
+     "quote": "3-track (crossed system): the man slightly offset from the woman, with \"middle\" legs moving in synchronisation \u2014 typically the man's right leg moving in sync with the woman's left, though it can be done on either side",
+     "says": "Syllabus track definitions. Also: 'The leader starts his step, into the space that the follower has made available'. Note the leg pairing in this quote (his right with her left) does not match the usual cross system definition; I report it as written."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Figures_of_Argentine_tango",
+     "quote": "The process of changing from the parallel system to cross system (or vice versa) by having the leader change weight without the follower changing weight (or vice versa) is named contrapaso, or \"contra-step\". This change can be made off or on the normal beat.",
+     "says": "Names the weight change and says it can be on or off the beat. Also calls the leader's weight change 'the simplest method of changing from parallel system to cross system or vice versa'."
+    },
+    {
+     "url": "https://red-daisy-tpf5.squarespace.com/blog/the-mysterious-world-of-cross-system",
+     "quote": "So \u2013 extra step or suspension \u2013 would be the two ways of changing the systems.",
+     "says": "Ultimate Tango blog (read through a summarising fetch, short quotes only): one partner only; 'It does not always have to be done on double time'; in cross system on two tracks 'You cannot move because your partner's foot is EXACTLY where you want to go', solved by 'Slight crossing over, just barely, and trying to keep the same length of the steps while doing so.'"
+    },
+    {
+     "url": "https://www.thetangolesson.com.au/post/making-space",
+     "quote": "You will find you are replacing the lady's step that she has just vacated. Because you are not leading with your feet, you can not step on her feet as she moves away.",
+     "says": "John Lowry: clearance in the forward walk comes from timing (body first, foot lands after she has left), not from a lateral gap. General walk, not specific to cross system."
+    }
+   ],
+   "disagreements": "How to keep her from copying his weight change: Tango Scales and Tanguito say lift the follower slightly; Kazachenko says experienced followers find lifting 'cheating' and to keep the shoulders level; the Ladas notes say 'Just hold the Follower, but do not raise her up'. Whether to exit by walking on in parallel at all: Wartluft lists the double step exit but says she does not usually use it 'because it isn't very elegant' and prefers the cross or a turn; Howcast and the Ladas notes teach walking straight back into parallel. Timing: Tango Secrets says the in place weight shift is 'only natural' in double tempo; Wikipedia and the Ultimate Tango blog say it can be on or off the beat and need not be double time. Tracks: Endre Tango, Fredosaurus, Learning Tango and the Ladas notes say three tracks; Tango Secrets says that is only the conceptual picture and in reality each dancer has one private straight lane; Kennedy says three tracks is inline and blocks the cross, while a foot moved further out is truly outside partner. Side: Kennedy says the left side is what most social dancers use in crossed feet; Fredosaurus and Learning Tango say either side.",
+   "inferences": "That the app's shorten and drift exit 'matches nothing taught' is my conclusion from not finding it, not something a source states. The 0.35 m figure is my arithmetic applying Tango Secrets' 'half as long' to the app's 0.70 m stride. That the lateral return belongs on the first parallel step is my reading of Howcast ('go back in front of her' after step, cross) and the Ladas notes ('back into parallel walking with the Leader's right foot forward'); neither gives a distance or says on which beat the sideways shift completes. That the 6 cm clearance rule is stricter than real practice is my inference from the touching foot drills; those drills are teaching exercises and no source states a typical gap in social dancing. The Ladas 2024 touching drill is described in parallel system, so applying it to cross system clearance is an inference, though the 2018 notes describe the same touching drill in the cross system walk. No source discusses the specific geometry the app worries about, his leg against her forward (trailing) leg on the last cross system step, so I cannot say from sources whether a real collision risk exists there.",
+   "confidence": "medium",
+   "not_found": "No source, in English, Spanish, German, Italian or Russian searches, gives a number in centimetres or foot lengths for lateral track offset, step shortening or leg clearance when leaving cross system. No source says the leader shortens his last cross system step, and none says he drifts toward his own track during it. No source teaches the follower to ease, collect early or move her foot to make room. No biomechanics or motion capture paper found covers cross system walking or the system change; the studies surfaced (a PeerJ energetics study of leader walking, the Laguna 2021 thesis, Graz motion capture recordings, a Research Square preprint) were seen only as search snippets and were not read, so I cite nothing from them. No Reddit r/tango thread on this point surfaced. Not reachable or not read in full: Tango Topics cross system article (members only), the Medium copy of the Ultimate Tango article, Tanguito pages by direct download (read only through a summarising fetch), the Oscar Casas 'Demystifying the Cross System' video and the Howcast cross system basic transcript. German, Italian and Russian searches returned nothing relevant. Naveira and Salas, Dinzel, Castro, Tango Mentor, Tango Space, Dance Vision and Very Tango Store material on this specific question was not found."
+  },
+  "check": {
+   "verdict_holds": true,
+   "checked": [
+    {
+     "url": "https://www.howcast.com/videos/505764-how-to-walk-in-parallel-cross-system-argentine-tango",
+     "quote_found": true,
+     "note": "Verbatim in the transcript. Meaning as claimed: step, cross with weight change, step, and on the way out 'make sure that you go back in front of her'. Two things the answer left out or got slightly wrong. The follower teacher also says 'the other leg will stay on the outside just so we don't step on each other', which is a taught clearance reason (lateral, no figure). 'Shows the open side' is not in the transcript; that wording comes from the Fredosaurus description of the video."
+    },
+    {
+     "url": "https://www.elizabethwartlufttango.com/blog/2008/11/12/getting-into-traveling-back-ochos-and-exiting-salem-tango-ii",
+     "quote_found": true,
+     "note": "All three exits and the foot contact sentence are there. Scope is narrower than the answer says: these are exits from traveling back ochos (crossed system danced in front of the partner), and the 'outside of my partner's foot against the outside of my foot' line is about leading those ochos, not a straight three track walk."
+    },
+    {
+     "url": "https://www.elizabethwartlufttango.com/blog/2009/12/20/tango-fundamentals-review-dec09",
+     "quote_found": true,
+     "note": "All four quotes verbatim and in context. Same page adds a condition the answer missed: 'walking in front of your partner in crossed system requires one of the dancers to take zigzag steps' and 'the follower's free leg NATURALLY crosses behind the other leg'. 'SLIGHTLY wider stance' is said about leading traveling back ochos."
+    },
+    {
+     "url": "https://web.archive.org/web/2020id_/http://users.skynet.be/fa550465/content/tango/structure/walking-system.html",
+     "quote_found": true,
+     "note": "Verbatim. The half length reading is fair, and the page itself says the chasse and the in place weight change are 'two different descriptions of exactly the same movement'. Missed sentence: the extra or skipped step 'needs to be towards one side of the embrace and around the non-moving partner if you want to keep the connection's distance'."
+    },
+    {
+     "url": "https://web.archive.org/web/2020id_/http://users.skynet.be/fa550465/content/tango/structure/walking-in-line.html",
+     "quote_found": true,
+     "note": "Verbatim, including the lane table (crossed outside: 3 lanes as taught, 2 private lanes in reality) and 'the length of any step can be chosen without any problem'."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2018/05/cross-system-elements-explored-all.html",
+     "quote_found": true,
+     "note": "All quotes verbatim. Context: the touching drill is a fingertip hold exercise, and the walk taught is the leader's 'snake walk' (leader does forward cross steps) while the follower walks straight back. 'Do not raise her up' is there."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2024/06/cross-explored-intermediate.html",
+     "quote_found": true,
+     "note": "Verbatim. As the answer says, the drill is in parallel system."
+    },
+    {
+     "url": "https://tangoscales.wordpress.com/cross-system-basico/",
+     "quote_found": true,
+     "note": "Verbatim. Note the three step size options belong to position three, the first cross system step after the weight change, not the last one. It shows step size is a free choice inside the cross system basic, not a shortened exit step."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2006-November/002403.html",
+     "quote_found": true,
+     "note": "Verbatim. Entry by weight change in place, exit by waiting while she crosses."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2009-October/010697.html",
+     "quote_found": true,
+     "note": "'close your feet' and 'cheating' both present; meaning as claimed."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004787.html",
+     "quote_found": true,
+     "note": "Verbatim. Kennedy uses the standard naming where 'left side' and 'right side' refer to the partner's side, so mapping his 'left side' to the app's 'his left or his right' needs care. He says three tracks in crossed feet is inline and 'blocking the cross'."
+    },
+    {
+     "url": "https://tanguito.co.uk/blog/class-video-notes-19112014-improver-intermediate-class/",
+     "quote_found": true,
+     "note": "Direct download returns 403; confirmed through a summarising fetch only. The follower sentence is reported as present. Extra leader lines: 'you don't need to collect your feet', 'You can keep your left leg at the back when leading the cross', 'After the cross, you can walk forward directly without changing weight'."
+    },
+    {
+     "url": "https://fredosaurus.com/?p=145",
+     "quote_found": true,
+     "note": "Verbatim. Also: 'Addition of step is usually quick and so smooth follower doesn't notice', 'Follower doesn't have to do anything', 'Leader takes longer or shorter side step depending on desired side'."
+    },
+    {
+     "url": "https://www.learningtango.com/our-syllabus.html",
+     "quote_found": true,
+     "note": "Verbatim, including the odd leg pairing the answer flagged."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Figures_of_Argentine_tango",
+     "quote_found": true,
+     "note": "Verbatim."
+    },
+    {
+     "url": "https://red-daisy-tpf5.squarespace.com/blog/the-mysterious-world-of-cross-system",
+     "quote_found": true,
+     "note": "Verbatim by direct download. Context for 'EXACTLY where you want to go': on two shared tracks in cross system 'someone must start crossing', and 'only one of the partners needs to be crossing while the other is preserving the original walk'."
+    },
+    {
+     "url": "https://www.thetangolesson.com.au/post/making-space",
+     "quote_found": true,
+     "note": "Verbatim. General close embrace walk, not cross system, as the answer says."
+    }
+   ],
+   "counter_evidence": [
+    {
+     "url": "https://www.elizabethwartlufttango.com/blog/2009/12/20/tango-fundamentals-review-dec09",
+     "quote": "Walking on either the outside or inside track of the dance creates a straight line walk, whereas walking in front of your partner in crossed system requires one of the dancers to take zigzag steps. Usually, this creates traveling back ochos for the follower [...] Because you are now in crossed system, the follower's free leg NATURALLY crosses behind the other leg. The hips adjust and pivots slightly"
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2006-November/002435.html",
+     "quote": "In this version at the second weight change you still see her left foot moving to the rear, but somewhat subtly around and behind her right foot"
+    },
+    {
+     "url": "https://www.howcast.com/videos/505764-how-to-walk-in-parallel-cross-system-argentine-tango",
+     "quote": "you want to make sure as a leader that this leg will follow my right leg. So you want to maintain it and brush together, and the other leg will stay on the outside just so we don't step on each other."
+    },
+    {
+     "url": "https://web.archive.org/web/2020id_/http://users.skynet.be/fa550465/content/tango/structure/walking-system.html",
+     "quote": "In both cases, this step needs to be towards one side of the embrace and around the non-moving partner if you want to keep the connection's distance."
+    },
+    {
+     "url": "https://escuelatangoba.com/marcelosolis/how-to-dance-argentine-tango-salida-cruzada/",
+     "quote": "After movement \"Two\", the leader changes weight to his right foot, leaving the left foot free of weight. [...] Movement \"Three\" is with the left, and movement \"Four\" is with the right for the leader. For the follower, the Salida cruzada is same as Salida b\u00e1sica. After position \"Five\" (follower cross), it continues as a Salida b\u00e1sica."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-July/008638.html",
+     "quote": "The man can do traspie (also called \"contrapaso\") on time or double time, while the woman just walks backwards on time"
+    }
+   ],
+   "corrected_verdict": "The answer stands. All 17 cited pages were opened and every quote is there (16 by direct download and text match, Tanguito only through a summarising fetch because direct download returns 403). Independent searches in English, Spanish and German found nothing that teaches a shortened last cross system step, a drift back toward his own track during that step, or a follower who eases or collects her foot early to make room. So the core verdict is unchanged: the app's exit (0.70 m cut to 0.63 m plus 0.04 m drift) matches nothing taught, and nothing contradicts it only because no source gives distances.\n\nSOURCED corrections and added conditions:\n1. 'Nothing changes for the follower' is true only when the leader walks offset (outside, three tracks or two private lanes). When crossed system is danced directly in front, sources say one dancer must zigzag: Wartluft says the follower's free leg 'NATURALLY crosses behind the other leg' (traveling back ochos), the Ultimate Tango blog says 'someone must start crossing', and a Tango-L post on Tete's salida describes her foot going 'subtly around and behind her right foot'. That is a led change of her leg path, not an early collect, but the answer under-reported it.\n2. A clearance reason IS taught, though with no figure: Howcast (Padron) says the leader's other leg 'will stay on the outside just so we don't step on each other'. So 'sources do not describe the leader avoiding her leg' is too strong. What is missing is a margin, not the idea.\n3. Wartluft's 2008 list of exits and her foot contact remark are about traveling back ochos, not the straight three track walk. Still valid as crossed system exits, but narrower than stated.\n4. Tango Secrets adds that the extra or skipped step 'needs to be towards one side of the embrace and around the non-moving partner', so the system change itself carries a small sideways component. The answer omitted this.\n5. Marcelo Solis (the app's main source for the Basic 8) teaches the salida cruzada exit exactly as option B: weight change after 2, left on 3, right on 4, she crosses on 5, then it continues as the basic salida. This is an extra confirming source.\n6. Tango Scales' 'small sized step' option is for the first cross system step after the weight change, not the last. Step size in the cross system basic is a free choice; no source ties a shorter step to the exit.\n7. 'Howcast shows the open side' is Fredosaurus's description of the video, not in the transcript.\n8. Timing disagreement confirmed by one more Tango-L post: the traspie or contrapaso can be 'on time or double time'.\n\nINFERENCES (mine, not sourced): In both taught exits the collision the app is guarding against does not arise, so the shorten and drift fix is unnecessary. In the double step exit, his in place weight change happens while she takes a full back step, so her forward leg has already gone before his next forward step. In the cruzada exit he does not step at all while she moves. No source states this reasoning; it follows from the step counts they give.",
+   "corrected_model": "Keep the answer's recommendation, with these adjustments.\n\nSourced:\n1. Remove the shortened and drifting last step as the default. Make the default exit the cruzada exit, since it is what Marcelo Solis, Wartluft, Tango Scales and Vandekier all describe and it matches the app's Basic 8 source: he changes weight in place after the side step, walks left then right at full length on his offset track, then takes no step while she crosses left over right and changes weight. Tanguito adds that he need not collect and may leave his left leg behind while she crosses, then walks on without a weight change.\n2. Offer the walking exit as the second option: last cross system step full length, then feet together (or hooked behind) with a weight change, then a normal step that lands back in front of her (Howcast, Ladas, Wartluft, Tango Secrets). Make the timing of the weight change a setting, on the beat or on the half beat, because sources disagree.\n3. Put the sideways return to her line on the weight change and the first parallel step, not on the last cross system step. Tango Secrets says the system changing step goes 'towards one side of the embrace'; Howcast says to 'go back in front of her' on the step after. Which of the two beats carries how much of the shift is not sourced.\n4. Keep the follower on her own straight track with no early collect, but only because the app has the leader offset. If the app ever shows crossed system directly in front, her steps must become small back crosses (Wartluft, Tete salida post).\n5. Keep a lateral clearance rule (Howcast gives the reason for it), but label the 6 cm value as the app's own number. No source gives a margin, and drills teach foot contact.\n\nInference: with either taught exit his leg never has to pass her forward leg at the moment of the change, so no shortening should be needed. If the 6 cm test still fails with a full length last step, that points at the track offset or step timing in the app, and it is a question for a teacher rather than something to patch with 0.63 m. Keep the old shorten and drift only as a fallback marked as the app's invention.",
+   "confidence": "medium"
+  }
+ },
+ {
+  "key": "basic8-six",
+  "found": {
+   "verdict": "Counts 6, 7 and 8 are the resolution, and every source that lists the steps agrees on the footwork. On 6 the leader steps forward with his left and the follower steps back with her right, which is how she leaves the cross. On 7 he steps side right and she steps side left. On 8 both close their feet, he on his left and she on her right.\n\nThe couple re-aligns on count 5, before count 6. Three sources say so: MasTango, Dance Central and a Dance Forums post. On 5 the leader closes his right foot and turns his chest back to straight ahead, which brings her directly in front of him as she crosses. His left foot on 6 then goes straight ahead and in line, on the track of her right foot. It does not go outside her.\n\nNo source says count 6 is short and none gives a length for it. The sources that describe it call it a plain forward walk (\"directly forward\", \"Walk, part of resolution\", \"Forward Open Step\"). The only step in the figure that sources call a half step or shorter is count 5. So the app's 0.25 m on count 6 has no backing in anything I found. It is not contradicted by a number either.",
+   "recommended_model": "Keep the footwork of 6, 7 and 8 as it is: leader left forward, right side, left closes; follower right back, left side, right closes.\n\nPut the shortening on count 5, where the sources put it. MasTango calls count 5 a half step forward for him and a half step back for her, so about 0.17 to 0.18 m against the 0.35 m stride. During count 5 the leader's chest should finish square and the follower should end directly in front of him, back on two tracks, with her crossed left foot on his side of her right foot.\n\nMake count 6 an in-line step: his left foot travels straight ahead on the line of her right foot, with no lateral offset, as she takes that right foot straight back. Her back step should be the same length as his forward step.\n\nFor the length of count 6, the sources support a normal walking step (0.35 m) by description only. If a full step still breaks the 6 cm leg clearance after count 5 is re-aligned and shortened, keep 0.25 m as a tunable setting and mark it as an app constraint with no source, not as technique.\n\nThe side step on 7 and the close on 8 have no sizes in any source.",
+   "depends_on": "- Which school's count 5 the app follows. MasTango has the leader take a half step to close and turn square. Elizabeth Wartluft has him \"step in place\". A Dance Forums poster (gyb) has step 3 shorter and step 4 longer. These change where the couple stands at the start of count 6, and so how much room a full count 6 has.\n- Whether the resolution is danced straight or rotated. Two sources (Dance Central's sister description on the Kandykane blog, and the Lorien blog) turn the resolution to the left, Lorien by 90 degrees on count 6. Ultimate Tango calls it the \"rotated resolution\". A rotated count 6 changes where his left foot lands relative to her feet.\n- The embrace distance in the app. The clearance and arm problems reported for a full count 6 are app geometry; no source addresses them.",
+   "evidence": [
+    {
+     "url": "https://web.archive.org/web/2024/https://mastango.org/the-argentine-tango-basic-step/",
+     "quote": "Step 5 Leader takes a half step forward with his right foot in order to close his feet. At the same time, he turns his chest from facing slightly to the right towards the follower to facing straight ahead. This turn of the chest to face forward brings the follower directly in front of the leader. Follower takes a half step back with her left foot.",
+     "says": "Count 5 is the half step, for both dancers, and the couple re-aligns on count 5 with her directly in front of him. Read from the archived copy with curl; the live site refused the connection."
+    },
+    {
+     "url": "https://web.archive.org/web/2024/https://mastango.org/the-argentine-tango-basic-step/",
+     "quote": "Step 6 Leader steps directly forward with his left foot aiming underneath the armpit of the follower. Chest remains facing straight ahead directly at the follower. Follower step directly back with her right foot. Step 7 Leader takes a side step to the right with his right foot. Follower take a side step to the left with her left foot.",
+     "says": "Count 6 is a step directly forward for him and directly back with her right for her. No shortening is mentioned, although the same page calls step 1 a \"small step\" and step 5 a \"half step\"."
+    },
+    {
+     "url": "https://www.dancecentral.info/ballroom/club-dances/argentine-tango/basic-8-step",
+     "quote": "Position 5: RF feet together, squaring up the upper body, this will lead lady to cross LF in front of RF. Pulling back with left shoulder blade, lead follower to step in line with leader. Position 6: Next 3 steps are the resolution, or resolucion. LF forward, in line, in CBMP Position 7: RF side Position 8: LF feet together",
+     "says": "The follower is brought in line on 5, and his left foot on 6 goes forward in line. Read verbatim with curl."
+    },
+    {
+     "url": "https://www.dancecentral.info/ballroom/club-dances/argentine-tango/basic-8-step",
+     "quote": "This is a \"collection point\": Lady's weight is really on LF, LF crosses in front of RF and wait. Really show back leg line preparing for next step, extend R leg straight back, after receiving lead, lower, then transfer weight onto RF.",
+     "says": "She leaves the cross by extending her right leg straight back and transferring onto it. The same page says of the cross \"(Lady goes to Man's track.)\", calls her step 3 \"Typically small step\" and her step 4 \"Typically a larger step\", and gives no size for step 6."
+    },
+    {
+     "url": "https://www.dance-forums.com/threads/the-lead-for-the-cruzada.40582/",
+     "quote": "she finds it necessary for her LF to cross over her RF in order to support her weight in a new position, back in line with the leader (and still in front of him) (5).",
+     "says": "Poster UKDancer: at count 5 the follower is back in line with the leader. In the same thread gyb says the cross is led by \"asymmetric sized steps (3 shorter, 4 longer)\". Quotes relayed by the fetch tool's summariser."
+    },
+    {
+     "url": "https://www.dance-forums.com/threads/walking-to-the-cross-cruzada.38191/page-6",
+     "quote": "The cross typically will result in the couple getting back to 2 tracks (parallel inside (or normal)).",
+     "says": "Poster dchester: after the cross the couple is back on two tracks. Poster plugger in the same thread: \"the leader may step back in front of partner afterwards (returning to two tracks)\". Relayed by the fetch tool's summariser."
+    },
+    {
+     "url": "https://sites.google.com/a/malevos-tango.com/home/tangobasics/2-salida-simple",
+     "quote": "Step forward with the left foot, passing in front of the lady's right ft",
+     "says": "Malevos Tango on the leader's first resolution step: his left foot passes in front of her right foot. Her matching step is \"Step backward with the right foot.\" This page counts the resolution as 5 to 7. Relayed by the summariser."
+    },
+    {
+     "url": "https://lorienbailes.blogspot.com/2009/09/aprende-bailar-tango-argentino_01.html",
+     "quote": "Para el hombre, adelantar el pie izquierdo realizando un giro de noventa grados hacia la izquierda y entre los pies de la mujer.",
+     "says": "A Spanish ballroom blog puts his left foot on count 6 between her feet, with a 90 degree left turn. She: \"retrasar el pie derecho realizando un giro de noventa grados.\" The summariser returned this sentence in two pieces, joined here."
+    },
+    {
+     "url": "https://www.tangology101.com/playlists/classes/The%20Structure%20of%20Tango-Part%20I.pdf",
+     "quote": "5. Change Weight to Right 6. Forward Open Step with Left 7. Side Open Step with Right 8. Change Weight to Left",
+     "says": "Leader's steps in the Naveira style structural naming. The follower's are \"5. Forward Cross Step (The Cruzada) with Left 6. Back Open Step with Right 7. Side Open Step with Left 8. Change Weight to Right\". Count 6 is an ordinary open step for both. Extracted from the PDF with pdftotext."
+    },
+    {
+     "url": "https://de.wikibooks.org/wiki/Tanzen:_Tango_Argentino",
+     "quote": "Der f\u00fcnfte (rechte) Schritt des F\u00fchrenden ist klein, aber deutlich.",
+     "says": "German Wikibooks calls the leader's count 5 small. It says he may only step forward with his left once she has set her foot down in the cross, and that she then releases the cross and follows backward. No size for count 6. Relayed by the summariser."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Figures_of_Argentine_tango",
+     "quote": "Walk, part of resolution.",
+     "says": "Wikipedia's entry for position 6. Position 7 is \"Side step to right, open step, part of resolution.\" and position 8 is \"Weight change, part of resolution.\""
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-November/005461.html",
+     "quote": "When her right foot is crossed behind, it makes a forward or side step awkward if not impossible, and the only option is a back step (for her).",
+     "says": "Tango-L: from the cross her only comfortable exit is a back step with the right. The same post says that when walking straight through the cross \"there is the weight transfer and then the walk out in a back step\". Relayed by the summariser."
+    },
+    {
+     "url": "https://www.elizabethwartlufttango.com/blog/2008/11/20/walking-to-the-cross-in-parallel-system-salem-tango-i-class",
+     "quote": "the leader will walk to the inside track with the right foot, lead the \"yes\" step with the left, and then step in place.",
+     "says": "Wartluft has the leader step in place at the cross, where MasTango has a half step forward. She adds that the follower will \"transfer weight to the left leg, ready to move on the right for the next step.\" Relayed by the summariser."
+    },
+    {
+     "url": "https://fredosaurus.com/?p=42",
+     "quote": "Steps #6, #7, and #8 are commonly called the tango resolution and it shows that something is ending.",
+     "says": "Fredosaurus lists step 5 as \"Lead W to cross (cruzada), undoing dissociation... MR together\", then \"ML fwd\", \"MR side\", \"ML together taking the weight\". No sizes. This site was already known from the earlier research; this page is included only for the step list."
+    },
+    {
+     "url": "https://escuelatangoba.com/buenosaires/como-bailar-tango-salida-basica/",
+     "quote": "Seis: adelante con la izquierda.",
+     "says": "Marcelo Solis, Spanish page, leader. Follower: \"Seis: atr\u00e1s con derecha.\" Then side steps on 7 and feet together on 8. No size and no placement. Tango Tangente, Flor y Hernan and Dance Flow Fort Myers give the same list with no sizes."
+    }
+   ],
+   "disagreements": "- What the leader does on count 5: MasTango says a half step forward to close. Wartluft says he steps in place. Most step lists just say \"feet together\".\n- Where his left foot goes on 6: Dance Central says \"in line\". MasTango says \"directly forward... aiming underneath the armpit of the follower\". Malevos says \"passing in front of the lady's right ft\". Lorien says \"entre los pies de la mujer\". These may describe the same placement in different words, but the sources do not say so.\n- Straight or turning: MasTango and Dance Central describe a straight step with the chest square. Lorien turns 90 degrees left on 6, the Kandykane figure list starts a left turn on 6, and Ultimate Tango (quoting Gustavo Benzecry Sab\u00e1) calls the last three steps the \"rotated resolution\".\n- Numbering: Malevos counts the resolution as steps 5 to 7; everyone else counts 6 to 8.\n- Whether she unwinds her right foot while paused in the cross or leaves it crossed until the back step is debated on Tango-L. It does not change the count 6 step itself.",
+   "inferences": "- That count 6 is a full length step is my reading of \"directly forward\", \"Walk\" and \"Forward Open Step\" together with the absence of any \"small\" qualifier in sources that do flag other steps as small or half. No source states the length of count 6.\n- The 0.17 to 0.18 m figure for count 5 is my arithmetic: half of the app's 0.35 m stride. MasTango says only \"half step\".\n- That \"in line\", \"in front of the lady's right foot\" and \"between her feet\" describe one placement is my inference. In the cross her left foot sits on the far side of her right, so a foot travelling on the line of her right foot ends up between where her two feet were.\n- That the app's clearance problem on a full count 6 may come from count 5 not being shortened and re-aligned is a hypothesis. I did not read the app's floor plan or run anything to test it.\n- A teacher should still confirm the length of count 6; the written sources cannot settle it.",
+   "confidence": "medium",
+   "not_found": "- No source gives a length for count 6 in centimetres, foot lengths or as a fraction of a stride, and none says the step after the cross is small.\n- No source gives a size for the side step on 7.\n- No motion capture or biomechanics paper with step length or couple distance for this figure. A search surfaced Graz motion capture recordings of tango walking and a preprint on follower timing, but I did not open them and the search summary showed no step lengths.\n- No Dinzel, Castro, Tango Discovery, Tango Mentor, Tango Space, Endre Tango, Very Tango Store or Reddit page on the resolution turned up in the searches. Searches in French and Russian returned nothing specific to counts 6 to 8.\n- Pages I could not read: tangoe14.wordpress.com dictionary (private), the Ultimate Tango article on buymeacoffee.com (403), pks.mpg.de tango manual lesson 2 (403), the Amherst Tango_Steps PDF (405), exploringtango.com July 2016 (connection dropped), editionsparole.fr extract (host not found). A search summary attributed a \"half the length of a normal walking step\" line about the cross to a Tanguito page, but the page I fetched did not contain it, so I have not used it.\n- YouTube lesson transcripts were not reachable."
+  },
+  "check": {
+   "verdict_holds": true,
+   "checked": [
+    {
+     "url": "https://web.archive.org/web/2024/https://mastango.org/the-argentine-tango-basic-step/",
+     "quote_found": true,
+     "note": "Both quotes are there word for word (steps 5, 6, 7). Step 1 is called a \"small step\" and step 5 a \"half step\"; step 6 has no size word. But the half step is taken \"in order to close his feet\", so it describes the right foot coming up beside the left, not a new forward step of half a stride. The answer's 0.17 m figure overreads this."
+    },
+    {
+     "url": "https://www.dancecentral.info/ballroom/club-dances/argentine-tango/basic-8-step",
+     "quote_found": true,
+     "note": "Both quotes are there word for word, as are \"(Lady goes to Man's track.)\", \"Typically small step\" and \"Typically a larger step\". The page also says of her step into the resolution: \"R leg reaches behind, crossing line. Keep R hip open to R and don't close up to Man on this step. Man will feel too close, cramped.\" The answer missed that line."
+    },
+    {
+     "url": "https://www.dance-forums.com/threads/the-lead-for-the-cruzada.40582/",
+     "quote_found": true,
+     "note": "UKDancer's sentence and gyb's \"asymmetric sized steps (3 shorter, 4 longer)\" are both there. UKDancer also says the leader \"brings his feet together, and straightens his body to face directly forward\", which supports count 5 as a close."
+    },
+    {
+     "url": "https://www.dance-forums.com/threads/walking-to-the-cross-cruzada.38191/page-6",
+     "quote_found": true,
+     "note": "dchester's and plugger's sentences are both there. Plugger says the leader \"may step back in front of partner afterwards\", so in his account the return to two tracks can come after the cross and from the leader, not always on count 5."
+    },
+    {
+     "url": "https://sites.google.com/a/malevos-tango.com/home/tangobasics/2-salida-simple",
+     "quote_found": true,
+     "note": "Quote is there. The page now carries Felipeh Tango branding. It numbers the steps 0 to 7, so its \"(5) till (7)\" is the same as counts 6 to 8 everywhere else. The numbering disagreement in the answer is not real. The woman's list has a typo (\"Sidestep to the right\" on her side step)."
+    },
+    {
+     "url": "https://lorienbailes.blogspot.com/2009/09/aprende-bailar-tango-argentino_01.html",
+     "quote_found": true,
+     "note": "Quote is there as one sentence, with a comma before \"y entre los pies de la mujer\". Her line is also there. Means what is claimed."
+    },
+    {
+     "url": "https://www.tangology101.com/playlists/classes/The%20Structure%20of%20Tango-Part%20I.pdf",
+     "quote_found": true,
+     "note": "Leader and follower lists are there as quoted. Count 6 gets the same name as count 4 (Forward Open Step, Back Open Step), with no size."
+    },
+    {
+     "url": "https://de.wikibooks.org/wiki/Tanzen:_Tango_Argentino",
+     "quote_found": true,
+     "note": "Quote is there, and so is the count 6 sentence. The answer left out the next sentence: he sets the foot \"direkt neben seinem linken Fu\u00df ab (also eigentlich eine reine Gewichtsverlagerung)\". So \"klein\" here means a close that is in effect a weight change, not a short travelling step."
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Figures_of_Argentine_tango",
+     "quote_found": true,
+     "note": "All three table entries are there as quoted."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-November/005461.html",
+     "quote_found": true,
+     "note": "Both sentences are there. The post is one dancer's opinion opening a debate, not a consensus."
+    },
+    {
+     "url": "https://www.elizabethwartlufttango.com/blog/2008/11/20/walking-to-the-cross-in-parallel-system-salem-tango-i-class",
+     "quote_found": true,
+     "note": "\"step in place\" sentence is there. The exact wording \"transfer weight to the left leg, ready to move on the right for the next step\" was not found; the page says she \"shifts weight onto the left leg. The right leg will then be free for the next step in the dance.\" Same meaning, but it is a paraphrase, not a quote."
+    },
+    {
+     "url": "https://fredosaurus.com/?p=42",
+     "quote_found": true,
+     "note": "Quote and step list are there. The answer missed two details on the same page: step 4 is \"ML fwd turning slightly ccw to lead W in front\", so the re-alignment starts on count 4, and \"Pivoting counterclockwise, eg at #1, #2 or #6, is common.\""
+    },
+    {
+     "url": "https://escuelatangoba.com/buenosaires/como-bailar-tango-salida-basica/",
+     "quote_found": true,
+     "note": "Both lines are there. The English version of the same page adds that six, seven and eight \"can be count as tan-go-close\". No size or placement."
+    }
+   ],
+   "counter_evidence": [
+    {
+     "url": "https://web.archive.org/web/2020/http://users.skynet.be/fa550465/content/tango/walking/eight-count-basic.html",
+     "quote": "Step 5 in place open forward cross cross front opposite Parallel Step 6 forward open backward open (a bit) in line (a bit along) Parallel ... In step 5 (from position 4 to 5 in the diagram), we both take a very little step in the opposite direction. Since it is such a small step, it is often led in double time"
+    },
+    {
+     "url": "https://de.wikibooks.org/wiki/Tanzen:_Tango_Argentino",
+     "quote": "Er stellt ihn direkt neben seinem linken Fu\u00df ab (also eigentlich eine reine Gewichtsverlagerung) und l\u00f6st dabei die Torsion wieder auf"
+    },
+    {
+     "url": "https://fredosaurus.com/?p=42",
+     "quote": "ML fwd turning slightly ccw to lead W in front. Lead W to cross (cruzada), undoing dissociation. Lift is not the lead. MR together."
+    },
+    {
+     "url": "https://www.dancecentral.info/ballroom/club-dances/argentine-tango/basic-8-step",
+     "quote": "Before going into resolution, lower into L knee first. then R leg reaches behind , crossing line. Keep R hip open to R and don't close up to Man on this step. Man will feel too close, cramped."
+    },
+    {
+     "url": "https://fredosaurus.com/?p=42",
+     "quote": "Pivoting counterclockwise, eg at #1, #2 or #6, is common."
+    }
+   ],
+   "corrected_verdict": "The answer stands on the main points. I could not refute it. All 13 cited pages were fetched and read directly, and every quote is present except one Wartluft line that is a paraphrase with the same meaning.\n\nWhat holds (sourced):\n- Counts 6, 7 and 8: leader left forward, right side, left closes. Follower right back, left side, right closes. She leaves the cross by stepping back with her right. Every step list agrees.\n- No source says count 6 is short and none gives it a length. Searches in English, Spanish, German, French and Russian found nothing that calls the step after the cross small. One more source found here, Tango Secrets, gives count 6 the same description as counts 3 and 4 (forward open for him, backward open for her, in line) and calls only count 5 \"a very little step\".\n- His left foot on 6 goes in line, not outside her (Dance Central \"in line\", Malevos \"passing in front of the lady's right ft\", Lorien \"entre los pies de la mujer\").\n\nWhat needs correcting:\n1. Count 5 is a close, not a travelling half step. MasTango's half step is taken \"in order to close his feet\". Wikibooks calls it in effect a pure weight change beside his left foot. Wartluft and Tango Secrets say \"in place\". Solis, Dance Central and Lorien say feet together. So the answer's 0.17 to 0.18 m forward step on count 5 has no support. His right foot simply arrives beside his left.\n2. The re-alignment is not confined to count 5. Fredosaurus starts it on count 4 (his left foot goes forward \"turning slightly ccw to lead W in front\"). Tango Secrets shows a small counterclockwise turn of the couple in the cross. Plugger on Dance Forums has the leader step back in front of her after the cross. Dance Central has her come to his track. So who closes the sideways gap, and when, varies by source.\n3. The numbering disagreement is not real. The Malevos page counts from 0 to 7, so its 5 to 7 are everyone else's 6 to 8.\n4. A source does mention crowding at this exact step. Dance Central tells the follower to reach her right leg back, keep her right hip open and not close up to the man, or he \"will feel too close, cramped\". The answer said no source addresses this. The source's fix is her reach and hip, not a shorter step for him.\n5. A left pivot on count 6 is called common by Fredosaurus, so the turned resolution is a normal variant and not only a ballroom reading.\n\nStill not found: any length for counts 6 or 7, or any measured study.",
+   "corrected_model": "Sourced:\n- Keep the footwork of 6, 7 and 8 as it is.\n- Count 5, leader: his right foot closes beside his left and takes weight. No new forward placement past the left foot. His chest finishes square. Do not add a 0.17 m forward step; drop that part of the earlier recommendation.\n- Count 5, follower: her left foot crosses in front of her right and takes weight, a very small backward displacement. She ends in front of him, back on two tracks.\n- Count 6: his left foot goes forward in line, on the track of her right foot, as her right foot goes straight back. Give her a real back reach, the same length as his step. Do not send his foot outside her.\n- Count 6 length: by description it is an ordinary walking step, the same kind as counts 3 and 4. No source shortens it and none gives a number.\n\nInference, not sourced:\n- Start closing the sideways offset on count 4 and finish it on count 5, instead of doing it all on 5. Fredosaurus supports the count 4 start; the split between the two counts is my choice.\n- In the cross her standing left foot sits in front of her right foot and to her right of it, which is the leader's left. So his left foot on the line of her right foot passes just inside her left foot. That is tight by nature, and it is probably why a full count 6 breaks the 6 cm clearance in the app. I did not read the app's floor plan or run it, so this is a hypothesis.\n- Things to try before shortening his step, in this order: make sure count 5 is a pure close so he has not crept forward; give her full back reach on 6; place his left foot on her right foot's line and clear of her crossed left foot. If the clearance still fails, keep 0.25 m as a setting marked as an app constraint with no source.\n- Optional variant: a slight left pivot on count 6, which Fredosaurus calls common and Lorien gives as 90 degrees. Not needed for the default.\n\nKeep count 6 length and the sideways placement of his left foot against her crossed foot on the list of questions for a teacher. Counts 7 and 8 have no sizes in any source.",
+   "confidence": "medium"
+  }
+ },
+ {
+  "key": "vals-turn",
+  "found": {
+   "verdict": "The app's current vals turn (one step on every beat, 8 steps of 45 degrees plus a close across three bars) is not what most teaching sources prescribe. Every teacher source read says the default in vals is one step per bar, on beat 1. Stepping on all three beats is described as rare, tiring, or something to do once and not as a default. The follower's turn is the same four step molinete as in tango (forward, side, back, side). The 3 count is used by adding ONE quick step per turn, normally around the back step and the side step after it, on beat 2 (pattern 1 2 . 1) or on beat 3 (pattern 1 . 3 1). So a full turn is 4 follower steps of roughly 90 degrees, taking 4 bars if every step is on beat 1, or 3 bars with one quick. Two independent class notes also say a full 360 is not the usual social unit: couples mostly dance a half or three quarter turn (3 follower steps: back, side, forward) and either walk on or chain a second one. One source (Tango and Chaos) does describe milongueros turning with runs of consecutive quick steps on every beat, including a 7 step giro, so the app's version is a real but minority style, and that same source advises against runs whose length is a multiple of three, which the app's 9 weight changes are. No source gives centimetres, degrees per step, or a radius for vals turns.",
+   "recommended_model": "Default vals turn, built from what the sources say:\n1. Follower steps: the four step molinete (forward, side, back, side), about 90 degrees each. Not 8 steps of 45 degrees.\n2. Timing, default: follower steps on beat 1 of bars 1, 2 and 3 with one extra quick step, so 4 steps fill 3 bars and the next figure starts on beat 1 of bar 4. Put the quick on the back and following side step: back on beat 1, side on beat 2, next forward on the following beat 1 (pattern 1 2 . 1), or the variant with the quick on beat 3 (pattern 1 . 3 1). Both are sourced; Wartluft prefers 1 . 3 1, her co-teacher 1 2 . 1, Homer Ladas teaches 1 2 1.\n3. Timing, simplest option: all four steps on beat 1, full turn in 4 bars. Ladas notes this all slow version is easier in open embrace and harder to get in close embrace.\n4. Amount of turn: make the half turn the base unit. Three follower steps (back, side, forward) on 1 . 3 1 or 1 2 . 1 give about 180 degrees in one bar plus the arrival on the next beat 1. A full turn is that half turn plus a fourth step on the next beat 1 (three bars in total), and it can be chained. Offer half, three quarter and full as settings, with half or three quarter as the default for close embrace.\n5. Close embrace: keep the follower's back step short and quick, a small back cross with little hip pivot, instead of a full pivoted back step.\n6. Leader: stays on the spot and pivots (Ladas's paddle and kickstand), or shifts weight on 1 . 3 or 1 2 . while she takes her slow step.\n7. If the every beat version is kept as an advanced variant, use a run of 7 or 8 consecutive steps, not 9, and label it as a milonguero corrida style, since Tango and Chaos says to avoid runs of 3, 6 or 9 and other teachers call three beats per bar rare.\nThe step angles (90 degrees per step, 60 degrees per step in the half turn) are my arithmetic from step counts, not figures any source states.",
+   "depends_on": "1. Embrace. Ladas: in close embrace the back step becomes a short snappy back cross with no hip pivot and all slow steps are harder to get; in open embrace she pivots a lot and all slow is easier.\n2. Tempo. Valses run about 70 to 80 bars per minute (Tango and Chaos), so the weak beats are about a quarter second apart; several sources say stepping on every beat is too fast to sustain. Slower valses allow more quicks.\n3. The music. Auckland notes: step on 3 when the 3 is prominent, on 2 only when the music accents the 2. Phrase ends decide where a turn stops or reverses (Ladas).\n4. Style. Milonguero style as described by Tango and Chaos uses runs of consecutive quick steps curved into a giro; salon and class teaching uses the four step molinete with one quick.\n5. Whether the turn travels. Wartluft and Tete's \"walk and turn\" teach turns that keep moving down the line of dance, not only turns on a spot.",
+   "evidence": [
+    {
+     "url": "https://web.archive.org/web/20230130201359/https://dancingsoul.typepad.com/dancing_soul/tango-vals/",
+     "quote": "Timing : This makes a turn that works well for 1 . 3 1 for the follower (what I like usually), or 1 2 . 1 for the follower (what Robert likes usually). In either case, the follower steps left, right, left for the sequence.",
+     "says": "Elizabeth Wartluft class notes, 27 May 2010. A vals half turn is 3 follower steps timed 1 . 3 1 or 1 2 . 1, so one bar plus the next downbeat."
+    },
+    {
+     "url": "https://web.archive.org/web/20230130201359/https://dancingsoul.typepad.com/dancing_soul/tango-vals/",
+     "quote": "The main idea is the the turn (media vuelta means \"half turn\") of the follower goes counterclockwise around the leader, using the follower's back, side, front steps. It truly IS a half turn (although I've been known to get all the way around on a particularly zippy one)",
+     "says": "Three follower steps (back, side, front) make about a half turn, not a full one."
+    },
+    {
+     "url": "https://web.archive.org/web/20230130201359/https://dancingsoul.typepad.com/dancing_soul/tango-vals/",
+     "quote": "Continuous (linked) media vueltas : Continue turning so that the follower does a fourth step around to complete the turn (1 . . ) WHILE leader shifts weight (1 . 3 or 1 2 . ) and then initiates another media vuelta",
+     "says": "A full turn is the half turn plus a fourth follower step taken on a beat 1, and turns are chained from there. Four follower steps per full turn."
+    },
+    {
+     "url": "https://web.archive.org/web/20230130201359/https://dancingsoul.typepad.com/dancing_soul/tango-vals/",
+     "quote": "turns (remember, some steps of the turn are traditionally quicker): on the back and next side step, try different variations.",
+     "says": "The quick steps in a turn belong on the back step and the side step after it."
+    },
+    {
+     "url": "https://web.archive.org/web/20230130201359/https://dancingsoul.typepad.com/dancing_soul/tango-vals/",
+     "quote": "1 2 3 (step on all three beats): I'd never do this more than once in a row!",
+     "says": "Stepping on every beat is not a default; elsewhere in the same notes: \"all three beats of the measure used; avoid using this as a default\" and beat 1 only \"is used the most\"."
+    },
+    {
+     "url": "https://web.archive.org/web/20230130201359/https://dancingsoul.typepad.com/dancing_soul/tango-vals/",
+     "quote": "Stepping only on the 1 . . 1 . . 1 . . makes this simple, but sometimes feels too slow. Stepping on the 1 . 3 1 . 3 1 . 3 has a nice lilting feeling ... Stepping on the 12 . 12 . 12 . has a zippier feeling that fits some valses better ... Stepping on all count 123 should only be done once in a row, and only rarely does it feel right",
+     "says": "The same timing menu applied to a traveling turn (a six step repeat for the leader: forward side back, back side forward)."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2009/12/vals-turns-and-phrasing.html",
+     "quote": "doing the grapevine pattern stepping only on the boom (stepping each step of forward, side, back, side, forward, on the strong beat, the 1, the boom), and then doing the grapevine pattern in the boom - chick - boom (1-2-1) rhythm",
+     "says": "Homer and Cristina Ladas class, 30 Nov 2009 (already known source, re-read in full). Two prescribed timings: every molinete step on beat 1, or with a 1 2 1 quick."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2009/12/vals-turns-and-phrasing.html",
+     "quote": "it often took two turns [(1) forward, side, back, side, (2) forward, side, back, side] in the same direction before the appropriate phrasing point arrived, and that most times in our dance we do not even do one complete molinete (we usually do half or three quarters of a molinete turn).",
+     "says": "A full turn is 4 follower steps; in ordinary dancing a half or three quarter turn is usual; full turns are chained to reach a phrase end."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2009/12/vals-turns-and-phrasing.html",
+     "quote": "Leading the boom - chick - boom (1-2-1) rhythm is easiest on the back step of the molinete turn",
+     "says": "The quick goes at the back step."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2009/12/vals-turns-and-phrasing.html",
+     "quote": "in the close embrace, it is more difficult to get the Follower to go all slow (boom) steps ... In the close embrace, the Follower's back steps can be very short and quick, rather than with substantial hip pivot and drag around.",
+     "says": "Close embrace changes the turn: short quick back cross, less pivot, quick timing comes more naturally than all slow."
+    },
+    {
+     "url": "https://endretango.com/en/rhythm-of-tango-vals-explained-very-clearly/",
+     "quote": "Tango vals is much faster so normally a step is only made on the first, accentuated beat in each bar.",
+     "says": "Endre Szeghalmi: base tempo is beat 1 only; his doubles add a step on beat 2 or beat 3 \"of every second bar\". He does not describe three steps per bar at all."
+    },
+    {
+     "url": "https://aucklandtango.co.nz/2026/10/09/dancing-to-vals-duplets/",
+     "quote": "In social tango, dancers tend to step on nearly all of the accented 1 beats, and frequently add either a step on beat 3 ahead of a 1 beat, or add a step on beat 2 after a 1 beat, as appropriate to align with the music. Occasionally a small number of dancers will also step on all three beats, but this is far less common.",
+     "says": "Stu Johnstone, Auckland Tango, 11 Oct 2026. Same ranking: 1 only, then 3 1 or 1 2, all three beats uncommon."
+    },
+    {
+     "url": "https://aucklandtango.co.nz/2025/04/13/vals-rhythms-dance-choices/",
+     "quote": "\"ONE \u2013 TWO \u2013 THREE\" : A fifth option, also rarely danced by social tango dancers, is to dance on all three beats.",
+     "says": "Stepping on every beat is rare. Same page: \"Dancing valses solely on the 'one' (with pauses between phrases) is always musical.\""
+    },
+    {
+     "url": "https://web.archive.org/web/2023/https://www.tangoandchaos.org/chapt_6school/22curvedruns.htm",
+     "quote": "So if we step on both of the two weak beats that occur between the strong beats of vals , as well as the strong ones, we'll take three times as many steps in the same time interval\u2014and we'll be able to bend our vals into a smaller space!",
+     "says": "Tango and Chaos (Rick McGarrey), the dissenting view: smaller steps on every beat make a tighter curve. This supports the app's \"more smaller steps\" idea as one style."
+    },
+    {
+     "url": "https://web.archive.org/web/2023/https://www.tangoandchaos.org/chapt_6school/22curvedruns.htm",
+     "quote": "This video begins with a 7 step giro, followed by two curving 4 step corriditas",
+     "says": "A vals giro danced as a run of 7 consecutive steps."
+    },
+    {
+     "url": "https://web.archive.org/web/2023/https://www.tangoandchaos.org/chapt_6school/22curvedruns.htm",
+     "quote": "I think it's best to do runs of 2, 4, 5, 7, 8\u2026 and on up, avoiding multiples of three. (I don't like runs of 3, 6, or 9 because\u2026 well, because they feel odd. A vals corrida of 3s ends up on the second weak beat, without stepping on the following strong one.",
+     "says": "Runs of 3, 6 or 9 consecutive steps are advised against. Same page: \"The way vals is normally danced by milongueros is to step on the first of the two weak beats\" and \"most milongueros only do it [long runs] at certain times with certain music, and many don't do it at all.\""
+    },
+    {
+     "url": "https://web.archive.org/web/2023/https://www.tangoandchaos.org/chapt_5video/20hector.htm",
+     "quote": "Triple stepping in vals is less common than in tango, and you can probably see how it would tire you out.",
+     "says": "About a milonguero stepping on all three beats: \"I'm only showing the first minute, because he got so tired he couldn't do it anymore\". Also: \"if you're going to do a quick step, you always need to step sharply on the first one\" (beat 2)."
+    },
+    {
+     "url": "https://web.archive.org/web/2023/https://www.tangoandchaos.org/chapt_6school/17valscadence.htm",
+     "quote": "Most valses have 70 to 80 strong beats per minute. That means the two weak beats each take about one fourth of a second",
+     "says": "Tempo figure: 70 to 80 bars per minute, weak beats about 0.25 s apart."
+    },
+    {
+     "url": "https://learntodancetango.com/videos/68952773",
+     "quote": "And the ones kind of give you breathing room, because if you try to move through every one of those beats, it's way too fast.",
+     "says": "Lesson transcript, \"Vals Timing: Hitting All Three\". They teach one bar of 1 2 3 then a hold on the next 1 (\"one, two, three, hold... step\"), and say doing it turning \"is, of course, harder\"."
+    },
+    {
+     "url": "https://www.muchomasquebaile.es/ritmos-y-estilos-de-baile/modos-de-tango-argentino/valsecito-vals-criollo/",
+     "quote": "Con traspi\u00e9s y molinetes, dar\u00edamos dos pasos por comp\u00e1s.",
+     "says": "Spanish dance school page: walking is one step per bar (\"dando un paso por cada comp\u00e1s\"); with molinetes, two steps per bar. Agrees with one quick per bar, not three."
+    },
+    {
+     "url": "https://www.tangomasterclass.com/blog/molinete",
+     "quote": "When four steps are made around, we get a giro (full turn).",
+     "says": "General (not vals specific) confirmation that four follower steps are a full turn."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-May/008285.html",
+     "quote": "it's quite easy to dance a Viennese Waltz to Tango Vals music, but at a quicker tempo - stepping on each of the 3 beats.",
+     "says": "Tango-L, Keith (Hong Kong), 12 May 2008. Stepping on each beat is presented as the Viennese way; he notes Tete dancing \"the 6-step Reverse Turn of the Viennese Waltz except for the final closing step\" in one video."
+    },
+    {
+     "url": "https://tango-space.com/three-tango-rhythms-keys-dancing-tango-vals-milonga/",
+     "quote": "The music is inviting us to do circular rather than linear movements: the vals is the time to play with the turns, and show off your beautiful giros !",
+     "says": "Tango Space: turns dominate vals; \"Keep a close embrace for the walk, and release the embrace when the woman goes back to her axis (during the giros or ochos for example).\" No counts given."
+    },
+    {
+     "url": "https://getbailar.com/biblioteca/move/vals-giro-continuo",
+     "quote": "Each three-beat measure carries a single half-revolution, so two consecutive measures complete a full 360\u00b0 turn",
+     "says": "WEAK SOURCE, do not rely on it. A glossary page that describes the Viennese waltz rotary turn (one step per beat, full turn in 2 bars) and only asserts it \"reappears\" in tango vals. Its sister page on tango vals turns says instead that the leader marks beat 1, quick steps optionally on 2 or 3, about a quarter turn per pivot."
+    }
+   ],
+   "disagreements": "1. Every beat versus beat 1. Wartluft, Endre Szeghalmi, Stu Johnstone (Auckland), the learntodancetango lesson and muchomasquebaile all say one step per bar is the norm, with at most one added quick per bar, and that three steps per bar is rare. Tango and Chaos disagrees in part: it presents runs of 4, 7 or 8 consecutive quick steps curved into a giro as a milonguero technique for crowded floors, while also saying many milongueros never do long runs. Keith on Tango-L treats stepping on all three beats as Viennese waltz carried over.\n2. Which weak beat takes the quick. Tango and Chaos: always the first weak beat (beat 2). Ladas: 1 2 1. Wartluft prefers 1 . 3 1 and her co-teacher 1 2 . 1; she says 1 . 3 \"is also used a lot\" and 1 2 . is \"used less\". Auckland ranks 3 1 second and 1 2 third and says 1 2 is only musical when the music accents beat 2.\n3. Which molinete step is quick. Wartluft: \"the back and next side step\". Ladas: easiest on the back step, but he also drilled it on the side and forward steps. No source fixes it as a rule.\n4. How much turn 3 steps make. Wartluft: back, side, front is a half turn. Ladas counts a full molinete as forward, side, back, side, which by simple division puts 3 steps at three quarters. They agree that a full turn is 4 steps.\n5. Full turn or partial. Ladas: usually half or three quarters. Wartluft teaches the half turn as the unit and chains it. Tangology101 teaches \"stringing together\" turns in vals. No source read says a single clean 360 is the standard vals turn.",
+   "inferences": "1. \"Full turn in 3 bars with one quick, or 4 bars all on beat 1\" is my arithmetic from the sources' step counts and timings (4 steps; 1 2 . 1 then 1 . .). No source states a bar count per turn in those words.\n2. 90 degrees per follower step (or about 60 per step in Wartluft's half turn) is my division of the turn by the step count. No source gives degrees per step.\n3. That the quick pair is \"back on 1, side on 2, forward on next 1\" is my reading of Ladas (\"easiest on the back step\") combined with Wartluft (\"the back and next side step\"). The sources do not spell out which step lands on which beat.\n4. That the app's 9 weight changes fall under Tango and Chaos's \"avoid runs of 3, 6 or 9\" is my application of his rule to the app; he was describing walking runs, and the app's close on the last beat may be read differently.\n5. That close embrace couples should default to half or three quarter turns comes from Ladas's general remark plus his close embrace notes; he does not tie the partial turn specifically to close embrace.\n6. Judging getbailar.com as unreliable (it reads as machine compiled and mixes Viennese waltz with tango vals) is my assessment.",
+   "confidence": "medium",
+   "not_found": "1. No biomechanics or motion capture study of vals turns. No source gives centimetres, a giro radius, step length or degrees per step for vals.\n2. No Naveira and Salas, Dinzel, Castro, Tango Mentor, Tanguito, Tango Topics free text, Dance Vision or Ultimate Tango page that prescribes vals turn timing. Tango Topics has vals material but it is behind a member login.\n3. No Reddit r/tango or Dance Forums thread surfaced; the search tool did not return Reddit results at all.\n4. No Spanish, German, Italian or Russian teacher page with a beat by beat count for the giro in vals. The only Spanish hit was muchomasquebaile (\"dos pasos por comp\u00e1s\").\n5. Tango Meet has paid lessons that look directly relevant (Arce and Montes \"basic counting for giro and contra-giro\" in vals double time; Achaval and Suarez vals giros) but the pages blocked fetching, so their content is unverified and known only from a search summary.\n6. The Auckland Tango article \"Vals musicality: to dance the 3 1 or the 1 2\" returned 404; its claim that 1 . 3 is used \"when an interim beat is stepped during a giro\" is known only from a search snippet. Two other articles by the same author were read directly and are quoted above.\n7. Tangology101's two classes on linked turns in vals are videos with a one line description; no counts in text.\n8. No YouTube transcripts were reachable apart from the learntodancetango lesson.\n9. Nothing found that states whether a vals turn should end with a close."
+  },
+  "check": {
+   "verdict_holds": true,
+   "checked": [
+    {
+     "url": "https://web.archive.org/web/20230130201359/https://dancingsoul.typepad.com/dancing_soul/tango-vals/",
+     "quote_found": true,
+     "note": "Fetched with curl and searched the raw text. All six quoted passages are present word for word: the 1 . 3 1 / 1 2 . 1 timing, 'media vuelta means half turn', the linked media vueltas with a fourth step on (1 . . ), 'on the back and next side step', '1 2 3 ... never do this more than once in a row', and the traveling turn timing menu. Post footer date is May 27, 2010, as claimed. 'used the most', 'also used a lot', 'used less' and 'avoid using this as a default' are also there. Two things the answer understated: (a) Wartluft DOES spell out which step lands where: the three steps are back, side, front and the count is 1 2 . 1 or 1 . 3 1, so back is on beat 1, side is the quick, front is on the next beat 1. (b) Her example of the chained version ('follower 1 2 . 1; leader 1 2 . 1; follower 1 2 . 1') is ambiguous about whether one full turn occupies 2 or 3 bars."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2009/12/vals-turns-and-phrasing.html",
+     "quote_found": true,
+     "note": "Fetched with curl. All four quotes present verbatim (grapevine on the boom then 1-2-1; 'two turns [(1) forward, side, back, side, (2) ...]' and 'usually do half or three quarters'; 'easiest on the back step'; close embrace harder to go all slow, back steps short and quick). Homer and Cristina Ladas, class of 30 Nov 2009, notes by a student. Extra detail the answer missed: 'Follower should not fall on the boom (generally the side step)', which suggests the slow step after the quick is usually a side step, so in Ladas's version the pair may be side on 1, back on 2, side on 1 instead of back on 1, side on 2. Also 'in the open embrace ... slightly more difficult to lead the boom - chick - boom'."
+    },
+    {
+     "url": "https://endretango.com/en/rhythm-of-tango-vals-explained-very-clearly/",
+     "quote_found": true,
+     "note": "Quote present. Doubles are a step on beat 2 or beat 3 'of every second bar'. Nothing on turns. Three steps per bar mentioned only for Viennese waltz. The Ultimate Tango blog (Anita Flejter, 11 Nov 2022) carries near identical wording, so it is not an independent source."
+    },
+    {
+     "url": "https://aucklandtango.co.nz/2026/10/09/dancing-to-vals-duplets/",
+     "quote_found": true,
+     "note": "Quote present verbatim, Stu, 11 October 2026. Page says nothing about giros or turns; it is about stepping in general."
+    },
+    {
+     "url": "https://aucklandtango.co.nz/2025/04/13/vals-rhythms-dance-choices/",
+     "quote_found": true,
+     "note": "Quote present, and 'Dancing valses solely on the one (with pauses between phrases) is always musical' is there too. The answer cut the next sentence, which softens it: 'Most valses have musical phrases that invite these steps, either as runs or adornments.' Nothing on turns."
+    },
+    {
+     "url": "https://web.archive.org/web/2023/https://www.tangoandchaos.org/chapt_6school/22curvedruns.htm",
+     "quote_found": true,
+     "note": "Fetched with curl. All three quotes present verbatim, plus 'The way vals is normally danced by milongueros is to step on the first of the two weak beats' and 'most milongueros only do it at certain times with certain music, and many don't do it at all'. His stated reason for avoiding 3, 6, 9 is that such a run 'ends up on the second weak beat, without stepping on the following strong one'. So the rule is that a run must end on a strong beat. The demos are 7 and 4 step runs curved into a giro; he gives no amount of turn per run."
+    },
+    {
+     "url": "https://web.archive.org/web/2023/https://www.tangoandchaos.org/chapt_5video/20hector.htm",
+     "quote_found": true,
+     "note": "Present verbatim, including 'he got so tired he couldn't do it anymore' and 'you always need to step sharply on the first one'. The page introduces these clips as 'very advanced' and 'idiosyncratic, common to only a few dancers'."
+    },
+    {
+     "url": "https://web.archive.org/web/2023/https://www.tangoandchaos.org/chapt_6school/17valscadence.htm",
+     "quote_found": true,
+     "note": "Present verbatim: 70 to 80 strong beats per minute, weak beats about 0.25 s apart."
+    },
+    {
+     "url": "https://learntodancetango.com/videos/68952773",
+     "quote_found": true,
+     "note": "Lesson 'Vals Timing - Hitting All Three'. Transcript contains 'if you try to move through every one of those beats, it's way too fast', 'one, two, three, hold... step' and 'we can also do it turning, which is, of course, harder'. Read through a summarising fetch, so the opening words of the quote were not confirmed character for character."
+    },
+    {
+     "url": "https://www.muchomasquebaile.es/ritmos-y-estilos-de-baile/modos-de-tango-argentino/valsecito-vals-criollo/",
+     "quote_found": true,
+     "note": "Present: 'dando un paso por cada comp\u00e1s' and 'Con traspi\u00e9s y molinetes, dar\u00edamos dos pasos por comp\u00e1s.' Read literally this is two steps in EVERY bar of a molinete, which is denser than the answer's one quick per turn."
+    },
+    {
+     "url": "https://www.tangomasterclass.com/blog/molinete",
+     "quote_found": true,
+     "note": "Present. General tango, not vals. No timing given."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-May/008285.html",
+     "quote_found": true,
+     "note": "Present verbatim, Keith, 12 May 2008. He lists what Tete does at 2:12: 'LF fwd, RF side, LF cross in front, RF back, LF side', five steps with no close. He does not say Tete took them one per beat; that is implied by the comparison to the Viennese reverse turn."
+    },
+    {
+     "url": "https://tango-space.com/three-tango-rhythms-keys-dancing-tango-vals-milonga/",
+     "quote_found": true,
+     "note": "Present. No counts. Says to release the embrace during giros, which is the opposite of a strict close embrace giro."
+    },
+    {
+     "url": "https://getbailar.com/biblioteca/move/vals-giro-continuo",
+     "quote_found": false,
+     "note": "Meaning confirmed (one step per beat, 'a full turn every two bars', described as Viennese waltz that 'reappears' in tango vals) but the exact sentence quoted was not returned by the fetch. The answer already marks it as weak. Agreed, do not rely on it. The sister page vals-cadencia-turns says what the answer reports: leader marks beat 1, optional quick on 2 or 3, about a quarter turn at each pivot, full turn 'over several measures'."
+    }
+   ],
+   "counter_evidence": [
+    {
+     "url": "https://www.muchomasquebaile.es/ritmos-y-estilos-de-baile/modos-de-tango-argentino/valsecito-vals-criollo/",
+     "quote": "Con traspi\u00e9s y molinetes, dar\u00edamos dos pasos por comp\u00e1s."
+    },
+    {
+     "url": "https://web.archive.org/web/20230130201359/https://dancingsoul.typepad.com/dancing_soul/tango-vals/",
+     "quote": "Stepping on the 12 . 12 . 12 . has a zippier feeling that fits some valses better"
+    },
+    {
+     "url": "https://web.archive.org/web/20230130201359/https://dancingsoul.typepad.com/dancing_soul/tango-vals/",
+     "quote": "I love dancing vals with Dan because he plays with all of these timings in the traveling turn, starting slow and speeding up into a 123! ending."
+    },
+    {
+     "url": "https://web.archive.org/web/2023/https://www.tangoandchaos.org/chapt_5video/23giros.htm",
+     "quote": "I realized that you can also do \"five runs\", \"seven runs\", and even \"eight runs\" in vals . You can hit that many adjacent ties/beats in quick sequence, and still come out correctly."
+    },
+    {
+     "url": "https://aucklandtango.co.nz/2025/04/13/vals-rhythms-dance-choices/",
+     "quote": "Most valses have musical phrases that invite these steps, either as runs or adornments."
+    },
+    {
+     "url": "https://tangostudent.blogspot.com/2009/12/vals-turns-and-phrasing.html",
+     "quote": "Follower should not fall on the boom (generally the side step), but be controlled, and not transfer the weight too fast, otherwise she will arrive too early."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-May/008285.html",
+     "quote": "he actually dances the 6-step Reverse Turn of the Viennese Waltz except for the final closing step. It's LF fwd, RF side, LF cross in front, RF back, LF side."
+    },
+    {
+     "url": "https://www.dance-forums.com/threads/tango-vals.32461/",
+     "quote": "Notice how Detlef uses the 1, 1&2, 1&3, and 1&2&3 patterns"
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2011-April/012554.html",
+     "quote": "I agree with the demonstrators that it's better to think of this as 2 separate half-turns."
+    }
+   ],
+   "corrected_verdict": "The answer stands. I could not refute it, and every quote I could open is real and means what was claimed (13 of 14 confirmed word for word or near it; the 14th is the weak getbailar page, whose meaning is confirmed but not its exact sentence). No source in English, Spanish, German or Russian searches prescribes one step on every beat as the normal vals turn. Four more sources found independently say the same as the answer: Dance Forums posters (\"rarely do you step on all of them\", \"stepping on all 3 beats of every measure would be exhausting\"), udansa and Danza Academy (both list stepping on every beat as an error).\n\nSOURCED, and unchanged:\n1. Normal stepping in vals is beat 1, with an added quick on 2 or 3. All three beats is rare and tiring.\n2. The follower's turn is the four step molinete. A full turn is counted as forward, side, back, side (Ladas, Tango Master Class). Three steps, back, side, front, are a half turn (Wartluft).\n3. Half and three quarter turns are the usual amount (Ladas). A Tango-L poster adds, for the common close embrace turn in Buenos Aires, that it is better thought of as two separate half turns; that post is about tango in general, not vals.\n4. Close embrace: short quick back cross with little pivot, and all slow steps are harder to get (Ladas).\n\nCORRECTIONS AND ADDED CONDITIONS:\n1. Wording. \"The default is one step per bar\" is true of vals stepping in general, but not of the turn. For the turn itself the sources say a quick is the normal thing: Wartluft \"some steps of the turn are traditionally quicker\", the Spanish page \"with molinetes, two steps per bar\", Ladas on close embrace. So the turn with a quick is the default and the all on beat 1 turn is the simple fallback, not the other way round.\n2. Bars per turn is less settled than the answer suggests. Three bars (one quick per turn) is one reading. The Spanish page and Wartluft's \"12 . 12 . 12 .\" give two steps in every bar, which puts four steps into two bars. Wartluft's own chained example can be read as either two or three bars. Still no source states a bar count.\n3. Which step lands on which beat. The answer said no source spells it out. Wartluft does: back on 1, side on the quick (2 or 3), front on the next 1. Ladas is the unclear one: his note that the slow step after the quick is \"generally the side step\" points to side on 1, back on 2, side on 1. Both agree the back step and a neighbouring side step are the close pair.\n4. The \"avoid 9 steps\" point is weaker than stated. Tango and Chaos's actual rule is that a run of consecutive steps must end on a strong beat. The app's 9 weight changes fill three whole bars and end on beat 3, so they break that rule only if the dancer then skips the next beat 1. If the next figure starts on beat 1 of bar 4, the run is 10 and the rule is satisfied. The same author also names runs of five, seven and eight as usable in vals, so an 8 step run is directly attested.\n5. Stepping on every beat is rare as a habit, but one author (Auckland) adds that most valses contain phrases that invite it as a short run, and Wartluft describes a partner who ends a traveling turn by speeding up into a 1 2 3. So it belongs in the app as an occasional variant tied to the music, not removed.\n6. Not independent: the Ultimate Tango blog repeats Endre Szeghalmi's text almost word for word, so those count as one source.\n\nSTILL NOT FOUND: any centimetre, radius or degrees per step figure for a vals turn; any source saying whether a vals turn ends with a close; any teacher page in Spanish, German or Russian with a beat by beat count.",
+   "corrected_model": "The recommended floor plan stands with four adjustments. Sourced items are marked S, my inferences I.\n\n1. Follower steps (S): the four step molinete, forward, side, back, side. Replace the 8 steps of 45 degrees. Degrees per step are arithmetic only (I): about 90 per step for a full turn in four steps, about 60 per step for Wartluft's three step half turn. Keep the angle as a setting, since the two sources imply different values.\n\n2. Default timing (S for the pattern, I for the bar count): back on beat 1, side on the quick, forward on the next beat 1. Offer the quick on beat 2 (1 2 . 1) and on beat 3 (1 . 3 1). Wartluft states this mapping outright. Then the fourth step (side) on the following beat 1. That fills three bars for a full turn.\n\n3. Denser option (S): two steps in every bar (1 2 . 1 2 . or 1 . 3 1 . 3), which completes four steps in two bars. This is what the Spanish school page and Wartluft's \"zippier\" count describe. Add it as a setting for faster turning, not as the default.\n\n4. Simple option (S): every step on beat 1, four bars for a full turn. Label it easier in open embrace and harder in close embrace (Ladas).\n\n5. Amount of turn (S): make the half turn the base unit and let it chain. Offer half, three quarter and full. Half or three quarter as the close embrace default is still an inference (I), now with a little more support from the Tango-L remark about two separate half turns.\n\n6. Close embrace (S): short quick back cross with little hip pivot. Leader pivots on the spot (Ladas's paddle and kickstand).\n\n7. The current every beat version: keep it as a labelled advanced variant (milonguero corrida style), not the default. Fix its ending (I, applying Tango and Chaos's rule): make the run end on a beat 1. Either 7 steps landing on beat 1 of bar 3, or keep the 8 steps and put the last weight change on beat 1 of bar 4 instead of beat 3 of bar 3. Runs of 7 and 8 are both named by that author. He gives no amount of turn per run, so the 45 degrees per step stays an app choice.\n\n8. Ending with a close: no source found either way. Leave it as a question for a teacher, alongside the existing DG-4 question about full versus partial vals turns.",
+   "confidence": "medium"
+  }
+ },
+ {
+  "key": "giro-radius",
+  "found": {
+   "verdict": "No source found gives a measured giro radius or couple distance, in close or open embrace. The app's 0.35 to 0.37 m radius is neither confirmed nor contradicted. What the sources do agree on is: (1) she keeps the same distance from him all the way round, (2) the textbook giro is 4 equal steps in a square for one full turn, with pivots of about 90 degrees, and (3) in practice dancers take more and smaller steps, 6 or 8 per turn, and usually shorten the back step. The app's constant radius matches the teaching. Its 7 steps per turn matches no source: the numbers given are 4, 6 or 8.\n\nWhat sources SAY, by question:\n- Distance from his axis: only qualitative. Tango Space says she should step \"next to him, at the point in the floor below his shoulder\", and \"in doubt, step closer to him than you think you should\". Tanguito says \"the leader should always stand in the middle of your step\".\n- Constant or varying: taught as constant (Tango E14, Learn to Dance Tango, tutoriales.com). No source says she is closer on the back step and further on the side step. Fredosaurus says the back step is often SHORTER in practice, which is step length, not radius.\n- Steps per full turn: 4 by convention (Katrin Jorge, Tango E14, Tanguito, Stepputat, Wartluft chair drill). Tango-L (Larry) says \"four, six, or eight steps\". Tangobreath says a full molinete \"which is often more than a full circle takes 4 steps on average\".\n- Degrees per step: Stepputat gives pivots \"of around 90 degrees\". Tango E14 says each step goes \"one quarter of the way round\" the leader.\n- Close versus open embrace: Fredosaurus says in close embrace \"each front ocho becomes a cross\". Tango Fundamentals Course says \"Steps can be adapted into crosses to maintain proximity\". Tango-L (Manuel) says any turn of more than 3 steps \"is much easier to perform if the embrace is loosened\". Carol Shepherd reports Naveira telling a leader to \"make the space for the woman, and then you change and go back\".\n- Motion capture: Stepputat measured tango walking only (ankle distance and heel speed), not giro radius. Kimmel and Preuschl (2016) captured a giro but the chapter is paywalled, and by Stepputat's description it covers shoulder, hip and sternum angles, not distance.",
+   "recommended_model": "1. Keep the constant radius. Every source that addresses it says she keeps the same distance from him throughout.\n2. Keep 0.35 to 0.37 m as an unverified setting. No source gives a number that would replace it. The only figure remains the earlier 15 to 30 cm foot to foot.\n3. Change 7 steps per turn to 8 for close embrace: two full forward, side, back, side cycles at 45 degrees each. At a 0.36 m radius that gives a straight line step of about 0.28 m (2 x 0.36 x sin 22.5). Sources name 4, 6 or 8 steps, and 8 keeps the cycle whole.\n4. If an open embrace variant is added, use the textbook 4 steps per turn at 90 degrees each. At 0.36 m that is about 0.51 m per step, so the radius can also grow.\n5. Add an optional back step shortening factor, default 1.0 (equal steps). Fredosaurus says the back step is commonly shorter, but teachers treat equal steps as the ideal, so this is a teacher question.\n6. In close embrace, model her forward step as a cross in front with less hip pivot, per Fredosaurus and Tango Fundamentals Course. This affects hip orientation in the animation, not the floor plan positions.",
+   "depends_on": "Sources name these factors:\n- The embrace. Close embrace limits hip pivot, so steps become crosses and get smaller. A looser embrace makes longer turns easier (Fredosaurus, Tango-L Manuel, Tango Fundamentals Course).\n- The leader. He sets the distance with the shape of his arms, and may open space and close it again (Learn to Dance Tango, Naveira as reported by Carol Shepherd). He can also lead unequal steps on purpose (Wartluft: \"I teach followers to do uniform giro steps UNLESS led\").\n- Posture. A more upright couple has feet closer together. A leaning couple has more room between the feet (Tango-L, Steve Pastor).\n- Where the axis is. Usually his standing leg, but it can shift with his free leg and with \"how close the woman is circling\" (Tango-L, Dubravko Kakarigi). Stepputat lists three axis options: follower, centre, leader.\n- Floor space. Crowded floors favour tight turns (Tango-L, Jay Rabe: \"tight molinetes, a 3-step sequence\").",
+   "evidence": [
+    {
+     "url": "https://tangoe14.co.uk/teaching-notes-giro/",
+     "quote": "the follower travels around the leader in four even, equal, precise steps that form an even square/ diamond floor pattern around the leader; with the leader in the middle like the pattern of the '5' side on a dice. [...] The follower should try to step one quarter of the way round they leader. They should try to maintain the same distance from the leader, and not gradually move out and away from the leader, or get closer, unless led to do so.",
+     "says": "Tango E14 teaching notes: 4 equal steps per full turn, each a quarter of the way round, at constant distance. Also says the back step pivot 'is in fact only about 180 degrees' and the forward step starts with a 45 degree hip pivot. Read verbatim from the page."
+    },
+    {
+     "url": "https://e-book.fwf.ac.at/api/object/o:2020/download",
+     "quote": "A step sequence used for giros is a combination of four steps that are walked in a square around the partner or that one partner walks around the other while the other pivots. [...] The first step is usually a forward step in the direction of the turn, followed by a pivot of around 90 degrees, a side step, another pivot of 90 degrees, into a backward step, and then ending with a side step",
+     "says": "Stepputat, Tango Dance and Music (Routledge, open access, p. 150): academic description of the giro as 4 steps in a square with two pivots of about 90 degrees. Also: 'In a giro, both partners keep their own axis' and three axis options (follower, centre, leader). Read verbatim from the PDF text."
+    },
+    {
+     "url": "https://e-book.fwf.ac.at/api/object/o:2020/download",
+     "quote": "As part of their study of coordination patterns in tango, Kimmel and Preuschl (2016, 222-223) examined turning principles in a giro using motion capture to show the exact relations between shoulder and hip movements and sternum alignment in relation to the partner.",
+     "says": "Stepputat's endnote 12: the one motion capture study of a giro measured body angles, not distance or radius. The chapter itself (Springer, doi 10.1007/978-3-319-25739-6_10) is paywalled and was not read."
+    },
+    {
+     "url": "https://www.dancetangomusic.com/pub/stepputat-2022-somos.pdf",
+     "quote": "Followers reach their maximum acceleration at 58, 59 and 61% whereas the leaders attain their maximums considerably later at 85, 86 and 87% of the gait cycle.",
+     "says": "Stepputat 2022, motion capture of three professional couples walking. Measures ankle distance and heel speed in walking steps only. Nothing on giro. Read from the PDF pages."
+    },
+    {
+     "url": "https://katrinjorgetango.com/blog/codigo-de-giro/",
+     "quote": "A complete turn around a reference/partner should be done in 4 steps. [...] When turning with fewer or more number of steps, more Pivots can appear.",
+     "says": "Katrin and Jorge: 4 steps per full turn is a convention, and turns with fewer or more steps exist. Quote as returned by the page summariser."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-June/008526.html",
+     "quote": "the man acts as the hub and the woman the rim, doing a grapevine around him, taking four, six, or eight steps.",
+     "says": "Tango-L, Larry: a full turn can take 4, 6 or 8 steps. Quote as returned by the page summariser."
+    },
+    {
+     "url": "https://tangobreath.github.io/walking-in-a-circle",
+     "quote": "A full molinette which is often more than a full circle takes 4 steps on average.",
+     "says": "One 4 step cycle often covers more than a full circle. Also: 'Step on the corners of an imaginary square'."
+    },
+    {
+     "url": "https://tanguito.co.uk/blog/class-video-notes-28092016/",
+     "quote": "In the giro, always take steps of roughly equal size, always stepping to the other side of the leader, not in front of him. In other words, the leader should always stand in the middle of your step.",
+     "says": "Tanguito class notes: equal steps, 'the follower walks around the leader in 4 steps', feet draw a square while the chest draws a circle."
+    },
+    {
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Steps of equal length is an ideal, but impractical, goal. Don't make back steps too small. [...] For close embrace, the molinete/giro can be modified so that each front ocho becomes a cross.",
+     "says": "Already known source, re-read for this question: back step is commonly shortened ('most dancers shorten some of their steps, esp the back step'), and in close embrace the forward step becomes a cross."
+    },
+    {
+     "url": "https://tango-space.com/tango-followers-help-leaders-giros-tips-powerful/",
+     "quote": "Instead of really stepping next to him - at the point in the floor below his shoulder - they step a little bit outside of him. [...] in doubt, step closer to him than you think you should.",
+     "says": "Tango Space: the only positional landmark found. Her step lands on the floor below his shoulder. Stepping wider forces her torso to tilt forward to keep the embrace."
+    },
+    {
+     "url": "https://learntodancetango.com/videos/35098094",
+     "quote": "so I don't get any further away from him than I am at any other time.",
+     "says": "Video transcript: follower keeps the same distance all the way round. Also 'followers have four steps' and a half pivot on two of them. Quotes as returned by the page summariser."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-July/004518.html",
+     "quote": "any turn requiring more than 3 steps to either direction is much easier to perform if the embrace is loosened.",
+     "says": "Tango-L, Manuel. In the same thread Steve Pastor: 'The more erect you and your partner are when you are in your embrace, the closer your feet are together', and Carol Shepherd reports Naveira saying 'you have to change and make the space for the woman, and then you change and go back.'"
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-March/003206.html",
+     "quote": "the common axes of rotation usually coincides with man's stationary leg and that side of his body",
+     "says": "Tango-L, Dubravko Kakarigi: axis is his standing leg, and it can shift depending on his free leg and 'how close the woman is circling'."
+    },
+    {
+     "url": "https://tangofundamentalscourse.com/newsletter/32-giros",
+     "quote": "Steps can be adapted into crosses to maintain proximity while still executing the giro structure.",
+     "says": "Close embrace variation: crosses replace pivoted steps so the couple stays close."
+    },
+    {
+     "url": "https://www.elizabethwartlufttango.com/blog/category/Turns+(giros)",
+     "quote": "The chair drill alters a turn into a square, so that four steps completes a full revolution.",
+     "says": "Elizabeth Wartluft. Also: 'I teach followers to do uniform giro steps UNLESS led', 'Think fewer steps and bigger, rather than running around with tiny steps', and 'A back cross in a turn is much more than a 180 degree pivot'."
+    },
+    {
+     "url": "https://tutoriales.com/danza/tango/dominando-el-giro-en-el-tango-fundamentos-y-variaciones-para-un-flujo-armonioso",
+     "quote": "Concentrate en pasos pequenos y controlados, especialmente para la seguidora alrededor del lider.",
+     "says": "Spanish source: small controlled steps for the follower, 'manteniendo la distancia constante' (keeping the distance constant). Accents dropped in the quote here."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-December/005871.html",
+     "quote": "tight molinetes, a 3-step sequence starting from a back ocho.",
+     "says": "Tango-L, Jay Rabe, on close embrace in crowded conditions: turns are done as short 3 step pieces."
+    }
+   ],
+   "disagreements": "- Equal steps or shorter back step. Tango E14, Tanguito and Wartluft teach four equal steps. Fredosaurus says equal length \"is an ideal, but impractical, goal\" and that most dancers shorten the back step.\n- How big the back pivot is. Tango E14 says the back step pivot \"is in fact only about 180 degrees\". Wartluft says \"A back cross in a turn is much more than a 180 degree pivot\". Stepputat says about 90 degrees for each of the two pivots.\n- Few big steps or many small ones. Wartluft: \"Think fewer steps and bigger\". tutoriales.com: small, controlled steps. Tango-L (Larry): 4, 6 or 8 steps are all normal.\n- Whether close embrace needs to open for a giro. Manuel (Tango-L) says longer turns are much easier with a loosened embrace. Steve Pastor in the same thread says \"No opening of the embrace is required\".\n- Square or circle. Most teachers describe her feet on a square or diamond with him in the middle. Others (tangobreath, tutoriales.com, udansa) describe a circle. Tanguito reconciles them: feet draw a square, chest draws a circle.\n- How many steps the cycle has. Tango Topics counts it as 3 steps (forward, side, back) and then concedes there are 4.",
+   "inferences": "These are my own inferences, not sourced:\n- Leader rotation per follower step is 360 divided by the step count: 90 degrees for 4 steps, 60 for 6, 45 for 8. The app's 7 steps gives about 51 degrees. Only the 90 degree and \"one quarter\" figures are stated by sources.\n- Step length from radius: chord = 2 x r x sin(angle/2). At r = 0.36 m that is about 0.51 m for 4 steps, 0.36 m for 6, 0.31 m for 7 and 0.28 m for 8.\n- On a square with him at the centre, her feet land at the corners (constant radius) but the middle of each step passes closer to him, at r divided by 1.41, about 0.25 m when r is 0.36 m. So constant radius for foot placements is compatible with the square description.\n- \"Below his shoulder\" (Tango Space) suggests her foot lands roughly half a shoulder width to one side of his axis plus the fore and aft gap. That reads as consistent with a radius in the 0.3 to 0.4 m range, but the source gives no number and this is a loose reading.\n- Recommending 8 steps for close embrace is my synthesis of \"4, 6 or 8\", the close embrace preference for small steps, and keeping the 4 step cycle whole. No source says \"8 steps in close embrace\".\n- From the small figure in Stepputat 2022, peak ankle distance in tango walking looks to be roughly 60 to 80 cm on an axis labelled in centimetres. This is my reading of a graph, low precision, and it is walking, not giro.",
+   "confidence": "medium",
+   "not_found": "- No number in cm, foot lengths or arm lengths for her distance from his axis in a giro, for either embrace. Searched English, Spanish, German, Italian and Russian.\n- No motion capture or biomechanics measurement of giro radius or couple distance. Kimmel and Preuschl 2016 is the only giro capture study found. It is paywalled (Springer redirected to login, Academia returned 403) and is described by Stepputat as measuring angles.\n- No source saying her distance varies systematically round the turn (closer on the back step, further on the side step).\n- No source giving step lengths in cm for the forward, side or back step of a giro.\n- No source stating 7 steps per turn, and no source tying a specific step count to close embrace.\n- Stepputat's cited \"Stepputat (2023)\" analysis of partners' floor paths was not located.\n- Not reachable: mastango.org and users.skynet.be (connection refused), learningtango.com Swordcraft page (404), Peter Kim on Medium (403), the OAPEN copy of the Stepputat book (bot check, the FWF copy worked instead), Tango Topics member only content, libraryofdance.org move pages (no description text returned). Reddit r/tango and Dance Forums returned no relevant threads in search.\n- Seen only as search snippets and NOT verified on the page: Ultimate Tango's \"octagonal 8-step giro, square giro with pivoting, triangle giro with weight change\"; Argentine Tango South East's statement that milonguero is \"non-pivoting\" with smaller steps and more crosses; a Tanguito note that a faster giro may cover only 180 degrees in three or four steps. Treat these as leads, not evidence."
+  },
+  "check": {
+   "verdict_holds": false,
+   "checked": [
+    {
+     "url": "https://tangoe14.co.uk/teaching-notes-giro/",
+     "quote_found": true,
+     "note": "Confirmed: four even, equal steps in a square/diamond, one quarter of the way round, same distance from the leader, back pivot 'only about 180 degrees', 45 degree hip pivot. Page does not mention close embrace."
+    },
+    {
+     "url": "https://e-book.fwf.ac.at/api/object/o:2020/download",
+     "quote_found": true,
+     "note": "Downloaded the PDF and read the text. The 'combination of four steps ... walked in a square' passage and the two pivots of about 90 degrees are verbatim. 'In a giro, both partners keep their own axis' is there. Endnote 12 on Kimmel and Preuschl (2016, 222-223) is verbatim: shoulder, hip and sternum relations, no distance. Endnote 10 cites Stepputat (2023) on floor paths. No giro distance in cm anywhere in the book."
+    },
+    {
+     "url": "https://www.dancetangomusic.com/pub/stepputat-2022-somos.pdf",
+     "quote_found": true,
+     "note": "Downloaded and read. The 58, 59 and 61% sentence is there. The paper is about ankle distance and heel speed in backward walking steps only. Nothing on giro."
+    },
+    {
+     "url": "https://katrinjorgetango.com/blog/codigo-de-giro/",
+     "quote_found": true,
+     "note": "Confirmed: 'A complete turn around a reference/partner should be done in 4 steps', described as a convention. No distance or step size."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-June/008526.html",
+     "quote_found": true,
+     "note": "Confirmed, author Larry de Los Angeles: 'taking four, six, or eight steps'. He does not say these are steps per full turn. It reads as how many steps the grapevine lasts, so using it as evidence for 6 or 8 steps per 360 degrees is a stretch."
+    },
+    {
+     "url": "https://tangobreath.github.io/walking-in-a-circle",
+     "quote_found": true,
+     "note": "Confirmed: 'A full molinette which is often more than a full circle takes 4 steps on average' and the imaginary square. No radius."
+    },
+    {
+     "url": "https://tanguito.co.uk/blog/class-video-notes-28092016/",
+     "quote_found": true,
+     "note": "Confirmed: 4 steps, roughly equal size, 'the leader should always stand in the middle of your step', square with feet and circle with chest."
+    },
+    {
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote_found": true,
+     "note": "Confirmed: equal steps 'an ideal, but impractical, goal', most dancers shorten the back step, close embrace turns each front ocho into a cross. Missed by the answer: 'partial Giros are most common', and a milonguero variant with 'Small back and almost no side step'."
+    },
+    {
+     "url": "https://tango-space.com/tango-followers-help-leaders-giros-tips-powerful/",
+     "quote_found": true,
+     "note": "Confirmed: step 'at the point in the floor below his shoulder', and 'in doubt, step closer to him than you think you should'. No number."
+    },
+    {
+     "url": "https://learntodancetango.com/videos/35098094",
+     "quote_found": true,
+     "note": "Quote is in the transcript, but the summary places it where the leader is stepping round, so its attribution to the follower is uncertain. A separate line in the same transcript does support the claim: she practised 'staying the same distance from my chair, the whole way around'. 'Followers have four steps' confirmed."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-July/004518.html",
+     "quote_found": true,
+     "note": "Confirmed: Manuel on turns of more than 3 steps being easier with a loosened embrace, Steve Pastor on erect posture and feet closer together, Carol Shepherd reporting Naveira."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-March/003206.html",
+     "quote_found": true,
+     "note": "Confirmed, Dubravko Kakarigi: axis usually coincides with the man's stationary leg and can shift with 'how close the woman is circling'."
+    },
+    {
+     "url": "https://tangofundamentalscourse.com/newsletter/32-giros",
+     "quote_found": true,
+     "note": "Confirmed: 'Steps can be adapted into crosses to maintain proximity while still executing the giro structure.' It is a lesson summary, thin."
+    },
+    {
+     "url": "https://www.elizabethwartlufttango.com/blog/category/Turns+(giros)",
+     "quote_found": true,
+     "note": "All four quotes confirmed across different posts (2009 to 2014). Also has 'keep you the same distance away from the leader'."
+    },
+    {
+     "url": "https://tutoriales.com/danza/tango/dominando-el-giro-en-el-tango-fundamentos-y-variaciones-para-un-flujo-armonioso",
+     "quote_found": true,
+     "note": "Both phrases are on the page. 'Manteniendo la distancia constante' is said of the one who circles with side and back steps in a leader paragraph, so it is weak support for the follower's constant distance. Generic, low quality page."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-December/005871.html",
+     "quote_found": true,
+     "note": "Confirmed, Jay Rabe: 'tight molinetes, a 3-step sequence starting from a back ocho', in a list for close embrace on crowded floors."
+    },
+    {
+     "url": "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html",
+     "quote_found": true,
+     "note": "Not cited by the answer except as 'the earlier 15 to 30 cm'. Read directly. It is a close embrace, leaning posture source and it says: 'She should imagine a circle around his foot, with a radius of six inches to one foot', the molinete is 'four steps: forward, side, backward, side', stepping too far to avoid his leg is 'a common mistake', and 'leg contact is not something to fear'."
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-September/009153.html",
+     "quote_found": true,
+     "note": "Independent find, Eero Olli: in close embrace her shoes may cut across the circle but 'her centre (the weight of the body) must follow the circle', and upper bodies stay together. Supports constant radius for her body, with feet allowed to deviate."
+    }
+   ],
+   "counter_evidence": [
+    {
+     "url": "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html",
+     "quote": "She should imagine a circle around his foot, with a radius of six inches to one foot. As she moves, her steps should trace this circle. Stepping too far outward creates unnecessary distance"
+    },
+    {
+     "url": "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html",
+     "quote": "A common mistake is stepping too far from the man's foot to avoid contact with his leg. Yet leg contact is not something to fear"
+    },
+    {
+     "url": "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html",
+     "quote": "This figure asks the woman to revolve around the man with four steps: forward, side, backward, side."
+    },
+    {
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Can complete one or more cycles, but partial Giros are most common."
+    },
+    {
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Small back and almost no side step"
+    },
+    {
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-September/009153.html",
+     "quote": "Even if the follower's shoes move through/across the circle, her centre (the weight of the body) must follow the circle."
+    },
+    {
+     "url": "https://www.elizabethwartlufttango.com/blog/category/Turns+(giros)",
+     "quote": "Think fewer steps and bigger, rather than running around with tiny steps."
+    }
+   ],
+   "corrected_verdict": "Most of the answer stands. All 17 cited quotes are really on the pages (I downloaded and read both Stepputat PDFs). Two conclusions do not stand.\n\nWHAT HOLDS (sourced):\n- No measured giro radius or couple distance exists. Stepputat 2022 is walking only. Kimmel and Preuschl 2016 is described by Stepputat's endnote 12 as angles and sternum alignment. I found no other capture study of a giro.\n- Constant distance is what is taught (Tango E14, Wartluft, Learn to Dance Tango chair drill). No source says she is closer on the back step and further on the side step.\n- The textbook giro is 4 steps for one full turn (Tango E14, Katrin and Jorge, Tanguito, Stepputat, Wartluft, tangobreath).\n- Equal steps are the ideal and the back step is often shorter in practice (Fredosaurus).\n- 7 steps per turn matches no source.\n\nWHAT DOES NOT HOLD:\n1. \"The app's 0.35 to 0.37 m radius is neither confirmed nor contradicted.\" It is contradicted by the only number there is. Paul Yang's blog, which is specifically about close embrace in a leaning posture, says her steps trace \"a circle around his foot, with a radius of six inches to one foot\", so 15 to 30 cm. The app sits 5 to 7 cm above the top of that range. The same source calls stepping wide to avoid his leg \"a common mistake\" and says \"leg contact is not something to fear\". Tango Space (\"step closer to him than you think you should\") and Tanguito (\"Step close to the leader in order not to pull him of axis\") point the same way. It is one teacher's rule of thumb, not a measurement, but every qualitative source pushes inward, none outward.\n2. \"Change 7 steps to 8 for close embrace.\" No source supports 8 for close embrace. The one explicitly close embrace source that gives a count (Yang) says four steps. Larry's \"four, six, or eight steps\" does not say per full turn. Wartluft says fewer and bigger. With a radius of 0.30 m, 4 steps per turn needs a step of only about 0.42 m, which is an ordinary step, so the argument that close embrace forces 8 small steps falls away once the radius is corrected.\n\nCONDITIONS THE ANSWER MISSED:\n- Fredosaurus: \"partial Giros are most common\". A full 360 degree giro is the less usual case socially. Jay Rabe's 3 step tight molinete says the same thing for crowded floors.\n- Eero Olli (Tango-L): in close embrace her feet may cut across the circle while her centre stays on it. So constant radius is sourced for her body, less strictly for her feet.\n- Two weak attributions: the Learn to Dance Tango quote may be about the leader's path (the chair line from the same transcript does support the point), and the tutoriales.com \"distancia constante\" phrase sits in a leader paragraph.\n\nMY INFERENCES, not sourced:\n- Step length is 2 x r x sin(180/n). At r = 0.30 m: 0.42 m for 4 steps, 0.30 m for 6, 0.23 m for 8. At r = 0.36 m: 0.51, 0.36, 0.28.\n- The app's 6 cm leg clearance rule is probably what pushes its radius out to 0.35 m and above. Yang's text suggests real close embrace dancers accept less clearance than that in a giro.",
+   "corrected_model": "1. Keep constant radius. Sourced (Tango E14, Wartluft, chair drill, Olli for her centre).\n2. Treat 0.35 to 0.37 m as slightly too wide for close embrace, not as unverified but fine. The only sourced range is 0.15 to 0.30 m from his foot (Yang). Recommended: make the close embrace default 0.30 m if the 6 cm leg clearance check still passes, otherwise the smallest radius that passes, and record in DG-4 that the clearance rule, not a source, is setting the value. Yang says leg contact is acceptable in a giro, so the 6 cm rule itself is a teacher question for this step.\n3. Do not adopt 8 as the close embrace count on the strength of sources. Make steps per full turn a setting limited to 4, 6 or 8 and drop 7. Sourced default is 4 (one forward, side, back, side cycle per 360 degrees, 90 degrees each). At 0.30 m that is a 0.42 m step. 8 (two cycles, 45 degrees each, 0.23 m at 0.30 m radius) is a legitimate option but is an inference. Ask a teacher which to show. If the animation needs whole cycles, 4 and 8 keep the cycle whole and 6 ends mid cycle.\n4. Consider making the default social giro a partial turn (3 or 4 steps covering a half to a full turn), since Fredosaurus says partial giros are the most common and Rabe describes 3 step tight molinetes for close embrace. This is the same question already listed for the vals turn.\n5. Open embrace variant: 4 steps at 90 degrees with a larger radius is reasonable. No source gives the open embrace radius, so it stays a setting. The 0.36 m value fits better here than in close embrace (inference).\n6. Back step shortening factor, default 1.0: keep as proposed. Sourced as common practice by Fredosaurus, with equal steps as the taught ideal.\n7. Close embrace forward step as a cross with less pivot: keep as proposed (Fredosaurus, Tango Fundamentals Course). Animation only.\n8. Add to DG-4: giro radius in close embrace (0.30 m or less versus the current 0.35 to 0.37), whether legs may come closer than 6 cm in a giro, and 4 versus 8 steps per full turn.",
+   "confidence": "medium"
+  }
+ }
+]

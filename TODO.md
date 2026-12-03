@@ -3,6 +3,12 @@
 Last Updated: 2026-12-03
 Live version: none (nothing built yet)
 
+## 2026-12-03 (night): second research pass, corrections in progress
+
+- Full verified research (5 questions, every quote opened by a second agent): `documentation/research/2026-12-03-tango-geometry-research.json`.
+- DEFECT found: DG-58, basic 8 count 3 is mirrored (introduced by fa592de). Rework dispatched, tasks.md DG4-RES2.
+- Other corrections dispatched: crosswalk exit, giro steps and radius, vals turn timing (DG-59 to DG-61).
+
 ## 2026-12-03 (later still): floor plans follow the research
 
 - Sahil confirmed the leader steps outside in cross system and that the giro far side "depends". Research and three workers reworked crosswalk, giro, vals turn, basic 8 and rebote (DG-4 (e) to (m)). Verified by the main session: DanceGuruKit 146 tests in 18 suites, 0 skipped, every step at least 0.06 m leg clearance; app unit target green; the new crosswalk and giro tests fail against the old files and pass on the new ones.
@@ -96,6 +102,10 @@ Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smo
 - [ ] DG-54 Recordings added back from Settings > Recordings not in the library (11b22f4): if CloudKit later delivers the old record for that file, the library holds two records for one file. Needs a merge on sync (match by file name) or a check before adding back.
 - [ ] DG-56 `scripts/dev/ui-test.sh`: the INT and TERM traps are not exercised by its fake-tool suite, the EPERM text the sandbox produces was not seen (any text other than "No such process" counts as alive), and a run SIGKILLed between winning a takeover claim and dropping it leaves the claim behind, so waiters wait for ever and print the two paths to remove by hand.
 - [ ] DG-57 The Settings count of recordings not in the library refreshes after a delete (7e34a29) but has no unit test; its UI tests might still pass with the fix removed if SwiftUI redraws the row anyway. Falsify them by computing the count in body again; if they still pass, add a test that can fail.
+- [ ] DG-58 Basic 8 count 3 is mirrored: his right lands at x -0.06, on her left side. Sources (Solis, Wikipedia, Fredosaurus, Tango-L) put it outside her RIGHT leg, on the open side (x below her right foot at -0.36). The test `basic8WalksOutsideOnThreeBackInLineOnFourAndStopsShortOfTheCross` asserts the wrong side. Also: count 5 should be a pure close, and count 6 an ordinary step in line with her right foot if clearance allows.
+- [ ] DG-59 Crosswalk exit: the shortened (0.63 m) drifting last step matches nothing taught. Taught exit: last cross system step full length, feet together with a weight change, then a normal step back in front of her. Teaching note should say the open side (his left) is taught first and leads to the cross; the closed side (his right, used here) is where cross system is the norm.
+- [ ] DG-60 Giro: 7 steps per turn matches no source (4 is the textbook count: forward, side, back, side); radius 0.35 to 0.37 m is above the only sourced range (0.15 to 0.30 m, close embrace). Try 4 steps at 0.30 m.
+- [ ] DG-61 Vals turn: one step on every beat is listed by sources as rare or an error. Taught: four step molinete with one quick (steps on 1, 2, then 1, 1), three bars for a full turn.
 - [ ] DG-28 Feed each figure's real shoulder positions (from the loaded skeleton) into `HumanRetarget.embrace` instead of the package's estimate from `HumanRig`. Today the hand can stop up to 5 cm short of its target in tango ochos (leader right hand 5.1 cm, follower left 2.2 cm), with the arm straight. `HumanFigureTests.skeletonLandsOnThePose` allows that; tighten it to 1 cm once fixed.
 - [ ] DG-27 A human model load (`Entity(contentsOf:)`, follower) failed once, on the first test run after install, and did not reproduce in 48 concurrent loads. `HumanFigure.load` now logs the error (subsystem DanceGuru, category figures) and retries once; the scene falls back to mannequins if both tries fail. If the log line ever shows up, read the error and fix the cause.
 - [ ] DG-23 Rerun on My Mac and on the iPhone and confirm the crashes are gone: Learn > a lesson (the Stepper crash, unit tested on My Mac), Practice > built-in rhythm (tempo control), Practice > Listen to music (the mic tap, unit tested), then Record and Stop (ReplayKit completions) and Library > a video > Save to Photos (Photos change block). The last two are not testable in the simulator; a trap there would show as a crash with no message, like the first one. If the Mac still crashes, copy the stack from Xcode's debug navigator (the red thread), since the console never prints the reason for this kind of trap.
