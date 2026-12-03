@@ -11,14 +11,16 @@ import SwiftData
 protocol SongClock: AnyObject {
     /// Seconds of the song heard so far, nil until it plays.
     var seconds: Double? { get }
-    func begin(_ file: URL) throws
+    /// Plays `file`, returning once it plays. A `halt` meanwhile wins: nothing plays then.
+    func begin(_ file: URL) async throws
     func halt()
     /// Called on the main actor when the whole song has played.
     var onFinish: (() -> Void)? { get set }
 }
 
 extension SongPlayer: SongClock {
-    func begin(_ file: URL) throws { try start(file: file) }
+    /// Through the off main thread starter: `setActive` on the main thread can hang the UI.
+    func begin(_ file: URL) async throws { try await startActivatingSession(file: file) }
     func halt() { stop() }
 }
 
@@ -50,6 +52,8 @@ final class BeatTapModel {
     private(set) var saving = false
 
     @ObservationIgnored let clock: SongClock
+    /// Bumped by every start and stop, so a stop (or a newer start) while the song is starting wins.
+    @ObservationIgnored private var generation = 0
 
     init(clock: SongClock) {
         self.clock = clock
@@ -59,6 +63,7 @@ final class BeatTapModel {
     /// The song has played to its end: the clock keeps counting past it, so taps stop here and the sheet
     /// offers Play again.
     private func songEnded() {
+        generation += 1
         clock.halt()
         playing = false
     }
@@ -67,17 +72,28 @@ final class BeatTapModel {
     var bpm: Double? { tapper.bpm }
     var canSave: Bool { tapCount >= BeatGridCorrection.minimumTaps && !saving }
 
-    func start(_ file: URL) {
+    /// Plays the song. `playing` turns on once it really plays; the returned task ends then, or on a
+    /// failure or a stop.
+    @discardableResult
+    func start(_ file: URL) -> Task<Void, Never> {
         failure = nil
-        do {
-            try clock.begin(file)
-            playing = true
-        } catch {
-            failure = "The song could not be played."
+        generation += 1
+        let mine = generation
+        let clock = self.clock
+        return Task { [weak self] in
+            do {
+                try await clock.begin(file)
+                guard let self, mine == generation else { return }
+                playing = true
+            } catch {
+                guard let self, mine == generation else { return }
+                failure = "The song could not be played."
+            }
         }
     }
 
     func stop() {
+        generation += 1
         clock.halt()
         playing = false
     }

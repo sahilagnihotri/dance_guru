@@ -1,3 +1,4 @@
+import AVFoundation
 import DanceGuruAudio
 import DanceGuruKit
 import DanceGuruStore
@@ -12,7 +13,7 @@ final class FakeSongClock: SongClock {
     var started: URL?
     var failToStart = false
     var onFinish: (() -> Void)?
-    func begin(_ file: URL) throws {
+    func begin(_ file: URL) async throws {
         if failToStart { throw AudioFileError.unreadable }
         started = file
     }
@@ -42,8 +43,8 @@ struct MusicBeatTapTests {
     }
 
     /// Taps `offset` seconds after eight of the grid's own beats, from `from`.
-    func tap(_ model: BeatTapModel, clock: FakeSongClock, grid: BeatGrid, offset: Double, count: Int = 8) {
-        if !model.playing { model.start(URL(fileURLWithPath: "/tmp/x.m4a")) }
+    func tap(_ model: BeatTapModel, clock: FakeSongClock, grid: BeatGrid, offset: Double, count: Int = 8) async {
+        if !model.playing { await model.start(URL(fileURLWithPath: "/tmp/x.m4a")).value }
         let i = grid.beatTimes.firstIndex { $0 >= 12 }!
         for k in 0..<count {
             clock.seconds = grid.beatTimes[i + k] + offset
@@ -51,10 +52,10 @@ struct MusicBeatTapTests {
         }
     }
 
-    @Test func tapsAreTimedByTheSongAndCounted() {
+    @Test func tapsAreTimedByTheSongAndCounted() async {
         let clock = FakeSongClock()
         let model = BeatTapModel(clock: clock)
-        model.start(URL(fileURLWithPath: "/tmp/x.m4a"))
+        await model.start(URL(fileURLWithPath: "/tmp/x.m4a")).value
         clock.seconds = nil
         model.tap()
         #expect(model.tapCount == 0, "nothing is heard yet, so a tap means nothing")
@@ -72,10 +73,10 @@ struct MusicBeatTapTests {
         #expect(model.tapCount == 0 && model.bpm == nil)
     }
 
-    @Test func whenTheSongEndsPlayingStopsAndTapsAreRefused() {
+    @Test func whenTheSongEndsPlayingStopsAndTapsAreRefused() async {
         let clock = FakeSongClock()
         let model = BeatTapModel(clock: clock)
-        model.start(URL(fileURLWithPath: "/tmp/x.m4a"))
+        await model.start(URL(fileURLWithPath: "/tmp/x.m4a")).value
         clock.seconds = 10
         model.tap()
         #expect(model.tapCount == 1 && model.playing)
@@ -85,20 +86,20 @@ struct MusicBeatTapTests {
         clock.seconds = 41
         model.tap()
         #expect(model.tapCount == 1, "a clock running past the end must not count taps")
-        model.start(URL(fileURLWithPath: "/tmp/x.m4a"))
+        await model.start(URL(fileURLWithPath: "/tmp/x.m4a")).value
         #expect(model.playing)
     }
 
-    @Test func startingPlaysTheFileAndAFailureIsSaid() {
+    @Test func startingPlaysTheFileAndAFailureIsSaid() async {
         let clock = FakeSongClock()
         let model = BeatTapModel(clock: clock)
         let url = URL(fileURLWithPath: "/tmp/x.m4a")
-        model.start(url)
+        await model.start(url).value
         #expect(clock.started == url && model.playing)
         model.stop()
         #expect(clock.started == nil && !model.playing)
         clock.failToStart = true
-        model.start(url)
+        await model.start(url).value
         #expect(!model.playing && model.failure == "The song could not be played.")
     }
 
@@ -107,7 +108,7 @@ struct MusicBeatTapTests {
         let before = try #require(files.readGrid(for: song.audioFileName))
         let clock = FakeSongClock()
         let model = BeatTapModel(clock: clock)
-        tap(model, clock: clock, grid: before, offset: 0.2)
+        await tap(model, clock: clock, grid: before, offset: 0.2)
 
         let said = await model.save(song, files: files, context: context)
         #expect(said == nil, "\(said ?? "")")
@@ -130,7 +131,7 @@ struct MusicBeatTapTests {
         let clock = FakeSongClock()
         let model = BeatTapModel(clock: clock)
 
-        tap(model, clock: clock, grid: grid, offset: 0, count: 3)
+        await tap(model, clock: clock, grid: grid, offset: 0, count: 3)
         #expect(await model.save(song, files: files, context: context) == "Tap at least 4 beats in a row.")
 
         model.reset()
@@ -150,9 +151,56 @@ struct MusicBeatTapTests {
         try FileManager.default.removeItem(at: files.gridURL(for: song.audioFileName))
         let clock = FakeSongClock()
         let model = BeatTapModel(clock: clock)
-        tap(model, clock: clock, grid: reference, offset: 0.1)
+        await tap(model, clock: clock, grid: reference, offset: 0.1)
         #expect(await model.save(song, files: files, context: context) == nil)
         let after = try #require(files.readGrid(for: song.audioFileName))
         #expect(after.isUsable && abs(after.bpm - 120) < 2)
+    }
+}
+
+/// The tap sheet plays through SongPlayer's off main thread starter (the system warns that `setActive`
+/// on the main thread can hang the UI). Offline engine and a stand in session setup: no real session.
+@MainActor
+struct MusicBeatTapSessionTests {
+    private func player(_ probe: SessionSetupProbe) throws -> SongPlayer {
+        let engine = AVAudioEngine()
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1))
+        try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+        return SongPlayer(engine: engine, latency: { 0 }, sessionSetup: { probe.run() })
+    }
+
+    @Test func playingSetsUpTheSessionOffTheMainThreadThenTurnsOn() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 3)
+        let probe = SessionSetupProbe(hold: true)
+        let song = try player(probe)
+        let model = BeatTapModel(clock: song)
+        defer { model.stop() }
+        let start = model.start(url)
+        try await probe.waitUntilEntered()
+        #expect(!model.playing, "taps are refused until the song really plays")
+        probe.release()
+        await start.value
+        #expect(probe.ranOnMain == false, "session set up off the main thread")
+        #expect(model.playing && song.running && model.failure == nil)
+    }
+
+    @Test func aStopWhileTheSongStartsLeavesTheSheetStopped() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 3)
+        let probe = SessionSetupProbe(hold: true)
+        let song = try player(probe)
+        let model = BeatTapModel(clock: song)
+        let start = model.start(url)
+        try await probe.waitUntilEntered()
+        model.stop()
+        probe.release()
+        await start.value
+        #expect(!model.playing && !song.running, "the stop came last")
+        #expect(model.failure == nil)
     }
 }
