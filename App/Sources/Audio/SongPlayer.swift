@@ -14,11 +14,27 @@ final class SongPlayer {
 
     /// Seconds between rendering a sample and the dancer hearing it, read on every `seconds`.
     private let latency: () -> Double
+    /// Sets up the audio session for `startActivatingSession`, run off the main thread. Tests swap it.
+    private let sessionSetup: @Sendable () throws -> Void
+    /// Bumped by every start and stop, so a stop while the session is still coming up cancels that start.
+    private var ticket = 0
 
-    init(engine: AVAudioEngine = AVAudioEngine(), latency: @escaping () -> Double = SongPlayer.outputLatency) {
+    init(engine: AVAudioEngine = AVAudioEngine(), latency: @escaping () -> Double = SongPlayer.outputLatency,
+         sessionSetup: @escaping @Sendable () throws -> Void = { try AudioSessionActivation.configure(.playback) }) {
         self.engine = engine
         self.latency = latency
+        self.sessionSetup = sessionSetup
         engine.attach(player)
+    }
+
+    /// Activates the audio session off the main thread, then starts as `start` does. A stop or another
+    /// start while the session comes up wins: this start then does nothing.
+    func startActivatingSession(file url: URL) async throws {
+        stop()
+        let mine = ticket
+        try await AudioSessionActivation.offMain(sessionSetup)
+        guard mine == ticket else { return }
+        try start(file: url, activateSession: false)
     }
 
     /// The audio route's output latency (largest on Bluetooth headphones and speakers).
@@ -30,15 +46,11 @@ final class SongPlayer {
         #endif
     }
 
-    /// `activateSession` is off only in tests, which render offline with no audio session.
+    /// `activateSession` is off in tests, which render offline with no audio session, and in
+    /// `startActivatingSession`, which has activated it already off the main thread.
     func start(file url: URL, activateSession: Bool = true) throws {
         stop()
-        #if os(iOS)
-        if activateSession {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
-            try AVAudioSession.sharedInstance().setActive(true)
-        }
-        #endif
+        if activateSession { try AudioSessionActivation.configure(.playback) }
         let file = try AVAudioFile(forReading: url)
         engine.connect(player, to: engine.mainMixerNode, format: file.processingFormat)
         if TestAudio.muted && !engine.isInManualRenderingMode { engine.mainMixerNode.outputVolume = 0 }
@@ -52,6 +64,7 @@ final class SongPlayer {
     }
 
     func stop() {
+        ticket += 1
         guard running else { return }
         running = false
         player.stop()
@@ -86,5 +99,38 @@ final class SongPlayer {
     private final class WeakPlayer: @unchecked Sendable {
         weak var player: SongPlayer?
         init(_ player: SongPlayer) { self.player = player }
+    }
+}
+
+/// Sets up and activates the shared audio session. `setActive` can block for a while (the system logs
+/// "This method can lead to UI unresponsiveness if called on the main thread"), so the async path runs
+/// it on a background task and the player starts its engine on the main actor once it returns. The
+/// session is active before the engine starts in both paths, as before.
+enum AudioSessionActivation {
+    enum Use: Sendable {
+        /// Playing the rhythm or a song, mixing with other apps.
+        case playback
+        /// Listening or recording: measurement mode, no voice processing, mixing with other apps.
+        case measurement
+    }
+
+    /// Sets the category and activates the session on the calling thread.
+    nonisolated static func configure(_ use: Use) throws {
+        #if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        switch use {
+        case .playback:
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        case .measurement:
+            try session.setCategory(.playAndRecord, mode: .measurement,
+                                    options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
+        }
+        try session.setActive(true)
+        #endif
+    }
+
+    /// Runs `setup` (by default `configure`) on a background task, off the main thread, and waits for it.
+    nonisolated static func offMain(_ setup: @escaping @Sendable () throws -> Void) async throws {
+        try await Task.detached(priority: .userInitiated) { try setup() }.value
     }
 }

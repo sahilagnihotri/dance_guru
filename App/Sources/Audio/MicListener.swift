@@ -48,6 +48,14 @@ final class MicListener {
     /// Host time, in seconds, of the first sample heard: audio time 0.
     private var originHostSeconds: Double?
     private(set) var running = false
+    /// Sets up the audio session for `startActivatingSession`, run off the main thread. Tests swap it.
+    private let sessionSetup: @Sendable () throws -> Void
+    /// Bumped by every start and stop, so a stop while the session is still coming up cancels that start.
+    private var ticket = 0
+
+    init(sessionSetup: @escaping @Sendable () throws -> Void = { try AudioSessionActivation.configure(.measurement) }) {
+        self.sessionSetup = sessionSetup
+    }
 
     static var permission: Permission {
         switch AVAudioApplication.shared.recordPermission {
@@ -61,15 +69,21 @@ final class MicListener {
         await AVAudioApplication.requestRecordPermission()
     }
 
-    /// Starts listening. `onReading` runs on the main actor for each tracker update.
-    func start(style: Style, onReading: @escaping @MainActor (TrackerReading) -> Void) throws {
+    /// Activates the audio session off the main thread, then starts as `start` does. A stop or another
+    /// start while the session comes up wins: this start then does nothing.
+    func startActivatingSession(style: Style, onReading: @escaping @MainActor (TrackerReading) -> Void) async throws {
         stop()
-        #if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playAndRecord, mode: .measurement,
-                                options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
-        try session.setActive(true)
-        #endif
+        let mine = ticket
+        try await AudioSessionActivation.offMain(sessionSetup)
+        guard mine == ticket else { return }
+        try start(style: style, activateSession: false, onReading: onReading)
+    }
+
+    /// Starts listening. `onReading` runs on the main actor for each tracker update. `activateSession`
+    /// is off only in `startActivatingSession`, which has activated it already off the main thread.
+    func start(style: Style, activateSession: Bool = true, onReading: @escaping @MainActor (TrackerReading) -> Void) throws {
+        stop()
+        if activateSession { try AudioSessionActivation.configure(.measurement) }
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else { throw ListenError.noInput }
@@ -87,6 +101,7 @@ final class MicListener {
     }
 
     func stop() {
+        ticket += 1
         guard running else { return }
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()

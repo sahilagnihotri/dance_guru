@@ -26,6 +26,38 @@ struct MusicSongPlayerTests {
         }
     }
 
+    /// The audio session comes up off the main thread, then the song plays as it does from `start`.
+    @Test func startActivatingSessionSetsUpOffTheMainThreadThenPlays() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 3)
+        let engine = try offlineEngine()
+        let probe = SessionSetupProbe()
+        let player = SongPlayer(engine: engine, latency: { 0 }, sessionSetup: { probe.run() })
+        try await player.startActivatingSession(file: url)
+        defer { player.stop() }
+        #expect(probe.ranOnMain == false, "session set up off the main thread")
+        try render(engine, seconds: 1)
+        #expect(player.running && player.seconds != nil)
+    }
+
+    /// A stop while the session is still coming up wins: the song does not start afterwards.
+    @Test func aStopWhileTheSessionComesUpCancelsTheStart() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 3)
+        let probe = SessionSetupProbe(hold: true)
+        let player = SongPlayer(engine: try offlineEngine(), latency: { 0 }, sessionSetup: { probe.run() })
+        let start = Task { try await player.startActivatingSession(file: url) }
+        try await probe.waitUntilEntered()
+        player.stop()
+        probe.release()
+        try await start.value
+        #expect(!player.running, "the stop came last, so nothing plays")
+    }
+
     @Test func secondsComeFromTheSamplesPlayed() throws {
         let folder = try MusicTestAudio.folder()
         defer { try? FileManager.default.removeItem(at: folder) }

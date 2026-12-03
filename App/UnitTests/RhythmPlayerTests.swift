@@ -47,6 +47,33 @@ struct RhythmPlayerTests {
         #expect(abs(heard - 1.75) < 0.1, "2 s rendered with 0.25 s latency is 1.75 s heard: \(heard)")
     }
 
+    /// The audio session comes up off the main thread (the system warns that `setActive` on the main
+    /// thread can hang the UI), and the rhythm then plays as it does from `start`.
+    @Test func startActivatingSessionSetsUpOffTheMainThreadThenPlays() async throws {
+        let engine = try offlineEngine()
+        let probe = SessionSetupProbe()
+        let player = RhythmPlayer(engine: engine, latency: { 0 }, sessionSetup: { probe.run() })
+        try await player.startActivatingSession(style: .tango, bpm: 120)
+        defer { player.stop() }
+        #expect(probe.ranOnMain == false, "session set up off the main thread")
+        try render(engine, seconds: 1)
+        #expect(player.running && player.seconds != nil)
+    }
+
+    /// A stop while the session is still coming up wins: the rhythm does not start afterwards.
+    @Test func aStopWhileTheSessionComesUpCancelsTheStart() async throws {
+        let engine = try offlineEngine()
+        let probe = SessionSetupProbe(hold: true)
+        let player = RhythmPlayer(engine: engine, latency: { 0 }, sessionSetup: { probe.run() })
+        let start = Task { try await player.startActivatingSession(style: .tango, bpm: 120) }
+        try await probe.waitUntilEntered()
+        player.stop()
+        probe.release()
+        try await start.value
+        #expect(!player.running, "the stop came last, so nothing plays")
+        #expect(player.seconds == nil)
+    }
+
     @Test func aStoppedPlayerHasNoTime() throws {
         let engine = try offlineEngine()
         let player = RhythmPlayer(engine: engine, latency: { 0 })
@@ -55,5 +82,50 @@ struct RhythmPlayerTests {
         #expect(player.seconds != nil)
         player.stop()
         #expect(player.seconds == nil)
+    }
+}
+
+/// MicListener's off main thread start. Only the cancelled path runs here: a full start needs the microphone.
+@MainActor
+struct MicListenerSessionTests {
+    @Test func aStopWhileTheSessionComesUpCancelsTheListening() async throws {
+        let probe = SessionSetupProbe(hold: true)
+        let listener = MicListener(sessionSetup: { probe.run() })
+        let start = Task { try await listener.startActivatingSession(style: .tango) { _ in } }
+        try await probe.waitUntilEntered()
+        listener.stop()
+        probe.release()
+        try await start.value
+        #expect(probe.ranOnMain == false, "session set up off the main thread")
+        #expect(!listener.running, "the stop came last, so nothing listens")
+    }
+}
+
+/// Stands in for the audio session setup: notes whether it ran on the main thread and can hold until
+/// released, so a test can act while the session is "coming up".
+final class SessionSetupProbe: @unchecked Sendable {
+    private let lock = NSLock()
+    private let gate = DispatchSemaphore(value: 0)
+    private let hold: Bool
+    private var onMain: Bool?
+    private var entered = false
+
+    init(hold: Bool = false) { self.hold = hold }
+
+    var ranOnMain: Bool? { lock.withLock { onMain } }
+
+    func run() {
+        lock.withLock {
+            onMain = Thread.isMainThread
+            entered = true
+        }
+        if hold { gate.wait() }
+    }
+
+    func release() { gate.signal() }
+
+    func waitUntilEntered() async throws {
+        for _ in 0..<400 where !lock.withLock({ entered }) { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(lock.withLock { entered }, "the session setup ran")
     }
 }

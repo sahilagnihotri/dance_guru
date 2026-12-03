@@ -31,3 +31,31 @@ Tests (Swift Testing, DanceGuruAudio):
 ### Deferrals
 - Proposed TODO: Tune the ballroom tango template numbers (BeatTracker.accentTemplate) on annotated real ballroom tango recordings once DG-3 has them; today only the order 1 > 3 > 2 = 4 is pinned, from descriptions (fold into DG-7).
 - Proposed TODO: Measure on real ballroom tango whether beat 1 is reliably stronger than beat 3; if not, the tracker needs a phrase or harmony cue to tell them apart (the fixture relies on a melody note opening each bar).
+
+### Item 2: AVAudioSession setActive on the main thread
+
+Async activation API: the iOS 27.2 SDK header (AVFAudio AVAudioSession.h line 278) has `activateWithOptions:completionHandler:` but marks it `API_AVAILABLE(ios(27.0))`. The deployment target is iOS 26.0, so it is not usable without an availability branch; not used.
+
+What changed (App/Sources/Audio, App/Sources/Music/AudioCapture.swift):
+- `AudioSessionActivation` (in SongPlayer.swift, no new App files): `configure(.playback | .measurement)` holds the setCategory and setActive code the four call sites had duplicated, and `offMain` runs a setup closure on a detached task and awaits it.
+- RhythmPlayer, SongPlayer, MicListener, MicCapture each gain `startActivatingSession(...) async throws`: activate off the main thread, then call the existing synchronous start with `activateSession: false`. Order is unchanged: session active before the engine starts. A ticket bumped by every start and stop makes a stop (or a newer start) during the activation win, so a cancelled start never plays.
+- The synchronous `start` methods are unchanged in behaviour (they still activate on the calling thread), so existing callers and tests keep their timing.
+- `AudioCapture` protocol gets `startActivatingSession(to:)` with a default that calls `start(to:)`, so SynthCapture and test fakes need no change.
+
+The device warnings stay until callers move to the async starters. The callers are outside my paths (cross owner request below).
+
+Tests (App/UnitTests, on device 00006050-001A61DA1151401C), all with an injected session setup, so no test touches the real audio session:
+- RhythmPlayerTests: startActivatingSessionSetsUpOffTheMainThreadThenPlays, aStopWhileTheSessionComesUpCancelsTheStart
+- MusicSongPlayerTests: startActivatingSessionSetsUpOffTheMainThreadThenPlays, aStopWhileTheSessionComesUpCancelsTheStart
+- MusicCaptureThreadTests: startActivatingSessionSetsUpOffTheMainThreadThenRecords, aStopWhileTheSessionComesUpCancelsTheRecording
+- MicListenerSessionTests (in RhythmPlayerTests.swift): aStopWhileTheSessionComesUpCancelsTheListening. Only the cancelled path: a full start needs the microphone.
+App unit suite: 238 tests in 38 suites passed, 0 failed, 0 skipped lines in the result bundle; all 7 new tests found by name in the bundle as passed.
+
+### Cross owner requests
+- PracticeModel (App/Sources/Practice/PracticeModel.swift lines about 51, 63, 83): switch `listener.start(style:)`, `player.start(style:bpm:)` and `songPlayer.start(file:)` to `try await ...startActivatingSession(...)` from an async context. This is what removes the setActive main thread warnings.
+- SongRecordingModel (App/Sources/Music/SongRecordingModel.swift about line 94): `try await capture.startActivatingSession(to: url)`.
+- BeatTapModel in App/Sources/Music/SongDetailView.swift uses `SongPlayer.start(file:)`: same switch.
+
+### Deferrals (item 2)
+- Proposed TODO: Move PracticeModel, SongRecordingModel and BeatTapModel onto the `startActivatingSession` starters so AVAudioSession.setActive leaves the main thread, then confirm on a device that the "UI unresponsiveness" warning is gone.
+- Proposed TODO: When the deployment target reaches iOS 27, consider AVAudioSession.activate(options:completionHandler:) in AudioSessionActivation.offMain instead of a detached task.

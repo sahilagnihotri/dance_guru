@@ -9,6 +9,8 @@ protocol AudioCapture: AnyObject {
     func requestPermission() async -> Bool
     /// Starts writing to `url`, an AAC .m4a.
     func start(to url: URL) throws
+    /// Starts as `start(to:)` does, with any audio session activation run off the main thread.
+    func startActivatingSession(to url: URL) async throws
     /// Stops, closes the file and returns the seconds written.
     func stop() async throws -> Double
     /// Loudness of the latest audio, 0...1, for the meter.
@@ -25,6 +27,11 @@ protocol AudioCapture: AnyObject {
     var restarted: Bool { get }
     /// Gets every buffer of the recording as it arrives, to name the song before Stop. Set before `start`.
     var liveNamer: LiveSongNamer? { get set }
+}
+
+extension AudioCapture {
+    /// A capture with no audio session to activate starts straight away.
+    func startActivatingSession(to url: URL) async throws { try start(to: url) }
 }
 
 /// The open file behind a lock. The audio thread writes buffers into it; the main actor opens and
@@ -201,9 +208,16 @@ final class MicCapture: AudioCapture {
     private(set) var restarts = 0
     var restarted: Bool { restarts > 0 }
 
-    init(engine: CaptureEngine = MicEngine(), center: NotificationCenter = .default) {
+    /// Sets up the audio session for `startActivatingSession`, run off the main thread. Tests swap it.
+    private let sessionSetup: @Sendable () throws -> Void
+    /// Bumped by every start and stop, so a stop while the session is still coming up cancels that start.
+    private var ticket = 0
+
+    init(engine: CaptureEngine = MicEngine(), center: NotificationCenter = .default,
+         sessionSetup: @escaping @Sendable () throws -> Void = { try AudioSessionActivation.configure(.measurement) }) {
         self.engine = engine
         self.center = center
+        self.sessionSetup = sessionSetup
     }
 
     var permission: MicListener.Permission { MicListener.permission }
@@ -212,15 +226,23 @@ final class MicCapture: AudioCapture {
     var reachedLimit: Bool { box.reachedLimit }
     var seconds: Double { box.seconds }
 
-    func start(to url: URL) throws {
+    func start(to url: URL) throws { try start(to: url, activateSession: true) }
+
+    /// Activates the audio session off the main thread, then starts as `start(to:)` does. A stop or
+    /// another start while the session comes up wins: this start then does nothing.
+    func startActivatingSession(to url: URL) async throws {
+        ticket += 1
+        let mine = ticket
+        try await AudioSessionActivation.offMain(sessionSetup)
+        guard mine == ticket else { return }
+        try start(to: url, activateSession: false)
+    }
+
+    private func start(to url: URL, activateSession: Bool) throws {
+        ticket += 1
         if running { _ = try? stopEngine() }
         interrupted = false
-        #if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playAndRecord, mode: .measurement,
-                                options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
-        try session.setActive(true)
-        #endif
+        if activateSession { try AudioSessionActivation.configure(.measurement) }
         let format = engine.inputFormat()
         guard format.sampleRate > 0, format.channelCount > 0 else { throw MicListener.ListenError.noInput }
         try box.open(url, format: format, maxSeconds: Self.maximumSeconds)
@@ -299,6 +321,7 @@ final class MicCapture: AudioCapture {
     func stop() async throws -> Double { try stopEngine() }
 
     private func stopEngine() throws -> Double {
+        ticket += 1
         stopWatching()
         box.setTee(nil)
         if running {

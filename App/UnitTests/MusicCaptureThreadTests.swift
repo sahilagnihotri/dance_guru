@@ -147,6 +147,37 @@ struct MusicCaptureThreadTests {
         #expect(seconds > 0.3, "the retry recorded: \(seconds) s")
     }
 
+    /// The recording's audio session comes up off the main thread, then it records as from `start(to:)`.
+    @Test func startActivatingSessionSetsUpOffTheMainThreadThenRecords() async throws {
+        let (engine, format) = try toneEngine()
+        let url = try MusicTestAudio.folder().appendingPathComponent("offmain.m4a")
+        let wrapped = OfflineToneEngine(engine, format: format)
+        let probe = SessionSetupProbe()
+        let mic = MicCapture(engine: wrapped, center: NotificationCenter(), sessionSetup: { probe.run() })
+        try await mic.startActivatingSession(to: url)
+        #expect(probe.ranOnMain == false, "session set up off the main thread")
+        await renderOnAudioThread(engine)
+        for _ in 0..<100 where mic.seconds == 0 { try await Task.sleep(for: .milliseconds(30)) }
+        let seconds = try await mic.stop()
+        #expect(seconds > 0.3, "it recorded: \(seconds) s")
+    }
+
+    /// A stop while the session is still coming up wins: no tap goes on and no file is left behind.
+    @Test func aStopWhileTheSessionComesUpCancelsTheRecording() async throws {
+        let (engine, format) = try toneEngine()
+        let url = try MusicTestAudio.folder().appendingPathComponent("cancelled.m4a")
+        let wrapped = OfflineToneEngine(engine, format: format)
+        let probe = SessionSetupProbe(hold: true)
+        let mic = MicCapture(engine: wrapped, center: NotificationCenter(), sessionSetup: { probe.run() })
+        let start = Task { try await mic.startActivatingSession(to: url) }
+        try await probe.waitUntilEntered()
+        _ = try await mic.stop()
+        probe.release()
+        try await start.value
+        #expect(wrapped.taps == 0, "no tap went on after the stop")
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+
     /// Any start over a tap left behind still records, and puts exactly one tap on the bus.
     @Test func startingOverALeftoverTapStillRecords() async throws {
         let (engine, format) = try toneEngine()
