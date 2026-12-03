@@ -185,7 +185,100 @@ def sacada():
     ])
 
 
-FIGURES = [parada, sacada]
+def fw(a):
+    """The unit vector a foot facing angle a points along."""
+    r = math.radians(a)
+    return (-math.sin(r), math.cos(r))
+
+
+def rt(a):
+    """The dancer's right when facing angle a."""
+    r = math.radians(a)
+    return (math.cos(r), math.sin(r))
+
+
+def unit(th):
+    """The unit vector th degrees counterclockwise from +x."""
+    r = math.radians(th)
+    return (math.cos(r), math.sin(r))
+
+
+def add(p, v, k=1.0):
+    return (p[0] + v[0] * k, p[1] + v[1] * k)
+
+
+def w180(x):
+    return (x + 180) % 360 - 180
+
+
+def sanguchito():
+    # Sanguchito from a back ocho (Fredosaurus, taste4tango, Wartluft, Tanguito): his feet close on both
+    # sides of her extended left foot, he steps back with his right and leaves his left, she comes forward
+    # onto her left and closes her right so her feet hold his left foot, then steps over it with her right.
+    # The placements were searched for leg clearance: every one keeps the shins at least 0.06 m apart.
+    L1 = (0.0, 0.30)                          # her left after the back ocho, extended toward him
+    a = 270                                   # her feet turn a quarter turn, toward his right
+    R2 = add(L1, fw(a), -0.25)                # her right steps back and takes the weight
+    O = add(L1, unit(45), 0.12)               # his right against the outside of her left foot
+    I = add(L1, unit(255), 0.12)              # his left against the inside of it
+    hr = 105                                  # his right toe turned in across her foot; his hips stay under his chest
+    hl = w180(heading(I, L1) + 30)
+    B = add(add(O, fw(45), -0.35), rt(45), -0.05)    # his right steps back on a diagonal
+    ft = 230                                  # her chest stays turned toward him while her feet point across
+    ma = (180 + a) / 2
+    f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=190, la=a, ra=ma, pivot=ma - 180)
+    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=ft, la=a, ra=a, pivot=a - ma)
+    park = (0.08, -0.15)
+    l1 = lead(-0.06, 0, park[0], park[1], "left", torso=0)
+    l2 = lead(-0.06, 0, park[0], park[1], "left", torso=15)
+    l3 = lead(-0.06, 0, O[0], O[1], "right", torso=45, la=0, ra=hr)
+    l4 = lead(I[0], I[1], O[0], O[1], "left", torso=45, la=hl, ra=hr)
+    l5 = lead(I[0], I[1], B[0], B[1], "right", torso=10, la=hl, ra=45)
+    # She comes forward onto her left, its toe turned 30 degrees further counterclockwise, and closes her right on the far
+    # side of his left foot, 0.14 m along it and 0.08 m across, so his foot lies between hers.
+    la5 = 300
+    f5 = foll(L1[0], L1[1], R2[0], R2[1], "left", torso=ft, la=la5, ra=a)
+    side = 1 if (L1[0] - I[0]) * rt(hl)[0] + (L1[1] - I[1]) * rt(hl)[1] > 0 else -1
+    C = add(add(I, fw(hl), 0.14), rt(hl), -side * 0.08)
+    f6 = foll(L1[0], L1[1], C[0], C[1], "left", torso=ft, la=la5, ra=la5)
+    # Pasada: her right steps over his left foot to land 0.20 m on the other side of it.
+    P = add(add(I, fw(hl), 0.12), rt(hl), side * 0.20)
+    ap = la5 + w180(heading(C, P) - la5)      # written near her left's angle so the foot turns the short way
+    f7 = foll(L1[0], L1[1], P[0], P[1], "right", torso=ft, la=la5, ra=ap)
+    # She pivots on her right to face him and collects; he closes in front of her.
+    f8 = foll(P[0] + 0.12, P[1], P[0], P[1], "right", torso=180, a=180, pivot=w180(180 - ap))
+    l8 = lead(P[0], P[1] - 0.35, B[0], B[1], "left", torso=0, la=0, ra=45)
+    l9 = lead(P[0], P[1] - 0.35, P[0] + 0.12, P[1] - 0.35, "left", torso=0)
+    notes = [
+        "Sanguchito means little sandwich: the leader's feet close on both sides of the follower's foot, then hers close around his.",
+        "It comes from a back ocho. She steps back onto her right and leaves her left extended toward him.",
+        "He places his right against the outside of her left foot, then closes his left against the inside, toes to her toes and not beyond.",
+        "He steps back with his right and leaves his left where it is. She comes forward onto her left and closes her right, so her feet hold his left foot.",
+        "She can pause there to decorate. He turns his chest to his right and she steps forward with her right over his left foot.",
+        "The embrace opens during the figure to give her room. She ends by pivoting to face him and collecting; some teachers finish with a forward ocho instead.",
+    ]
+    return step("tango.sanguchito", "beginner", "Sanguchito", "open", notes, [
+        (2, l1, f1, "Hold the embrace, weight stays on your left",
+         "Pivot and step back with your left"),
+        (2, l2, f2, "Lead her back step with your chest, weight stays on your left",
+         "Step back with your right and leave your left extended toward him"),
+        (1, l3, f2, "Place your right against the outside of her left foot and take your weight onto it",
+         "Stay on your right, your left foot stays where it is"),
+        (1, l4, f2, "Close your left against the inside of her left foot and take your weight onto it",
+         "Stay still until he calls you forward"),
+        (2, l5, f5, "Step back on a diagonal with your right, leave your left in place",
+         "Come forward onto your left"),
+        (1, l5, f6, "Wait, your left stays forward on the floor",
+         "Close your right on the other side of his left foot, you may decorate"),
+        (1, l5, f7, "Invite her over your foot with your chest, your left stays",
+         "Step forward with your right over his left foot"),
+        (2, l8, f8, "Bring your left back toward your right and take your weight onto it",
+         "Pivot on your right to face him and collect your left"),
+        (2, l9, f8, "Close your right beside your left, no weight", "Wait on your right"),
+    ])
+
+
+FIGURES = [parada, sacada, sanguchito]
 
 
 def main(out, only=None):

@@ -69,3 +69,37 @@ Falsified (each restored; regenerated JSON byte identical; full suite 159 passed
 
 Sibling note: milongaTraspieRebounds failed in full runs while steps-turns had untracked milonga traspie
 files in progress. Not this worker's; full runs used `--skip milongaTraspieRebounds`, 0 other skips.
+
+## Sanguchito (`tango.sanguchito`, beginner, open)
+
+Design (from a back ocho; Fredosaurus, taste4tango, Wartluft, Tanguito): she pivots and steps back with her
+left, then back onto her right, leaving her left extended at (0, 0.30) with both feet at 270. His right
+closes against the outside of her left foot (0.12 m at 45 degrees from it, toe turned in to 105), then his
+left against the inside (0.12 m at 255 degrees, foot turned 30 degrees off the line to her foot). He steps
+back on a diagonal with his right and leaves his left. She comes forward onto her left (toe at 300) and
+closes her right 0.14 m along his left foot and 0.08 m across it, on the far side from her left, so his foot
+lies between hers. Her right then steps over his foot to 0.20 m on the other side, she pivots clockwise to
+face him and collects; he steps his left back under her and closes. Beats 2, 2, 1, 1, 2, 1, 1, 2, 2.
+
+Measured (swift test): minimum leg clearance 0.063 m at beat 8.30, leader left shin to follower right shin.
+Joined hands at least 0.235 m out. Worst hip to chest cosine 0.92 leader, 0.34 follower (port probe).
+
+What failed first:
+* The taught shape (her right closing squarely around his foot): 0.003 to 0.006 m clearance. Turning his
+  left 30 degrees and placing her right along and across his foot axis gave 0.063.
+* His right toe at 135 with his chest at minus 30: hips flipped (beats 4.97 to 6.32). Toe at 105 fixed it.
+* Her pasada foot yaw written as 390 to minus 71: spun the long way and flipped her hips at beat 9.48.
+  Writing the angle near her left's (unwrapped) fixed it.
+* Her chest at 330 with her left at 390: arms through chests and hold failures. Chest 230, left 300.
+* His chest at 25 in the sandwich: joinedHandsMeetPalmToPalm failed at beats 4.97 and 5.42 (his fingers did
+  not lean out). 10 gave 7 Human rig issues. 45 passes everything.
+
+Gap: her right closes about 0.16 m from his ankle at roughly a right angle to his foot, not tight around it,
+because closer placements break the 0.06 m leg rule. The leader cues stay neutral about chest direction
+because the torso values do not perform the chest turns some sources describe.
+
+Falsified (each restored; regenerated JSON byte identical; full suite 160 passed in 21 suites):
+* Her right closing on the same side as her left: fails "her feet are not on both sides of his left foot"
+  (product 0.0048) and "her right does not cross over his left foot".
+* His left moving 0.08 m as his right steps back: fails "his left does not stay" and the hold lookup.
+* His left never closing on her foot: fails "his feet never close on both sides of her left foot".

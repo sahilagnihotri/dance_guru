@@ -52,9 +52,49 @@ struct SacadaFamilyTests {
         #expect(stride > 0.3, "his sacada is not a step")
     }
 
+    /// Which side of the line through a foot, along the way it points, a point lies on.
+    static func side(of p: SIMD2<Double>, from f: FootPlacement) -> Double {
+        let a = f.angle * .pi / 180
+        return simd_dot(p - f.pos, SIMD2(cos(a), sin(a)))
+    }
+
+    /// Sanguchito: his right then his left close on the two sides of her left foot (sources: "the leader's
+    /// right foot paradas the outside of the follower's left foot. Leader's left foot sandwiches the
+    /// follower's left foot"); his right steps back and his left stays; she comes onto her left and closes her
+    /// right so her feet are on both sides of his left foot; then her right steps over it.
+    @Test func sanguchitoSandwichesHerFootThenHersSandwichHis() throws {
+        let s = try step("tango.sanguchito")
+        #expect(s.level == .beginner)
+        let m = s.movements
+        let close = try #require(m.firstIndex {
+            Self.gap($0.leader.left, $0.follower.left) < 0.13 && Self.gap($0.leader.right, $0.follower.left) < 0.13
+        }, "his feet never close on both sides of her left foot")
+        let her = m[close].follower.left
+        #expect(m[close].follower.weight == .right, "she is not on her right in the sandwich")
+        #expect(Self.gap(m[close].leader.left, m[close].leader.right) > 0.2, "his feet are not either side of hers")
+        #expect(Self.gap(m[close - 1].leader.right, her) < 0.13 && Self.gap(m[close - 1].leader.left, her) > 0.2,
+                "his right does not arrive first")
+        let back = m[close + 1]
+        #expect(back.leader.weight == .right, "his right does not step back with weight")
+        #expect(Self.gap(back.leader.left, m[close].leader.left) < 1e-6, "his left does not stay")
+        #expect(Self.gap(back.leader.right, m[close].leader.right) > 0.3, "his right does not step back")
+        #expect(back.follower.weight == .left, "she does not come forward onto her left")
+        let his = back.leader.left
+        let hold = try #require(m[(close + 1)...].first {
+            $0.follower.weight == .left && Self.gap($0.follower.right, his) < 0.18 && Self.gap($0.leader.left, his) < 1e-6
+        }, "her right never closes beside his left foot")
+        #expect(Self.side(of: hold.follower.left.pos, from: his) * Self.side(of: hold.follower.right.pos, from: his) < 0,
+                "her feet are not on both sides of his left foot")
+        let over = try #require(m.first { $0.follower.weight == .right && $0.startBeat > hold.startBeat },
+                                "she never steps onto her right after the sandwich")
+        #expect(Self.gap(over.leader.left, his) < 1e-6, "his foot leaves before she steps over it")
+        #expect(Self.side(of: over.follower.right.pos, from: his) * Self.side(of: hold.follower.right.pos, from: his) < 0,
+                "her right does not cross over his left foot")
+    }
+
     /// The joined hands stay out to the leader's left while she travels round him, as for every figure
     /// in HumanRigTests; this names the figure and beat when it fails.
-    @Test(arguments: ["tango.parada", "tango.sacada"])
+    @Test(arguments: ["tango.parada", "tango.sacada", "tango.sanguchito"])
     func holdStaysOutBeyondHisShoulder(id: String) throws {
         let s = try step(id)
         let seq = CouplePoseSolverTests.single(s)
