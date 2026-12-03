@@ -2,6 +2,9 @@
 
 ## 2026-12-03
 
+- DG-42 Partner legs clear 0.06 m in every step: walks 5bab648; rebote 75e4ad0, basic8 89b8acf, crosswalk 2d7bda2, giro.left 99bf1cf, vals.turn 5608783. LegClearanceTests has no known issues left, each step falsified by restoring its old floor plan.
+- DG-55 EndToEnd UI flake: the Practice tab was tapped before it was hittable after a menu closed; the test now waits and retries 8c929f5.
+- Round 3 music and lock: 89a1610, 9cd3aaa, 7e34a29, 0f92a94, 7eacea4, ef011f8, a7d5a29.
 - DG-45 UI tests one at a time: ba6a700 (slot lock and own simulator), a6e580d (lock in the repo, atomic stale takeover, EPERM counts as alive, one derived data path). Fake-tool suite 17 of 17, each check falsified. Put-back race found in review, fixed in round 3.
 - DG-46 Lesson extras: arms rise from the sides into the hold 7eb33cd, milonga and vals walk lessons and Technique visible with no figures afe9c62.
 - DG-48 Orphan songs: a song whose recording is gone can be removed 671e196; recordings with no library record listed in Settings with add back and delete 11b22f4 (unlisted UI test fixed b645f68). Duplicate record risk left as DG-54.
