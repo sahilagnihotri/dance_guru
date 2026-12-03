@@ -15,13 +15,14 @@ final class EndToEndUITests: XCTestCase {
         app.buttons["role.leader"].tap()
 
         // Style and level are chosen on Practice itself (DG-71). Start from milonga so choosing tango is a
-        // real change, not the default. Menu items are picked by id: Argentine tango and Ballroom both
-        // offer a "Tango" (DG-66).
+        // real change, not the default. SwiftUI does not pass an item's accessibility id on to the system
+        // menu, so items are picked by label. Argentine tango and Ballroom both offer a "Tango" (DG-66):
+        // the menu lists Argentine tango first, so the last "Tango" is the ballroom one.
         let builtIn = app.buttons["practice.useBuiltIn"]
         openTab("Practice", until: builtIn, app: app)
-        choose("style.milonga", in: "practice.style", shows: "Argentine tango: Milonga", app: app)
-        choose("style.ballroom.tango", in: "practice.style", shows: "Ballroom: Tango", app: app)
-        choose("style.tango", in: "practice.style", shows: "Argentine tango: Tango", app: app)
+        choose("Milonga", in: "practice.style", shows: "Argentine tango: Milonga", app: app)
+        choose("Tango", occurrence: .last, in: "practice.style", shows: "Ballroom: Tango", app: app)
+        choose("Tango", occurrence: .first, in: "practice.style", shows: "Argentine tango: Tango", app: app)
         choose("Beginner", in: "practice.level", shows: "Beginner", app: app)
         builtIn.tap()
         let count = app.staticTexts["practice.count"]
@@ -65,15 +66,19 @@ final class EndToEndUITests: XCTestCase {
         XCTFail("\(name) tab never showed \(shown)")
     }
 
-    /// Opens a navigation bar menu and taps the item whose identifier (or, failing that, label) is
-    /// `option`. The menu reports its choice as its value.
+    enum Occurrence { case first, last }
+
+    /// Opens a navigation bar menu and taps the item labelled `option`; when two sections share a label,
+    /// `occurrence` says which. The menu reports its choice as its value.
     @MainActor
-    private func choose(_ option: String, in picker: String, shows value: String, app: XCUIApplication) {
+    private func choose(_ option: String, occurrence: Occurrence = .first, in picker: String, shows value: String,
+                        app: XCUIApplication) {
         let control = app.buttons[picker]
         XCTAssertTrue(control.waitForExistence(timeout: 5), "\(picker) is on screen")
         control.tap()
-        let item = app.buttons[option].firstMatch
-        XCTAssertTrue(item.waitForExistence(timeout: 5), "\(option) is offered")
+        let items = app.buttons.matching(NSPredicate(format: "label == %@", option))
+        XCTAssertTrue(items.firstMatch.waitForExistence(timeout: 5), "\(option) is offered")
+        let item = occurrence == .first ? items.element(boundBy: 0) : items.element(boundBy: items.count - 1)
         item.tap()
         XCTAssertEqual(control.value as? String, value, "\(picker) shows \(option)")
     }

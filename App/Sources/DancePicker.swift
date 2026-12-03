@@ -65,8 +65,8 @@ struct DancePicker: View {
 
     private var styleMenu: some View {
         Menu {
-            // Buttons, not a Picker, so each item carries its own accessibility id: two dances each have a
-            // "Tango", and UI tests pick by `style.<rawValue>` (DG-66).
+            // Buttons, not a Picker, so each item can carry its own accessibility id. The system menu does not
+            // expose that id to UI tests on iOS 26, so they pick by label and section order instead (DG-66).
             ForEach(DanceChoice.sections(), id: \.dance) { section in
                 Section(section.dance.displayName) {
                     ForEach(section.styles, id: \.self) { style in
