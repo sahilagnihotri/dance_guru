@@ -19,3 +19,20 @@ Rules every step must meet are in the research file under `scout`. Common start:
 - Worker `steps-turns` owns `scripts/content/author_steps.py` and the new files it writes: giro to the right (8 steps, add a direction to `giro()`, parameterise `GiroAxisTests`), media luna, ocho milonguero, salida cruzada, baldosa, tango traspie, milonga traspie variants.
 - Worker `steps-sacada` owns a new `scripts/content/author_steps_sacada.py` and the files it writes: parada with pasada, sacada (staggered, close embrace), sanguchito (his right foot first, 0.10 to 0.12 m from her foot).
 - Deferred: gancho needs engine work (DG-70); ballroom tango is its own style (DG-66).
+
+## Part C: choose what to dance on the screen, not in Settings (DG-71), worker `picker`
+
+Sahil, 2026-12-03: level should be chosen in the UI rather than in Settings, and ballroom tango is its own style. Assumed design (cheap to reverse):
+
+- Learn and Practice each show one header at the top: **Dance** (Argentine tango, Ballroom), **Style** (Tango, Milonga, Vals; ballroom has Tango only, so its style row hides) and, on Practice, **Level** (Beginner, Intermediate). Built from `Dance.allCases`, `Dance.styles` and the `displayName`s added in 408a16b, so a new style appears without app changes.
+- Learn shows every level, grouped (7bb1b68), so it needs no level picker. Practice uses the level to build its sequence, so the level picker lives there.
+- The choice is still stored in `UserSettings` (style, level), so it is remembered between launches and both screens agree. Dance is derived from the style.
+- Settings keeps Role, Figures, outfits and counting aids. Its Level and Style pickers go once the `outfits` worker has finished with `SettingsView.swift`.
+
+## Part D: ballroom tango as its own dance (DG-66), worker `ballroom`
+
+- `Dance.ballroom` with one style, `Style.ballroomTango` (raw value `ballroom.tango`, display name "Tango"). Meter: 4/4, slow = 2 beats, quick = 1 beat; a figure such as the tango basic (slow slow quick quick slow) is 8 beats. Tempo 31 to 33 bars a minute (124 to 132 bpm). Check the meter rules against sources and record them.
+- Figures, under `steps/ballroom/`: tango basic (closed walk plus progressive link), promenade and open fan, corte, progressive rocks and turns.
+- Ballroom has its own hold (offset to the right, her head to her left, his right hand on her shoulder blade). For now reuse the close embrace; a ballroom frame is DG-72.
+- `allFiguresStartInTheSameShape` becomes per dance: ballroom figures start in their own common shape.
+- Built-in rhythm and music library: ballroom tango gets its own staccato pattern; songs are tagged by style as now.
