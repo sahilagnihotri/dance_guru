@@ -27,3 +27,19 @@ Findings
 - Low: Practice built in tempo stepper is 60...200 for every style; Style.tempoRangeBPM is used only by a test, nowhere in the app.
 - Low, pre-existing: song import (MusicLibraryView) defaults to .tango; Practice song list is not filtered by style.
 - Ballroom JSON strings and app string literals: no dash punctuation found.
+
+## Verify app-style (DG-89, DG-90, DG-91), 2026-12-04
+
+Runs, holding the test slot as verify-app-style:
+* Full app unit suite: 249 tests in 40 suites passed, 0 failed, no skips reported.
+* Mutation run of MusicLibraryTests, AnnotationMarksTests, PracticeTimelineTests with four mutants: newSongStyle always tango, PracticeView.songs ignores the filter, patternName maps ballroom to tango, and the hint's lower test changed from `<` to `<=`. The first three were caught (rhythmPickerUsesStyleNames, newSongsTakeTheChosenStyle, practiceSongListFollowsTheChosenStyle failed). The boundary mutant SURVIVED: tempoHintNamesTheCompetitionRange never checks 124 or 132, so a hint saying "Slower than" at 124 BPM passes.
+* Restored run: 37 passed. git diff clean after restore.
+* build-for-testing (app, unit and UI test targets): exit 0.
+
+Findings:
+* MusicLibrary.swift: newSongStyle was inserted between canDelete's doc comment plus `@MainActor` and `static func canDelete`. The attribute and the "Only the device that holds the audio deletes a song" comment now belong to newSongStyle, and canDelete lost its MainActor isolation. Compiles, but the docs are misattached and the isolation changed silently.
+* DG-90 initial(style) changes nothing for real data: LearnSession.defaultTempo(.ballroomTango) is already 128, inside 124...132. Only the injected typical/range overload exercises the clamp.
+* Hint boundaries untested (see the surviving mutant).
+* Style switch on Practice rebuilds PracticeModel (onChange of settings.style), so a custom tempo resets to the new style's initial tempo. Consistent, not a bug.
+* Song sheet: the "Saved songs" button shows only when at least one playable song exists, so with showAll on the list is never empty; the empty footer only shows with the filter on. Existing songs stay tagged tango, so a ballroom dancer sees an empty filtered list until they toggle show all (worker already proposed a TODO).
+* Record menu label "Style: Ballroom tango" with lineLimit(1) fits a phone width; items show the short displayName inside a dance section, so "Tango" twice but under different headers. Item ids reuse DanceChoice.itemID, the same ids as the nav bar DancePicker items; the sheet covers that menu so no live collision.
