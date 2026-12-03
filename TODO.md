@@ -3,6 +3,10 @@
 Last Updated: 2026-12-03
 Live version: none (nothing built yet)
 
+## 2026-12-03 (evening): closing the ballroom gaps DG-85 to DG-93
+
+Sahil asked to finish DG-85 to DG-93. Slot lock for app unit runs committed 88ee859 (`scripts/dev/test-slot.sh`, its test falsified three ways); DG-93 stays open until the workers have used it without a launch clash. A workflow with five workers is running, see `tasks.md`. Sahil's Xcode console log from a device run showed only system noise plus two app warnings: `setActive` on the main thread (worker `beat-audio`) and "onChange(of: Date) action tried to update multiple times per frame" from the TimelineView ticks in `LearnView` and `FloorModeView` (worker `turned-figures`). The run ended "killed, code 9", which is Xcode stopping it, not a crash we can see.
+
 ## 2026-12-03 (afternoon): traspie and ballroom done
 
 Milonga traspie box and back committed 4280a51 (steps-turns' work, restored from its falsified state, 161 of 161 package tests, 0 skipped). Every DG-65 step but the gancho is in. Gaps DG-81 to DG-84.
