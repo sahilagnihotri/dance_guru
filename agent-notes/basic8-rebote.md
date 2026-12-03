@@ -81,3 +81,75 @@ Falsified:
 Whole package: 146 tests, 0 skipped, 2 issues, none in basic 8 or rebote: one confirmed as CrosswalkTests
 leaderWalksOneTrackToHisRightInCrossSystem (tango.crosswalk, the sibling's uncommitted work, which was changing
 between runs); Leg clearance, Human rig, Bundled step content and Basic 8 and rebote all passed in that run.
+
+# round 5
+
+## Basic 8: count 3 on the open side, pure close on 5, in line on 6 (DG-58, 2026-12-03)
+
+Defect fixed: round 4 put his count 3 right foot at x -0.06, on her left side. Sources put it outside her RIGHT
+leg, on the open side (negative x). Round 4's "Choice made" about measuring from her left foot is withdrawn.
+
+Final floor plan (x, y in metres):
+- count 2: his left (-0.42, -0.35), her right (-0.36, 0.00). He steps 0.06 m further than she does.
+- count 3: his right (-0.50, 0.00), 0.14 m outside her right foot; her left back to (-0.24, 0.35).
+- count 4: his left (-0.48, 0.35); her right back to (-0.42, 0.70), 0.06 m toward him.
+- count 5: his right closes to (-0.36, 0.35), same depth as his left, no forward travel; her left crosses to
+  (-0.54, 0.67), 0.12 m to her right of her right foot and 0.03 m in front of it.
+- count 6: his left (-0.42, 0.65), on her right foot's x; her right straight back to (-0.42, 1.00). Both 0.30 m.
+- count 7: his right (-0.18, 0.65), her left (-0.18, 1.00). Count 8: his left (-0.30, 0.65), her right (-0.30, 1.00).
+
+Measured with a temporary sweep in the test file (removed before the commit): the minimum leg clearance in each
+count's two beat window, same sampling as LegClearanceTests (every 0.05 beat, after refit), and the forearm
+check of HumanRigTests.backArmsWrapRoundThePartner on the same 32 frames. The forearm was clear in every row
+below unless it says otherwise.
+
+Count 3, his right against her right foot at -0.36 (window of count 3, then count 4):
+- 0.12 m outside (-0.48): 0.052, 0.053. Under the limit: his right thigh against her right thigh.
+- 0.13 m (-0.49): 0.0589, 0.0603.
+- 0.14 m (-0.50): 0.0669, 0.0680. CHOSEN, the smallest step of 0.01 m that clears.
+- 0.16 m: 0.078. 0.18 m: 0.087.
+- his count 2 left at -0.44 with -0.50: 0.070 (his side step length barely matters).
+- her count 3 left at -0.18 or -0.20 instead of -0.24: legs 0.092 and 0.085, but her left forearm goes inside
+  his chest (2 frames and 1 frame, 0.870). So her left stays on her own track at -0.24.
+
+Count 5, the close and the cross (his right closing to -0.36, her right at -0.42):
+- cross at (-0.50, 0.62), the round 4 shape (0.08 beside, 0.08 in front): 0.045, his right thigh against her
+  left thigh as it comes across.
+- his feet further left (-0.50 and -0.38, or -0.52 and -0.40): 0.041, 0.039. Worse.
+- cross wider, same depth: (-0.54, 0.62) 0.051; (-0.56, 0.62) 0.054; (-0.60, 0.62) 0.060.
+- cross less far forward: (-0.54, 0.66) 0.0601; (-0.54, 0.67) 0.0623 CHOSEN; (-0.54, 0.68) 0.0645;
+  (-0.56, 0.66) 0.0622.
+- cross further forward: (-0.50, 0.58) 0.035; (-0.52, 0.55) 0.032.
+
+Count 6, his left in line on her right foot's x (-0.42), her reach equal to his stride (the end shape needs it;
+a different reach is a validator issue). Window of count 6, then count 7:
+- full 0.35 m stride: cross (-0.50, 0.62) 0.000; (-0.56, 0.62) 0.002; (-0.60, 0.62) 0.008; (-0.56, 0.66)
+  0.017, 0.023; (-0.46, 0.62) 0.000; his line and her right at -0.38 with cross -0.56: 0.003. A full stride
+  fails everywhere: his left shin meets her left shin, because his foot lands past her crossed foot.
+- 0.32 m: cross (-0.56, 0.66) 0.047; (-0.54, 0.68) 0.054; (-0.56, 0.68) 0.059.
+- 0.31 m: cross (-0.54, 0.66) 0.0515; (-0.54, 0.68) 0.0643.
+- 0.30 m: cross (-0.54, 0.66) 0.0622; (-0.54, 0.67) 0.0687, 0.0780 CHOSEN; (-0.54, 0.68) 0.0753;
+  with the round 4 cross (-0.50, 0.62) 0.031.
+- 0.28 m: (-0.54, 0.66) 0.082. 0.25 m: (-0.54, 0.66) 0.102; (-0.50, 0.62) 0.060.
+- his count 4 at y 0.30 so that a 0.35 m stride lands at the same place (her reach 0.30): 0.041. No gain.
+So count 6 is 0.30 m, up from round 4's 0.25 m but not the ordinary 0.35 m. The limit is his foot passing her
+crossed foot, not his thigh. Stated as the app's constraint in the teaching note.
+
+Final file, real tests: LEG-CLEARANCE tango.basic8 0.062 m at beat 8.90, leader right thigh to follower left
+thigh. Forearm: leader right closest 0.985 of the chest ellipse (basic8 beat 4.65), inside in 0 of 1024.
+
+Test: `basic8WalksOutsideHerRightOnThreeClosesOnFiveAndWalksInLineOnSix` replaces
+`basic8WalksOutsideOnThreeBackInLineOnFourAndStopsShortOfTheCross`, which asserted the mirrored side.
+Falsified:
+- round 4 JSON restored: fails 6 checks (count 3 not beyond her feet, not about one track from her right foot,
+  count 4 further out than count 3, he is not either side of her right foot's track on 5, count 6 stride under
+  0.30 m, count 6 0.06 m off her right foot's line).
+- final JSON with his count 5 right moved forward to y 0.52: fails 2 checks (not at the depth of his left, not
+  collected). Round 4 was already a pure close, so this needed its own mutant.
+- final JSON restored: passes.
+Whole package after the change: 147 tests in 18 suites, all passed, 0 skipped, with the siblings' uncommitted
+crosswalk work in the tree.
+
+Not done, outside my paths: the comment on `LegClearanceTests.floorPlanLimited` still says basic 8 "stops 0.02 m
+short" of her crossed foot; now it stops 0.02 m short in depth with a 0.30 m step. TODO.md DG-58 is for the main
+session to close.

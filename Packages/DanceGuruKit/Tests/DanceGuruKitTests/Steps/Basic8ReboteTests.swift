@@ -30,35 +30,61 @@ struct Basic8ReboteTests {
         #expect(step.end == start)
     }
 
-    /// Basic 8: one weight change per count. On count 3 the leader walks forward with the right outside the
-    /// follower, one track (0.12 m) to his right of her left foot; on count 4 his left brings him back in
-    /// line, on her right foot's track. Count 5 is the cruzada, and on count 6 the leader's forward left lands
-    /// short of her crossed foot: a full stride brings the legs within 0.005 m (LegClearanceTests).
-    @Test func basic8WalksOutsideOnThreeBackInLineOnFourAndStopsShortOfTheCross() throws {
+    /// Basic 8: one weight change per count. Count 2: he steps at least as far to his left as she steps to
+    /// her right. Count 3: his right walks forward outside her RIGHT leg, on the open side of the embrace
+    /// (negative x, beyond both her feet), about one track from her right foot. Count 4: his left walks
+    /// forward and does not go further out. Count 5: he only closes, his right beside his left with no forward
+    /// travel, back in front of her, and she crosses left in front of right with a very small step. Count 6:
+    /// his left walks forward in line, onto the track of her right foot, which reaches straight back by the
+    /// same length. Counts 7 and 8: his right to the side, his left closes, back in the start shape.
+    @Test func basic8WalksOutsideHerRightOnThreeClosesOnFiveAndWalksInLineOnSix() throws {
         let step = try StepTechniqueTests.bundled("tango.basic8")
         #expect(step.movements.count == 8)
         #expect(StepTechniqueTests.weights(step, .leader) == [.right, .left, .right, .left, .right, .left, .right, .left])
         #expect(StepTechniqueTests.weights(step, .follower) == [.left, .right, .left, .right, .left, .right, .left, .right])
         let m = step.movements
-        // Count 3: his right walks forward and lands one track to his right (+x) of her left, outside her.
+        // Count 2: both step to the open side; he goes at least as far as she does, by less than one track.
+        let two = m[1]
+        #expect(two.leader.left.pos.x < step.start.leader.left.pos.x - 0.2)
+        #expect(two.leader.left.pos.x <= two.follower.right.pos.x)
+        #expect(two.follower.right.pos.x - two.leader.left.pos.x < 0.12)
+        // Count 3: his right walks forward and lands outside her right foot: beyond both her feet on the
+        // negative x side (his left, her right), about one track from her right foot.
         let three = m[2]
-        #expect(three.leader.right.pos.y - m[1].leader.right.pos.y > 0.3)
-        let outside = three.leader.right.pos.x - three.follower.left.pos.x
-        #expect(abs(outside - 0.12) < 0.005)
-        #expect(three.leader.right.pos.x > max(three.follower.left.pos.x, three.follower.right.pos.x))
-        // Count 4: his left walks forward onto her right foot's track: back in line.
+        #expect(three.leader.right.pos.y - two.leader.right.pos.y > 0.3)
+        #expect(three.leader.right.pos.x < min(three.follower.left.pos.x, three.follower.right.pos.x))
+        let outside = three.follower.right.pos.x - three.leader.right.pos.x
+        #expect(outside > 0.10 && outside < 0.16)
+        // Count 4: his left walks forward and goes no further out than his right did.
         let four = m[3]
         #expect(four.leader.left.pos.y - three.leader.left.pos.y > 0.3)
-        #expect(abs(four.leader.left.pos.x - four.follower.right.pos.x) < 0.005)
-        // Count 5: the follower's left crosses in front of her right (she faces -y, her right side is -x).
-        let cross = m[4].follower
-        #expect(cross.weight == .left)
+        #expect(four.leader.left.pos.x >= three.leader.right.pos.x)
+        // Count 5, leader: a pure close. The left stays, the right arrives beside it at the same depth and
+        // takes the weight, and he is back in front of her: his feet stand either side of her right foot's track.
+        let five = m[4]
+        #expect(five.leader.left.pos == four.leader.left.pos)
+        #expect(abs(five.leader.right.pos.y - five.leader.left.pos.y) < 0.001)
+        #expect(five.leader.weight == .right && StepValidator.isCollected(five.leader))
+        #expect(five.leader.left.pos.x < five.follower.right.pos.x && five.follower.right.pos.x < five.leader.right.pos.x)
+        // Count 5, follower: the left crosses in front of the right (she faces -y, her right side is -x), a
+        // very small step that ends with her feet together.
+        let cross = five.follower
+        #expect(cross.weight == .left && cross.right.pos == four.follower.right.pos)
         #expect(cross.left.pos.x < cross.right.pos.x && cross.left.pos.y < cross.right.pos.y)
-        // Count 6: she steps back on the right with the left still crossed; he walks forward on the left and
-        // stops short of her crossed foot.
-        #expect(m[5].follower.left.pos == cross.left.pos)
-        #expect(m[5].follower.right.pos.y > cross.right.pos.y + 0.2)
-        #expect(m[5].leader.left.pos.y > m[4].leader.left.pos.y + 0.2)
-        #expect(m[5].leader.left.pos.y <= cross.left.pos.y)
+        #expect(StepValidator.distance(cross.left.pos, cross.right.pos) < 0.15)
+        // Count 6: her right reaches straight back with the left still crossed; his left walks forward by
+        // the same length and lands in line, on the track of her right foot.
+        let six = m[5]
+        #expect(six.follower.left.pos == cross.left.pos)
+        #expect(abs(six.follower.right.pos.x - cross.right.pos.x) < 0.001)
+        let reach = six.follower.right.pos.y - cross.right.pos.y, stride = six.leader.left.pos.y - five.leader.left.pos.y
+        #expect(stride >= 0.3 - 1e-9 && abs(reach - stride) < 0.001)
+        #expect(abs(six.leader.left.pos.x - six.follower.right.pos.x) < 0.005)
+        // Counts 7 and 8: his right steps to the side, his left closes, and the couple is in the start shape.
+        let seven = m[6], eight = m[7]
+        #expect(seven.leader.right.pos.x > six.leader.right.pos.x + 0.1)
+        #expect(abs(seven.leader.right.pos.y - six.leader.left.pos.y) < 0.001)
+        #expect(StepValidator.isCollected(eight.leader) && StepValidator.isCollected(eight.follower))
+        #expect(StepValidator.issues(in: step).isEmpty)
     }
 }
