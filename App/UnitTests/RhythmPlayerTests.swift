@@ -75,6 +75,16 @@ struct RhythmPlayerTests {
         #expect(player.seconds == nil)
     }
 
+    /// A session that will not come up fails the start, as the synchronous `start` did, and nothing plays.
+    @Test func aFailedSessionSetupFailsTheStart() async throws {
+        let player = RhythmPlayer(engine: try offlineEngine(), latency: { 0 }, sessionSetup: { throw SessionSetupFailure() })
+        defer { player.stop() }
+        await #expect(throws: SessionSetupFailure.self) {
+            try await player.startActivatingSession(style: .tango, bpm: 120)
+        }
+        #expect(!player.running && player.seconds == nil)
+    }
+
     @Test func aStoppedPlayerHasNoTime() throws {
         let engine = try offlineEngine()
         let player = RhythmPlayer(engine: engine, latency: { 0 })
@@ -99,6 +109,19 @@ struct MicListenerSessionTests {
         try await start.value
         #expect(probe.ranOnMain == false, "session set up off the main thread")
         #expect(!listener.running, "the stop came last, so nothing listens")
+    }
+}
+
+extension MicListenerSessionTests {
+    /// A session that will not come up fails the start, and the input is never touched: the setup runs
+    /// before the engine is, so this needs no microphone.
+    @Test func aFailedSessionSetupFailsTheListening() async throws {
+        let listener = MicListener(sessionSetup: { throw SessionSetupFailure() })
+        defer { listener.stop() }
+        await #expect(throws: SessionSetupFailure.self) {
+            try await listener.startActivatingSession(style: .tango) { _ in }
+        }
+        #expect(!listener.running)
     }
 }
 
@@ -212,6 +235,44 @@ struct PracticeModelSessionTests {
         #expect(model.source == nil && model.phase == .choosing && model.starting == nil, "the stop came last")
         #expect(!listener.running && model.error == nil)
     }
+
+    // A session that will not come up: the error reads as the synchronous start's did (the source's
+    // failure line with the error's description), and practice stays stopped on the chooser.
+
+    @Test func aFailedSessionSetupStopsTheRhythmWithItsError() async throws {
+        let player = RhythmPlayer(engine: try offlineEngine(), latency: { 0 }, sessionSetup: { throw SessionSetupFailure() })
+        let model = PracticeModel(style: .tango, level: .beginner, player: player)
+        defer { model.stop() }
+        await model.useBuiltInRhythm().value
+        #expect(model.error == "The rhythm could not play: the session would not come up")
+        #expect(model.source == nil && model.starting == nil && model.phase == .choosing)
+        #expect(!player.running)
+    }
+
+    @Test func aFailedSessionSetupStopsTheSongWithItsError() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 3)
+        let songPlayer = SongPlayer(engine: try offlineEngine(), latency: { 0 }, sessionSetup: { throw SessionSetupFailure() })
+        let model = PracticeModel(style: .tango, level: .beginner, songPlayer: songPlayer)
+        defer { model.stop() }
+        let start = try #require(model.useSong(id: UUID(), title: "Test", grid: grid(), file: url))
+        await start.value
+        #expect(model.error == "The song could not play: the session would not come up")
+        #expect(model.source == nil && model.starting == nil && model.phase == .choosing)
+        #expect(!songPlayer.running)
+    }
+
+    @Test func aFailedSessionSetupStopsTheMicrophoneWithItsError() async throws {
+        let listener = MicListener(sessionSetup: { throw SessionSetupFailure() })
+        let model = PracticeModel(style: .tango, level: .beginner, listener: listener, micPermission: { .granted })
+        defer { model.stop() }
+        await model.listen()
+        #expect(model.error == "The microphone could not start: the session would not come up")
+        #expect(model.source == nil && model.starting == nil && model.phase == .choosing)
+        #expect(!listener.running)
+    }
 }
 
 /// Stands in for the audio session setup: notes whether it ran on the main thread and can hold until
@@ -251,4 +312,9 @@ final class SessionSetupProbe: @unchecked Sendable {
         for _ in 0..<400 where !lock.withLock({ entered }) { try await Task.sleep(for: .milliseconds(5)) }
         #expect(lock.withLock { entered }, "the session setup ran")
     }
+}
+
+/// A session setup that fails, as `setCategory` or `setActive` does when another app holds the session.
+struct SessionSetupFailure: LocalizedError, Equatable {
+    var errorDescription: String? { "the session would not come up" }
 }

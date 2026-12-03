@@ -187,6 +187,24 @@ struct MusicBeatTapSessionTests {
         #expect(model.playing && song.running && model.failure == nil)
     }
 
+    /// A session that will not come up: the sheet says the song could not be played, as it did when the
+    /// synchronous start threw, and taps stay off.
+    @Test func aFailedSessionSetupSaysTheSongCouldNotPlay() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 3)
+        let engine = AVAudioEngine()
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1))
+        try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+        let song = SongPlayer(engine: engine, latency: { 0 }, sessionSetup: { throw SessionSetupFailure() })
+        let model = BeatTapModel(clock: song)
+        defer { model.stop() }
+        await model.start(url).value
+        #expect(model.failure == "The song could not be played.")
+        #expect(!model.playing && !song.running)
+    }
+
     @Test func aStopWhileTheSongStartsLeavesTheSheetStopped() async throws {
         let folder = try MusicTestAudio.folder()
         defer { try? FileManager.default.removeItem(at: folder) }

@@ -241,6 +241,17 @@ struct MusicRecordingModelTests {
         #expect(!FileManager.default.fileExists(atPath: url.path))
     }
 
+    /// A session that will not come up: the sheet says the microphone could not start, as it did when
+    /// the synchronous start threw, and nothing records.
+    @Test func aFailedSessionSetupShowsTheMicrophoneFailure() async throws {
+        let c = SessionCapture(sessionSetup: { throw SessionSetupFailure() })
+        let m = SongRecordingModel(capture: c, matcher: FakeMatcher(), files: files, now: { [clock] in clock.now })
+        await m.start()
+        #expect(m.state == .failed("The microphone could not start."))
+        #expect(m.tempURL == nil && m.startingURL == nil && !m.isRecording)
+        #expect(c.engine.tapInstalls == 0, "the capture never started")
+    }
+
     @Test func theFactoryUsesFakesUnderUITests() {
         #expect(MusicFactory.capture(uiTesting: true) is SynthCapture)
         #expect(MusicFactory.matcher(uiTesting: true) is FakeMatcher)
@@ -258,8 +269,10 @@ final class SessionCapture: AudioCapture {
     let mic: MicCapture
     private(set) var syncStarts = 0
 
-    init(_ probe: SessionSetupProbe) {
-        mic = MicCapture(engine: engine, center: NotificationCenter(), sessionSetup: { probe.run() })
+    convenience init(_ probe: SessionSetupProbe) { self.init(sessionSetup: { probe.run() }) }
+
+    init(sessionSetup: @escaping @Sendable () throws -> Void) {
+        mic = MicCapture(engine: engine, center: NotificationCenter(), sessionSetup: sessionSetup)
     }
 
     var permission: MicListener.Permission { .granted }

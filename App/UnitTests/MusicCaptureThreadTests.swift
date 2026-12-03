@@ -178,6 +178,19 @@ struct MusicCaptureThreadTests {
         #expect(!FileManager.default.fileExists(atPath: url.path))
     }
 
+    /// A session that will not come up fails the start, as the synchronous `start(to:)` did: no tap goes
+    /// on and no file is made.
+    @Test func aFailedSessionSetupFailsTheRecording() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("failed.m4a")
+        let engine = FakeCaptureEngine()
+        let mic = MicCapture(engine: engine, center: NotificationCenter(), sessionSetup: { throw SessionSetupFailure() })
+        await #expect(throws: SessionSetupFailure.self) { try await mic.startActivatingSession(to: url) }
+        #expect(engine.tapInstalls == 0 && engine.startCalls == 0)
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+
     /// Starting again while a recording runs stops that recording before the session is set up again,
     /// as `start(to:)` does: the old one does not go on recording while the new session comes up.
     @Test func aStartWhileRecordingStopsTheOldRecordingBeforeTheSession() async throws {

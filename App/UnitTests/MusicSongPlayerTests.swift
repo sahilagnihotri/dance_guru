@@ -58,6 +58,18 @@ struct MusicSongPlayerTests {
         #expect(!player.running, "the stop came last, so nothing plays")
     }
 
+    /// A session that will not come up fails the start, as the synchronous `start` did, and nothing plays.
+    @Test func aFailedSessionSetupFailsTheStart() async throws {
+        let folder = try MusicTestAudio.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("song.wav")
+        try MusicTestAudio.writeSynth(to: url, seconds: 3)
+        let player = SongPlayer(engine: try offlineEngine(), latency: { 0 }, sessionSetup: { throw SessionSetupFailure() })
+        defer { player.stop() }
+        await #expect(throws: SessionSetupFailure.self) { try await player.startActivatingSession(file: url) }
+        #expect(!player.running && player.seconds == nil)
+    }
+
     @Test func secondsComeFromTheSamplesPlayed() throws {
         let folder = try MusicTestAudio.folder()
         defer { try? FileManager.default.removeItem(at: folder) }
