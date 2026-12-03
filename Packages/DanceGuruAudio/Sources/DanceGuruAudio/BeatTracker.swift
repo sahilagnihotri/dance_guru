@@ -206,6 +206,10 @@ public final class BeatTracker {
         case .tango: raw = [1.0, 0.5, 0.75, 0.5]
         case .milonga: raw = [1.0, 0.6]
         case .vals: raw = [1.0, 0.4, 0.4]
+        // Ballroom tango is written in 2/4 and counted in 4/4, so quicks 1 and 3 are the written
+        // downbeats and the first of each pair opens the phrase. Set from published descriptions, not
+        // tuned on recordings (DG-7). Only the order 1 > 3 > 2 = 4 decides the phase on the sourced
+        // fixture in BallroomTangoDownbeatTests: a near flat 1, 0.9, 0.95, 0.9 passes it too.
         case .ballroomTango: raw = [1.0, 0.55, 0.8, 0.55]
         }
         let m = raw.reduce(0, +) / Double(raw.count)
