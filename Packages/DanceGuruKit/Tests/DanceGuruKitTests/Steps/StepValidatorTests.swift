@@ -201,23 +201,90 @@ struct StepValidatorTests {
     @Test func declaredTurnEndsInStartShapeTurned() {
         // A quarter turn to the left that says so is a valid figure, with nothing else wrong with it.
         #expect(StepValidator.issues(in: Fixture.quarterTurnLeft()) == [])
-        // The same turn plus or minus whole turns is the same end.
-        #expect(StepValidator.issues(in: Fixture.quarterTurnLeft(declared: -270)) == [])
+        // The same end shape reached by the other way round is not the turn that was danced.
+        #expect(StepValidator.issues(in: Fixture.quarterTurnLeft(declared: -270)).contains(
+            .turnDiffersFromDanced(declared: -270, danced: 90)))
     }
 
     @Test func undeclaredTurnStillFails() {
         let issues = StepValidator.issues(in: Fixture.quarterTurnLeft(declared: nil))
-        #expect(issues == [.endShapeDiffers(role: .leader), .endShapeDiffers(role: .follower)])
+        #expect(issues == [.endShapeDiffers(role: .leader), .endShapeDiffers(role: .follower),
+                           .turnDiffersFromDanced(declared: 0, danced: 90)])
     }
 
     @Test func wronglyDeclaredTurnFails() {
         // Declared to the right, danced to the left.
         let issues = StepValidator.issues(in: Fixture.quarterTurnLeft(declared: -90))
-        #expect(issues == [.endShapeDiffers(role: .leader), .endShapeDiffers(role: .follower)])
+        #expect(issues == [.endShapeDiffers(role: .leader), .endShapeDiffers(role: .follower),
+                           .turnDiffersFromDanced(declared: -90, danced: 90)])
         // A figure that does not turn but declares a turn fails too.
         var straight = Fixture.step()
         straight.endsTurnedBy = 45
-        #expect(StepValidator.issues(in: straight) == [.endShapeDiffers(role: .leader), .endShapeDiffers(role: .follower)])
+        #expect(StepValidator.issues(in: straight) == [.endShapeDiffers(role: .leader), .endShapeDiffers(role: .follower),
+                                                       .turnDiffersFromDanced(declared: 45, danced: 0)])
+    }
+
+    /// A left three quarter turn (+270) in three 90 degree movements, built from the quarter turn fixture's
+    /// shape rotated about the leader's centre. Declares `declared`.
+    static func threeQuarterLeft(declared: Double?) -> Step {
+        var s = Fixture.step()
+        let end = CouplePose(leader: s.start.leader, follower: s.start.follower).rotated(by: 270)
+        func torsoOnly(_ p: DancerPose, _ t: Double) -> DancerPose { var q = p; q.torso = t; return q }
+        s.movements = [
+            Movement(startBeat: 0, beats: 1, leader: torsoOnly(s.start.leader, 90),
+                     follower: torsoOnly(s.start.follower, 270), cue: Fixture.cue),
+            Movement(startBeat: 1, beats: 1, leader: torsoOnly(s.start.leader, 180),
+                     follower: torsoOnly(s.start.follower, 360), cue: Fixture.cue),
+            Movement(startBeat: 2, beats: 1, leader: torsoOnly(end.leader, 270),
+                     follower: torsoOnly(end.follower, 450), cue: Fixture.cue),
+        ]
+        s.endsTurnedBy = declared
+        return s
+    }
+
+    @Test func threeQuarterTurnDirectionIsChecked() {
+        let danced = StepValidator.dancedTurn(Self.threeQuarterLeft(declared: 270))
+        #expect(danced == 270)
+        func turnIssues(_ d: Double) -> [StepIssue] {
+            StepValidator.issues(in: Self.threeQuarterLeft(declared: d)).filter {
+                if case .turnDiffersFromDanced = $0 { return true }
+                return false
+            }
+        }
+        #expect(turnIssues(270) == [])
+        #expect(turnIssues(-90) == [.turnDiffersFromDanced(declared: -90, danced: 270)])
+        #expect(turnIssues(630) == [.turnDiffersFromDanced(declared: 630, danced: 270)])
+    }
+
+    @Test func wholeTurnsDeclaredAsNoTurnAreAccepted() {
+        // Two 180 steps would be ambiguous, so use four 90 degree movements of the same torso (a full circle).
+        var s = Fixture.step()
+        func torso(_ p: DancerPose, _ t: Double) -> DancerPose { var q = p; q.torso = t; return q }
+        s.movements = (0..<4).map { i in
+            Movement(startBeat: Double(i), beats: 1, leader: torso(s.start.leader, Double(i + 1) * 90),
+                     follower: torso(s.start.follower, 180 + Double(i + 1) * 90), cue: Fixture.cue)
+        }
+        #expect(StepValidator.dancedTurn(s) == 360)
+        func turnIssues(_ d: Double?) -> [StepIssue] {
+            s.endsTurnedBy = d
+            return StepValidator.issues(in: s).filter {
+                if case .turnDiffersFromDanced = $0 { return true }
+                return false
+            }
+        }
+        #expect(turnIssues(nil) == [])
+        #expect(turnIssues(360) == [])
+        #expect(turnIssues(-360) == [.turnDiffersFromDanced(declared: -360, danced: 360)])
+    }
+
+    @Test func turnMustBeMultipleOf45() {
+        var s = Fixture.step()
+        s.endsTurnedBy = 100
+        #expect(StepValidator.issues(in: s).contains(.turnNotMultipleOf45(declared: 100)))
+        s.endsTurnedBy = 135
+        #expect(!StepValidator.issues(in: s).contains(.turnNotMultipleOf45(declared: 135)))
+        s.endsTurnedBy = -45
+        #expect(!StepValidator.issues(in: s).contains(.turnNotMultipleOf45(declared: -45)))
     }
 
     @Test func declaredTurnKeepsRelativeGeometry() {

@@ -13,6 +13,11 @@ public enum StepIssue: Equatable, Sendable {
     /// the start turned by the step's declared `endsTurnedBy` (none declared means no turn), so the next
     /// step in a sequence would make them jump.
     case endShapeDiffers(role: Role)
+    /// The declared `endsTurnedBy` is not a multiple of 45 degrees.
+    case turnNotMultipleOf45(declared: Double)
+    /// The declared `endsTurnedBy` differs from the turn the leader's facing accumulates across the
+    /// movements (counterclockwise positive), so a wrong sign or a missing or extra full turn is caught.
+    case turnDiffersFromDanced(declared: Double, danced: Double)
 }
 
 /// Checks that authored step content is physically and musically possible.
@@ -71,7 +76,33 @@ public enum StepValidator {
         for role in rolesWithDifferentShape(step.start, step.end, turnedBy: step.netTurn) {
             found.append(.endShapeDiffers(role: role))
         }
+        let declared = step.netTurn
+        if !isMultiple(declared, of: 45) {
+            found.append(.turnNotMultipleOf45(declared: declared))
+        }
+        // A figure that circles whole times ends in its own start shape, which is declared as no turn.
+        let wholeTurns = declared == 0
+        if let danced = dancedTurn(step), abs(danced - declared) > shapeDegrees,
+           !(wholeTurns && isMultiple(danced, of: 360)) {
+            found.append(.turnDiffersFromDanced(declared: declared, danced: danced))
+        }
         return found
+    }
+
+    /// The leader's accumulated change of torso facing from the start through every movement, each change
+    /// taken as the shorter way round (counterclockwise positive). Nil when a movement turns the torso by
+    /// exactly half a turn, which has no single shorter way round.
+    static func dancedTurn(_ step: Step) -> Double? {
+        var total = 0.0
+        var facing = step.start.leader.torso
+        for m in step.movements {
+            let d = (m.leader.torso - facing).truncatingRemainder(dividingBy: 360)
+            let shortest = d > 180 ? d - 360 : (d <= -180 ? d + 360 : d)
+            if abs(abs(shortest) - 180) <= shapeDegrees { return nil }
+            total += shortest
+            facing = m.leader.torso
+        }
+        return total
     }
 
     /// Roles whose pose differs between `a` turned `turnedBy` degrees counterclockwise and `b`, once both
