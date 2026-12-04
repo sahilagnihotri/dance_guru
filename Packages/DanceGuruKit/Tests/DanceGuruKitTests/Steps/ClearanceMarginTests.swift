@@ -52,7 +52,8 @@ struct ClearanceMarginTests {
 
     /// DG-127: the DG-118 foot curve left the progressive side step 0.0001 m over the margin (0.0721 m at beat
     /// 11.55), so the next small path change would have broken it unnoticed. ROCK6_VIA_FROM_RIGHT
-    /// (scripts/content/author_steps_ballroom.py) brings it to 0.092 m; it must keep 0.01 m over the margin.
+    /// (scripts/content/author_steps_ballroom.py, the near side route since DG-127) brings it to 0.092 m; it must keep
+    /// 0.01 m over the margin.
     @Test func sideStepKeepsRoomOverTheMargin() throws {
         let m = try minimum("ballroom.tango.side.step")
         #expect(m.distance >= Self.margined + 0.01,

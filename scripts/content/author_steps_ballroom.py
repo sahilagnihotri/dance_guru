@@ -379,7 +379,8 @@ def rock_turn(c, base=0.0, track=None, via6_from_right=None):
     c.move(Q, add(r, (-0.28, rt(base)), (0.03, fw(base))), a=base, torso=base - 20,
            cue=("Left foot to the side and a little forward, now facing your start",
                 "Right foot to the side and a little back"), via=None if via6_from_right is None
-           else {"leader": [add(c.m["right"], (1.0, via6_from_right))]})
+           else {"leader": [add(c.m["right"], (1.0, via6_from_right))]},
+           collect=None if via6_from_right is None else {"leader": False})
     l = c.m["left"]
     c.move(S, local(l, base, 0.12, -CLOSE_BACK), a=base, cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
@@ -681,13 +682,20 @@ ROCK1_TRACK = 0.16
 # progressive side step's closest approach was 0.0721 m (beat 11.55, his left thigh to her right thigh, during the
 # rock turn's step 6, "LF to side & slightly fwd"), 0.0001 m over the 0.072 m content margin (ClearanceMarginTests);
 # it was 0.093 m before the curve. One via point for his left on that step, ROCK6_VIA_FROM_RIGHT from his standing
-# right foot (world axes, x then y, metres), brings the left foot in beside the standing foot before it goes out
-# to its mark. The mark is not touched: the chart's landing square (de Boer rock_turn.html) is as before.
-# Measured with the solver at 6d8318d, closest approach of the whole figure (the new minimum is at beat 6.30,
-# right shin to right shin): no via 0.0721; x 0.03, 0.05, 0.07, 0.10 all 0.0922 (the floor is the 6.30 beat); y 0.03
-# 0.0903, y 0.10 0.0793; x -0.10 0.0691, x -0.20 0.0391. 0.05 sits mid plateau. The via only applies to this
-# figure: the rock turn after a left walk (walk_rock) keeps its straight route.
-ROCK6_VIA_FROM_RIGHT = (0.05, 0.0)
+# right foot (world axes, x then y, metres), bends the left foot's path away from her before it reaches its mark,
+# and the step skips the collect point (collect false for him), so the curve runs start, via, mark. The mark is
+# not touched: the chart's landing square (de Boer rock_turn.html) is as before.
+# DG-127: the first via, (0.05, 0.0), sat on the far side of his standing right foot and swung his free left round
+# behind his right heel, 0.000 m centreline to centreline at beat 11.46 with the sole 2.5 cm up (OwnFeetClearanceTests;
+# 0.059 m with no via). This one is on the near side, between the standing foot and the mark. Measured on
+# 2026-12-04 with the solver, figure partner minimum (every 0.05 beat after the refit, as ClearanceMarginTests) and
+# his own feet gap on that step, as (x, y, collect): (0.05, 0, on) 0.0922 / 0.000; no via 0.0721 / 0.059; (-0.10,
+# -0.10, on) 0.0922 / 0.044; (-0.12, -0.12, off) 0.0922 / 0.058; (-0.14, -0.14, on) 0.0922 / 0.051; (-0.14, -0.14,
+# off) 0.0922 / 0.065; (-0.16, -0.16, off) 0.0922 / 0.071; (-0.14, -0.10, off) 0.0821 / 0.073; (-0.06, 0.06, off)
+# 0.0709 / 0.064. (-0.14, -0.14, off) keeps the figure floor at the 6.30 beat (right shin to right shin) and clears
+# his own feet by 0.02 m over OwnFeetClearanceTests.minimumGap. The via only applies to this figure: the rock turn
+# after a left walk (walk_rock) keeps its straight route.
+ROCK6_VIA_FROM_RIGHT = (-0.14, -0.14)
 
 
 def side_step_rock():
