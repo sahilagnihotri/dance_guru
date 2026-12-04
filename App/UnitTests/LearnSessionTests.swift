@@ -115,4 +115,23 @@ struct LearnSessionTests {
         session.advance(seconds: 30)
         #expect(session.repeats == 0)
     }
+
+    /// DG-113: setting the whole step again mid session must not snap the couple back to the figure frame.
+    @Test func resettingTheFullLoopKeepsTheCarry() throws {
+        let step = try #require(StepCatalog.library.first { $0.id == "ballroom.tango.open.reverse.turn" })
+        var session = LearnSession(step: step, role: .leader)
+        session.advance(seconds: 30)
+        let before = session.repeats
+        #expect(before > 0)
+        session.setLoop(1...session.stepCounts)
+        #expect(session.repeats == before)
+    }
+
+    /// DG-113: a long frame that spans several loops counts every wrap.
+    @Test func oneAdvanceSpanningSeveralLoopsCountsEveryWrap() throws {
+        var session = LearnSession(step: try Self.basic8(), role: .leader)
+        // One whole step loop is 16 s of wall time here (17 s lands on beat 1), so 56 s is 3.5 loops.
+        session.advance(seconds: 56)
+        #expect(session.repeats == 3)
+    }
 }

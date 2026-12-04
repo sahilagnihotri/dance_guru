@@ -59,7 +59,8 @@ struct LearnSession: Equatable {
         let first = min(max(counts.lowerBound, 1), stepCounts)
         let last = min(max(counts.upperBound, first), stepCounts)
         loopCounts = first...last
-        repeats = 0
+        // Only a part of the step stops carrying the turn. Setting the whole step again keeps the frame.
+        if loopCounts != 1...stepCounts { repeats = 0 }
         if !loopBeats.contains(beat) { clock.sync(toBeat: loopBeats.lowerBound) }
     }
 
@@ -69,7 +70,8 @@ struct LearnSession: Equatable {
         let loop = loopBeats
         if beat >= loop.upperBound {
             let length = loop.upperBound - loop.lowerBound
-            if loopCounts == 1...stepCounts { repeats += 1 }
+            // One call can span several loops, and each wrap carries the turn.
+            if loopCounts == 1...stepCounts { repeats += max(1, Int(((beat - loop.lowerBound) / length).rounded(.down))) }
             clock.sync(toBeat: loop.lowerBound + (beat - loop.upperBound).truncatingRemainder(dividingBy: length))
         } else if beat < loop.lowerBound {
             clock.sync(toBeat: loop.lowerBound)
