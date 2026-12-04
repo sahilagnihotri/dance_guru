@@ -182,6 +182,43 @@ struct FeetMotionTests {
         #expect(late.isEmpty, "\(late.count) pivots happen while the weight leaves, worst \(late.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
     }
 
+    // MARK: rank 1, the foot passes the collect point at speed
+
+    /// The free foot brushes past the standing foot on its way to the mark, it does not stop there: "Brush
+    /// through on every step" (https://web.mit.edu/al24406/www/dance/7june.html), and in ballroom tango the
+    /// delayed foot is then taken "quickly" to the second step
+    /// (https://www.rounddancing.net/dance/articles/tangogostop.html), one stroke and not two. So in the
+    /// middle 60 percent of the foot's own travel window its slowest speed over the floor is at least a
+    /// quarter of its peak; the audit measured at most 0.048 with the stop at the collect point. The 0.25
+    /// bound is the audit's, not from a source.
+    ///
+    /// Known issue, not fixed: one Catmull Rom curve through the collect point passes this (0 slow of 440),
+    /// but takes tango.ochos.forward to 0.0595 m, under the 0.06 m leg clearance rule, and the open reverse
+    /// turn and sanguchito under content's 0.072 m margin (agent-notes/feet.md; the curve is kept in
+    /// DerivedData only). It waits on more room in ochos.forward. If the foot ever passes at speed, the known
+    /// issue goes unrecorded and this fails.
+    @Test func freeFootPassesTheCollectPointAtSpeed() {
+        var slow: [(String, Double)] = [], measured = 0
+        for track in tracks() where track.travel > 0.05 {
+            let action = StyleAction.of(track.style)
+            let span = action.footArrives - action.footStarts
+            let lo = Int(((action.footStarts + 0.2 * span) * Double(Self.samples)).rounded(.up))
+            let hi = Int(((action.footArrives - 0.2 * span) * Double(Self.samples)).rounded(.down))
+            let speeds = zip(track.moving, track.moving.dropFirst()).map { StepValidator.distance($0, $1) }
+            guard let peak = speeds.max(), peak > 0, hi > lo else { continue }
+            measured += 1
+            let ratio = (speeds[lo..<hi].min() ?? 0) / peak
+            if ratio < 0.25 { slow.append(("\(track.stepID) m\(track.index) \(track.role)", ratio)) }
+        }
+        slow.sort { $0.1 < $1.1 }
+        print("FEET-COLLECT measured \(measured), slow \(slow.count), worst "
+              + slow.prefix(5).map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
+        #expect(measured > 300)
+        withKnownIssue("the free foot still stops at the collect point, DG-108 rank 1") {
+            #expect(slow.count == 0, "\(slow.count) movements stop at the collect point, worst \(slow.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
+        }
+    }
+
     // MARK: rank 2, ballroom tango holds its level
 
     /// "There is no rise & fall action in Tango. The body level should remain constant throughout"

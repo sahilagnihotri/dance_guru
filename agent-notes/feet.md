@@ -149,3 +149,31 @@ ballroom strides, which the straight leg cannot reach without the pelvis droppin
 needs the trailing heel to release (audit item 5, the pose-detail sibling's area) or knees aimed away from
 the partner. The solver is unchanged. ballroomTangoHoldsItsLevel is committed under withKnownIssue: it prints
 the ranges and fails as soon as the level holds, so the known issue can be removed.
+
+## 2026-12-04 Rank 1, the foot passes the collect point: not done
+
+Content widened ORT, side step and sanguchito (4b4bbf6, agent-notes/content.md), so I tried it.
+
+Test freeFootPassesTheCollectPointAtSpeed: in the middle 60 percent of the foot's own travel window
+(footStarts to footArrives) the slowest floor speed must be at least 0.25 of the peak (the audit's bound,
+unsourced; sources: "Brush through on every step", MIT 7june; ballroom "quickly take that second step",
+rounddancing tangogostop).
+
+Before (HEAD 2889916): 440 measured, 437 slow, worst tango.parada m1 follower 0.000; the best are about 0.036.
+
+Tried: FootPath as one centripetal Catmull Rom curve with knots start, collect point (unless collect is
+false), via points, mark; one smoothstep by arc length over the whole movement; `drawIn`, `collectAt` and
+`StyleAction.footCollects` removed; collectsAtFortyPercent became "closest approach under 0.15 m" and the
+two strokes test became "passes within 2 mm of the collect point at a speed above 1e-4 m per 0.002".
+Result: 0 slow of 440 (passes), staccato ballroom max 0.490, Argentine mean 0.895. But:
+- LegClearanceTests fails: tango.ochos.forward 0.0595 m at beat 4.25, leader right shin to follower right
+  thigh (was 0.061). PoseDetailFootTests fails on the same frame.
+- ClearanceMarginTests fails: ORT 0.064 (beat 5.60, leader left thigh to follower right thigh), sanguchito
+  0.063 (beat 6.65); side.step 0.072 passes. Before: 0.096, 0.073, 0.093.
+- collectGap 0.07 instead of 0.08 makes it worse: sanguchito 0.058, ochos.forward 0.0596.
+The 0.06 m rule fails in one figure, so the solver is unchanged. tango.ochos.forward needs room (content
+listed it at risk at 0.061), and ORT and sanguchito about 0.01 m more. The test is committed under
+withKnownIssue and fails as soon as the foot passes at speed.
+
+Suite (clean HEAD 2889916 plus my files): 225 passed, 0 failed, 0 skipped, 11 known issues (10 level, 1
+collect).
