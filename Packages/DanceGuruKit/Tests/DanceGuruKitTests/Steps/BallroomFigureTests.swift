@@ -127,9 +127,11 @@ struct BallroomFigureTests {
     /// DG-87, the tango close. de Boer's rock turn step 7 (http://dance.djurredeboer.nl/standard/tango/rock_turn.html)
     /// closes the leader's right "slightly behind" the left and the follower's left "slightly in front" of the
     /// right; Finch (https://rounddancing.net/dance/articles/guest/finch/advancedtango.html) puts the ball of the
-    /// right at the instep of the left. So at the start and the end of every figure the leader's right sits 0.03
-    /// to 0.08 m behind their left, and the follower's left the same distance in front of their right, each
-    /// measured along the dancer's own facing. The band is a judgement of "slightly", not a sourced number.
+    /// right at the instep of the left, and Garza (https://rounddancing.net/dance/articles/guest/garza/tango.html)
+    /// gives the number: "right foot 2-3 inches back, so toe of right foot is level with middle of left foot".
+    /// So at the start and the end of every figure the leader's right sits 2 to 3 inches (0.051 to 0.076 m)
+    /// behind their left, and the follower's left the same distance in front of their right, each measured along
+    /// the dancer's own facing.
     @Test func closedFeetFollowTheTangoClose() throws {
         func ahead(_ pose: DancerPose, of foot: Foot) -> Double {
             let d = pose.placement(foot.other).pos - pose.placement(foot).pos
@@ -140,8 +142,8 @@ struct BallroomFigureTests {
             let step = try Self.bundled(id)
             for (when, pose) in [("start", step.start), ("end", step.end)] {
                 let leader = ahead(pose.leader, of: .left), follower = ahead(pose.follower, of: .right)
-                #expect(leader <= -0.03 && leader >= -0.08, "\(id) \(when): the leader's right is \(leader) ahead of their left")
-                #expect(follower >= 0.03 && follower <= 0.08, "\(id) \(when): the follower's left is \(follower) ahead of their right")
+                #expect(leader <= -0.051 && leader >= -0.076, "\(id) \(when): the leader's right is \(leader) ahead of their left")
+                #expect(follower >= 0.051 && follower <= 0.076, "\(id) \(when): the follower's left is \(follower) ahead of their right")
             }
         }
     }

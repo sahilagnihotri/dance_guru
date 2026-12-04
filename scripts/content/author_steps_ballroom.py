@@ -57,23 +57,34 @@ def local(p, a, side, ahead):
 # Closed position, tango stance: the leader's right foot closes slightly behind the left and the follower's left
 # slightly in front of the right (de Boer, rock turn step 7: "RF closes to LF, slightly behind" and "LF closes to
 # RF, slightly in front", http://dance.djurredeboer.nl/standard/tango/rock_turn.html), the ball of the right at
-# the instep of the left (https://rounddancing.net/dance/articles/guest/finch/advancedtango.html). Neither gives
-# metres; 0.05 m is a judgement of ball to instep on an adult foot, awaiting a teacher check (DG-87). The
-# follower's paired left follows the leader's right, so it lands the same 0.05 m in front of their right.
-CLOSE_BACK = 0.05
+# the instep of the left (https://rounddancing.net/dance/articles/guest/finch/advancedtango.html). Garza gives the
+# number: "right foot 2-3 inches back, so toe of right foot is level with middle of left foot"
+# (https://rounddancing.net/dance/articles/guest/garza/tango.html), 0.051 to 0.076 m. Toe of the right level with
+# the middle of the left, on ANSUR II foot lengths (ball of foot at 0.741 of the length, mid foot at 0.5), is 0.071 m
+# for the leader's 0.293 m foot and 0.066 m for the follower's 0.276 m foot (agent-notes/distance-research.md).
+# 0.065 m sits inside both. The follower's paired left follows the leader's right, so it lands the same 0.065 m in
+# front of their right. A teacher check is still welcome (DG-87).
+CLOSE_BACK = 0.065
 # Closed hold, follower's foot from the leader's opposite foot. OX is source derived: each partner's right foot
 # sits between the partner's feet (https://en.wikipedia.org/wiki/Close_embrace, and "the bodies are also offset
 # about a half body width", https://en.wikipedia.org/wiki/Glossary_of_partner_dance_terms), and with the feet
-# 0.12 m apart that puts the follower's feet 0.06 m to the leader's right of his. D is not sourced: no source
-# gives a distance in metres (agent-notes/ballroom-research.md); 0.32 m is body contact, closer than the 0.35 m
-# of the Argentine close embrace, and every figure keeps 0.06 m leg clearance with it. Teacher check (DG-87).
+# 0.12 m apart that puts the follower's feet 0.06 m to the leader's right of his.
+# D: the sources put real partners closer. Thighs and pelvis touch
+# (https://frontiersin.org/articles/10.3389/fspor.2022.941042/full, and "their knees and thighs are touching",
+# https://rounddancing.net/dance/articles/guest/hilton/tango.html), which on ANSUR II waist depths gives about
+# 0.25 m between pelvis centres on this rig, so D near 0.26 to 0.28 m. This rig cannot take that under the 0.06 m
+# leg clearance rule (LegClearanceTests): measured on 2026-12-04, D 0.28 brings the closest leg approach to 0.027 m
+# (rock turn) and 0.031 m (promenade link), and D 0.30 to 0.046 m (promenade link) and 0.047 m (rock turn close).
+# So D stays 0.32 m, the closest the rule allows, until Sahil decides whether ballroom may break the rule
+# (thighs that touch) or a teacher checks it (DG-87).
 OX, D = 0.06, 0.32
 # Promenade: follower's left from the leader's right, leader frame at angle 0. Moved out from (0.14, 0.34) when the
 # link's quarter turn was finished on link step 2 (DG-88): with the follower's feet already at 90 there, their left
 # knee came to 0.054 m of the leader's right thigh mid step. At (0.17, 0.36) the closest approach is 0.061 m.
-# Neither promenade offset is sourced: the sources say only that the couple opens into a V
-# (http://dance.djurredeboer.nl/standard/tango/progressive_link.html). Both are set for leg clearance and the
-# hand reach, and wait for the same teacher check (DG-87).
+# Sources give only a loose bound: the leader's right hip and the follower's left hip touch at the point of the V
+# (https://en.wikipedia.org/wiki/Promenade_position), which puts his right foot and her left foot about 0.10 to
+# 0.20 m apart. PP_L is 0.40 m apart and cannot come closer under the 0.06 m leg clearance rule, see D above. PP_R
+# is unsourced beyond "slightly open" (same page) and stays wider than PP_L. Teacher check (DG-87).
 PP_L = (0.17, 0.36)
 PP_R = (0.26, 0.33)                # promenade: follower's right from the leader's left
 
@@ -183,9 +194,13 @@ def dump(obj):
 
 
 S, Q = 2, 1                        # slow and quick in app beats (4/4 reading: slow 2 beats, quick 1)
-# Stride of a tango walk. Not sourced as a number: tango is compact with "no big steps"
-# (https://www.rounddancing.net/dance/articles/guest/blackford/dancingtango.html). 0.30 m is an estimate a little
-# under the app's 0.35 m Argentine stride. Teacher check (DG-87).
+# Stride of a tango walk, ankle to ankle at landing. Not sourced as a number: tango is compact with "no big steps"
+# (https://www.rounddancing.net/dance/articles/guest/blackford/dancingtango.html). Bounds only: a normal walking
+# step is 0.41 to 0.45 of stature, 0.78 to 0.86 m for the leader
+# (https://www.scientificamerican.com/article/bring-science-home-estimating-height-walk/), and a waltz step at its
+# widest is 76 to 103 % of leg length (https://frontiersin.org/articles/10.3389/fspor.2022.941042/full). 0.30 m is
+# 0.31 of the leader's leg, well under both. Teacher check (DG-87). Step length is measured ankle to ankle (same
+# Frontiers paper), so the first walk from closed feet travels WALK minus CLOSE_BACK and lands the same 0.30 m step.
 WALK = 0.30
 LOD = fw(45)                       # line of dance from a DW facing: diagonally forward to the leader's left
 
@@ -272,9 +287,16 @@ def rock_turn(c):
 # The closed hold measured from the couple's centre (the mean of the four feet) in the couple frame, with the
 # leader facing ahead: (to the leader's right, ahead). This is the start shape above, so a figure that places
 # its last two steps here ends in the start shape turned by the frame's angle.
-HOLD = {"leader left": (-0.09, -0.135), "leader right": (0.03, -0.185),
-        "follower right": (-0.03, 0.185), "follower left": (0.09, 0.135)}
-HOLD_CENTRE = (0.03, 0.135)
+def _hold():
+    c = Couple().start
+    feet = {"leader left": c[0]["left"]["pos"], "leader right": c[0]["right"]["pos"],
+            "follower right": c[1]["right"]["pos"], "follower left": c[1]["left"]["pos"]}
+    cx = sum(p[0] for p in feet.values()) / 4
+    cy = sum(p[1] for p in feet.values()) / 4
+    return {k: (p[0] - cx, p[1] - cy) for k, p in feet.items()}, (cx, cy)
+
+
+HOLD, HOLD_CENTRE = _hold()
 
 
 def held(centre, a, who, side=0.0, ahead=0.0):
