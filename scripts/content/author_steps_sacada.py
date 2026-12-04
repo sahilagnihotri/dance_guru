@@ -36,9 +36,12 @@ FOLL0 = foll(0.06, 0.35, -0.06, 0.35, "right")
 def step(id, level, name, embrace, notes, moves):
     beat = 0
     movements = []
-    for beats, l, f, cl, cf in moves:
-        movements.append({"start_beat": beat, "beats": beats, "leader": l, "follower": f,
-                          "cue": {"leader": cl, "follower": cf}})
+    for beats, l, f, cl, cf, *extra in moves:
+        m = {"start_beat": beat, "beats": beats, "leader": l, "follower": f, "cue": {"leader": cl, "follower": cf}}
+        # An optional sixth item adds the movement's foot route fields, "via" and "collect" (Step.swift, DG-96).
+        for k, v in (extra[0] if extra else {}).items():
+            m[k] = v
+        movements.append(m)
         beat += beats
     return {"schema_version": 1, "id": id, "dance": "tango", "style": "tango", "level": level,
             "name": name, "embrace": embrace, "reviewed": False, "teaching_notes": notes,
@@ -66,7 +69,8 @@ def dump(obj):
             f'    {{"start_beat": {p(m["start_beat"])}, "beats": {p(m["beats"])},',
             f'     "leader":   {p(m["leader"])},',
             f'     "follower": {p(m["follower"])},',
-            f'     "cue": {p(m["cue"])}}}']))
+            f'     "cue": {p(m["cue"])}'] + [f'     "{k}": {p(m[k])}' for k in ["via", "collect"] if k in m]
+        ).replace("\n     \"via\"", ",\n     \"via\"").replace("\n     \"collect\"", ",\n     \"collect\"") + "}")
     lines.append(",\n".join(ms))
     lines.append("  ]")
     lines.append("}")
@@ -211,6 +215,15 @@ def w180(x):
     return (x + 180) % 360 - 180
 
 
+# Room for the DG-108 foot path change (agent-notes/content.md, 2026-12-04). Neither number is sourced: the
+# sources say his feet close against the outside and the inside of her foot, not how far from its centre or at
+# what angle. His right stands 0.128 m from her left foot's centre (it was 0.12 m), still within the 0.13 m that
+# SacadaFamilyTests calls closing on her foot. His left toe points 10 degrees off the line to her foot (it was
+# 30), which swings the point beside it, where his right draws in as he steps back, away from her left shin.
+SANDWICH_OUT = 0.128
+HL_TURN = 10
+
+
 def sanguchito():
     # Sanguchito from a back ocho (Fredosaurus, taste4tango, Wartluft, Tanguito): his feet close on both
     # sides of her extended left foot, he steps back with his right and leaves his left, she comes forward
@@ -219,10 +232,10 @@ def sanguchito():
     L1 = (0.0, 0.30)                          # her left after the back ocho, extended toward him
     a = 270                                   # her feet turn a quarter turn, toward his right
     R2 = add(L1, fw(a), -0.25)                # her right steps back and takes the weight
-    O = add(L1, unit(45), 0.12)               # his right against the outside of her left foot
+    O = add(L1, unit(45), SANDWICH_OUT)       # his right against the outside of her left foot
     I = add(L1, unit(255), 0.12)              # his left against the inside of it
     hr = 105                                  # his right toe turned in across her foot; his hips stay under his chest
-    hl = w180(heading(I, L1) + 30)
+    hl = w180(heading(I, L1) + HL_TURN)
     B = add(add(O, fw(45), -0.35), rt(45), -0.05)    # his right steps back on a diagonal
     ft = 230                                  # her chest stays turned toward him while her feet point across
     ma = (180 + a) / 2
@@ -234,6 +247,12 @@ def sanguchito():
     l3 = lead(-0.06, 0, O[0], O[1], "right", torso=45, la=0, ra=hr)
     l4 = lead(I[0], I[1], O[0], O[1], "left", torso=45, la=hl, ra=hr)
     l5 = lead(I[0], I[1], B[0], B[1], "right", torso=10, la=hl, ra=45)
+    # Room for the DG-108 foot path change (agent-notes/content.md, 2026-12-04): when his left closes and when her
+    # right closes and steps over, the moving foot goes straight to its mark ("collect": false) instead of drawing
+    # in beside the standing foot first. A collect point there sat 0.069 m (his left closing, beat 5.70), 0.063 m
+    # (her right closing, 8.30) and 0.068 m (her right stepping over, 9.25) from the partner's shin. The sources
+    # describe where each foot lands, not its route. His right stepping back keeps its collect: its 0.35 m travel
+    # falls under CouplePoseSolverTests.collectsAtFortyPercent, so SANDWICH_OUT and HL_TURN make its room instead.
     # She comes forward onto her left, its toe turned 30 degrees further counterclockwise, and closes her right on the far
     # side of his left foot, 0.14 m along it and 0.08 m across, so his foot lies between hers.
     la5 = 300
@@ -265,13 +284,13 @@ def sanguchito():
         (1, l3, f2, "Place your right against the outside of her left foot and take your weight onto it",
          "Stay on your right, your left foot stays where it is"),
         (1, l4, f2, "Close your left against the inside of her left foot and take your weight onto it",
-         "Stay still until he calls you forward"),
+         "Stay still until he calls you forward", {"collect": {"leader": False}}),
         (2, l5, f5, "Step back on a diagonal with your right, leave your left in place",
          "Come forward onto your left"),
         (1, l5, f6, "Wait, your left stays forward on the floor",
-         "Close your right on the other side of his left foot, you may decorate"),
+         "Close your right on the other side of his left foot, you may decorate", {"collect": {"follower": False}}),
         (1, l5, f7, "Invite her over your foot with your chest, your left stays",
-         "Step forward with your right over his left foot"),
+         "Step forward with your right over his left foot", {"collect": {"follower": False}}),
         (2, l8, f8, "Bring your left back toward your right and take your weight onto it",
          "Pivot on your right to face him and collect your left"),
         (2, l9, f8, "Close your right beside your left, no weight", "Wait on your right"),

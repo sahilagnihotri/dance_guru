@@ -314,7 +314,7 @@ def link_and_promenade(c):
     c.move(S, (l[0] + 0.12, l[1] - CLOSE_BACK), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
 
-def rock_turn(c, base=0.0):
+def rock_turn(c, base=0.0, track=None):
     """Rock turn from weight on the left: S QQ S QQ S, a quarter turn right then a quarter turn left.
 
     Shape from de Boer's chart (http://dance.djurredeboer.nl/standard/tango/rock_turn.html). The follower's
@@ -328,7 +328,11 @@ def rock_turn(c, base=0.0):
     eighth left of that (45) after the progressive side step at a corner, which ends "Facing DW of new LOD"
     (de Boer, http://dance.djurredeboer.nl/standard/tango/side_step.html, DG-98)."""
     l = c.m["left"]
-    r1 = local(l, base, 0.12, WALK)
+    # Step 1 "RF fwd", straight (de Boer; Dance Central: "This step is straight"), on a track ROCK1_TRACK to the
+    # right of his left foot. Dance Central's lady step 1: "Need to keep wide enough tracks so Man has enough room to
+    # step." At 0.12 m his right shin came to 0.062 m of her standing right shin. `track` overrides it when her
+    # right does not stand where the pairing puts it (the progressive side step, SIDE_STEP_EASE).
+    r1 = local(l, base, ROCK1_TRACK if track is None else track, WALK)
     c.move(S, r1, a=base - 22.5, cue=("Right foot forward, start turning right", "Left foot back, start turning right"))
     a = base - 45
     # Follower step 2 in the -65 frame: their right lands about 0.07 m to their right and 0.09 m ahead of their
@@ -448,7 +452,8 @@ def open_reverse_turn(c, centres, frames):
     # side and slightly back, backing DW. From here the feet are in the closed hold, so the figure ends in it.
     c.move(Q, held(finish, 270, "leader left"), a=270, torso=260, follower_angle=450, follower_torso=440,
            follower_to=held(finish, 270, "follower right"),
-           cue=("Left foot to the side and a little forward, completing three quarters of a turn to the left", "Right foot to the side and a little back"))
+           cue=("Left foot to the side and a little forward, completing three quarters of a turn to the left", "Right foot to the side and a little back"),
+           via={"follower": [add(c.f["left"], (1.0, ORT5_VIA_FROM_LEFT))]})
     # 6 S: RF closes to LF slightly behind, facing DW. Lady LF closes slightly in front.
     c.move(S, held(finish, 270, "leader right"), a=270, torso=270, follower_angle=450, follower_torso=450,
            follower_to=held(finish, 270, "follower left"),
@@ -468,6 +473,15 @@ L2_OFFSET, F2_OFFSET = (0.0, -0.04), (-0.06, 0.04)
 # his feet point 135 on both, and she stands a little round to his left of his foot, so the pair is far enough
 # apart on 4 for the 135 degrees both turn on 5. IN_LINE_AHEAD and L4_AHEAD are how far ahead of his foot.
 IN_LINE_FRAME = 150
+# Step 5: her right travels 0.56 m from in line in front of him round to her side, past his left as it steps
+# round from his right. Drawn straight out of the collect point her right thigh came to 0.062 m of his left thigh
+# (beat 5.70, solver at d9721b0). One via point ORT5_VIA_FROM_LEFT from her standing left (in the couple frame,
+# which is her facing turned 90 degrees here) keeps her right on her own side of that path for the DG-108 foot
+# path change: 0.075 m then. With the staccato ballroom foot (DG-108 rank 9) the figure measures 0.086 m without
+# the via point and 0.095 m with it.
+# The chart gives where the foot lands, "RF to side and slightly back", not its route. Taking both feet, or his
+# alone, straight to their marks without the collect point brought the legs to 0.002 and 0.009 m.
+ORT5_VIA_FROM_LEFT = (0.19, 0.0)
 # Step 1: how far his left lands in front of where it started, how far her right lands behind where it
 # started, and how far each crosses past the standing foot's line (0 is on the line).
 STEP1_FORWARD, STEP1_BACK, STEP1_CROSS = 0.145, 0.23, 0.0
@@ -617,6 +631,15 @@ def closed_promenade():
 
 
 SIDE_STEP_CROSS = 0.04
+# Room for the DG-108 foot path change (agent-notes/content.md, 2026-12-04). On steps 1 and 3 his left crosses
+# this much less, 0.04 m across his right foot's line after the centre shift instead of 0.08 m, still CBMP ("on or
+# across", de Boer side_step.html). With 0.08 m his left shin came to 0.062 m (step 1) and 0.063 m (step 3) of her
+# standing left shin. Her right is placed where the pairing would have put it, so her step stays in CBMP on her
+# left foot's line; that leaves her right 0.04 m further right of his left than the pairing does, and the rock
+# turn that follows widens his step 1 track by the same amount. Shortening step 3 instead made it travel more to
+# the side than forward (travelCuesMoveTheFootThatWay). Stride and track sizes are unsourced (WALK).
+SIDE_STEP_EASE = (0.04, 0.04)
+ROCK1_TRACK = 0.16
 
 
 def side_step_rock():
@@ -627,18 +650,26 @@ def side_step_rock():
     # and 0.315 m ahead, step 2 0.23 m right of the left and 0.05 m back, step 3 0.12 m left and 0.30 m ahead.
     # Steps 1 and 3 are "LF fwd in CBMP", lady "RF back in CBMP" (DG-99). The hold turns 15 degrees on each step
     # about the couple's centre, which carries her right 0.08 m to her right of where his foot's placement would
-    # put it, so his left is placed 0.04 m across his right foot's line and lands 0.08 m across it after the
-    # centre shift, and her right lands on her left foot's line. Before DG-99 his left landed 0.09 and 0.12 m short
+    # put it, so his left is placed 0.04 m across his right foot's line and would land 0.08 m across it after the
+    # centre shift (SIDE_STEP_EASE takes it back to 0.04 m), and her right lands on her left foot's line. Before DG-99 his left landed 0.09 and 0.12 m short
     # of the line and her right 0.13 and 0.16 m. Step 2 went 0.23 m to the side: with the left now crossing, step
     # 3 then moved more to the side than forward (0.27 against 0.20), so step 2 is 0.18 m to the side, 0.22 m
     # after the centre shift. Her step 2 is 0.14 m to her side (it was 0.155).
     c = Couple()
-    for a, (side, ahead), beats, cue in [
-            (15.0, (SIDE_STEP_CROSS, 0.315), Q, ("Left foot forward across your body", "Right foot back across your body")),
-            (30.0, (0.18, -0.05), Q, ("Right foot to the side and a little back", "Left foot to the side and a little forward")),
-            (45.0, (SIDE_STEP_CROSS, 0.30), S, ("Left foot forward across your body, a full walk", "Right foot back across your body, a full walk"))]:
-        c.move(beats, about_centre(c, local(c.m[c.mw], a, side, ahead), a), a=a, cue=cue)
-    rock_turn(c, base=45.0)
+    for a, (side, ahead), beats, cue, ease in [
+            (15.0, (SIDE_STEP_CROSS, 0.315), Q, ("Left foot forward across your body", "Right foot back across your body"), SIDE_STEP_EASE[0]),
+            (30.0, (0.18, -0.05), Q, ("Right foot to the side and a little back", "Left foot to the side and a little forward"), None),
+            (45.0, (SIDE_STEP_CROSS, 0.30), S, ("Left foot forward across your body, a full walk", "Right foot back across your body, a full walk"), SIDE_STEP_EASE[1])]:
+        to = about_centre(c, local(c.m[c.mw], a, side, ahead), a)
+        if ease:
+            # His left crosses less than the pairing would want; her right still lands where the pairing puts it,
+            # on her left foot's line (see SIDE_STEP_EASE).
+            c.move(beats, add(to, (-ease, rt(a))), a=a, follower_to=local(to, a, OX, D), cue=cue)
+        else:
+            c.move(beats, to, a=a, cue=cue)
+    # Her right stands SIDE_STEP_EASE[1] further right of his left than the pairing puts it, so his right keeps the
+    # same track from her right.
+    rock_turn(c, base=45.0, track=ROCK1_TRACK + SIDE_STEP_EASE[1])
     notes = [
         "The progressive side step is quick, quick, slow: the leader goes forward with the left, side with the right, forward with the left; the follower mirrors it backward.",
         "The follower's second step is a rocking side action rather than a travelling one; the third step is a full tango walk.",
