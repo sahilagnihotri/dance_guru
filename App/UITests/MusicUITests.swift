@@ -355,6 +355,16 @@ final class MusicUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["music.hint"].waitForExistence(timeout: 15), "recording started")
     }
 
+    /// Flips a SwiftUI toggle and waits until it reads `value`. A plain tap on the switch left it off in
+    /// Sahil's 2026-12-04 03:12 run (the tree still showed value 0), so the tap lands on the right part of
+    /// the switch, where the knob sits when on, and the wait makes a missed tap fail here (DG-130).
+    @MainActor
+    private func flip(_ toggle: XCUIElement, to value: String) {
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)).tap()
+        let flipped = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: toggle)
+        XCTAssertEqual(XCTWaiter.wait(for: [flipped], timeout: 5), .completed, "the toggle reads \(value)")
+    }
+
     /// Picks Ballroom tango in the record sheet's style menu. SwiftUI does not pass a menu item's
     /// accessibility id on to the system menu on iOS 26, so the item is picked by label: both dances offer
     /// a "Tango". Their order is not fixed (the menu opens upward from the style button and iOS then lists
@@ -415,11 +425,11 @@ final class MusicUITests: XCTestCase {
 
         let all = app.switches["practice.allSongs"]
         XCTAssertTrue(all.waitForExistence(timeout: 5), "the sheet has the every style toggle")
-        all.tap()
+        flip(all, to: "1")
         let row = app.buttons["practice.songRow"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "the toggle brings the Ballroom song in")
         XCTAssertTrue(row.label.contains("Ballroom tango"), "the row names its style: \(row.label)")
-        all.tap()
+        flip(all, to: "0")
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: row)
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed, "turning it off hides the song again")
     }
