@@ -410,6 +410,37 @@ def milonga_baldosa(beats=1):
     ]
     return step("milonga.baldosa", "milonga", "beginner", "Baldosa", "close", notes, moves)
 
+def vals_box():
+    """The vals box (cuadrado): forward, side, close, back, side, close, small side steps and closes that take
+    weight, as in the waltz box. First written as JSON (0849e99) with one step per beat; the marks are kept.
+
+    Timing (DG-40 ruling (d), agent-notes/research-argentine.md): "one, three, one", a teacher's vals rhythm
+    ("you can do one, three, one; one, three, one", learntodancetango.com/videos/68952772): the forward step on
+    beat 1 (2 beats), the side step on beat 3 (1 beat), the close on beat 1 of the next bar (3 beats), then the
+    same going back. Four bars of 3/4. The ruling notes this is one choice among the rhythms teachers use."""
+    moves = [
+        (2, lead(-0.06, 0, 0.06, 0.3, "right"), foll(0.06, 0.65, -0.06, 0.35, "left"),
+         "Beat 1: step forward with your right", "Beat 1: step back with your left"),
+        (1, lead(-0.26, 0.3, 0.06, 0.3, "left"), foll(0.06, 0.65, -0.26, 0.65, "right"),
+         "Beat 3: step to the side with your left", "Beat 3: step to the side with your right"),
+        (3, lead(-0.26, 0.3, -0.14, 0.3, "right"), foll(-0.14, 0.65, -0.26, 0.65, "left"),
+         "Beat 1: close your right foot to your left and change weight, hold the bar",
+         "Beat 1: close your left foot to your right and change weight, hold the bar"),
+        (2, lead(-0.26, 0, -0.14, 0.3, "left"), foll(-0.14, 0.65, -0.26, 0.35, "right"),
+         "Beat 1: step back with your left", "Beat 1: step forward with your right"),
+        (1, lead(-0.26, 0, 0.06, 0, "right"), foll(0.06, 0.35, -0.26, 0.35, "left"),
+         "Beat 3: step to the side with your right", "Beat 3: step to the side with your left"),
+        (3, lead(-0.06, 0, 0.06, 0, "left"), foll(0.06, 0.35, -0.06, 0.35, "right"),
+         "Beat 1: close your left foot to your right and change weight, hold the bar",
+         "Beat 1: close your right foot to your left and change weight, hold the bar"),
+    ]
+    notes = [
+        "Six steps in four bars: forward, side, close, then back, side, close. The rhythm is one, three, one: step on beat 1, side on beat 3, close on the next beat 1 and let the rest of that bar go by.",
+        "The leader steps forward with the right, then the follower steps back with the left, and both travel the same way to the leader's left on the side step, then return.",
+        "Choice made: one, three, one is one of the vals rhythms teachers use; others step on every beat or on the ones only. The side steps are small and the closes take weight, as in the waltz box. A teacher should check how the local vals is taught.",
+    ]
+    return step("vals.box", "vals", "beginner", "Vals box (cuadrado)", "close", notes, moves)
+
 def tango_traspie(stride=0.25):
     """The walk with a traspie, a triple step (Tejas Tango glossary: 'Cross foot; triple step', a syncopated walking
     step; Mucho Mas Que Baile's traspies en linea: the foot steps, the back foot marks in place, the front foot
@@ -543,6 +574,7 @@ steps = [
     ("milonga", milonga_traspie_back()),
     ("vals", walk("vals.walk", "vals", 3, 0.35, "Vals walk")),
     ("vals", pause("vals.pause", "vals", 3)),
+    ("vals", vals_box()),
     ("vals", giro("vals.turn", "vals", "Vals turn",
                   ["The follower walks around the leader in the molinete cycle, starting with the back step: back, side, forward, side. He turns in place on his left foot and she circles it, the same distance from it all the way round.",
                    "Timing: back on beat 1, side on beat 2, the one quick step, then forward on the next beat 1 and side on the beat 1 after. Count 1 2 . 1 . . 1 . . for each cycle. Never step on all three beats of a bar.",

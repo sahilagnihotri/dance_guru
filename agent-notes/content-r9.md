@@ -102,3 +102,17 @@ REPORTED: the list grows by these three; they clear when the tango baldosa's do.
 
 Test `TangoFigureTests.milongaBaldosaIsTheTangoBoxOneStepPerBeat`: fails with the JSON removed ("missing step
 milonga.baldosa"), passes with it. Full kit suite on the probe tree: 261 tests, 0 failed, 0 skipped.
+
+## DG-40 (d) vals box re-timed (one commit)
+
+vals.box was hand written JSON (0849e99) with no script; it is now `vals_box()` in author_steps.py with the same
+marks (start and all six poses checked equal to HEAD's JSON). Timing per the ruling, "one, three, one": beats
+2, 1, 3, 2, 1, 3 (forward on beat 1, side on 3, close on the next 1), four bars, was 1 beat each in two bars. Cues
+name the beat; notes say this is one of the rhythms teachers use.
+
+Test `StepTechniqueTests.valsBoxIsForwardSideCloseBackSideClose` now checks the beats, the beat of the bar each step
+lands on (1, 3, 1, 1, 3, 1) and four counts. Falsified with HEAD's JSON (beats all 1, durationCounts 2: three
+failures), passes restored. Full kit suite on the probe tree: 261, 0 failed, 0 skipped.
+
+(e) milonga.traspie.side already closes (side, close with weight, side), which is what the ruling asks; no change.
+(a) resolucion: no separate figure, per the ruling. (f) start rule kept.

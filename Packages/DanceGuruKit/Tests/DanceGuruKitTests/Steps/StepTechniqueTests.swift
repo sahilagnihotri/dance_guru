@@ -14,11 +14,17 @@ struct StepTechniqueTests {
         step.movements.map { $0.end.pose(for: role).weight }
     }
 
+    /// Timing per the DG-40 ruling (d), agent-notes/research-argentine.md: "one, three, one" (learntodancetango.com
+    /// vals timing video): forward on beat 1, side on beat 3, close on the next beat 1, then the same going back,
+    /// four bars of 3/4.
     @Test func valsBoxIsForwardSideCloseBackSideClose() throws {
         let step = try Self.bundled("vals.box")
         #expect(step.movements.count == 6)
-        #expect(step.movements.allSatisfy { $0.beats == 1 })
-        #expect(step.durationCounts == 2)
+        #expect(step.movements.map(\.beats) == [2, 1, 3, 2, 1, 3], "beats \(step.movements.map(\.beats))")
+        let perBar = Double(step.style.meter.beatsPerBar)
+        #expect(step.movements.map { $0.startBeat.truncatingRemainder(dividingBy: perBar) + 1 } == [1, 3, 1, 1, 3, 1],
+                "steps on beats of the bar")
+        #expect(step.durationCounts == 4)
         #expect(Self.weights(step, .leader) == [.right, .left, .right, .left, .right, .left])
         #expect(Self.weights(step, .follower) == [.left, .right, .left, .right, .left, .right])
         let m = step.movements
