@@ -122,3 +122,41 @@ besideRate 0.6, besideSlowest 0.4, besideComesIn 0.14, the 4.5 mm move aside acc
 plan cache. The 12 degree per 0.1 beat toe rise bound is already labelled unsourced in FeetMotionTests.
 
 Full suite on a work copy of HEAD e3ce3bc plus these edits: 254 tests, 0 failed, 0 skipped, 136 known issues.
+
+---- 2026-12-04 ----
+
+## DG-119 and DG-120: CBM torso timing and pivot timing
+
+DG-119 ruling: keep the body path (f91ef00), drop the 35 percent target, and test that on ballroom movements
+turning more than 20 degrees the torso's share of the turn stays within 0.10 of the body floor share at t 0.25
+and t 0.5. Measured on the body path itself (`bodyPath`, every ballroom figure alone, both roles): 39 movements,
+78 checks, 28 more than 0.10 apart, worst 0.266 (side.step leader movement 3 t 0.5: torso 0.327, body 0.593).
+Others: rock.turn leader and follower mv 1 t 0.5 (0.327 / 0.491, 0.327 / 0.561), promenade and walks follower
+mv 4 / mv 6 t 0.25 (0.156 / 0.286), back.corte mv 1 t 0.5 (0.333 / 0.530). The ruling's two halves conflict:
+f91ef00's agreement is an average, per movement it is off by up to a quarter of the turn. Likely cause: torso
+and floor take separate monotone tangents in `bodyPath` (not traced key by key).
+
+So I did not change the body path (the ruling says keep it; changing it is the open decision). New test
+`TorsoTurnTimingTests.ballroomTorsoTurnsWithTheBody`: the 0.10 target as a known issue (DG-119), and pins on
+the worst (0.266 + 0.03) and the count over 0.10 (28 + 3), both margins unsourced. Falsified: torso on the
+staccato foot clock (`smoothstep((u - 0.2) / 0.55)` per key span in `bodyPath`), FAILS the count pin (44 of 78
+over 0.10; the worst alone stayed 0.263, so the worst pin by itself would not catch it); restored, passes.
+
+DG-120: the ruling (ballroom turns the foot with the weight shift, no early pivotEnds; Argentine pivotEnds 0.3)
+is what `StyleAction.of` already does (CouplePoseSolver.swift, not my file). Nothing to apply. Head angles and
+the 0.25 beat snap stay unsourced per the ruling.
+
+## DG-41: pelvis height rate kinks (not done, outside my paths)
+
+Probe, solver pelvis height every 0.01 beat, generated sequences seeds 1 to 7, both roles; worst change of rate in
+one 0.01 beat: ballroom 0.268 m per beat (seed 2 follower beat 53.38, rate 0.501 to 0.234), tango 0.220
+(seed 4 follower 53.45), milonga 0.134, vals 0.058. The kink comes from the solver's hip height,
+`min(pelvisHeight, ankle.y + sqrt(reach^2 - flat^2))` and `levelled` in CouplePoseSolver.solved (around its line
+320), which is CouplePoseSolver.swift, excluded from my paths. A soft min there with a test on this probe's
+measure is one commit for the solver owner. Not attempted.
+
+## Final run
+
+Clean export of HEAD 8cee50d plus TorsoTurnTimingTests (DerivedData/motion-r9-export): 255 tests, 255 passed,
+0 failed, 0 skipped, 137 known issues (136 before plus the new DG-119 one). PELVIS-RANGE, FEET-GROUND-JUMP,
+TOE-RISE, KNEE-SWING, EMBRACE unchanged from the per item runs above.
