@@ -3,6 +3,10 @@
 Last Updated: 2026-12-04
 Live version: none (nothing built yet)
 
+## 2026-12-04 (afternoon): movement round 3
+
+Limits renewed. Round 3 is running as a small workflow (four agents): DG-117 and DG-122 (motion), room for DG-118 and DG-115 (content), then DG-118 itself, then an independent check. Rows R3-1 to R3-3 in `tasks.md`.
+
 ## 2026-12-04 (early morning): movement round 2 closed
 
 Workflow wf_58453f00-853 done 03:40, 9 agents. Main session gates at 91af9de: DanceGuruKit 230 of 230 (11 known issues, the open DG-117 and DG-118 tests), DanceGuruAudio 65 of 65 (dataset present, bar phase 64 of 86), DanceGuruTests 270 of 270, all 0 skipped. verify-motion falsified 11 of 11, verify-app 10 of 10; main falsified the staccato test (ballroom set back to the neutral foot clock: ballroomTangoFootMovesSharplyThenHolds fails, moving fraction up to 0.90; restored, passes). Closed: DG-109 (threshold pinned), DG-112 (pauses, repeats, beginner versus intermediate), DG-113, and DG-108 ranks 3, 5, 7, 8, 9, 10. verify-motion found the staccato change made the ballroom bob worse (DG-117). New DG-117 to DG-124. DG-130: the toggle test now taps by coordinate (91af9de), waiting on Sahil's rerun.
