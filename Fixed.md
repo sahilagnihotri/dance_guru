@@ -2,6 +2,15 @@
 
 ## 2026-12-04
 
+- Workflow B (wf_8bca9c48-290), checked by verify-b (351595f) on a clean export: DanceGuruAudio 69 of 69 with the dataset (86 excerpts), DanceGuruStore 18, StepValidator 30 plus BundledSteps 5, ui-test.sh self tests 27, check-paint-clothes.sh 19, all 0 skipped; 9 of 9 falsified. Main re-ran the store suite on a clean export of 351595f (18 of 18, 0 skipped) and falsified DG-54 (merge keeps the newest record: all 3 merge tests fail).
+- DG-124 (3fe554c) chroma harmonic change vote for the ballroom tango bar phase: bar phase 64 to 73 of 86, downbeat F 0.673 to 0.756, beat F unchanged 0.892; held out odd half 36 to 41 of 43. Pins plus no harmony rows so a weak low band fails. Residue and the fragile odd pin are DG-131.
+- DG-110 (634b158) neither the Ballroom audio (ballroomdancers.com previews of commercial recordings) nor the CPJKU annotations (no licence) may be bundled or committed; they stay fetched into DerivedData at test time. Quotes confirmed at source by verify-b, including the MTG node5 page.
+- DG-114 (367b0ff) dancedTurn reads a single movement turn past 180 from the leader's pivot; a half turn takes its direction from the pivot, else the declared turn. 3 tests fail on the old logic. No pivot case is DG-137.
+- DG-75 (06bc476) outfit kept in UserSettings (followerDress, followerShoes), old defaults migrated once per device. CloudKit production schema and per device migration races are DG-133.
+- DG-54 (e445db8) SongStore.mergeDuplicates folds records sharing a file, keeps the oldest (ties by id) so every device keeps the same one, typed name beats Shazam beats placeholder; runs from Settings. Root call site is DG-128.
+- DG-56 (7ca7930) ui-test.sh: only ESRCH counts a lock owner dead, TERM and INT drop lock and simulator, a claim from a SIGKILLed takeover is reaped. Signal limits left are DG-136.
+- DG-39 (e42afdd) check-paint-clothes.sh runs the real painter on a synthetic glTF, 19 checks, 5 mutants fail. Real figure UV spot check is DG-135.
+- DG-76 (55b6c7e) App/Sources/Figures/Models/README.md says the follower ships bare and is dressed at runtime.
 - DG-118 (6d8318d) the free foot runs one Catmull Rom curve through the collect point and its via points, by arc length inside its own window: movements that stop at the collect point 437 of 440 to 0, every leg clearance still at least 0.06 m. Content room in d17ed99 (ochos forward shorter first steps, sanguchito and ORT step 5 via points). verify-r3 and the main session both falsified it.
 - DG-115 (497bba6) ballroom notes say their room alignment is the charted one, walks, promenade and side step carry the practice sequence note; BallroomNoteAlignmentTests fails with 8 issues on the old notes.
 - DG-122 (b2f660b, 44ba003) citations quote what the pages say ("passes beside" was not on tangogostop; head direction now from the ATA overview and West and Caves harmony-semi.pdf), unsourced parts marked; the grounding test checks grounding's own clearance promise. Contradicting head source left as DG-125.
