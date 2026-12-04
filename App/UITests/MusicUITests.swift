@@ -366,7 +366,17 @@ final class MusicUITests: XCTestCase {
         menu.tap()
         let tangos = app.buttons.matching(NSPredicate(format: "label == 'Tango'"))
         XCTAssertTrue(tangos.firstMatch.waitForExistence(timeout: 5), "Tango is offered")
+        let openMenu = app.debugDescription
         tangos.element(boundBy: tangos.count - 1).tap()
+        if menu.value as? String != "Ballroom tango" {
+            // DG-130: on the first run the pick left the menu on "Tango". Keep the open menu's tree so the
+            // next failure shows how iOS 26 exposes the two "Tango" items.
+            print("DG-130 open menu, \(tangos.count) Tango matches:\n\(openMenu)")
+            let attachment = XCTAttachment(string: openMenu)
+            attachment.name = "open style menu"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
         XCTAssertEqual(menu.value as? String, "Ballroom tango", "the menu shows the choice")
     }
 
