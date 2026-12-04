@@ -2,6 +2,12 @@
 
 ## 2026-12-04
 
+- Movement round 7 (wf_9e022581-90d, resumed after the session closed), checked by verify-r7 (2172a6e) three times on a clean export of 104800c and by main on a clean export of 2172a6e: DanceGuruKit 245 of 245, 0 skipped, 136 known issues, suite 122 s down to about 38 s. Main falsified DG-147 (grounded knee bend measured against the new line: groundedKneeNeverSwingsSideways fails at 0.112 m mannequin, 0.023 m human).
+- DG-144 (2cd73ed) the move aside is a quintic smootherstep plateau on the foot's travel, zero at both marks: free foot floor acceleration rock.turn leader mv2 16.19 to 2.77, side.step leader mv4 16.46 to 2.74 (verify-r7 probe), aside onset 6 mm jump to under 0.1 mm. moveAsideEasesInAndOut fails on the 06da62d profile. Its blind spot to a linear ramp is DG-152; rock.turn leader mv1 is DG-149.
+- DG-145 (c1c6b6b) freeFootMovesAsideOnlyBetweenItsMarks goes through solve() and sits after freeFootComesInBesideTheStandingFoot; fails with the call site zeroed (verify-r7).
+- DG-146 (7454ee9) per movement plan cache: pose probe 25.7 to 5.3 s, poses identical (max diff 0 over 12883 and 23058 poses). No test of the cache key is DG-153.
+- DG-147 (b8e55a2) grounded and refitted knees bend square to the old hip to ankle line: seed 5 knee swing 14 cm to 3 mm per frame; groundedKneeNeverSwingsSideways fails on each half of the fix (verify-r7, main). Partner minimum still 0.0612.
+- DG-148 (5a3e1f5) ballroom toe room grows with the asked release in the 25:15 ratio: walks follower toe rise 18.2 to 10.8 deg per 0.1 beat; releasedToesRiseWithTheRelease fails without the cap (verify-r7). The 25 deg end hold is DG-150.
 - Movement round 6 (wf_ca0df3a9-879), checked by verify-r6 (1afeb6e, 67c2c4c) on a clean export of 06da62d three times, and by main on a clean export of 67c2c4c: DanceGuruKit 242 of 242, 0 skipped, 136 known issues. Main falsified DG-140 (heel fade made instant: roomFadesOverHalfABeat fails at 25.0 deg, beat 2.0, seed 1).
 - DG-140 test part (3a5bf08) PoseDetailFootTests.roomFadesOverHalfABeat bounds heel and toe room change at 2 deg per 0.01 beat over ballroom seeds 1 to 7 (measured 0.75). The values stay unsourced (DG-140 open).
 - DG-141 jump (b074d8a, e151115) ballroomGroundingNeverJumps runs both figures over seeds 1 to 7; the mannequin's 5.60 deg jump at beat 26.45 on seed 2 came from the moving foot turning before footStarts and is gone (worst 3.04 mannequin, 2.97 human). The bound stays a pin (DG-141 open).
