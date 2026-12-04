@@ -64,3 +64,14 @@ Guards: ballroomFootNeverRocksFromBallToHeel 26872 foot frames, 0 rocks. ballroo
 Falsification: PoseDetail.swift back to HEAD with the repinned test: ballroomTangoHoldsItsLevel fails on
 four rows (promenade follower 0.059, rock turn leader 0.045, side step leader 0.058, walks follower 0.091).
 Restored: passes.
+
+## DG-140: the half beat room fade is guarded
+
+`PoseDetailFootTests.roomFadesOverHalfABeat`: generated ballroom sequences on seeds 1 to 7, both roles,
+every 0.01 beat, boundaries included. Heel room may not rise toward 0 by more than 2 degrees per 0.01 beat,
+toe room may not change by more than 2. Measured 0.750 for both (the smoothstep's steepest, 25 x 1.5 x
+0.01 / 0.5), at beat 31.25 seed 1 follower left; 13100 heel frames and 26000 toe frames fading, both
+counts checked over 100 so the test cannot pass on nothing.
+
+Falsification: the heel fade replaced by `return 0` fails at 25.0 degrees (beat 2.0, seed 1, leader right).
+The toe fade made instant (`fade = 1.0`) fails at 25.0 on the toe bound. Restored: passes.

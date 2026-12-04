@@ -134,6 +134,45 @@ struct PoseDetailFootTests {
         #expect(worst.0 <= 3, "\(style): pitch jumps \(worst.0) degrees at beat \(worst.1), \(worst.2)")
     }
 
+    /// A standing foot asked to release its toes loses its heel room over `roomFadeBeats` (0.5 beat), and
+    /// toe room comes and goes over the same, so the grounded pitch has time to follow (DG-140, DG-117).
+    /// Across generated ballroom sequences on seven seeds, step boundaries included, no foot's heel room
+    /// rises toward 0 by more than 2 degrees in 0.01 beat and no toe room changes by more than 2. A
+    /// smoothstep over 0.5 beat moves 25 degrees at most 0.75 degrees per 0.01 beat; a fade made instant
+    /// moves the whole 25 at once. Heel room may fall back to -25 at once, when the foot becomes the moving
+    /// foot, which asks no heel room of it: `grounded` gives a foot asked 5 degrees or more toes up none.
+    @Test func roomFadesOverHalfABeat() throws {
+        var heel = (0.0, 0.0, ""), toe = (0.0, 0.0, ""), heelFading = 0, toeFading = 0
+        for seed in 1...7 {
+            let seq = try SequenceGenerator.generate(
+                SequenceRequest(style: .ballroomTango, level: .advanced, phrases: 4, seed: UInt64(seed)),
+                library: CouplePoseSolverTests.library)
+            for role in [Role.leader, .follower] {
+                var last = PoseDetail.at(sequence: seq, atBeat: 0, role: role)
+                var beat = 0.01
+                while beat <= seq.durationBeats {
+                    let now = PoseDetail.at(sequence: seq, atBeat: beat, role: role)
+                    for foot in Foot.allCases {
+                        let rise = now.heelRoom(foot) - last.heelRoom(foot)
+                        let change = abs(now.toeRoom(foot) - last.toeRoom(foot))
+                        if rise > 0.01 { heelFading += 1 }
+                        if change > 0.01 { toeFading += 1 }
+                        if rise > heel.0 { heel = (rise, beat, "seed \(seed) \(role) \(foot)") }
+                        if change > toe.0 { toe = (change, beat, "seed \(seed) \(role) \(foot)") }
+                    }
+                    last = now
+                    beat += 0.01
+                }
+            }
+        }
+        print("ROOM-FADE heel rises \(heel.0) deg at beat \(heel.1) \(heel.2), \(heelFading) frames fading; "
+              + "toe changes \(toe.0) deg at beat \(toe.1) \(toe.2), \(toeFading) frames fading")
+        #expect(heelFading > 100, "no heel room fade measured")
+        #expect(toeFading > 100, "no toe room fade measured")
+        #expect(heel.0 <= 2, "heel room rises \(heel.0) degrees in 0.01 beat at beat \(heel.1), \(heel.2)")
+        #expect(toe.0 <= 2, "toe room changes \(toe.0) degrees in 0.01 beat at beat \(toe.1), \(toe.2)")
+    }
+
     // MARK: Grounding
 
     struct Contact {
