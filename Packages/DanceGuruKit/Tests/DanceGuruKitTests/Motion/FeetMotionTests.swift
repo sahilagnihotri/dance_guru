@@ -177,6 +177,73 @@ struct FeetMotionTests {
         #expect(pelvis.0 <= 0.015, "grounded pelvis jumps \(pelvis.0) m at beat \(pelvis.1)")
     }
 
+    /// A foot on the floor never rises onto its ball and then rocks back onto its heel inside one movement
+    /// (DG-117, agent-notes/verify-r4.md section 4). The model's footwork asks a standing foot to lift its
+    /// heel (a forward step) or its toes (a back step), never one then the other, so a grounded pitch that
+    /// falls more than 5 degrees below where it has been, to more than 5 degrees heel up, and then goes more
+    /// than 5 degrees toes up, is the grounding's own doing. Measured on every ballroom figure, both roles,
+    /// mannequin and human, after the pair grounding. On 7b3691f the follower's front foot in a backward walk
+    /// did it: walks mv1, her right, -1.9 to -13.3 then +15 degrees, 17 degrees in 0.2 beat.
+    @Test func ballroomFootNeverRocksFromBallToHeel() {
+        let d = solver.dimensions
+        var rocks: [String] = [], measured = 0
+        for drawn in [Drawn.mannequin, .human] {
+            func legs(_ role: Role) -> PoseDetail.Legs {
+                guard drawn == .human else {
+                    return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
+                }
+                let rig = HumanRig.for(role)
+                return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+            }
+            for step in CouplePoseSolverTests.library where step.style == .ballroomTango {
+                let seq = CouplePoseSolverTests.single(step)
+                for (index, m) in step.movements.enumerated() {
+                    // Per role and foot while it stays on the floor: the highest pitch so far, the lowest after
+                    // falling 5 degrees below that, and whether it then went toes up.
+                    var high: [String: Double] = [:], ball: [String: Double] = [:]
+                    var reported = Set<String>()
+                    for k in 0...Self.samples {
+                        let t = min(Double(k) / Double(Self.samples), 1 - 1e-6)
+                        let beat = m.startBeat + t * m.beats
+                        var pose: [Role: BodyPose] = [:]
+                        for role in Role.allCases {
+                            let b = solver.pose(sequence: seq, atBeat: beat, role: role)
+                            pose[role] = drawn == .human
+                                ? HumanRetarget.refit(b, to: HumanRig.for(role), solverAnkleHeight: d.ankleHeight) : b
+                        }
+                        let g = PoseDetail.grounded(
+                            leader: pose[.leader]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
+                            legs: legs(.leader),
+                            follower: pose[.follower]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .follower),
+                            legs: legs(.follower))
+                        for role in Role.allCases {
+                            let shown = role == .leader ? g.leader.detail : g.follower.detail
+                            for foot in Foot.allCases {
+                                let key = "\(step.id) mv\(index) \(drawn) \(role) \(foot)"
+                                let ankle = foot == .left ? pose[role]!.leftFoot : pose[role]!.rightFoot
+                                guard ankle.y - legs(role).foot.ankleHeight < 0.005 else {
+                                    high[key] = nil; ball[key] = nil
+                                    continue
+                                }
+                                measured += 1
+                                let p = shown.pitch(foot)
+                                if let top = high[key], p < top - 5, p < -5 { ball[key] = min(ball[key] ?? p, p) }
+                                high[key] = max(high[key] ?? p, p)
+                                if let low = ball[key], p > 5, !reported.contains(key) {
+                                    reported.insert(key)
+                                    rocks.append("\(key): ball \(Self.f3(low)) then heel \(Self.f3(p)) at t \(Self.f3(t))")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        print("FEET-ROCK measured \(measured) foot frames, rocks \(rocks.count): " + rocks.prefix(12).joined(separator: "; "))
+        #expect(measured > 10000)
+        #expect(rocks.isEmpty, "\(rocks.count) feet rock from ball to heel, first \(rocks.first ?? "")")
+    }
+
     // MARK: rank 9, ballroom tango staccato
 
     /// Ballroom tango is staccato: "Take the step sharply and hold it", "step, delay the movement of the
@@ -339,7 +406,8 @@ struct FeetMotionTests {
     /// step leader stay a few millimetres above their neutral clock range. If the
     /// level ever holds, the known issue goes unrecorded and this fails.
     /// Pelvis range per ballroom figure and role, the larger of mannequin and human, measured 2026-12-04
-    /// with the heel room, against 0.017 to 0.109 before it.
+    /// with the heel room, against 0.017 to 0.109 before it. Measured again after the toe releasing foot
+    /// lost its room (agent-notes/motion-r5.md): every row the same to 0.1 mm.
     static let pinnedLevel: [String: Double] = [
         "ballroom.tango.walks follower": 0.091, "ballroom.tango.side.step follower": 0.060,
         "ballroom.tango.rock.turn follower": 0.059, "ballroom.tango.promenade follower": 0.059,
