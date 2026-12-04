@@ -132,3 +132,24 @@ a figure that is not bundled.
 
 The lady in line steps 1 and 3 part of DG-96 was not done: agent-notes/ort-outside.md found those are about where
 the foot lands, not the route, so via points do not help there.
+
+## DG-111 rock turn step 5 in CBMP (2026-12-04): deferred
+
+Sources: Dance Central rock turn gives man step 5 "RF back in CBMP" and lady "LF fwd in CBMP, step forward
+through Man"; de Boer rock_turn gives only "RF back" and "LF fwd", and step 7 "RF closes to LF, slightly behind"
+and "LF closes to RF, slightly in front".
+
+Measured now (ballroom.tango.rock.turn): his RF on step 5 is 0.120 m short of his LF line, her LF 0.094 m short
+of hers. Her step 5 travels 0.445 m, her step 6 0.564 m, her close 0.403 m on a slow.
+
+Geometry grids (scratch, DerivedData/content-rockgrid*.py, not committed):
+1. Step 5 on the line (his RF B behind his LF, her LF F ahead of her RF, B and F 0.10 to 0.25 m), partners
+   0.27 to 0.38 m apart, steps 6 and 7 placed by held() about a free centre within 0.4 m, his step 6 side
+   of at least 0.15 m and his close of at least 0.15 m: her step 6 never under 0.638 m, her step 5 never under 0.519 m.
+2. Same, also freeing her step 4 pairing frame from -90 to +30 and keeping her step 4 a forward step
+   (travel cue rule): 18 cases keep her step 5 and step 6 under 0.6 m with a real close. Best: frame -40,
+   B = F = 0.10, her step 5 0.591 m, step 6 0.576 m, close 0.347 m. That gains 0.056 m on the close and costs
+   0.15 m on step 5, all at the 0.6 m edge, so it is not worth the clearance and continuity risk.
+Cause: steps 3 and 4 leave each partner's feet about 0.37 m apart along the line, and the quarter turn swings
+that offset round, so either step 5/6 grows or the close does. Reshaping steps 3 and 4 is the real fix, and the
+chart tests pin them. No JSON or test changed. Comment beside step 4 in rock_turn, tagged DEFER(DG-111).

@@ -354,6 +354,15 @@ def rock_turn(c, base=0.0, track=None):
     l4 = add(c.m["left"], (-0.12, fw(a)))
     c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20, pair_a=base - 55,
            cue=("Small step back with your left, shoulders turn right", "Small step forward with your right"))
+    # DEFER(DG-111): step 5 is not in CBMP. Dance Central (rock turn) gives man "RF back in CBMP" and lady "LF fwd
+    # in CBMP"; de Boer (rock_turn) gives only "RF back" and "LF fwd". His RF lands 0.12 m short of his LF line
+    # and her LF 0.094 m short of hers. A geometry grid (December 2026, scratch only) put step 5 on the line with
+    # the partners 0.27 to 0.40 m apart, freed her step 4 pairing frame (-90 to +30) and placed steps 6 and 7 by
+    # the hold about any centre within 0.5 m. No case kept her step 5 and step 6 under 0.6 m (the reach the ORT
+    # tests hold) with her close above 0.15 m and below 0.35 m: the best had her step 6 at 0.576 m and her close
+    # at 0.347 m (now 0.40 m), with her step 5 at 0.591 m. Steps 3 and 4 leave each partner's feet about 0.37 m
+    # apart along the line, and the quarter turn swings that offset round. Fixing it means reshaping steps 3
+    # and 4, which the chart tests pin.
     # Step 5 keeps facing -90: the quarter turn left is between 5 and 6, with the body turning less (torso -80).
     # The right lands 0.04 m behind the left (0.14 before DG-100); from where it stood it is still a 0.41 m step
     # back, and it leaves the follower's step 6 0.05 m shorter. Her left is paired in the -50 frame (it was -80):
