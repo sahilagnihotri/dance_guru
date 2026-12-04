@@ -36,6 +36,49 @@ public struct BodyDimensions: Equatable, Sendable {
     public static let `default` = BodyDimensions()
 }
 
+/// How a style moves the feet inside a movement (DG-108). The solver reads it from the sequence's style;
+/// `.neutral` is the motion without a style, as it was before styles had their own action.
+public struct StyleAction: Equatable, Sendable {
+    /// The movement fraction at which the moving foot sets out, and the one by which it is on its mark.
+    /// Before the first it waits beside where it was; after the second it holds on its mark while the
+    /// body arrives over it.
+    public var footStarts: Double
+    public var footArrives: Double
+    /// How far through its own travel the foot is beside the standing foot (`FootPath.collectAt`).
+    public var footCollects: Double
+
+    public init(footStarts: Double = 0, footArrives: Double = 1, footCollects: Double = 0.4) {
+        self.footStarts = footStarts
+        self.footArrives = footArrives
+        self.footCollects = footCollects
+    }
+
+    public static let neutral = StyleAction()
+
+    /// Ballroom tango is staccato: "Take the step sharply and hold it", "step, delay the movement of the
+    /// non-supporting foot, and then quickly take that second step"
+    /// (https://www.rounddancing.net/dance/articles/tangogostop.html), "alternating rests and actions"
+    /// (same page). The foot waits for the first fifth of the movement, travels in the next 0.55 and
+    /// holds its mark for the last quarter while the body arrives. The numbers are not from a source: a
+    /// narrower window swings the knee more than 5 cm in a hundredth of a beat in a one beat quick
+    /// (agent-notes/feet.md), and half of the window goes to the draw in, as the knee moves fastest when
+    /// the foot passes under the hip.
+    /// The Argentine styles walk continuously ("Brush through on every step",
+    /// https://web.mit.edu/al24406/www/dance/7june.html) and keep the whole movement.
+    public static func of(_ style: Style?) -> StyleAction {
+        switch style {
+        case .ballroomTango: StyleAction(footStarts: 0.2, footArrives: 0.75, footCollects: 0.5)
+        case .tango, .milonga, .vals, nil: .neutral
+        }
+    }
+
+    /// The moving foot's own progress, 0 to 1, at movement fraction `t`.
+    func footProgress(_ t: Double) -> Double {
+        guard footArrives > footStarts else { return t >= footArrives ? 1 : 0 }
+        return min(max((t - footStarts) / (footArrives - footStarts), 0), 1)
+    }
+}
+
 /// One dancer's skeleton at a moment, in the 3D frame RealityKit uses: y is up, and a point (x, y) on
 /// the couple's floor plan sits at (x, height, -y). Foot points are ankle joints. Yaws are degrees in
 /// the couple frame (0 faces +y on the floor plan, counterclockwise positive), wrapped to -180..<180.
@@ -102,7 +145,7 @@ public struct CouplePoseSolver: Sendable {
     public func pose(sequence: PracticeSequence, atBeat beat: Double, role: Role) -> BodyPose {
         guard let (from, to, t, offset, route) = locate(sequence, beat: beat) else {
             let p = Self.neutral.pose(for: role)
-            return solve(from: p, to: p, t: 0, offset: .zero)
+            return solve(from: p, to: p, t: 0, offset: .zero, style: sequence.style)
         }
         let body = bodyPath(sequence, beat: beat, role: role)
         // The embrace's lean, as far as the space between the partners' bodies allows (DG-44).
@@ -111,7 +154,8 @@ public struct CouplePoseSolver: Sendable {
             lean *= Embrace.leanRoom(apart: StepValidator.distance(me.floor, partner.floor))
         }
         return solve(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body, lean: lean,
-                     via: route?.via?.value(for: role) ?? [], collect: route?.collect?.value(for: role) ?? true)
+                     via: route?.via?.value(for: role) ?? [], collect: route?.collect?.value(for: role) ?? true,
+                     style: sequence.style)
     }
 
     /// The movement under `beat`: the pose it starts from, the pose it ends in (both turned by the step's
@@ -145,11 +189,15 @@ public struct CouplePoseSolver: Sendable {
     /// `body` is the floor position and torso yaw from `bodyPath`. Without it the body moves across
     /// this one movement on its own, from rest to rest. `lean` is the chest's forward lean in degrees; the
     /// pelvis moves back by `Embrace.hipsBack(lean:)` to balance it. `via` and `collect` shape the moving
-    /// foot's path (`Movement.via`, `Movement.collect`), in the same frame as the poses.
+    /// foot's path (`Movement.via`, `Movement.collect`), in the same frame as the poses. `style` picks the
+    /// style's action (`StyleAction.of`); nil is the neutral action.
     func solve(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
                body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0,
-               via: [SIMD2<Double>] = [], collect: Bool = true) -> BodyPose {
+               via: [SIMD2<Double>] = [], collect: Bool = true, style: Style? = nil) -> BodyPose {
         let d = dimensions
+        let action = StyleAction.of(style)
+        // The moving foot's own clock: a staccato style holds it before and after its quick travel.
+        let footT = action.footProgress(t)
         let standing = from.weight
         let moving = standing.other
         let shift = Self.smoothstep((t - Self.weightStarts) / (Self.weightArrives - Self.weightStarts))
@@ -167,12 +215,12 @@ public struct CouplePoseSolver: Sendable {
             let side: Double = moving == .right ? 1 : -1
             let collectPoint = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
             movePos = FootPath(start: moveFrom.pos, collect: collect ? collectPoint : nil, via: via, end: moveTo.pos)
-                .position(t)
-            lift = d.footLift * sin(.pi * t)
+                .position(footT, collectAt: action.footCollects)
+            lift = d.footLift * sin(.pi * footT)
         } else {
-            movePos = Self.lerp(moveFrom.pos, moveTo.pos, t)
+            movePos = Self.lerp(moveFrom.pos, moveTo.pos, footT)
         }
-        let moveYaw = Self.lerp(moveFrom.angle, moveTo.angle, Self.smoothstep(t))
+        let moveYaw = Self.lerp(moveFrom.angle, moveTo.angle, Self.smoothstep(footT))
 
         let weightFrom = from.placement(from.weight).pos, weightTo = to.placement(to.weight).pos
         let overFeet = (body?.floor ?? Self.lerp(weightFrom, weightTo, shift)) + offset

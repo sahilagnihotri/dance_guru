@@ -140,7 +140,10 @@ struct CouplePoseSolverTests {
                     let moving = from.weight.other
                     let travel = StepValidator.distance(from.placement(moving).pos, to.placement(moving).pos)
                     guard travel > 0.2 else { continue }
-                    let body = solver.pose(sequence: seq, atBeat: m.startBeat + 0.4 * m.beats, role: role)
+                    // The foot's own clock reaches the collect point at 0.4; a staccato style starts it late.
+                    let action = StyleAction.of(step.style)
+                    let at = action.footStarts + action.footCollects * (action.footArrives - action.footStarts)
+                    let body = solver.pose(sequence: seq, atBeat: m.startBeat + at * m.beats, role: role)
                     let (free, standing) = moving == .left ? (body.leftFoot, body.rightFoot) : (body.rightFoot, body.leftFoot)
                     #expect(length(free - standing) < 0.15, "\(step.id) \(role) travel \(travel)")
                     checked += 1

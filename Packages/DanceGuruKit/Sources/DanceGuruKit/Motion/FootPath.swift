@@ -16,7 +16,7 @@ struct FootPath: Sendable {
     /// Where the foot starts and the collect point, when it draws in before setting out on the curve.
     let drawIn: (from: SIMD2<Double>, to: SIMD2<Double>)?
 
-    /// Movement fraction at which the foot is beside the standing foot.
+    /// Movement fraction at which the foot is beside the standing foot, unless a style says otherwise.
     static let collectAt = 0.4
     /// Curve samples per knot to knot segment. The foot moves along straight chords between them.
     static let perSegment = 24
@@ -60,12 +60,15 @@ struct FootPath: Sendable {
     /// Length of the curve after any draw in.
     var length: Double { arc[arc.count - 1] }
 
-    /// The foot's floor point at movement fraction `t`.
-    func position(_ t: Double) -> SIMD2<Double> {
+    /// The foot's floor point at movement fraction `t`, beside the standing foot at `collectAt`, 0.4.
+    func position(_ t: Double) -> SIMD2<Double> { position(t, collectAt: Self.collectAt) }
+
+    /// The foot's floor point at movement fraction `t`, beside the standing foot at `collectAt`.
+    func position(_ t: Double, collectAt: Double) -> SIMD2<Double> {
         var t = min(max(t, 0), 1)
         if let d = drawIn {
-            if t < Self.collectAt { return d.from + (d.to - d.from) * CouplePoseSolver.smoothstep(t / Self.collectAt) }
-            t = (t - Self.collectAt) / (1 - Self.collectAt)
+            if t < collectAt { return d.from + (d.to - d.from) * CouplePoseSolver.smoothstep(t / collectAt) }
+            t = (t - collectAt) / (1 - collectAt)
         }
         let total = length
         guard total > 1e-12 else { return samples[samples.count - 1] }
