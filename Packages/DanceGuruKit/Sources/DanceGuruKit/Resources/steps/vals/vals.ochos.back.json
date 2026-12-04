@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "vals.ochos.back",
+  "dance": "tango",
+  "style": "vals",
+  "level": "intermediate",
+  "name": "Vals back ochos",
+  "embrace": "open",
+  "reviewed": false,
+  "teaching_notes": [
+    "The back ochos danced to vals: one pivot and step on beat 1 of each bar, and the rest of the bar goes by on the new foot.",
+    "The follower's chest stays facing the leader while the hips pivot.",
+    "Each ocho is a pivot on the standing foot, then a step back.",
+    "Choice made: stepping only on the ones is one of the vals rhythms teachers use; the step sizes are the tango back ochos'. A teacher should check them."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 3,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.2], "angle": 0.0}, "weight": "right", "torso": 15, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.1, 0.65], "angle": 225}, "right": {"pos": [-0.06, 0.35], "angle": 225}, "weight": "left", "torso": 180, "pivot": 45},
+     "cue": {"leader": "Beat 1: small step forward with your right, turning your chest to the left", "follower": "Beat 1: pivot and step back with your left"}},
+    {"start_beat": 3, "beats": 3,
+     "leader":   {"left": {"pos": [-0.06, 0.5], "angle": 0.0}, "right": {"pos": [0.06, 0.2], "angle": 0.0}, "weight": "left", "torso": -15, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.1, 0.65], "angle": 135}, "right": {"pos": [-0.1, 0.95], "angle": 135}, "weight": "right", "torso": 180, "pivot": -90},
+     "cue": {"leader": "Beat 1: forward with your left, turning your chest to the right", "follower": "Beat 1: pivot and step back with your right"}},
+    {"start_beat": 6, "beats": 3,
+     "leader":   {"left": {"pos": [-0.06, 0.5], "angle": 0.0}, "right": {"pos": [0.1, 0.9], "angle": 0.0}, "weight": "right", "torso": 15, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.1, 1.25], "angle": 225}, "right": {"pos": [-0.1, 0.95], "angle": 225}, "weight": "left", "torso": 180, "pivot": 90},
+     "cue": {"leader": "Beat 1: forward with your right, turning your chest to the left", "follower": "Beat 1: pivot and step back with your left"}},
+    {"start_beat": 9, "beats": 3,
+     "leader":   {"left": {"pos": [-0.02, 0.9], "angle": 0.0}, "right": {"pos": [0.1, 0.9], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.1, 1.25], "angle": 180}, "right": {"pos": [-0.02, 1.25], "angle": 180}, "weight": "right", "torso": 180, "pivot": -45},
+     "cue": {"leader": "Beat 1: close your left foot and bring your chest back to the middle", "follower": "Beat 1: pivot to face your partner and close your right foot"}}
+  ]
+}

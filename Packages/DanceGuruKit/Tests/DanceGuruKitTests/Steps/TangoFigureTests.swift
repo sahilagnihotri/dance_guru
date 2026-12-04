@@ -163,6 +163,21 @@ struct TangoFigureTests {
         #expect(milonga.durationBeats == 6)
     }
 
+    /// DG-40 ruling (c), agent-notes/research-argentine.md: the vals ocho is one pivot and step per bar, on beat 1,
+    /// three beats each. The vals back ochos keep the tango back ochos' marks and pivots, one movement per bar.
+    @Test func valsBackOchosStepOnBeatOneOfEachBar() throws {
+        let vals = try Self.bundled("vals.ochos.back"), tango = try Self.bundled("tango.ochos.back")
+        #expect(vals.style == .vals)
+        #expect(vals.movements.map(\.beats) == [3, 3, 3, 3], "beats \(vals.movements.map(\.beats))")
+        let bar = Double(vals.style.meter.beatsPerBar)
+        #expect(vals.movements.allSatisfy { $0.startBeat.truncatingRemainder(dividingBy: bar) == 0 }, "a step is off beat 1")
+        try #require(vals.movements.count == tango.movements.count)
+        #expect(vals.start == tango.start)
+        for (v, t) in zip(vals.movements, tango.movements) {
+            #expect(v.leader == t.leader && v.follower == t.follower, "movement at beat \(v.startBeat) differs from the tango ochos")
+        }
+    }
+
     /// The milonga traspies (research 3a and 3b): a quick step and a quick rebound that sends the weight back to
     /// the foot it came from without moving the feet, then a slow, both dancers at the same moment in parallel
     /// system. On the box the quick step lands beside his right, to his left; going back his right lands

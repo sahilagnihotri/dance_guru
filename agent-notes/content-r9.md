@@ -116,3 +116,14 @@ failures), passes restored. Full kit suite on the probe tree: 261, 0 failed, 0 s
 
 (e) milonga.traspie.side already closes (side, close with weight, side), which is what the ruling asks; no change.
 (a) resolucion: no separate figure, per the ruling. (f) start rule kept.
+
+## DG-40 (c) vals back ochos (one commit)
+
+New figure vals.ochos.back (intermediate, open embrace): `ochos(back=True, style="vals", beats=3)`, the tango back
+ochos' marks and pivots with one pivot and step on beat 1 of each bar, three beats each, four bars. Back ochos were
+chosen as the plainer ocho; the ruling names "vals ocho" without saying which. Leg clearance passes the margin.
+Own feet: the same three follower crosses as tango.ochos.back (0, 1, 2: all 0.000 m), so throughToday GREW by three
+more, 130 to 133. REPORTED.
+
+Test `TangoFigureTests.valsBackOchosStepOnBeatOneOfEachBar`: fails with the JSON absent ("missing step
+vals.ochos.back"), passes with it. Full kit suite on the probe tree: 262, 0 failed, 0 skipped.

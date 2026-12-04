@@ -85,8 +85,12 @@ def cruzada():
 OCHOS_FWD_LEFT = (-0.10, 0.07)
 OCHOS_FWD_RIGHT = (0.10, -0.23)
 
-def ochos(back):
-    # Follower pivots on the standing foot, then steps. Facing angles: 180 is towards the leader.
+def ochos(back, style="tango", beats=2):
+    """Follower pivots on the standing foot, then steps. Facing angles: 180 is towards the leader.
+
+    style "vals" gives the vals back ochos (DG-40 ruling (c), agent-notes/research-argentine.md): one pivot and
+    step per bar, on beat 1, three beats each ("you can dance only the ones", learntodancetango.com/videos/68952772),
+    with the tango back ochos' marks: no source gives vals ocho sizes."""
     sgn = 1 if back else -1   # back ochos travel +y (away), forward ochos travel -y (towards)
     y0 = 0.35
     fa = [180 + 45*sgn, 180 - 45*sgn, 180 + 45*sgn, 180]
@@ -120,15 +124,23 @@ def ochos(back):
     torso = [15*sgn, -15*sgn, 15*sgn, 0]
     weights_l = ["right", "left", "right", "left"]
     weights_f = ["left", "right", "left", "right"]
+    if style == "vals":
+        assert back, "only the vals back ochos are authored"
+        cues = [("Beat 1: " + l[0].lower() + l[1:], "Beat 1: " + f[0].lower() + f[1:]) for l, f in cues]
+        name, idv = "Vals back ochos", "vals.ochos.back"
+        notes = ["The back ochos danced to vals: one pivot and step on beat 1 of each bar, and the rest of the bar goes by on the new foot.",
+                 "The follower's chest stays facing the leader while the hips pivot.",
+                 "Each ocho is a pivot on the standing foot, then a step back.",
+                 "Choice made: stepping only on the ones is one of the vals rhythms teachers use; the step sizes are the tango back ochos'. A teacher should check them."]
     moves = []
     for i in range(4):
         (flx, fly), (frx, fry) = F[i]
         (llx, lly), (lrx, lry) = Ld[i]
-        moves.append((2,
+        moves.append((beats,
             lead(llx, lly, lrx, lry, weights_l[i], torso=torso[i]),
             foll(flx, fly, frx, fry, weights_f[i], torso=180, a=fa[i], pivot=piv[i]),
             cues[i][0], cues[i][1]))
-    return step(idv, "tango", "intermediate", name, "open", notes, moves)
+    return step(idv, style, "intermediate", name, "open", notes, moves)
 
 HOLD_RADIUS = math.hypot(0.06, 0.35)  # his standing left foot to her centre in the hold, 0.355 m
 
@@ -575,6 +587,7 @@ steps = [
     ("vals", walk("vals.walk", "vals", 3, 0.35, "Vals walk")),
     ("vals", pause("vals.pause", "vals", 3)),
     ("vals", vals_box()),
+    ("vals", ochos(back=True, style="vals", beats=3)),
     ("vals", giro("vals.turn", "vals", "Vals turn",
                   ["The follower walks around the leader in the molinete cycle, starting with the back step: back, side, forward, side. He turns in place on his left foot and she circles it, the same distance from it all the way round.",
                    "Timing: back on beat 1, side on beat 2, the one quick step, then forward on the next beat 1 and side on the beat 1 after. Count 1 2 . 1 . . 1 . . for each cycle. Never step on all three beats of a bar.",
