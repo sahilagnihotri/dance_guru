@@ -44,3 +44,77 @@ Falsified, each in its own export of 2791c83 with only the cache key changed (De
 
 The test empties the shared cache, and other tests running in parallel can empty it too (at 4096 entries).
 Either can only make a stale entry disappear, so it can only hide a bad key in one run, never fail a good one.
+
+## DG-149: rock.turn leader movement 1, not fixed
+
+Probe source (not committed): DerivedData/probe-r8/ProbeR8Tests.swift (verify-r7's and solver-r7's probes with
+a staccato fraction and own feet gap per movement), ProbeNeedR8Tests.swift (the need along the travel),
+run in DerivedData/solver-r8-base (HEAD) and solver-r8-dev (variants read from probe-r8/beside-mode.txt).
+
+### Where the foot comes near
+
+The premise "the heel reaches the standing toe after 5 cm of travel" does not hold. The start mark puts the
+free toe 0.050 m behind the standing heel on the same track (gap 0.050 at u 0, 0.046 needs only 4 mm less).
+By the foot's own clock (smoothstep along the arc):
+
+| clock u | beat | travel so far | gap unmoved | move needed |
+|---|---|---|---|---|
+| 0.042 | 2.446 | 0.3 cm | 0.047 | 0 |
+| 0.0625 | 2.469 | 0.7 cm | 0.043 | 12.9 mm |
+| 0.083 | 2.492 | 1.3 cm | 0.039 | 20.9 mm |
+| 0.146 | 2.560 | 3.5 cm | 0.021 | 29.6 mm (peak) |
+| 0.31 | 2.744 | 14 cm | 0.048 | 0 |
+
+So the need starts while the foot has travelled under 1 cm and its own speed is still under a fifth of its
+peak. Starting the aside "where the foot actually comes near" is the same as starting it at the start of
+travel; there is no later place to start it.
+
+### Variants measured (rock.turn leader 1; the staccato bound is 0.5)
+
+| Aside profile | whole foot acc (mm per (0.01 beat)^2) | aside acc | largest aside step per 0.01 beat | moving fraction | own gap |
+|---|---|---|---|---|---|
+| HEAD, ease on travel progress | 3.90 | 3.956 | 7.95 mm (verify-r7) | 0.500 | 0.046 |
+| ease on the clock from footT 0 | 0.94 | 0.821 | 3.8 mm | 0.510 FAILS | 0.046 |
+| ease on the clock from half of where the path reaches a quarter of its peak speed | 4.41 | 4.332 | | 0.500 | 0.046 |
+| ease on the clock from where the path reaches a quarter of peak speed | no plan fits: gap back to 0.019 (also walks follower 0 0.029, sanguchito leader 8 0.031) | | | | |
+
+The other side (past the inside of the standing foot) is a cross and needs more than `besideMost`. The
+foot must be 13 mm aside within the first 7 mm of its travel; keeping its speed under the staccato
+threshold until its path is under way leaves about 5 mm by then (an estimate from constant acceleration,
+not run; the half way variant above is the measured case), so with the 0.5 staccato bound and these
+marks no aside profile both clears the foot and stays smoother. Left as it is: it needs a ruling on the
+staccato bound for this movement, or a chart change to the rock turn's start mark (the free foot 5 cm
+further to the side, or the toe further behind the heel). DEFER(DG-149) stays open.
+
+Side finding (not committed): the hybrid, ease on the clock from where the path reaches a quarter of its
+peak speed and fall back to the travel ease when that does not fit, passes the full kit suite (252 with
+probes, 0 failed, 136 known issues, staccato max 0.500) and lowers the aside acceleration of 17 of the 20
+moved movements (rock.turn leader 2 2.196 to 0.860, side.step follower 0 1.943 to 0.710, side.step leader 4
+1.480 to 0.556, rock.turn follower 3 0.900 to 0.224), but the whole foot acceleration is mixed (side.step
+leader 4 2.51 to 2.86, media.luna leader 0 0.27 to 0.31; rock.turn follower 6 1.22 to 1.13, ocho.cortado
+follower 0 0.32 to 0.23), and rock.turn leader 1 falls back, unchanged. Not committed, as it does not help
+DG-149 and is not a clear gain.
+
+## DG-138 crosses: none cleared
+
+Classified at HEAD with DerivedData/probe-r8/ProbeCrossR8Tests.swift over the 127 held movements (this
+probe leaves out `around` and the move aside, so its split differs from solver-r6's 81/27/19 at e151115):
+marks 19, cross 76, swing 32. Crosses by figure: back.corte 3, open.reverse.turn 8, promenade 4, side.step
+4, walks 6, baldosa 2, basic8 4, cruzada 2, giro.left 8, giro.right 8, media.luna 6, ocho.cortado 1,
+ocho.milonguero 2, parada 2, sacada 4, salida.cruzada 2, sanguchito 2, vals.turn 8.
+
+Lift over: OwnFeetClearanceTests counts a free foot only while its sole is under 0.05 m (the mannequin
+foot box's depth), so clearing the standing foot's box means a sole at least 0.05 m up while crossing.
+FeetMotionTests.feetLiftPerStyle (sourced: Argentine feet brush, ballroom feet skim low) holds the moving
+ankle's peak rise to 0.015 m Argentine and 0.03 m ballroom. A 0.05 m lift fails that test for every one of
+the 76. Not run: this follows from the two bounds as written.
+
+Around: the least steady move along the standing foot's toe or heel direction that clears every crossing
+sample, searched in 5 mm steps to 0.5 m: under 0.10 m for 1 movement (tango.sanguchito follower 7, heel
+0.055 m), 0.10 to 0.20 m for 5, 0.20 to 0.30 m for 41, 0.30 m or more for 29. The move aside is capped at
+0.02 m because a 2.5 cm move already broke ballroom grounding (solver-r6); detours of 14 to 50 cm would put
+the free foot far off its charted line.
+
+Counts before and after: 127 held (76 cross by this probe), unchanged. Needs a ruling: either a higher lift
+allowed only while the foot crosses (the lift bounds would need a source for crossing feet), or chart
+changes. DEFER(DG-138) stays open.
