@@ -381,6 +381,50 @@ struct HumanRigTests {
         #expect(out > 0.06, "joined hands cramped at the leader's shoulder")
     }
 
+    /// The joined hands come in toward the shoulders only to keep an arm from straightening, and only as far
+    /// as that needs (DG-116). In 187 of the 1600 frames of `couples()` (2026-12-04) the hold sits under
+    /// 0.2 m out beyond the leader's left shoulder, against 0.28 (`holdOut`) at rest, with no test saying
+    /// why. Every such frame must be one where the hold was pulled in; both wrists end within `holdReach` of
+    /// their shoulders (about 1 mm allowed); and wherever it was pulled in, the arm that set the pull ends
+    /// within about 1 cm of that reach, so the hold came no further in than the reach asked. The 0.06 m floor in
+    /// `joinedHandsMeetPalmToPalm` still bounds how close it may come.
+    @Test func joinedHandsComeInOnlyToKeepTheArmsInReach() {
+        var pulled = 0, under = 0, restLow = (1.0, ""), slack = (0.0, ""), over = (0.0, ""), unexplained: [String] = []
+        for (label, lead, follow, _) in couples() {
+            let l = fitted(lead, .leader), f = fitted(follow, .follower)
+            let hold = HumanRetarget.joinedHands(leader: l, follower: f, leaderRig: .leader, followerRig: .follower)
+            let ls = HumanRetarget.shoulders(l, rig: .leader), fs = HumanRetarget.shoulders(f, rig: .follower)
+            let lRight = simd_cross(HumanRetarget.forward(yaw: l.torsoYaw), SIMD3(0, 1, 0))
+            let beyond = simd_dot(hold.leader.hand - ls.left, -lRight)
+            // Each wrist's distance from its shoulder, as a fraction of the reach the pull keeps it within.
+            let his = simd_distance(hold.leader.hand, ls.left)
+                / (HumanRetarget.holdReach * (HumanRig.leader.upperArm + HumanRig.leader.forearm))
+            let hers = simd_distance(hold.follower.hand, fs.right)
+                / (HumanRetarget.holdReach * (HumanRig.follower.upperArm + HumanRig.follower.forearm))
+            let reach = max(his, hers)
+            if reach - 1 > over.0 { over = (reach - 1, label) }
+            if hold.pulledIn > 1e-6 {
+                pulled += 1
+                if 1 - reach > slack.0 { slack = (1 - reach, label) }
+            } else if beyond < restLow.0 {
+                restLow = (beyond, label)
+            }
+            if beyond < 0.2 {
+                under += 1
+                if hold.pulledIn <= 1e-6 { unexplained.append("\(label) \(beyond) m out") }
+            }
+        }
+        print("JOINED-PULL \(pulled) frames pulled in, \(under) under 0.2 m out, \(unexplained.count) of them not "
+              + "pulled; unpulled at least \(restLow.0) m out (\(restLow.1)); after a pull the reaching arm short by "
+              + "at most \(slack.0) of its reach (\(slack.1)); over reach at most \(over.0) (\(over.1))")
+        #expect(pulled > 50, "no pulled hold measured")
+        let first = unexplained.first ?? ""
+        #expect(unexplained.isEmpty, "hold under 0.2 m out, no arm out of reach: \(unexplained.count) frames, \(first)")
+        // Each hold reach is about 0.44 m (0.9 of a 0.49 m arm), so 0.02 of it is about 9 mm, 0.002 about 1 mm.
+        #expect(slack.0 < 0.02, "hold pulled in further than the reach asks at \(slack.1)")
+        #expect(over.0 < 0.002, "an arm reaches past the hold at \(over.1)")
+    }
+
     /// The fingers' curl and the thumb travel with the arm: a blend moves them in step, a mirrored couple
     /// keeps them on the same joined hands (now the leader's right and the follower's left), and in an
     /// embrace lesson they close as the arms rise, from the open hanging hand to the hold.

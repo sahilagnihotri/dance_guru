@@ -75,3 +75,25 @@ Full suite on the work copy: 249 tests, 0 failed, 0 skipped, 136 known issues. F
 TOE-RISE, FEET-ROCK identical to the DG-150 run.
 
 Not done: the 0.45 mm body position seam at some ballroom figure boundaries (BodyPath) was not looked at.
+
+---- 2026-12-04 ----
+
+## DG-116: joined hands pulled in under 0.2 m with no test
+
+The hold is pulled in on purpose (`HumanRetarget.joinedHands`: when the partners travel apart it comes in toward
+whichever shoulder would otherwise straighten its arm, `holdReach` 0.9). So this is bounded, not changed.
+`joinedHands` now also returns `pulledIn`, how far the hold came in from its rest place.
+
+Measured on `couples()` (every bundled step alone, 32 frames each, 1600 frames, human rigs): 357 frames pulled
+in, 187 of them under 0.2 m out beyond the leader's left shoulder; unpulled holds sit at least 0.236 m out
+(tango.salida.cruzada beat 9.29). Every under 0.2 frame is a pulled one. After a pull the reaching arm sits at its
+hold reach to 3e-16 of it; no wrist beyond its hold reach (2e-16).
+
+New test `HumanRigTests.joinedHandsComeInOnlyToKeepTheArmsInReach`: every frame under 0.2 m out must be pulled;
+after a pull the reaching arm is within 0.02 of its reach (about 9 mm, so the pull goes no further than needed);
+no wrist past 1.002 of its reach. The existing 0.06 m floor in joinedHandsMeetPalmToPalm (measured 0.065) still
+bounds how close. Falsified, each FAILS then passes restored:
+- `holdOut` 0.28 to 0.15 (pulled in for no reason): unexplained frames, e.g. back.corte beat 0 at 0.114 m.
+- pull overshoot (`over * 1.5`): slack 0.223 of reach at tango.basic8 beat 6.19.
+- no pull at all: pulled 0 and an arm 0.446 past its reach at tango.basic8 beat 6.19.
+Rig, retarget and arm raise suites: 37 passed after restore.

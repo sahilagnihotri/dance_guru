@@ -315,9 +315,10 @@ extension HumanRetarget {
     /// fingers lean out to his left, past the little finger edge of her hand, and close round it onto the
     /// back of her hand; hers lean in, across the edge of his hand between his thumb and forefinger, and
     /// close over it. Each `hand` is the wrist. The hold sits out to the leader's left at about the
-    /// follower's chin, both elbows down.
+    /// follower's chin, both elbows down. `pulledIn` is how far, in metres, the hold came in from there to
+    /// keep both wrists within `holdReach` of their shoulders (DG-116).
     static func joinedHands(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig)
-        -> (leader: EmbraceTargets.Arm, follower: EmbraceTargets.Arm) {
+        -> (leader: EmbraceTargets.Arm, follower: EmbraceTargets.Arm, pulledIn: Double) {
         let up = SIMD3<Double>(0, 1, 0)
         let ls = shoulders(leader, rig: leaderRig), fs = shoulders(follower, rig: followerRig)
         let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw)
@@ -344,6 +345,7 @@ extension HumanRetarget {
         let followerOffset = toward * holdGap / 2 + hers * (holdPastHisEdge - followerRig.palm)
         // When the partners travel apart the hold comes in toward whichever shoulder would otherwise have
         // to straighten its arm, as a real couple's does, so both wrists stay in reach with the elbows bent.
+        let rest = joined
         for _ in 0..<4 {
             for (shoulder, offset, reach) in [(fs.right, followerOffset, followerRig.upperArm + followerRig.forearm),
                                               (ls.left, leaderOffset, leaderRig.upperArm + leaderRig.forearm)] {
@@ -356,7 +358,8 @@ extension HumanRetarget {
         return (.init(hand: leaderWrist, pole: -up - lRight * 0.6 - lf * 0.2, fingers: his, palm: toward,
                       curl: holdCurl, thumb: holdLeaderThumb),
                 .init(hand: followerWrist, pole: -up + fRight * 0.6 - ff * 0.2, fingers: hers, palm: -toward,
-                      curl: holdCurl, thumb: holdFollowerThumb))
+                      curl: holdCurl, thumb: holdFollowerThumb),
+                simd_distance(rest, joined))
     }
 
     /// The hold's drawing values, chosen from the close up renders and the hand measurements in
