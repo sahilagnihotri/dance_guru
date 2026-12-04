@@ -184,5 +184,61 @@ printf keep > "$DG_UI_LOCK_DIR"
 { [ $rc = 1 ] && echo "$out" | grep -q 'is not a ui-test lock' && [ "$(cat "$DG_UI_LOCK_DIR")" = keep ] && ! grep -q '^start' "$LOG"; } && check "plain file at the lock path refused untouched" ok || check "plain file at the lock path refused untouched" "rc=$rc out=$out"
 rm -f "$DG_UI_LOCK_DIR"
 
+
+# 14. unrecognised kill -0 text counts as alive (only "No such process" is dead). Also records what the real
+# kill builtin says for a pid we do not own (pid 1) in this environment, so test 10's fake text is checked
+# against reality: whatever it says, it must not contain "No such process".
+kill_out="$(LC_ALL=C kill -0 1 2>&1)"; kill_rc=$?
+if [ $kill_rc = 0 ]; then echo "NOTE kill -0 1 succeeded here (not sandboxed), EPERM text not observable"
+else echo "NOTE real kill -0 1 says: $kill_out"; fi
+case "$kill_out" in *"No such process"*) check "real EPERM text is not ESRCH text" "got: $kill_out" ;; *) check "real EPERM text is not ESRCH text" ok ;; esac
+cat > "$T/fakes/kill-weird" <<'F'
+#!/bin/bash
+echo "something entirely unexpected" >&2; exit 1
+F
+chmod +x "$T/fakes/kill-weird"
+make_lock 999999
+: > "$LOG"
+DG_UI_KILL_BIN="$T/fakes/kill-weird" $BASH_BIN "$SCRIPT" >"$T/weird.out" 2>&1 & wp=$!
+sleep 1.5; kill $wp 2>/dev/null; wait $wp 2>/dev/null
+{ grep -q 'waiting for another UI test run (pid 999999)' "$T/weird.out" && ! grep -q 'stale' "$T/weird.out" && [ "$(lock_pid)" = 999999 ] && ! grep -q '^start' "$LOG"; } && check "unrecognised kill -0 text counts as alive" ok || check "unrecognised kill -0 text counts as alive" "$(cat "$T/weird.out")"
+rm -rf "$DG_UI_LOCK_DIR"
+
+# 15. TERM and INT drop the lock and the simulator. Signals go only to the script run this test started.
+# The script runs under set -m so INT is not ignored (a background job of a non interactive shell ignores INT
+# from the start and a trap cannot undo that). Bash runs a trap only after its foreground child ends, so the
+# fake xcodebuild sleeps 2 s and the signal lands during it.
+for sig in TERM INT; do
+  want=143; [ $sig = INT ] && want=130
+  rm -rf "$DG_UI_LOCK_DIR"; : > "$LOG"; rm -f "$T/sig.rc"
+  ( set -m; FAKE_SLEEP=2 $BASH_BIN "$SCRIPT" >"$T/sig.out" 2>&1 & sp=$!
+    for _ in $(seq 1 50); do grep -q '^start' "$LOG" && break; sleep 0.1; done
+    kill -$sig $sp; wait $sp; echo $? > "$T/sig.rc" )
+  { [ "$(cat "$T/sig.rc")" = $want ] && ! lock_present && grep -q '^delete FAKE-UDID' "$LOG"; } && check "$sig drops the lock and deletes the simulator" ok || check "$sig drops the lock and deletes the simulator" "rc=$(cat "$T/sig.rc") log=$(cat "$LOG")"
+done
+# TERM while holding a takeover claim (paused inside take_over) removes the claim as well
+sleep 0.1 & dead=$!; wait $dead
+make_lock "$dead"; : > "$LOG"; rm -f "$T/claimseen"
+( DG_UI_CLAIM_PAUSE=2 $BASH_BIN "$SCRIPT" >"$T/sigc.out" 2>&1 & sp=$!
+  for _ in $(seq 1 50); do ls "$DG_UI_LOCK_DIR".reap.* >/dev/null 2>&1 && break; sleep 0.1; done
+  ls "$DG_UI_LOCK_DIR".reap.* >/dev/null 2>&1 && echo y > "$T/claimseen"
+  kill -TERM $sp; wait $sp 2>/dev/null )
+left="$(ls -A "$T" | grep -E '^lock[.]reap' | tr '\n' ' ')"
+{ [ -f "$T/claimseen" ] && [ -z "$left" ]; } && check "TERM during takeover removes the claim" ok || check "TERM during takeover removes the claim" "claimseen=$([ -f "$T/claimseen" ] && echo y || echo n) left=$left"
+rm -rf "$DG_UI_LOCK_DIR" "$DG_UI_LOCK_DIR".*
+
+# 16. SIGKILL between winning a takeover claim and dropping it leaves a stale claim, and the next run still
+# takes over (it must not wait for ever). Only the script this test started is killed.
+sleep 0.1 & dead=$!; wait $dead
+make_lock "$dead"; : > "$LOG"
+DG_UI_CLAIM_PAUSE=30 $BASH_BIN "$SCRIPT" >"$T/k1.out" 2>&1 & k1=$!
+for _ in $(seq 1 50); do ls "$DG_UI_LOCK_DIR".reap.* >/dev/null 2>&1 && break; sleep 0.1; done
+pkill -9 -P $k1 2>/dev/null
+kill -9 $k1 2>/dev/null; wait $k1 2>/dev/null
+claims="$(ls "$DG_UI_LOCK_DIR".reap.* 2>/dev/null | wc -l | tr -d ' ')"
+out="$(FAKE_SLEEP=0 limited 2>&1)"; rc=$?
+{ [ "$claims" = 1 ] && [ $rc = 0 ] && grep -q '^end' "$LOG" && ! lock_present && [ -z "$(ls "$DG_UI_LOCK_DIR".reap.* 2>/dev/null)" ]; } && check "stale claim from a SIGKILLed takeover is reaped" ok || check "stale claim from a SIGKILLed takeover is reaped" "claims=$claims rc=$rc out=$out"
+rm -rf "$DG_UI_LOCK_DIR" "$DG_UI_LOCK_DIR".*
+
 [ $fails = 0 ] && echo "all passed" || echo "$fails failed"
 exit $fails

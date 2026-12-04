@@ -40,9 +40,10 @@
 #   turned out to be a live lock; a third run could create a new lock in between, the put back then nested
 #   the live lock inside it (BSD mv into a directory), two runs held the lock at once, and the first run's
 #   exit trap deleted the second's lock. Test 11 in tests/test-ui-test.sh forces that order.
-# - Residual: a run killed with SIGKILL between winning a claim and removing it leaves the claim behind,
-#   and waiters then wait on that stale lock for ever. They print the two paths to remove by hand. INT and
-#   TERM remove the claim through the exit trap.
+# - A run killed with SIGKILL between winning a claim and removing it leaves the claim behind. Waiters see
+#   that the claim's owner pid is dead and remove it (reap_stale_claim, guarded by a second claim in the
+#   same way) and then take over the lock. Residual: a SIGKILL inside that second step leaves a second
+#   claim and waiters print the three paths to remove by hand. INT and TERM remove claims via the exit trap.
 # - A real directory at $LOCK (the lock format before round 3) is refused with a message, never touched.
 set -uo pipefail
 
@@ -56,6 +57,7 @@ POLL="${DG_UI_POLL:-5}"
 TOKEN="$$.$(date +%s).$RANDOM"
 HAVE_LOCK=0
 CLAIM=""
+CLAIM2=""
 HINTED=0
 UDID=""
 
@@ -69,6 +71,10 @@ cleanup() {
     rm -f "$CLAIM"
   fi
   CLAIM=""
+  if [ -n "$CLAIM2" ] && [ "$(readlink "$CLAIM2" 2>/dev/null)" = "$TOKEN" ]; then
+    rm -f "$CLAIM2"
+  fi
+  CLAIM2=""
   if [ "$HAVE_LOCK" = 1 ] && [ "$(readlink "$LOCK" 2>/dev/null)" = "$TOKEN" ]; then
     rm -f "$LOCK"
   fi
@@ -123,9 +129,32 @@ take_over() {
     return 0
   fi
   claimant="$(readlink "$claim" 2>/dev/null || true)"
-  if [ "$HINTED" = 0 ] && [ -n "$claimant" ] && ! pid_alive "${claimant%%.*}"; then
-    echo "ui-test: a takeover of the stale lock was interrupted. If no UI test run is going, remove" >&2
-    echo "ui-test: \"$LOCK\" and \"$claim\", then run again." >&2
+  if [ -n "$claimant" ] && ! pid_alive "${claimant%%.*}"; then
+    reap_stale_claim "$claim" "$claimant"
+  fi
+  return 1
+}
+
+# The claim $1 names a dead claimant $2 (SIGKILL between winning the claim and dropping it). Remove it so the
+# next pass can take over the stale lock. Removing a claim needs its own claim ($1.reap.$2, again a symlink,
+# so one waiter wins) and the claim is removed only if it still names $2, so a live claim is never removed.
+# Residual: a SIGKILL inside this few line window leaves the second claim, and the hint names both paths.
+reap_stale_claim() {
+  local claim="$1" dead="$2" claim2="$1.reap.$2" c2
+  if ln -sn "$TOKEN" "$claim2" 2>/dev/null; then
+    CLAIM2="$claim2"
+    if [ "$(readlink "$claim" 2>/dev/null)" = "$dead" ]; then
+      echo "ui-test: removing a takeover claim left by a dead run (pid ${dead%%.*})"
+      rm -f "$claim"
+    fi
+    rm -f "$claim2"
+    CLAIM2=""
+    return 0
+  fi
+  c2="$(readlink "$claim2" 2>/dev/null || true)"
+  if [ "$HINTED" = 0 ] && [ -n "$c2" ] && ! pid_alive "${c2%%.*}"; then
+    echo "ui-test: a takeover was interrupted twice. If no UI test run is going, remove" >&2
+    echo "ui-test: \"$LOCK\", \"$claim\" and \"$claim2\", then run again." >&2
     HINTED=1
   fi
   return 1
