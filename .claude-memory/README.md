@@ -1,6 +1,7 @@
-# Claude Code memory snapshot
+# Claude Code memory
 
-A copy of the auto memory notes for this repo, kept here so they survive a machine change.
-The live copy is in ~/.claude/projects/-Users-sahil-code-github-dance-guru/memory/ until
-`homelab/scripts/claude/link-memory.sh` is run on this repo, which turns that folder into a
-symlink to this one.
+The auto memory notes for this repo. Since 2026-12-04,
+~/.claude/projects/-Users-sahil-code-github-dance-guru/memory is a symlink to this folder,
+so Claude Code writes here directly. On a fresh Mac, after cloning, recreate the link:
+
+    ln -s <repo>/.claude-memory ~/.claude/projects/-Users-sahil-code-github-dance-guru/memory
