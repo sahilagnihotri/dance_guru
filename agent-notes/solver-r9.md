@@ -198,3 +198,10 @@ So the route needs per figure work against the partner (where the lane may run, 
 where the partner stands beside), more than one commit. Not landed. cross-short (38) and the pivots (22) need the
 ruling's "collect beside the ankle and pivot before stepping out" timing, also not started; marks (21) are chart
 changes (content). DEFER(DG-138) stays open.
+
+## Final suite
+
+Clean export of c7b1f50 (DerivedData/solver-r9-export): 256 tests, 0 failed, 0 skipped, 137 known issues, 41.3 s
+(DerivedData/solver-r9-final-swift-testing.xml; the count includes siblings' round 9 tests). ROCK-TURN-1 0.939 mm,
+ROUND-THE-ANKLE 723 and 0, COLLECT-PATH 3152 and 41 hairpins, FEET-STACCATO ballroom max 0.510 (the allowed
+movement), ASIDE-ACCELERATION worst 2.196 mm, ASIDE-ONSET 0.0001.
