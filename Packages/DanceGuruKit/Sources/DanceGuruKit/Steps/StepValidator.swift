@@ -82,27 +82,42 @@ public enum StepValidator {
         }
         // A figure that circles whole times ends in its own start shape, which is declared as no turn.
         let wholeTurns = declared == 0
-        if let danced = dancedTurn(step), abs(danced - declared) > shapeDegrees,
+        let danced = dancedTurn(step, declared: declared)
+        if abs(danced - declared) > shapeDegrees,
            !(wholeTurns && isMultiple(danced, of: 360)) {
             found.append(.turnDiffersFromDanced(declared: declared, danced: danced))
         }
         return found
     }
 
-    /// The leader's accumulated change of torso facing from the start through every movement, each change
-    /// taken as the shorter way round (counterclockwise positive). Nil when a movement turns the torso by
-    /// exactly half a turn, which has no single shorter way round.
-    static func dancedTurn(_ step: Step) -> Double? {
-        var total = 0.0
+    /// The leader's accumulated change of torso facing from the start through every movement
+    /// (counterclockwise positive). A movement stores only where the torso ends, so its own turn is that
+    /// difference wrapped, plus whole turns the leader's `pivot` (the degrees the standing foot turned)
+    /// shows: the candidate turn, differing from the wrapped one by a multiple of 360, nearest the pivot
+    /// wins, so a 270 degree movement reads as 270 and not as minus 90. A movement of exactly half a turn
+    /// takes its direction from the pivot's sign. With no pivot it has no direction of its own, so it takes
+    /// whichever of the two gives the total nearest `declared`.
+    static func dancedTurn(_ step: Step, declared: Double? = nil) -> Double {
+        let want = declared ?? step.netTurn
+        var totals = [0.0]
         var facing = step.start.leader.torso
         for m in step.movements {
             let d = (m.leader.torso - facing).truncatingRemainder(dividingBy: 360)
             let shortest = d > 180 ? d - 360 : (d <= -180 ? d + 360 : d)
-            if abs(abs(shortest) - 180) <= shapeDegrees { return nil }
-            total += shortest
+            let pivot = m.leader.pivot
+            var options: [Double]
+            if abs(abs(shortest) - 180) <= shapeDegrees {
+                options = pivot > shapeDegrees ? [abs(shortest)] : (pivot < -shapeDegrees ? [-abs(shortest)] : [180, -180])
+            } else if abs(pivot) > shapeDegrees {
+                let nearest = [shortest - 360, shortest, shortest + 360].min { abs($0 - pivot) < abs($1 - pivot) }!
+                options = [nearest]
+            } else {
+                options = [shortest]
+            }
+            totals = totals.flatMap { t in options.map { t + $0 } }
             facing = m.leader.torso
         }
-        return total
+        return totals.min { abs($0 - want) < abs($1 - want) }!
     }
 
     /// Roles whose pose differs between `a` turned `turnedBy` degrees counterclockwise and `b`, once both

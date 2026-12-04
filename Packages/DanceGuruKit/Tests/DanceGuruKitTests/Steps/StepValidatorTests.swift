@@ -256,6 +256,55 @@ struct StepValidatorTests {
         #expect(turnIssues(630) == [.turnDiffersFromDanced(declared: 630, danced: 270)])
     }
 
+    /// One movement that turns the couple `turn` degrees about the leader's centre (the start shape
+    /// rotated), the leader's standing foot pivoting `pivot` degrees. Declares `declared`.
+    static func oneMovementTurn(_ turn: Double, pivot: Double, declared: Double?) -> Step {
+        var s = Fixture.step()
+        let end = s.start.rotated(by: turn)
+        var leader = end.leader, follower = end.follower
+        leader.pivot = pivot
+        follower.pivot = pivot
+        s.movements = [Movement(startBeat: 0, beats: 2, leader: leader, follower: follower, cue: Fixture.cue)]
+        s.endsTurnedBy = declared
+        return s
+    }
+
+    static func turnIssues(_ s: Step) -> [StepIssue] {
+        StepValidator.issues(in: s).filter {
+            if case .turnDiffersFromDanced = $0 { return true }
+            return false
+        }
+    }
+
+    @Test func singleMovementTurnBeyondHalfLeftIsRead() {
+        // The torso ends at 270, which wrapped alone looks like minus 90; the pivot shows the way round.
+        #expect(StepValidator.dancedTurn(Self.oneMovementTurn(270, pivot: 270, declared: 270)) == 270)
+        #expect(Self.turnIssues(Self.oneMovementTurn(270, pivot: 270, declared: 270)) == [])
+        #expect(Self.turnIssues(Self.oneMovementTurn(270, pivot: 270, declared: -90))
+                == [.turnDiffersFromDanced(declared: -90, danced: 270)])
+    }
+
+    @Test func singleMovementTurnBeyondHalfRightIsRead() {
+        #expect(StepValidator.dancedTurn(Self.oneMovementTurn(-270, pivot: -270, declared: -270)) == -270)
+        #expect(Self.turnIssues(Self.oneMovementTurn(-270, pivot: -270, declared: -270)) == [])
+        #expect(Self.turnIssues(Self.oneMovementTurn(-270, pivot: -270, declared: 90))
+                == [.turnDiffersFromDanced(declared: 90, danced: -270)])
+    }
+
+    @Test func halfTurnDirectionComesFromPivotOrDeclared() {
+        // The pivot's sign decides, so the opposite declared direction fails.
+        #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 180, declared: 180)) == [])
+        #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 180, declared: -180))
+                == [.turnDiffersFromDanced(declared: -180, danced: 180)])
+        #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: -180, declared: -180)) == [])
+        // With no pivot either direction is accepted when declared, but a turn that is not a half fails.
+        #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 0, declared: 180)) == [])
+        #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 0, declared: -180)) == [])
+        #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 0, declared: 0))
+                == [.turnDiffersFromDanced(declared: 0, danced: 180)])
+        #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 0, declared: 90)).count == 1)
+    }
+
     @Test func wholeTurnsDeclaredAsNoTurnAreAccepted() {
         // Two 180 steps would be ambiguous, so use four 90 degree movements of the same torso (a full circle).
         var s = Fixture.step()

@@ -1,0 +1,7 @@
+
+## 2026-12-04 DG-114 danced turn beyond 180
+- A movement stores only its end torso, so a single movement's own turn is ambiguous modulo 360. The leader's `pivot` (degrees the standing foot turned, signed counterclockwise) is the only path data. `dancedTurn` now picks the wrapped turn plus a multiple of 360 nearest the pivot (270 reads as 270, not -90); exactly 180 takes the pivot sign; exactly 180 with no pivot takes whichever sign gives the total nearest the declared turn (magnitude still checked).
+- Bundled pivots are not always equal to the torso change (dissociation, for example 90 torso change with 135 pivot), so the pivot only overrides the wrapped turn when a different candidate is strictly nearer. All bundled steps validate (full kit run, 80 tests, passed with the change).
+- Falsified on the old validator: all three new tests fail (270 left read as -90, 270 right read as +90, 180 with opposite declared direction accepted, 180 declared 0 accepted). Restored, pass.
+- Limit: a single movement turning more than 180 with no pivot recorded still reads as its wrapped turn. Authoring must set the pivot on such movements.
+- Environment: `swift test` needs `--disable-sandbox`; the first run in a fresh scratch path often fails writing manifest.json, a bare rerun works. A sibling's half written CouplePoseSolver.swift broke the shared tree build, so the final check ran on a clean `git archive` copy plus my two files.
