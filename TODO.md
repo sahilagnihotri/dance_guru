@@ -3,6 +3,10 @@
 Last Updated: 2026-12-04
 Live version: none (nothing built yet)
 
+## 2026-12-04 (night): ballroom follow ups and movement refinement
+
+Sahil asked to do DG-85, DG-87, DG-92, DG-93, DG-97 to DG-103, and to refine the movements further (DG-108); then: use the internet in place of a teacher for DG-87, and decide DG-106 (decided: let the dancer change a saved song's style, no automatic retagging). One workflow, plan `documentation/plans/2026-12-04-ballroom-followups-and-movement.md`, rows FU-0 to FU-8 in `tasks.md`. DG-92 is tried on the public Ballroom dataset (audio not committed).
+
 ## 2026-12-03 (evening): closing the ballroom gaps DG-85 to DG-93
 
 Sahil asked to finish DG-85 to DG-93. Slot lock for app unit runs committed 88ee859 (`scripts/dev/test-slot.sh`, its test falsified three ways); DG-93 stays open until the workers have used it without a launch clash. A workflow with five workers is running, see `tasks.md`. Sahil's Xcode console log from a device run showed only system noise plus two app warnings: `setActive` on the main thread (worker `beat-audio`) and "onChange(of: Date) action tried to update multiple times per frame" from the TimelineView ticks in `LearnView` and `FloorModeView` (worker `turned-figures`). The run ended "killed, code 9", which is Xcode stopping it, not a crash we can see.
@@ -153,6 +157,7 @@ Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smo
 - [ ] DG-87 Ballroom distances need a teacher check: the closes now follow de Boer and Finch (CLOSE_BACK 0.05 m, a1419d6) but no source gives metres for CLOSE_BACK, the hold D 0.32 m, PP_L (0.17, 0.36), PP_R, WALK 0.30 m, the 0.03 to 0.08 m close test band, the rock turn foot placements (2f45af3) and the first walk from closed feet moving the left 0.25 m. Also decide whether the ballroom hold's half body width torso offset needs its own parameter (see DG-72).
 - [ ] DG-92 Ballroom downbeat template (1, 0.55, 0.8, 0.55) is pinned only on an arrangement built from published descriptions (b9a6f7b). verify-audio showed the 1 versus 3 phase rests on one authored assumption (a melody note opens every danced bar): without it beat 3 measures loudest and 11 of 18 cases fail; a near flat template (1, 0.9, 0.95, 0.9) passes all 21 cases. Tune and test on real ballroom tango recordings (none in the repo).
 - [ ] DG-93 Slot lock for app unit runs in place (88ee859); every worker since used it. Three device runs at 00:23 on 2026-12-04 died "signal kill before establishing connection" while audio-callsites held the slot, then passed; cause unknown. Close after a session of parallel runs with no launch failure.
+- [ ] DG-108 Refine the dance movements further (Sahil, 2026-12-04): audit the motion against teaching sources (foot paths, collecting, heel and toe leads, knee flex, ballroom tango's flat action and staccato feet, pivots, head and body) and fix the top findings with measured tests.
 - [ ] DG-96 Open reverse turn lady outside: with straight foot paths her RF meets his LF on step 5 (0.000 to 0.028 m), so only lady in line is authored (4a91021). Needs curved foot paths or via points in CouplePoseSolver; that would also remove the sideways approximations on her steps 1 and 3.
 - [ ] DG-97 Curve the ballroom tango walks 1/8 left and turn the progressive link 1/8 into promenade. Check de Boer progressive_link against ISTD first: agent-notes/ballroom-research.md line 49 says the man has no foot turn on the link.
 - [ ] DG-98 Turn the progressive side step 1/8 left and dance the rock turn in the turned frame; rock_turn needs a base angle parameter first and its clearances retuned.

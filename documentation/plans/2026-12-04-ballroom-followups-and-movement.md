@@ -16,9 +16,12 @@ Date: 2026-12-04. Asked by Sahil: do DG-85 (rest), DG-87, DG-92, DG-93, DG-97 to
 | ort-outside | DG-96 content: ORT lady outside, after ballroom-figures and movement-engine, only if via points landed | Opus |
 | verify-kit, verify-app-audio | independent gates and falsification | Opus |
 
-## Not doable here
+## Sahil 2026-12-04: use the internet
 
-- DG-87: metres need a teacher. Workers record measured values only.
+- DG-87: distance-research gathers sourced metres (technique books, syllabus notes, biomechanics papers on step length and hold); ballroom-figures applies them. A teacher check stays desirable.
+- DG-106: decided to let the dancer change a saved song style (worker song-retag), no automatic retagging.
+
+## Not doable here
 - DG-93: closes on evidence. Every worker logs any app launch failure in its notes; the main session judges at the end.
 
 ## Done condition
