@@ -2,6 +2,16 @@
 
 ## 2026-12-04
 
+- DG-97 (0045380) walks curve an eighth left, the progressive link turns back into promenade; DG-98 (e298460) progressive side step an eighth left, rock turn danced in the turned frame; DG-100 (817d7bb) rock turn closed finish; DG-99 (69a6153) CBMP placement and declared net turn pinned for walks, link, promenade, side step and rock turn. With these DG-85 is done. verify-kit falsified each.
+- DG-87 part: CLOSE_BACK 0.065 m from Garza's 2 to 3 inches (939520a), research in agent-notes/distance-research.md (d686f4c). Rest stays in TODO.
+- DG-102 (bb99a7b) the validator checks a declared turn's direction against the danced turn and that it is a multiple of 45. Main session falsified: with the 45 check off, turnMustBeMultipleOf45 fails.
+- DG-101 (fa75281) Learn carries rotation and offset into the next loop so turned figures no longer snap back; LoopCarryTests 3 of 3, falsified by verify-app-audio.
+- DG-103 (6c47b56) ballroom cues are relative, so they hold after any predecessor.
+- DG-106 (5de66a0) a saved song's style can be changed from its row or detail; persisted and filtered; unit test falsified by verify-app-audio. UI test owed under DG-105.
+- DG-92 (508c177, f098e43, 9a14183) the ballroom tango template evaluated on 86 real tango excerpts of the Ballroom dataset (Gouyon 2004, annotations Krebs 2013), audio kept out of git; template pinned to measured accents. Follow up DG-109.
+- DG-93 closed: during the workflow about seven device runs held the slot with no "signal kill" launch failure; the one failed run (song-retag 01:57) was a sandbox permission error resolving packages, not the earlier kill.
+- DG-96 engine part (4bb7f18): via points on a movement; straight paths unchanged within 1e-9 m when absent.
+
 - DG-74 (4140b80 scripts, Sahil run 2026-12-04): each of the four newer UI tests seen failing with its behaviour broken by `scripts/dev/ui-falsify/<name>.sh`, and passing unchanged (23 of 23 at 82ac915). Failures: Learn Milonga stayed on "Argentine tango: Tango"; Practice offered Advanced; the follower was not repainted; End to end showed "Milonga" not "Argentine tango: Milonga". Tempo hint (DG-105) also falsified: "Ballroom tango shows its tempo range" failed.
 
 - DG-95 Checker follow ups by app-audio-fix: canDelete has its doc and main actor back, newSongStyle documented b40c84d; tempo hint pinned at 123, 124, 132, 133 3cb0c1c (`<=` and `>=` mutants fail); MicCapture.startActivatingSession stops a running recording first a5aff9a; 9 tests that a throwing off main session setup fails RhythmPlayer, SongPlayer, MicListener, MicCapture and the Practice, song recording and tap the beat models 0721610 (each failed under a swallowing mutant). Notes b118ca4. Main session falsified the stop first test (line removed: aStartWhileRecordingStopsTheOldRecordingBeforeTheSession fails; restored: passes) and reran DanceGuruTests 259 of 259 and DanceGuruAudio 60 of 60, 0 skipped.
