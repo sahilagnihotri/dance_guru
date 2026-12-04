@@ -7,6 +7,10 @@ Live version: none (nothing built yet)
 
 Workflow wf_15164b25-3cb done 15:50, 4 agents. Main session gates on a clean export of 7c170c7: DanceGuruKit 234 of 234 (10 known issues, all DG-117's 2 cm target), DanceGuruTests 274 of 274, both 0 skipped. verify-r3 falsified 9 of 9; main falsified DG-118 (solver and foot path set back to 44ba003: freeFootPassesTheCollectPointAtSpeed fails with 437 of 440 slow; restored, passes with 0). Closed: DG-118 (6d8318d, room in d17ed99), DG-115 (497bba6), DG-122 (b2f660b, 44ba003; the head source that contradicts the code is DG-125). DG-117 partial: the bob is pinned so it cannot grow (f376e65), the fix needs the app pipeline. New DG-125 to DG-127; next free ID DG-128. Round 4 started at once (rows R4-1, R4-2): DG-117 in the grounding and refit, DG-127 side step room.
 
+## 2026-12-04 (late): movement round 6 dispatched
+
+Workflow wf_ca0df3a9-879 (rows R6-1, R6-2): motion-r6 on DG-117 follower bob, DG-140 fade test, DG-141 mannequin jump; then solver-r6 on DG-138 own feet; then verify-r6.
+
 ## 2026-12-04 (late): app follow ups closed
 
 Agent app-b2 done 16:50: 919724a (DG-57), 3762f26 (DG-128), 6234626 (DG-75 single root migration call, stale UI test comment), 57a4b8c (DG-134 bound), 2ce76e7 (paint check header), notes 91fd48e. Main gate on a clean export of 91fd48e: DanceGuruTests 277 of 277 on My Mac, 0 failed; falsified DG-128 (root merge task emptied: only rootMergesTheOldRecordWhenItArrives fails). Gotcha: a Swift Testing filter by function name without "()" runs zero tests and looks like a pass; filter by suite. DG-134 stays open until rerun on a simulator.
