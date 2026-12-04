@@ -75,3 +75,24 @@ counts checked over 100 so the test cannot pass on nothing.
 
 Falsification: the heel fade replaced by `return 0` fails at 25.0 degrees (beat 2.0, seed 1, leader right).
 The toe fade made instant (`fade = 1.0`) fails at 25.0 on the toe bound. Restored: passes.
+
+## DG-141: grounding jumps on both figures and seven seeds
+
+`FeetMotionTests.ballroomGroundingNeverJumps` now takes `drawn` (mannequin, human) and walks generated
+ballroom sequences on seeds 1 to 7 at 0.01 beat; bounds unchanged (4 degrees, 1.5 cm per 0.01 beat), frames
+raised over 5 mm must exceed 700.
+
+| | pitch jump | pelvis jump | raised frames |
+|---|---|---|---|
+| mannequin, 0b89954 | 5.603 at 26.45, seed 2 follower right | 0.012 at 4.34, seed 5 follower | 34444 |
+| human, 0b89954 | 3.870 at 32.30, seed 7 follower right | 0.013 at 4.34, seed 5 follower | 37659 |
+| mannequin, after | 3.044 at 52.32, seed 2 follower left | 0.006 at 32.37, seed 7 follower | 35728 |
+| human, after | 2.969 at 52.31, seed 2 follower left | 0.006 at 4.38, seed 5 follower | 38826 |
+
+The 5.60 jump was in these paths and is gone with the DG-117 fix. Attribution by switching parts off on
+HEAD: with the moving foot turning from t 0 again (footStarts ignored, toe room kept) the mannequin is
+back at 5.603 at 26.45 seed 2, so it was the foot turning to its lead while still on the floor, the same
+lift off as the promenade dip.
+
+Falsification: the extended test against PoseDetail.swift of 0b89954 fails on the mannequin case at
+5.603 degrees, beat 26.45, seed 2. Restored: both cases pass.

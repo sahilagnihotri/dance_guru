@@ -131,50 +131,59 @@ struct FeetMotionTests {
         }
     }
 
-    /// The heel room grounding (DG-117) moves smoothly: across a generated ballroom sequence, step
-    /// boundaries included, on the human figures, no grounded foot pitch changes by more than 4 degrees in
-    /// 0.01 beat and no pelvis by more than 1.5 cm. Measured 2026-12-04: 3.87 degrees and 1.28 cm, at beat
-    /// 32.3 where the follower's landing foot leaves its toe lead and the release fades in over 5 degrees
-    /// while her hips sit 8 cm under standing; without the heel room 1.95 degrees and 0.7 cm. The asked
-    /// pitches keep the 3 degree bound of `pitchNeverJumps`; the release adds a little to it.
-    @Test func ballroomGroundingNeverJumps() throws {
-        let seq = try SequenceGenerator.generate(
-            SequenceRequest(style: .ballroomTango, level: .advanced, phrases: 4, seed: 7),
-            library: CouplePoseSolverTests.library)
+    /// The heel room grounding (DG-117) moves smoothly: across generated ballroom sequences on seeds 1 to 7,
+    /// step boundaries included, on the mannequin and the human figures, no grounded foot pitch changes by
+    /// more than 4 degrees in 0.01 beat and no pelvis by more than 1.5 cm (DG-141). The asked pitches keep
+    /// the 3 degree bound of `pitchNeverJumps`; the release adds a little to it.
+    @Test(arguments: [Drawn.mannequin, .human])
+    func ballroomGroundingNeverJumps(drawn: Drawn) throws {
         let d = solver.dimensions
-        func legs(_ rig: HumanRig) -> PoseDetail.Legs {
-            PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
-        }
-        func drawn(_ beat: Double) -> [(BodyPose, PoseDetail, Double)] {
-            let l = HumanRetarget.refit(solver.pose(sequence: seq, atBeat: beat, role: .leader), to: .leader,
-                                        solverAnkleHeight: d.ankleHeight)
-            let f = HumanRetarget.refit(solver.pose(sequence: seq, atBeat: beat, role: .follower), to: .follower,
-                                        solverAnkleHeight: d.ankleHeight)
-            let g = PoseDetail.grounded(
-                leader: l, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader), legs: legs(.leader),
-                follower: f, PoseDetail.at(sequence: seq, atBeat: beat, role: .follower), legs: legs(.follower))
-            return [(g.leader.pose, g.leader.detail, g.leader.pose.pelvis.y - l.pelvis.y),
-                    (g.follower.pose, g.follower.detail, g.follower.pose.pelvis.y - f.pelvis.y)]
-        }
-        var pitch = (0.0, 0.0), pelvis = (0.0, 0.0), raised = 0
-        var last = drawn(0), beat = 0.01
-        while beat <= seq.durationBeats {
-            let now = drawn(beat)
-            for (a, b) in zip(last, now) {
-                for foot in Foot.allCases where abs(b.1.pitch(foot) - a.1.pitch(foot)) > pitch.0 {
-                    pitch = (abs(b.1.pitch(foot) - a.1.pitch(foot)), beat)
-                }
-                if abs(b.0.pelvis.y - a.0.pelvis.y) > pelvis.0 { pelvis = (abs(b.0.pelvis.y - a.0.pelvis.y), beat) }
-                if b.2 > 0.005 { raised += 1 }
+        func legs(_ role: Role) -> PoseDetail.Legs {
+            guard drawn == .human else {
+                return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
             }
-            last = now
-            beat += 0.01
+            let rig = HumanRig.for(role)
+            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
         }
-        print("FEET-GROUND-JUMP pitch \(Self.f3(pitch.0)) deg at beat \(Self.f3(pitch.1)), pelvis "
-              + "\(Self.f3(pelvis.0)) m at beat \(Self.f3(pelvis.1)), frames raised over 5 mm \(raised)")
-        #expect(raised > 100)
-        #expect(pitch.0 <= 4, "grounded pitch jumps \(pitch.0) degrees at beat \(pitch.1)")
-        #expect(pelvis.0 <= 0.015, "grounded pelvis jumps \(pelvis.0) m at beat \(pelvis.1)")
+        var pitch = (0.0, 0.0, ""), pelvis = (0.0, 0.0, ""), raised = 0
+        for seed in 1...7 {
+            let seq = try SequenceGenerator.generate(
+                SequenceRequest(style: .ballroomTango, level: .advanced, phrases: 4, seed: UInt64(seed)),
+                library: CouplePoseSolverTests.library)
+            func posed(_ beat: Double, _ role: Role) -> BodyPose {
+                let b = solver.pose(sequence: seq, atBeat: beat, role: role)
+                return drawn == .human
+                    ? HumanRetarget.refit(b, to: HumanRig.for(role), solverAnkleHeight: d.ankleHeight) : b
+            }
+            func grounded(_ beat: Double) -> [(Role, BodyPose, PoseDetail, Double)] {
+                let l = posed(beat, .leader), f = posed(beat, .follower)
+                let g = PoseDetail.grounded(
+                    leader: l, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader), legs: legs(.leader),
+                    follower: f, PoseDetail.at(sequence: seq, atBeat: beat, role: .follower), legs: legs(.follower))
+                return [(.leader, g.leader.pose, g.leader.detail, g.leader.pose.pelvis.y - l.pelvis.y),
+                        (.follower, g.follower.pose, g.follower.detail, g.follower.pose.pelvis.y - f.pelvis.y)]
+            }
+            var last = grounded(0), beat = 0.01
+            while beat <= seq.durationBeats {
+                let now = grounded(beat)
+                for (a, b) in zip(last, now) {
+                    for foot in Foot.allCases where abs(b.2.pitch(foot) - a.2.pitch(foot)) > pitch.0 {
+                        pitch = (abs(b.2.pitch(foot) - a.2.pitch(foot)), beat, "seed \(seed) \(b.0) \(foot)")
+                    }
+                    if abs(b.1.pelvis.y - a.1.pelvis.y) > pelvis.0 {
+                        pelvis = (abs(b.1.pelvis.y - a.1.pelvis.y), beat, "seed \(seed) \(b.0)")
+                    }
+                    if b.3 > 0.005 { raised += 1 }
+                }
+                last = now
+                beat += 0.01
+            }
+        }
+        print("FEET-GROUND-JUMP \(drawn) pitch \(Self.f3(pitch.0)) deg at beat \(Self.f3(pitch.1)) \(pitch.2), pelvis "
+              + "\(Self.f3(pelvis.0)) m at beat \(Self.f3(pelvis.1)) \(pelvis.2), frames raised over 5 mm \(raised)")
+        #expect(raised > 700)
+        #expect(pitch.0 <= 4, "\(drawn): grounded pitch jumps \(pitch.0) degrees at beat \(pitch.1), \(pitch.2)")
+        #expect(pelvis.0 <= 0.015, "\(drawn): grounded pelvis jumps \(pelvis.0) m at beat \(pelvis.1), \(pelvis.2)")
     }
 
     /// A foot on the floor never rises onto its ball and then rocks back onto its heel inside one movement
