@@ -150,10 +150,14 @@ struct PoseDetailFootTests {
     }
 
     /// The app rolls each pitched foot about its heel or ball: nothing goes through the floor, a foot
-    /// standing with its heel released keeps its ball where the flat foot had it, and the partners' legs
-    /// still clear 0.06 m with the moved ankles and knees. Every bundled step, both roles, after refit.
+    /// standing with its heel released keeps its ball where the flat foot had it, and pitching the feet never
+    /// brings the partners' legs closer than 0.06 m, or closer than the flat legs already were where the
+    /// solver has them nearer than that. How close the flat legs come is the solver's business and
+    /// LegClearanceTests' to check, so a solver change that narrows the legs does not fail this test
+    /// (DG-122). Every bundled step, both roles, after refit.
     @Test func groundedFeetStayOnTheFloorAndClearThePartner() {
         var worstFloor = (Double.infinity, ""), worstSlide = (0.0, ""), worstClear = (Double.infinity, "")
+        var worstLoss = (Double.infinity, "")
         var released = 0, pitched = 0, wanted = 0.0, shown = 0.0
         for step in CouplePoseSolverTests.library where !step.movements.isEmpty {
             let seq = CouplePoseSolverTests.single(step)
@@ -197,6 +201,11 @@ struct PoseDetailFootTests {
                 }
                 let clear = LegClearanceTests.closest(grounded[.leader]!, grounded[.follower]!)
                 if clear.distance < worstClear.0 { worstClear = (clear.distance, "\(step.id) beat \(beat) \(clear.pair)") }
+                // How far the pitched legs stay above what grounding promises: the minimum, or the flat
+                // clearance where that is already lower.
+                let flatClear = LegClearanceTests.closest(flat[.leader]!, flat[.follower]!).distance
+                let loss = clear.distance - min(LegClearanceTests.minimumClearance, flatClear)
+                if loss < worstLoss.0 { worstLoss = (loss, "\(step.id) beat \(beat) \(clear.pair) flat \(flatClear)") }
                 beat += 0.05
             }
         }
@@ -206,8 +215,8 @@ struct PoseDetailFootTests {
         #expect(pitched > 500, "too few pitched frames survive the clearance check: \(pitched)")
         // A dancer sees the leads and releases only if grounding keeps most of them.
         #expect(shown >= 0.9 * wanted, "grounding keeps only \(shown / wanted) of the wanted pitch")
-        #expect(worstClear.0 >= LegClearanceTests.minimumClearance,
-                "grounded legs come within \(worstClear.0) m at \(worstClear.1)")
-        print("PoseDetail grounding: lowest contact \(worstFloor), ball slide \(worstSlide), clearance \(worstClear), released \(released), pitched \(pitched), kept \(shown / wanted)")
+        #expect(worstLoss.0 >= -1e-4,
+                "pitching the feet brings the legs \(-worstLoss.0) m inside what grounding promises at \(worstLoss.1)")
+        print("PoseDetail grounding: lowest contact \(worstFloor), ball slide \(worstSlide), clearance \(worstClear), margin over the promise \(worstLoss), released \(released), pitched \(pitched), kept \(shown / wanted)")
     }
 }
