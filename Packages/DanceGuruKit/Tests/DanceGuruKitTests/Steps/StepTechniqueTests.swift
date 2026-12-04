@@ -289,4 +289,37 @@ struct StepTechniqueTests {
         #expect(note.contains("Where teachers differ"))
         #expect(note.contains("chest"))
     }
+
+    // MARK: Via points and collect (DG-96)
+
+    /// A bundled step's JSON with `edit` applied to its first movement, decoded the way the library does.
+    static func decodeFirstMovement(_ id: String, _ edit: (inout [String: Any]) -> Void) throws -> Movement {
+        let url = try #require(try StepLibrary.bundledFileURLs().first { $0.deletingPathExtension().lastPathComponent == id })
+        var json = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        var movements = try #require(json["movements"] as? [[String: Any]])
+        edit(&movements[0])
+        json["movements"] = movements
+        return try #require(try StepLibrary.decode(JSONSerialization.data(withJSONObject: json)).movements.first)
+    }
+
+    /// Steps written before via points still decode, with neither field, so they move as they always did.
+    @Test func movementWithoutViaOrCollectDecodesAsBefore() throws {
+        let m = try Self.decodeFirstMovement("vals.box") { _ in }
+        #expect(m.via == nil)
+        #expect(m.collect == nil)
+        #expect(try Self.bundled("vals.box").movements[0] == m)
+    }
+
+    /// `via` takes a list of `[x, y]` points per role and `collect` a flag per role; either role may be
+    /// left out.
+    @Test func movementDecodesViaPointsAndCollectPerRole() throws {
+        let m = try Self.decodeFirstMovement("vals.box") {
+            $0["via"] = ["leader": [[0.1, 0.2], [0.15, 0.3]]]
+            $0["collect"] = ["follower": false]
+        }
+        #expect(m.via == PerRole(leader: [SIMD2(0.1, 0.2), SIMD2(0.15, 0.3)]))
+        #expect(m.via?.value(for: .follower) == nil)
+        #expect(m.collect?.value(for: .follower) == false)
+        #expect(m.collect?.value(for: .leader) == nil)
+    }
 }

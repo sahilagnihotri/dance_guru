@@ -99,6 +99,22 @@ public struct Cue: Codable, Equatable, Sendable {
     }
 }
 
+/// A value for either dancer, each optional. In JSON `{"leader": ..., "follower": ...}`, either key may
+/// be left out.
+public struct PerRole<Value: Codable & Equatable & Sendable>: Codable, Equatable, Sendable {
+    public var leader: Value?
+    public var follower: Value?
+
+    public init(leader: Value? = nil, follower: Value? = nil) {
+        self.leader = leader
+        self.follower = follower
+    }
+
+    public func value(for role: Role) -> Value? {
+        role == .leader ? leader : follower
+    }
+}
+
 /// One weight change or held moment. The poses are where the dancers are at the END of it.
 public struct Movement: Codable, Equatable, Sendable {
     public var startBeat: Double
@@ -106,13 +122,27 @@ public struct Movement: Codable, Equatable, Sendable {
     public var leader: DancerPose
     public var follower: DancerPose
     public var cue: Cue
+    /// Floor points the dancer's moving foot (the one without weight at the start of the movement) passes
+    /// through on its way to its mark, in order, per role. Couple frame metres, each `[x, y]` in JSON,
+    /// written before the step's rotation and turned with it like the marks. The foot runs one smooth
+    /// curve from the collect point (or its start, see `collect`) through them to the mark. Absent
+    /// (nil, or no list for the role) means a straight stroke. A foot that ends where it began, with via
+    /// points, traces them and comes back, as in a rondo.
+    public var via: PerRole<[SIMD2<Double>]>? = nil
+    /// False for a role whose moving foot skips the collect point beside the standing foot and sets out
+    /// from where it is. Absent (nil) or true means it draws in to the collect point first, at 40 percent
+    /// of the movement.
+    public var collect: PerRole<Bool>? = nil
 
-    public init(startBeat: Double, beats: Double, leader: DancerPose, follower: DancerPose, cue: Cue) {
+    public init(startBeat: Double, beats: Double, leader: DancerPose, follower: DancerPose, cue: Cue,
+                via: PerRole<[SIMD2<Double>]>? = nil, collect: PerRole<Bool>? = nil) {
         self.startBeat = startBeat
         self.beats = beats
         self.leader = leader
         self.follower = follower
         self.cue = cue
+        self.via = via
+        self.collect = collect
     }
 
     public var end: CouplePose { CouplePose(leader: leader, follower: follower) }

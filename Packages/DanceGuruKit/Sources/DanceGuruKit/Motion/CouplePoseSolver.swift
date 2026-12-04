@@ -74,7 +74,8 @@ public struct BodyPose: Equatable, Sendable {
 
 /// Turns the authored foot placements of a practice sequence into a full leg skeleton at any beat.
 ///
-/// Inside a movement the free foot passes beside the standing foot at 40 percent and lifts
+/// Inside a movement the free foot passes beside the standing foot at 40 percent, bends through any
+/// authored via points on its way to the mark (`FootPath`), and lifts
 /// `footLift` at the middle. The body (pelvis floor position and torso yaw) follows one smooth curve
 /// across the whole step: it sits over the weighted foot at the end of every movement but keeps
 /// travelling through it, and rests only at the step's first and last moment or where the figure
@@ -88,7 +89,6 @@ public struct CouplePoseSolver: Sendable {
 
     /// Below this a foot counts as not moving, so it neither arcs nor detours to collect.
     static let stillMetres = 0.001
-    static let collectAt = 0.4
     static let weightStarts = 0.3
     static let weightArrives = 0.9
 
@@ -100,7 +100,7 @@ public struct CouplePoseSolver: Sendable {
                              torso: 180, pivot: 0))
 
     public func pose(sequence: PracticeSequence, atBeat beat: Double, role: Role) -> BodyPose {
-        guard let (from, to, t, offset) = locate(sequence, beat: beat) else {
+        guard let (from, to, t, offset, route) = locate(sequence, beat: beat) else {
             let p = Self.neutral.pose(for: role)
             return solve(from: p, to: p, t: 0, offset: .zero)
         }
@@ -110,7 +110,8 @@ public struct CouplePoseSolver: Sendable {
         if lean != 0, let me = body, let partner = bodyPath(sequence, beat: beat, role: role == .leader ? .follower : .leader) {
             lean *= Embrace.leanRoom(apart: StepValidator.distance(me.floor, partner.floor))
         }
-        return solve(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body, lean: lean)
+        return solve(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body, lean: lean,
+                     via: route?.via?.value(for: role) ?? [], collect: route?.collect?.value(for: role) ?? true)
     }
 
     /// Where the body is over the floor (turned by the step's rotation, before its offset) and which way
@@ -182,10 +183,12 @@ public struct CouplePoseSolver: Sendable {
     }
 
     /// The movement under `beat`: the pose it starts from, the pose it ends in (both turned by the step's
-    /// rotation), how far through it is, and the step's offset. Beats outside the sequence are clamped to
-    /// its ends.
+    /// rotation), how far through it is, the step's offset, and the movement's via points (turned the
+    /// same way) and collect flags, nil for a step without movements. Beats outside the sequence are
+    /// clamped to its ends.
     func locate(_ seq: PracticeSequence, beat: Double)
-        -> (from: CouplePose, to: CouplePose, t: Double, offset: SIMD2<Double>)? {
+        -> (from: CouplePose, to: CouplePose, t: Double, offset: SIMD2<Double>,
+            route: (via: PerRole<[SIMD2<Double>]>?, collect: PerRole<Bool>?)?)? {
         guard let first = seq.placed.first else { return nil }
         let b = min(max(beat, 0), seq.durationBeats)
         let placed = seq.placed.last { $0.startBeat <= b } ?? first
@@ -193,21 +196,27 @@ public struct CouplePoseSolver: Sendable {
         let turn = placed.rotation
         guard !step.movements.isEmpty else {
             let start = step.start.rotated(by: turn)
-            return (start, start, 0, placed.offset)
+            return (start, start, 0, placed.offset, nil)
         }
         let local = b - placed.startBeat
         let index = step.movements.firstIndex { local < $0.endBeat } ?? step.movements.count - 1
         let m = step.movements[index]
         let from = index == 0 ? step.start : step.movements[index - 1].end
         let t = min(max((local - m.startBeat) / m.beats, 0), 1)
-        return (from.rotated(by: turn), m.end.rotated(by: turn), t, placed.offset)
+        let via = m.via.map {
+            PerRole(leader: $0.leader?.map { FootPlacement.rotate($0, by: turn) },
+                    follower: $0.follower?.map { FootPlacement.rotate($0, by: turn) })
+        }
+        return (from.rotated(by: turn), m.end.rotated(by: turn), t, placed.offset, (via, m.collect))
     }
 
     /// `body` is the floor position and torso yaw from `bodyPath`. Without it the body moves across
     /// this one movement on its own, from rest to rest. `lean` is the chest's forward lean in degrees; the
-    /// pelvis moves back by `Embrace.hipsBack(lean:)` to balance it.
+    /// pelvis moves back by `Embrace.hipsBack(lean:)` to balance it. `via` and `collect` shape the moving
+    /// foot's path (`Movement.via`, `Movement.collect`), in the same frame as the poses.
     func solve(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
-               body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0) -> BodyPose {
+               body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0,
+               via: [SIMD2<Double>] = [], collect: Bool = true) -> BodyPose {
         let d = dimensions
         let standing = from.weight
         let moving = standing.other
@@ -218,18 +227,15 @@ public struct CouplePoseSolver: Sendable {
         let standPos = Self.lerp(standFrom.pos, standTo.pos, shift)
         let standYaw = Self.lerp(standFrom.angle, standTo.angle, shift)
 
-        // Moving foot: start, past the standing foot, then to its mark, lifting on the way.
+        // Moving foot: past the standing foot and through any via points to its mark, lifting on the way.
         let moveFrom = from.placement(moving), moveTo = to.placement(moving)
         var movePos = moveTo.pos
         var lift = 0.0
-        if StepValidator.distance(moveFrom.pos, moveTo.pos) > Self.stillMetres {
+        if StepValidator.distance(moveFrom.pos, moveTo.pos) > Self.stillMetres || !via.isEmpty {
             let side: Double = moving == .right ? 1 : -1
-            let collect = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
-            if t < Self.collectAt {
-                movePos = Self.lerp(moveFrom.pos, collect, Self.smoothstep(t / Self.collectAt))
-            } else {
-                movePos = Self.lerp(collect, moveTo.pos, Self.smoothstep((t - Self.collectAt) / (1 - Self.collectAt)))
-            }
+            let collectPoint = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
+            movePos = FootPath(start: moveFrom.pos, collect: collect ? collectPoint : nil, via: via, end: moveTo.pos)
+                .position(t)
             lift = d.footLift * sin(.pi * t)
         } else {
             movePos = Self.lerp(moveFrom.pos, moveTo.pos, t)

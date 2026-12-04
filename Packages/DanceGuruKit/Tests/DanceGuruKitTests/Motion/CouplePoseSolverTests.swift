@@ -360,4 +360,126 @@ struct CouplePoseSolverTests {
             }
         }
     }
+
+    // MARK: Foot paths and via points (DG-96)
+
+    /// The two strokes every movement had before via points: start to the collect point by 40 percent,
+    /// then on to the mark, each eased from rest to rest.
+    static func twoStrokes(_ a: SIMD2<Double>, _ c: SIMD2<Double>, _ b: SIMD2<Double>, _ t: Double) -> SIMD2<Double> {
+        t < 0.4 ? a + (c - a) * CouplePoseSolver.smoothstep(t / 0.4)
+            : c + (b - c) * CouplePoseSolver.smoothstep((t - 0.4) / 0.6)
+    }
+
+    /// Without via points the path is exactly the two strokes it always was, so every authored figure
+    /// moves as before.
+    @Test func footPathWithoutViaPointsIsTheTwoStrokes() {
+        var rng = SystemRandomNumberGenerator()
+        func r() -> Double { Double.random(in: -0.5...0.5, using: &rng) }
+        for _ in 0..<200 {
+            let a = SIMD2(r(), r()), c = SIMD2(r(), r()), b = SIMD2(r(), r())
+            let path = FootPath(start: a, collect: c, via: [], end: b)
+            for k in 0...100 {
+                let t = Double(k) / 100
+                #expect(StepValidator.distance(path.position(t), Self.twoStrokes(a, c, b, t)) < 1e-9)
+            }
+        }
+    }
+
+    /// Closest the sampled path comes to `p`.
+    static func nearest(_ path: (Double) -> SIMD2<Double>, _ p: SIMD2<Double>) -> Double {
+        (0...1000).map { StepValidator.distance(path(Double($0) / 1000), p) }.min() ?? .infinity
+    }
+
+    /// The curve passes through every via point in order, starts where the foot is and lands on the mark,
+    /// with or without the collect point first; a foot that ends where it began traces its via points and
+    /// comes back.
+    @Test func footPathPassesItsViaPointsInOrder() {
+        let a = SIMD2(0.0, 0.0), c = SIMD2(0.1, 0.05), b = SIMD2(0.0, 0.4)
+        let via = [SIMD2(0.2, 0.15), SIMD2(0.15, 0.3)]
+        for collect in [c, nil] as [SIMD2<Double>?] {
+            let path = FootPath(start: a, collect: collect, via: via, end: b)
+            #expect(StepValidator.distance(path.position(0), a) < 1e-9)
+            #expect(StepValidator.distance(path.position(1), b) < 1e-9)
+            // In order: the first via point is passed before the second.
+            func when(_ p: SIMD2<Double>) -> Int {
+                (0...1000).min { StepValidator.distance(path.position(Double($0) / 1000), p)
+                    < StepValidator.distance(path.position(Double($1) / 1000), p) }!
+            }
+            for v in via { #expect(Self.nearest(path.position, v) < 0.002, "collect \(String(describing: collect))") }
+            #expect(when(via[0]) < when(via[1]))
+            if collect != nil { #expect(StepValidator.distance(path.position(0.4), c) < 1e-9) }
+        }
+        let rondo = FootPath(start: a, collect: nil, via: [SIMD2(0.2, 0.2)], end: a)
+        #expect(Self.nearest(rondo.position, SIMD2(0.2, 0.2)) < 0.002)
+        #expect(StepValidator.distance(rondo.position(1), a) < 1e-9)
+        // Without the collect point and via points the foot goes straight to its mark.
+        let straight = FootPath(start: a, collect: nil, via: [], end: b)
+        for k in 0...100 { #expect(abs(straight.position(Double(k) / 100).x) < 1e-12) }
+    }
+
+    /// A movement's via points reach the solver: the moving ankle passes within a centimetre of each, in
+    /// the step's frame turned and offset like its marks, and still lands on its mark. Without them it
+    /// never comes near.
+    @Test func solverFootFollowsAuthoredViaPoints() throws {
+        var step = try #require(Self.library.first { $0.id == "tango.basic8" })
+        var before = step.start
+        let index = try #require(step.movements.indices.first { i in
+            defer { before = step.movements[i].end }
+            let from = before.leader, to = step.movements[i].leader
+            let moving = from.weight.other
+            return StepValidator.distance(from.placement(moving).pos, to.placement(moving).pos) > 0.2
+        })
+        let m = step.movements[index]
+        let from = index == 0 ? step.start.leader : step.movements[index - 1].leader
+        let moving = from.weight.other
+        let start = from.placement(moving).pos, end = m.leader.placement(moving).pos
+        // A point a hand's width off the straight line, two thirds of the way.
+        let along = end - start
+        let side = SIMD2(-along.y, along.x) / (along * along).sum().squareRoot()
+        let point = start + along * (2.0 / 3) + side * 0.1
+        let placed = { (s: Step) in
+            PracticeSequence(style: s.style, placed: [PlacedStep(step: s, startBeat: 0, offset: SIMD2(1, 2), rotation: 90)],
+                             durationBeats: s.durationBeats)
+        }
+        func ankleTrack(_ seq: PracticeSequence) -> (Double) -> SIMD2<Double> {
+            { t in
+                let b = solver.pose(sequence: seq, atBeat: m.startBeat + min(max(t, 1e-6), 1 - 1e-6) * m.beats, role: .leader)
+                return ground(moving == .left ? b.leftFoot : b.rightFoot)
+            }
+        }
+        let target = world(PlacedStep(step: step, startBeat: 0, offset: SIMD2(1, 2), rotation: 90).world(point), .zero)
+        let plain = Self.nearest(ankleTrack(placed(step)), target)
+        step.movements[index].via = PerRole(leader: [point])
+        let bent = Self.nearest(ankleTrack(placed(step)), target)
+        print("VIA-POINT \(step.id) m\(index): nearest \(String(format: "%.4f", bent)) m, without via \(String(format: "%.4f", plain)) m")
+        #expect(bent < 0.01)
+        #expect(plain > 0.05)
+        expectFeetOnMarks(placed(step))
+        // The follower has none, so moves exactly as before.
+        let f0 = solver.pose(sequence: placed(step), atBeat: m.startBeat + 0.6 * m.beats, role: .follower)
+        step.movements[index].via = nil
+        let f1 = solver.pose(sequence: placed(step), atBeat: m.startBeat + 0.6 * m.beats, role: .follower)
+        #expect(f0 == f1)
+    }
+
+    /// `collect: false` sets the foot out from where it is: halfway through the movement it is on the
+    /// straight line to its mark, not beside the standing foot.
+    @Test func solverFootSkipsTheCollectPointWhenToldTo() throws {
+        var step = try #require(Self.library.first { $0.id == "tango.basic8" })
+        let m = step.movements[0]
+        let from = step.start.leader, moving = from.weight.other
+        let start = from.placement(moving).pos, end = m.leader.placement(moving).pos
+        try #require(StepValidator.distance(start, end) > 0.2)
+        step.movements[0].collect = PerRole(leader: false)
+        let seq = Self.single(step)
+        for k in 1..<20 {
+            let t = Double(k) / 20
+            let b = solver.pose(sequence: seq, atBeat: m.startBeat + t * m.beats, role: .leader)
+            let p = ground(moving == .left ? b.leftFoot : b.rightFoot)
+            let a = world(start, .zero), e = world(end, .zero)
+            // Distance from the straight line through start and mark.
+            let d = e - a, n = SIMD2(-d.y, d.x) / (d * d).sum().squareRoot()
+            #expect(abs(((p - a) * n).sum()) < 1e-6, "t \(t)")
+        }
+    }
 }
