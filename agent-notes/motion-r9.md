@@ -37,3 +37,41 @@ of 34744 frames over 20); restored 15, passes (worst 15.000).
 Full suite on the work copy with the change: 249 tests (246 plus 2 probes and the new test), 0 failed, 0 skipped,
 136 known issues. TOE-RISE worst 10.83 to 9.35 degrees per 0.1 beat; FEET-GROUND-JUMP pitch 2.969 / 3.044
 unchanged; ROOM-FADE toe change 0.75 to 0.45 degrees per 0.01 beat; FEET-ROCK 0 rocks of 26872.
+
+---- 2026-12-04 ----
+
+## DG-121: a released heel through a pause, and the clearance bisection between frames
+
+Probe (work copy, every 0.01 beat, generated sequences seeds 1 to 7, advanced, all four styles):
+
+- No bundled step has a gap between movements any more (checked every step JSON), so the "pause gap" of
+  agent-notes/pose-detail.md is now a pause movement: the dancer keeps the weight and the free foot stays put.
+  There the free foot's released heel eased down on the foot clock (`footStarts` to `leadBy`) across the whole
+  pause. Traced: vals seed 3 leader right, heel -20 at the end of vals.walk (beat 72.0), still -17.5 at 72.5,
+  -5.2 at 73.5, flat only near 74.2 (2.25 beats into the 3 beat pause). Ballroom tango pause: -25 untouched
+  for 0.4 beat, flat by 1.5 beats.
+- The longest still and heel up stretches outside pauses (ballroom 1.11 beats at -25, tango 1.68, vals 2.52)
+  are the trailing foot releasing while the body moves forward off it, and ballroom's staccato wait before the
+  foot leaves. Both are the footwork as designed, not this item.
+
+Fix (PoseDetail.at): in a pause (Stride.holds: weight kept, free foot travels under `strideMetres`) the free
+foot's pitch settles to flat over `flattenBeats` (0.5 beat) from the pause start, as a landed lead flattens.
+Continuous at the pause start (it starts from the previous end pitch).
+
+Clearance bisection at frame rate: shown pitch change per 0.01 beat after the pair grounding, mannequin legs:
+tango 2.079 degrees (622 frames reduced by the bisection), milonga 1.199 (0 reduced), vals 0.600 (0 reduced);
+human figures in the probe gave the same worst values. Under the 3 degree `pitchNeverJumps` bound everywhere, so
+nothing to fix; it is now tested in the Argentine styles too (ballroom has `ballroomGroundingNeverJumps`).
+
+New tests in PoseDetailPauseTests:
+- `releasedHeelSettlesInAPause`: 131 pauses, 28 start with a released foot; every foot within 0.5 degree of
+  flat from half a beat in. Falsified: the settle line disabled, FAILS (17.476 degrees, vals seed 3
+  vals.pause leader right, 0.5 beat in); restored, passes (0.000).
+- `clearanceNeverSnapsTheShownPitch(style:)` tango, milonga, vals: worst shown change 3 degrees per 0.01 beat.
+  Falsified: the pair grounding returning `both(0)` (pitch dropped to flat whenever the bisection engages),
+  FAILS tango 19.958 degrees at seed 4 beat 59.03; restored, passes (2.079).
+
+Full suite on the work copy: 249 tests, 0 failed, 0 skipped, 136 known issues. FEET-LEVEL, FEET-GROUND-JUMP,
+TOE-RISE, FEET-ROCK identical to the DG-150 run.
+
+Not done: the 0.45 mm body position seam at some ballroom figure boundaries (BodyPath) was not looked at.

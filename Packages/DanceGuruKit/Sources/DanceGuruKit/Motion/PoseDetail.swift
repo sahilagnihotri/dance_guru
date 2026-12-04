@@ -153,6 +153,8 @@ public struct PoseDetail: Equatable, Sendable {
         var moving: Foot
         var lead: Double
         var release: Double
+        /// The dancer keeps the weight and the free foot stays where it is: a pause for this dancer.
+        var holds = false
 
         func endPitch(_ foot: Foot) -> Double { foot == moving ? lead : release }
     }
@@ -161,9 +163,10 @@ public struct PoseDetail: Equatable, Sendable {
         let moving = from.weight.other
         let start = from.placement(moving), end = to.placement(moving)
         let travel = end.pos - start.pos
+        let travels = StepValidator.distance(start.pos, end.pos) >= strideMetres
         // Weight must change onto the moving foot for it to lead and for the other to release.
-        guard to.weight == moving, StepValidator.distance(start.pos, end.pos) >= strideMetres else {
-            return Stride(moving: moving, lead: 0, release: 0)
+        guard to.weight == moving, travels else {
+            return Stride(moving: moving, lead: 0, release: 0, holds: to.weight != moving && !travels)
         }
         // Along the way the foot points as it lands: toes first is forward, heel first is back.
         let a = end.angle * .pi / 180
@@ -276,6 +279,12 @@ public struct PoseDetail: Equatable, Sendable {
                 // turning it from t 0 dropped the follower's promenade 3 cm (agent-notes/motion-r6.md).
                 let starts = StyleAction.of(now.step.style).footStarts
                 let start = p?.endPitch(foot) ?? 0
+                // In a pause the free foot does not leave the floor, so a heel released by the step before
+                // settles flat as a landed foot does, over `flattenBeats` from the start of the pause. Eased
+                // over the foot clock instead it stayed up through most of the pause: in ballroom tango 0.4
+                // beat untouched and down only by 1.5 beats of a 2 beat pause, in a 3 beat vals pause down
+                // only after 2.25 beats (DG-121, agent-notes/motion-r9.md).
+                if s.holds { return start * (1 - CouplePoseSolver.smoothstep(now.sinceStart / flattenBeats)) }
                 return CouplePoseSolver.lerp(start, s.lead,
                                              CouplePoseSolver.smoothstep((now.t - starts) / (leadBy - starts)))
             }
