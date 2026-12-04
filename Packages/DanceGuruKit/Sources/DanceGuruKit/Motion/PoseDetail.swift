@@ -111,7 +111,13 @@ public struct PoseDetail: Equatable, Sendable {
         /// (`PoseDetail.heelRoom`, DG-117).
         var heelRoom: Double
         /// How far a standing foot releasing its toes may lift them further so its leg reaches
-        /// (`PoseDetail.toeRoom`, DG-117). Ballroom's 25 degrees mirrors its heel room; unsourced.
+        /// (`PoseDetail.toeRoom`, DG-117). Ballroom's is the toe release itself, 15 degrees, so it lifts the
+        /// toes no further than asked (DG-150). The research ruling asks for 15 and accepts up to 20: a toe
+        /// release only lifts the toe off the floor, and ordinary gait's heel strike is about 19 degrees
+        /// (agent-notes/research-ballroom.md, DG-150, confidence low; no dance source gives degrees). It was
+        /// 25, mirroring the heel room, which left the walks follower's front toes at 25 degrees. Measured on
+        /// 2026-12-04, the pelvis ranges of every ballroom figure stayed within 1 mm of what they were at 25
+        /// (agent-notes/motion-r9.md).
         var toeRoom: Double
 
         /// Ballroom tango keeps its level ("The body level should remain constant throughout",
@@ -122,7 +128,7 @@ public struct PoseDetail: Equatable, Sendable {
         static func of(_ style: Style) -> Footwork {
             switch style {
             case .ballroomTango: Footwork(forwardLead: 15, backLead: -15, heelRelease: -25, toeRelease: 15, heelRoom: -25,
-                                          toeRoom: 25)
+                                          toeRoom: 15)
             case .tango, .milonga, .vals: Footwork(forwardLead: 0, backLead: -15, heelRelease: -20, toeRelease: 10,
                                                    heelRoom: 0, toeRoom: 0)
             }
@@ -292,7 +298,7 @@ public struct PoseDetail: Equatable, Sendable {
         // moves back off it. It comes in over the movement's first half beat, and a foot that had it in the
         // movement before keeps it, or loses it over the same half beat once it is the moving foot, so the
         // grounded pitch does not jump (DG-141). It also grows with the toes the foot is asked to lift, in the
-        // footwork's own ratio of toe room to toe release (25 to 15 in ballroom tango), so the whole room
+        // footwork's own ratio of toe room to toe release (15 to 15 in ballroom tango since DG-150), so the whole room
         // arrives with the whole release. Faded in alone it was all there by t 0.5, and the walks follower's
         // front toes flicked from 6 to 24 degrees in 0.1 beat while 5 to 10 were asked (DG-148).
         func toeRoom(_ foot: Foot) -> Double {
