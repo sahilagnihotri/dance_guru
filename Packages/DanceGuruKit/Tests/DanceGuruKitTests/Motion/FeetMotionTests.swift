@@ -230,7 +230,22 @@ struct FeetMotionTests {
     ///
     /// Known issue, not fixed: a constant lowered level needs about 9 cm of knee flex, and at that depth the
     /// partners' shins meet (0.001 m in the walks, ORT, side step; agent-notes/feet.md). It waits on a heel
-    /// release in the foot pose. If the level ever holds, the known issue goes unrecorded and this fails.
+    /// release in the foot pose. A heel release tried inside the solver moves the solver's ankles off their
+    /// marks, which the solver's own tests forbid (agent-notes/motion-r3.md,
+    /// DG-117). If the level ever holds, the known issue goes unrecorded and this fails.
+    /// Pelvis range per ballroom figure and role with the staccato foot clock, measured 2026-12-04. The
+    /// staccato wait lets the body travel on while the trailing foot is held back, so the walks and
+    /// promenade dip 3 cm lower than on the neutral clock (0.078 m); DG-117 keeps that open.
+    static let pinnedLevel: [String: Double] = [
+        "ballroom.tango.promenade leader": 0.108, "ballroom.tango.walks leader": 0.108,
+        "ballroom.tango.side.step follower": 0.098, "ballroom.tango.rock.turn follower": 0.098,
+        "ballroom.tango.walks follower": 0.097, "ballroom.tango.promenade follower": 0.094,
+        "ballroom.tango.open.reverse.turn follower": 0.068, "ballroom.tango.side.step leader": 0.062,
+        "ballroom.tango.back.corte follower": 0.059, "ballroom.tango.rock.turn leader": 0.059,
+        "ballroom.tango.open.reverse.turn leader": 0.019, "ballroom.tango.back.corte leader": 0.017,
+        "ballroom.tango.pause leader": 0, "ballroom.tango.pause follower": 0,
+    ]
+
     @Test func ballroomTangoHoldsItsLevel() {
         var range: [String: (Double, Double)] = [:]
         for track in tracks() {
@@ -244,6 +259,15 @@ struct FeetMotionTests {
         print("FEET-LEVEL argentine worst " + rows.filter { !$0.0.hasPrefix("ballroom.") }.prefix(4)
             .map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
         #expect(ballroom.count >= 10)
+        // The bob must not grow while the 2 cm target waits: each figure keeps within 3 mm of the range
+        // measured on 2026-12-04 (agent-notes/motion-r3.md), and a new figure needs its own row here.
+        for row in ballroom {
+            guard let pinned = Self.pinnedLevel[row.0] else {
+                Issue.record("\(row.0) has no pinned pelvis range")
+                continue
+            }
+            #expect(row.1 <= pinned + 0.003, "\(row.0): pelvis moves \(Self.f3(row.1)) m, pinned at \(Self.f3(pinned))")
+        }
         withKnownIssue("ballroom tango still rises and falls, DG-108 rank 2") {
             for row in ballroom {
                 #expect(row.1 <= 0.02, "\(row.0): pelvis moves \(Self.f3(row.1)) m")
