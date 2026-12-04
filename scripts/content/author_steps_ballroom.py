@@ -428,8 +428,7 @@ def open_reverse_turn(c, centres, frames):
     _ort_steps_1_2(c, C, A)
     # 3 S: LF back, an eighth more, backing LOD, body turns less. This is the chart's lady in line variant, which
     # drops the outside partner and the CBMP: the lady's RF forward, facing LOD, in line in front of him. Lady
-    # outside is open_reverse_turn_outside below. Via points take her RF round his LF on step 5, but her body still
-    # sweeps across his there, so that version is not written out yet. DEFER(DG-96)
+    # outside is open_reverse_turn_outside below, not written out yet. DEFER(DG-96)
     l3 = held(C[3], A[3], "leader left", 0.04, -0.06)
     c.move(S, l3, a=135, torso=125, follower_angle=315, follower_torso=305,
            follower_to=local(l3, IN_LINE_FRAME, 0.06, IN_LINE_AHEAD),
@@ -497,9 +496,9 @@ def open_reverse_turn_outside(c, centres, frames):
     outside him, on his right. On 4 he steps RF straight back and she steps LF forward into line with him (Dance
     Central: "Step straight forward, through Man, big strong step", staying well to her left of him). On 5 her
     RF has to come round from outside him to the side in front of him, past his left foot, which steps to the
-    side at the same time. A straight path took the two feet through each other, so her RF follows via points
-    (Movement.via) round in front of her own left foot, clear of his. Her pelvis still crosses his on 5 (leg
-    clearance 0.006 m at best against 0.06), so main() does not write this figure yet. DEFER(DG-96)"""
+    side at the same time. A straight path took the two feet through each other, so her RF draws in and then
+    follows a via point (Movement.via) round beside her own left foot, clear of his. The OUT_* constants below
+    record what keeps the legs clear and what still fails, so main() does not write this figure yet. DEFER(DG-96)"""
     C, A = centres, frames
     _ort_steps_1_2(c, C, A)
     # 3 S: LF back in CBMP backing LOD, as in the lady in line version. Lady RF forward in CBMP, outside partner,
@@ -544,18 +543,39 @@ def open_reverse_turn_outside(c, centres, frames):
 # 135, with no draw in. OUT4_FRAME: the facing OUT4 is measured in. OUT3_TORSO and OUT4_TORSO (his, hers): turned
 # off square so the joined hands keep their palms facing while she is outside. OUT_FINISH_MIX places the closed
 # finish as FINISH_MIX does and OUT_FINISH_SHIFT moves it (his right, ahead) in the finish facing.
-# These are the best values measured (2026-12-04): steps 3 and 4 clear, step 5 still 0.006 m at beat 5.85, his
-# left thigh to her right thigh, because her pelvis sweeps across his while she comes back in front of him. The
-# figure is therefore not written out by main() yet. DEFER(DG-96)
-OUT3_SIDE, OUT3_AHEAD = -0.14, 0.47
-OUT_BACK4, OUT4_RIGHT = 0.26, 0.06
-OUT4_SIDE, OUT4_AHEAD, OUT4_FRAME = 0.18, 0.36, 135
-OUT5_VIA = [(0.10, 0.325), (0.346, 0.431)]
-OUT5_COLLECT = False
-OUT4_VIA = [(0.03, 0.0)]
+# Step 4 takes the lady in line version's geometry (BACK4, L4_FRAME, L4_AHEAD) with her left a little further to
+# his right, and the closed finish is placed as in that version. None of the numbers is sourced: the chart gives
+# directions, not distances. Measured 2026-12-04 on the solver at 4b4bbf6 (staccato foot, body carry, free foot
+# round the standing ankle), sampled every 0.05 beat after refit:
+#   earlier values (OUT3_SIDE -0.14, OUT_BACK4 0.26, OUT4 (0.18, 0.36, 135), two via points on 5 with no draw
+#   in, his RF via (0.03, 0) on 4, finish shifted 0.10 to his left): 0.004 m at beat 5.65, his left thigh to
+#   her right thigh, her pelvis sweeping across his on 5.
+#   these values: 0.077 m at beat 4.55, his right thigh to her right thigh; step 5 0.082 m.
+# What moved it: her RF further outside on 3 (OUT3_SIDE -0.14 to -0.26; -0.22 gave 0.070, -0.18 gave 0.046), her
+# RF drawn in to the collect point on 5 and then round through one via point beside her left, and the finish
+# placed without the sideways shift. A via point on his RF on 4 needs collect off, which collectsAtFortyPercent
+# rejects on a 0.22 m step, so his RF goes straight back.
+# Written into a clean copy of the kit at 4b4bbf6 with the tests extended to it, these values fail four other
+# checks, so the figure is still not written out (DEFER(DG-96)):
+#   travelCuesMoveTheFootThatWay: her RF on 3 ("Right foot forward across your body") travels 0.095 m ahead and
+#     0.250 m to the side. With her step 2 shared with the lady in line version, her RF already stands level with
+#     his left, so getting outside him is mostly sideways. A forward step 3 needs her step 2 to change.
+#   openReverseTurnTurnsThreeQuartersLeftIntoTheClosedFinish (reach): her RF travels 0.622 m on 5, a quick,
+#     against 0.6.
+#   HumanRigTests.joinedHandsMeetPalmToPalm ("joined hands cramped at the leader's shoulder") and
+#     backArmsWrapRoundThePartner ("a forearm passes through the partner").
+#   CouplePoseSolverTests.continuousAcrossStepBoundaries: once the figure is in the library, the follower jumps
+#     more than 0.05 m in 0.01 beat at beats 4.29, 4.34, 10.29 and 10.34 of generated sequences (which sequence
+#     and which joint not traced).
+OUT3_SIDE, OUT3_AHEAD = -0.26, 0.47
+OUT_BACK4, OUT4_RIGHT = BACK4, 0.06
+OUT4_SIDE, OUT4_AHEAD, OUT4_FRAME = 0.12, L4_AHEAD, L4_FRAME
+OUT5_VIA = [(0.25, 0.0)]
+OUT5_COLLECT = True
+OUT4_VIA = []
 OUT3_TORSO, OUT4_TORSO = (90, 270), (110, 300)
 OUT_FINISH_MIX = 0.5
-OUT_FINISH_SHIFT = (-0.10, 0.0)
+OUT_FINISH_SHIFT = (0.0, 0.0)
 
 
 def ort_centres():
@@ -760,7 +780,8 @@ def pause():
 def main():
     out = os.path.join(sys.argv[1], "ballroom")
     os.makedirs(out, exist_ok=True)
-    # open_reverse_outside() is left out until its step 5 clears the legs, see OUT_FINISH_SHIFT. DEFER(DG-96)
+    # open_reverse_outside() is left out: its legs now clear, but four other checks fail, see the note above
+    # OUT3_SIDE. DEFER(DG-96)
     for s in [walks_link(), closed_promenade(), side_step_rock(), walk_rock(), back_corte(), pause(), open_reverse()]:
         with open(os.path.join(out, s["id"] + ".json"), "w") as fh:
             fh.write(dump(s))

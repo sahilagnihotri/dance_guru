@@ -94,3 +94,41 @@ at 0.086 because of the staccato solver change. With my JSON restored all three 
 
 Suites: shared tree kit 222 passed, 0 failed, 0 skipped; clean copy (HEAD d36f0e9 plus my files) 216 passed,
 0 failed, 0 skipped.
+
+## 2026-12-04 DG-96 lady outside open reverse turn: legs clear, still not shipped
+
+Measured on a clean copy of the kit at 4b4bbf6 (solver with staccato foot, body carry and the free foot round
+the standing ankle), the outside figure written into that copy only, sampled every 0.05 beat after refit.
+
+Leg clearance, the blocker the earlier notes named (agent-notes/ort-outside.md):
+
+| values | closest | where |
+|---|---|---|
+| earlier OUT_* constants | 0.004 m | beat 5.65, his left thigh to her right thigh |
+| new OUT_* constants | 0.077 m | beat 4.55, his right thigh to her right thigh (step 5 now 0.082) |
+
+What moved it: her RF further outside on step 3 (OUT3_SIDE -0.14 to -0.26: -0.22 gave 0.070, -0.18 gave 0.046),
+step 4 on the lady in line version's geometry (BACK4, L4_FRAME, L4_AHEAD) with her left 0.12 m to his right, her
+RF on step 5 drawn in to the collect point and then round one via point 0.25 m to the right of her left, and no
+sideways shift of the finish. None of these distances is sourced; the charts give directions only. About 50
+variants were swept; the earlier best values sit in the git history of author_steps_ballroom.py.
+
+With the tests extended to the figure (timing, net turn 270, intermediate level, CBMP on steps 1 and 3, a new
+outside partner check), the clean copy ran 218 test cases with 8 failure records in 5 tests, all from this figure:
+
+1. travelCuesMoveTheFootThatWay: her RF on step 3, cue "Right foot forward across your body", travels 0.095 m
+   ahead and 0.250 m to the side. Step 2 is shared with the lady in line version and leaves her RF level with
+   his left, so reaching outside him is mostly a side step. The chart says "RF fwd in CBMP". Fixing it means a
+   different step 2 for this version.
+2. Reach: her RF travels 0.622 m on step 5, a quick, against the 0.6 m bound of the ORT test.
+3. HumanRigTests: joinedHandsMeetPalmToPalm ("joined hands cramped at the leader's shoulder") and
+   backArmsWrapRoundThePartner ("a forearm passes through the partner").
+4. continuousAcrossStepBoundaries: the follower jumps more than 0.05 m in 0.01 beat at beats 4.29, 4.34, 10.29
+   and 10.34 of generated sequences once the figure is in the library. Not traced to a joint.
+
+So main() still leaves it out (DEFER(DG-96), TODO.md DG-96). The new constants and the list above are in the
+script beside OUT3_SIDE. No bundled JSON changed. The test additions are kept out of the tree, because they pin
+a figure that is not bundled.
+
+The lady in line steps 1 and 3 part of DG-96 was not done: agent-notes/ort-outside.md found those are about where
+the foot lands, not the route, so via points do not help there.
