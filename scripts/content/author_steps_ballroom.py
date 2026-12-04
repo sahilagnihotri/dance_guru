@@ -230,7 +230,12 @@ def walk_to(c, foot, a):
     half. Pivoting about the leader alone threw the follower's first backward walk 0.20 m to her side for 0.18 m
     back."""
     other = c.m["right" if foot == "left" else "left"]
-    p = frame_point(a, side_of(c.m[foot], a), ahead_of(other, a) + WALK)
+    return about_centre(c, frame_point(a, side_of(c.m[foot], a), ahead_of(other, a) + WALK), a)
+
+
+def about_centre(c, p, a):
+    """The leader's landing p moved so that a turn of the hold to facing a goes about the couple's centre: the
+    leader takes half the change in the (OX, D) offset one way and the follower's paired foot the other half."""
     was, now = local((0.0, 0.0), c.ma[c.mw], OX, D), local((0.0, 0.0), a, OX, D)
     return add(p, (0.5, (was[0] - now[0], was[1] - now[1])))
 
@@ -286,7 +291,7 @@ def link_and_promenade(c):
     c.move(S, (l[0] + 0.12, l[1] - CLOSE_BACK), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
 
-def rock_turn(c):
+def rock_turn(c, base=0.0):
     """Rock turn from weight on the left: S QQ S QQ S, a quarter turn right then a quarter turn left.
 
     Shape from de Boer's chart (http://dance.djurredeboer.nl/standard/tango/rock_turn.html). The follower's
@@ -294,39 +299,43 @@ def rock_turn(c):
     different moment from the leader: the leader's feet turn the rock's eighth on step 3, but the follower's
     right on step 2 must already land forward and a little to their side, and their left on the rock must move
     only as far as a weight change carries it. The leader's quarter turn back to the start comes between
-    steps 5 and 6, as the chart gives it, so step 5 still faces -90."""
+    steps 5 and 6, as the chart gives it, so step 5 still faces -90.
+
+    Every angle is measured from `base`, the facing the rock turn begins in: DW (0) after a LF walk, and an
+    eighth left of that (45) after the progressive side step at a corner, which ends "Facing DW of new LOD"
+    (de Boer, http://dance.djurredeboer.nl/standard/tango/side_step.html, DG-98)."""
     l = c.m["left"]
-    r1 = (l[0] + 0.12, l[1] + WALK)
-    c.move(S, r1, a=-22.5, cue=("Right foot forward, start turning right", "Left foot back, start turning right"))
-    a = -45
+    r1 = local(l, base, 0.12, WALK)
+    c.move(S, r1, a=base - 22.5, cue=("Right foot forward, start turning right", "Left foot back, start turning right"))
+    a = base - 45
     # Follower step 2 in the -65 frame: their right lands about 0.07 m to their right and 0.09 m ahead of their
     # left. In the -80 frame it landed straight ahead of it (0.00 to the side), which is a walk, not the chart's
     # "forward and slightly to side".
-    c.move(Q, add(r1, (-0.30, rt(a)), (-0.05, fw(a))), a=a, torso=a, pair_a=-65,
+    c.move(Q, add(r1, (-0.30, rt(a)), (-0.05, fw(a))), a=a, torso=a, pair_a=base - 65,
            cue=("Left foot to the side and a little back", "Right foot forward and a little to the side"))
-    a = -90
+    a = base - 90
     # The rock: the follower's left is paired in the -60 frame, so it moves 0.21 m. Paired in the rock's own -90
     # frame, the eighth of a turn about the leader's standing right swung it 0.36 m.
-    c.move(Q, None, a=a, torso=a, pair_a=-60, cue=("Rock back onto your right, right side leading",
+    c.move(Q, None, a=a, torso=a, pair_a=base - 60, cue=("Rock back onto your right, right side leading",
                                                    "Rock back onto your left, left side leading"))
     # The turn on the rock has already left the left foot about 0.2 m behind the right, so the small step back
     # is taken from where the left foot is, not from the right foot: it travels 0.12 m further back. The
     # follower's right is paired in the -75 frame so their small step forward stays mostly forward (0.11 m
     # ahead, 0.06 m to the side) after the -65 placement on step 2.
     l4 = add(c.m["left"], (-0.12, fw(a)))
-    c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20, pair_a=-75,
+    c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20, pair_a=base - 75,
            cue=("Small step back with your left, shoulders turn right", "Small step forward with your right"))
     # Step 5 keeps facing -90: the quarter turn left is between 5 and 6, with the body turning less (torso -80).
-    c.move(Q, add(l4, (0.12, rt(a)), (-0.14, fw(a))), a=a, torso=a + 10, pair_a=-80,
+    c.move(Q, add(l4, (0.12, rt(a)), (-0.14, fw(a))), a=a, torso=a + 10, pair_a=base - 80,
            cue=("Right foot back, start turning left", "Left foot forward, start turning left"))
     r = c.m["right"]
     # Step 6 lands 0.10 m to the left of the right foot and 0.02 m forward. A wider side step (0.22 m, as before)
     # dragged the follower's paired right 0.76 m on one quick; this keeps it to 0.54 m.
-    c.move(Q, add(r, (-0.10, rt(0)), (0.02, fw(0))), a=0, torso=-20,
+    c.move(Q, add(r, (-0.10, rt(base)), (0.02, fw(base))), a=base, torso=base - 20,
            cue=("Left foot to the side and a little forward, now facing your start",
                 "Right foot to the side and a little back"))
     l = c.m["left"]
-    c.move(S, (l[0] + 0.12, l[1] - CLOSE_BACK), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+    c.move(S, local(l, base, 0.12, -CLOSE_BACK), a=base, cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
 # The closed hold measured from the couple's centre (the mean of the four feet) in the couple frame, with the
 # leader facing ahead: (to the leader's right, ahead). This is the start shape above, so a figure that places
@@ -478,18 +487,26 @@ def closed_promenade():
 
 
 def side_step_rock():
+    # de Boer (http://dance.djurredeboer.nl/standard/tango/side_step.html): "1/8 to L gradually over 1-3", facing
+    # between DW and LOD on 1 and 2 and LOD on 3; at a corner it ends "Facing DW of new LOD" and the rock turn
+    # follows. The eighth is spread evenly, 15 degrees a step, and each foot lands where it did when the figure
+    # had no turn, measured from the standing foot in the step's own frame: step 1 0.09 m left of the right foot
+    # and 0.315 m ahead, step 2 0.23 m right of the left and 0.05 m back, step 3 0.12 m left and 0.30 m ahead.
     c = Couple()
-    c.move(Q, (-0.03, 0.25), cue=("Left foot forward across your body", "Right foot back across your body"))
-    c.move(Q, (0.20, 0.20), cue=("Right foot to the side and a little back", "Left foot to the side and a little forward"))
-    c.move(S, (0.08, 0.50), cue=("Left foot forward across your body, a full walk", "Right foot back across your body, a full walk"))
-    rock_turn(c)
+    for a, (side, ahead), beats, cue in [
+            (15.0, (-0.09, 0.315), Q, ("Left foot forward across your body", "Right foot back across your body")),
+            (30.0, (0.23, -0.05), Q, ("Right foot to the side and a little back", "Left foot to the side and a little forward")),
+            (45.0, (-0.12, 0.30), S, ("Left foot forward across your body, a full walk", "Right foot back across your body, a full walk"))]:
+        c.move(beats, about_centre(c, local(c.m[c.mw], a, side, ahead), a), a=a, cue=cue)
+    rock_turn(c, base=45.0)
     notes = [
         "The progressive side step is quick, quick, slow: the leader goes forward with the left, side with the right, forward with the left; the follower mirrors it backward.",
         "The follower's second step is a rocking side action rather than a travelling one; the third step is a full tango walk.",
         "It ends on the leader's left foot, so the rock turn follows: slow, quick, quick, slow, quick, quick, slow.",
         "The rock turn turns a quarter to the right on the rock, then the closed finish turns a quarter back to the left.",
+        "The side step curves an eighth to the left, so at a corner the couple ends facing diagonal to wall of the new line of dance and the rock turn is danced from there.",
     ]
-    return step("ballroom.tango.side.step", "beginner", "Progressive side step and rock turn", notes, c)
+    return step("ballroom.tango.side.step", "beginner", "Progressive side step and rock turn", notes, c, turned=45)
 
 
 def walk_rock():

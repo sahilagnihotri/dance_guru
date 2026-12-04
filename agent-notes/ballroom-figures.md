@@ -58,3 +58,27 @@ DerivedData/iso-ballroom): 191 cases, 191 passed, 0 failed, 0 skipped.
   tree the sibling's uncommitted CouplePoseSolver work gives 194 cases, 189 passed, 5 failed (leg clearance across
   ballroom and Argentine figures, their own collect tests, and my two before the pivot fix). Walks leg clearance
   on the committed engine: 0.062 m (was 0.061 m).
+
+## 2026-12-04 DG-98: progressive side step turns an eighth left, rock turn in the turned frame
+
+Source: de Boer, http://dance.djurredeboer.nl/standard/tango/side_step.html. Man step 1 "LF fwd in CBMP", facing
+"between DW and LOD"; step 2 "RF to side & slightly back"; step 3 "LF fwd in CBMP", "Facing LOD"; "1/8 to L
+gradually over 1-3". At a corner it ends "Facing DW of new LOD" and a Rock Turn may follow.
+
+- Side step leader facings 15, 30, 45 (the eighth spread evenly; the even split is my choice, the chart only
+  says "gradually"). Each foot lands at the same offset from the standing foot, in the step's own frame, as the
+  unturned figure had: step 1 (-0.09, 0.315), step 2 (0.23, -0.05), step 3 (-0.12, 0.30). The hold turns about the
+  couple's centre (about_centre, shared with the DG-97 walks).
+- rock_turn(c, base): every angle and offset measured from base. The rock turn figure uses base 0 and its JSON
+  values are unchanged (only 45 became 45.0 in the file). side.step uses base 45 and declares ends_turned_by 45.
+- Bug caught by the test: the rock turn's close had no angle, so it defaulted to 0 and the side step's last step
+  faced 0 instead of 45. Fixed with a=base.
+- New test sideStepTurnsAnEighthLeftAndTheRockTurnFollowsInThatFrame. It failed on the old JSON with facings
+  [0, 0, 0], rock turn [-22.5 ... 0] and netTurn 0, and passes now. rockTurnGoesAQuarterRightAndBack and
+  rockTurnStepsTakeTheShapeTheChartGives now measure from rockTurnBase; both failed on the old side step JSON.
+- Isolated full suite (HEAD 0045380 plus my files): 193 cases, 193 passed, 0 failed, 0 skipped.
+  LEG-CLEARANCE side.step 0.061 m (was 0.062), rock.turn 0.062 m.
+- Shared tree: 195 cases, 193 passed, 2 failed, 0 skipped. Both from the sibling's uncommitted Motion work
+  (FootPath.swift, CouplePoseSolver.swift): partnersLegsNeverMeet fails on walks 0.006 m, ORT 0.023, back corte
+  0.045, and also on milonga.traspie.box, milonga.traspie.side and tango.baldosa, which I do not touch;
+  collectsAtFortyPercent fails on the ORT follower travel 0.34.

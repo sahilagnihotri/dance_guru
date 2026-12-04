@@ -97,13 +97,15 @@ struct BallroomFigureTests {
         }
     }
 
-    /// Rock turn: a quarter turn right through the rock (S Q Q), back to facing the start through the
-    /// closed finish (S Q Q S). Feet turn with the leader, and the follower stays facing them.
+    /// Rock turn: a quarter turn right through the rock (S Q Q), back to facing the rock turn's own start through
+    /// the closed finish (S Q Q S). Feet turn with the leader, and the follower stays facing them. The angles are
+    /// measured from the facing the rock turn begins in, `rockTurnBase`.
     @Test func rockTurnGoesAQuarterRightAndBack() throws {
-        for id in ["ballroom.tango.rock.turn", "ballroom.tango.side.step"] {
+        for (id, first) in Self.rockTurnStart {
             let step = try Self.bundled(id)
-            let leader = step.movements.map { $0.leader.placement($0.leader.weight).angle }
-            #expect(leader.min() == -90 && leader.last == 0, "\(id): the leader's standing foot faces \(leader)")
+            let base = Self.rockTurnBase[id]!
+            let leader = step.movements[first...].map { $0.leader.placement($0.leader.weight).angle - base }
+            #expect(leader.min() == -90 && leader.last == 0, "\(id): the leader's standing foot faces \(leader) from \(base)")
             for m in step.movements {
                 let f = m.follower.placement(m.follower.weight).angle, l = m.leader.placement(m.leader.weight).angle
                 #expect(f - l == 180, "\(id): follower faces \(f) against leader \(l)")
@@ -111,9 +113,26 @@ struct BallroomFigureTests {
         }
     }
 
+    /// DG-98, the progressive side step against de Boer's chart
+    /// (http://dance.djurredeboer.nl/standard/tango/side_step.html): steps 1 and 3 face "between DW and LOD" and
+    /// then "LOD", "1/8 to L gradually over 1-3", and at a corner it ends "Facing DW of new LOD" followed by the
+    /// rock turn. So the rock turn is danced in that turned frame, an eighth left of the start (45 in this
+    /// figure's frame), and the figure ends turned 45 to the left: the leader's standing foot faces 15, 30, 45 on
+    /// the side step, and the rock turn's own angles are taken from 45.
+    @Test func sideStepTurnsAnEighthLeftAndTheRockTurnFollowsInThatFrame() throws {
+        let step = try Self.bundled("ballroom.tango.side.step")
+        let leader = step.movements.map { $0.leader.placement($0.leader.weight).angle }
+        #expect(Array(leader.prefix(3)) == [15, 30, 45], "the side step faces \(leader.prefix(3))")
+        #expect(Array(leader.dropFirst(3)) == [22.5, 0, -45, -45, -45, 45, 45], "the rock turn faces \(leader.dropFirst(3))")
+        #expect(step.netTurn == 45, "the figure ends turned \(step.netTurn)")
+    }
+
     /// Index of rock turn step `n` (1 to 7) in each figure that contains the rock turn: after the walk in, or
     /// after the side step's Q Q S.
     static let rockTurnStart = ["ballroom.tango.rock.turn": 1, "ballroom.tango.side.step": 3]
+    /// The facing the rock turn begins in: DW for the rock turn after a LF walk, an eighth left of that after the
+    /// progressive side step at a corner (DG-98).
+    static let rockTurnBase: [String: Double] = ["ballroom.tango.rock.turn": 0, "ballroom.tango.side.step": 45]
 
     /// Where `foot` lands, measured from the dancer's other foot in the dancer's facing after the step:
     /// (to their right, ahead).
@@ -141,11 +160,12 @@ struct BallroomFigureTests {
             #expect(rock < 0.25, "\(id): the rock moves the follower's left \(rock) m")
             let six = StepValidator.distance(end(6).follower.right.pos, end(5).follower.right.pos)
             #expect(six < 0.6, "\(id): the follower's right travels \(six) m on the quick of step 6")
+            let base = Self.rockTurnBase[id]!
             for n in [4, 5] {
-                #expect(end(n).leader.left.angle == -90 && end(n).leader.right.angle == -90,
+                #expect(end(n).leader.left.angle == base - 90 && end(n).leader.right.angle == base - 90,
                         "\(id): the leader's feet face \(end(n).leader.left.angle) on step \(n)")
             }
-            #expect(end(6).leader.left.angle == 0 && end(6).leader.right.angle == 0, "\(id): step 6 faces the start")
+            #expect(end(6).leader.left.angle == base && end(6).leader.right.angle == base, "\(id): step 6 faces the start")
         }
     }
 
