@@ -2,6 +2,11 @@
 
 ## 2026-12-04
 
+- Movement round 6 (wf_ca0df3a9-879), checked by verify-r6 (1afeb6e, 67c2c4c) on a clean export of 06da62d three times, and by main on a clean export of 67c2c4c: DanceGuruKit 242 of 242, 0 skipped, 136 known issues. Main falsified DG-140 (heel fade made instant: roomFadesOverHalfABeat fails at 25.0 deg, beat 2.0, seed 1).
+- DG-140 test part (3a5bf08) PoseDetailFootTests.roomFadesOverHalfABeat bounds heel and toe room change at 2 deg per 0.01 beat over ballroom seeds 1 to 7 (measured 0.75). The values stay unsourced (DG-140 open).
+- DG-141 jump (b074d8a, e151115) ballroomGroundingNeverJumps runs both figures over seeds 1 to 7; the mannequin's 5.60 deg jump at beat 26.45 on seed 2 came from the moving foot turning before footStarts and is gone (worst 3.04 mannequin, 2.97 human). The bound stays a pin (DG-141 open).
+- DG-117 follower part (b074d8a) toe room for standing feet that release their toes and the moving foot turns from footStarts: promenade follower 0.059 to 0.038 m, walks follower 0.091 to 0.085, side step leader 0.058 to 0.037, rock turn leader 0.045 to 0.038, no row rose; pins repinned and fail on four rows with the old code. Walks follower still open.
+- DG-138 swing part (06da62d) the free foot moves aside while it passes its own standing foot, zero at both marks: 19 of 146 held movements now clear at 0.046, partner clearance unchanged except media.luna 0.149 to 0.146. 127 still held. Smoothness and cost follow ups are DG-144 to DG-146.
 - DG-57 (919724a) the Settings count of recordings not in the library lives in an UnlistedCount counter over an injectable folder; settingsRowCountFollowsTheFolderWhenTheListReportsAChange hosts the row over a temp folder ("1", delete, recount, "None"), falsified twice by app-b2. Main gate 277 of 277.
 - DG-128 (3762f26) RootView merges duplicate song records on every change of the file names, so a record iCloud delivers late merges without opening Settings; rootMergesTheOldRecordWhenItArrives falsified by main on a clean export.
 - DG-75 tidy (6234626) Outfit.migrate runs once from RootView; theRootMigratesTheOldChoiceOnLaunch falsified by app-b2.

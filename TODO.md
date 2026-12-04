@@ -9,7 +9,7 @@ Workflow wf_15164b25-3cb done 15:50, 4 agents. Main session gates on a clean exp
 
 ## 2026-12-04 (late): movement round 6 checked, round 7 running
 
-Workflow wf_ca0df3a9-879 done, 3 agents. verify-r6 on a clean export of 06da62d, three runs: DanceGuruKit 242 of 242, 0 skipped, 136 known issues (127 DG-138, 9 DG-117), no flake; 6 of 7 falsifications failed as expected (the seventh is DG-145). Landed: b074d8a (follower level: promenade F 0.059 to 0.038, walks F 0.091 to 0.085, no row rose), 3a5bf08 (DG-140 fade test, 0.75 deg per 0.01 beat, return 0 fails at 25), e151115 (DG-141 both figures, seeds 1 to 7, mannequin 5.60 to 3.04 deg), 06da62d (DG-138 swing: 19 of 146 movements now pass beside, 127 held). Main gate on a clean export pending. verify-r6 found DG-144 to DG-148. Round 7 (wf_9e022581-90d, rows R7-1, R7-2) on DG-144 to DG-148 and the DG-138 crosses.
+Workflow wf_ca0df3a9-879 done, 3 agents. verify-r6 on a clean export of 06da62d, three runs: DanceGuruKit 242 of 242, 0 skipped, 136 known issues (127 DG-138, 9 DG-117), no flake; 6 of 7 falsifications failed as expected (the seventh is DG-145). Landed: b074d8a (follower level: promenade F 0.059 to 0.038, walks F 0.091 to 0.085, no row rose), 3a5bf08 (DG-140 fade test, 0.75 deg per 0.01 beat, return 0 fails at 25), e151115 (DG-141 both figures, seeds 1 to 7, mannequin 5.60 to 3.04 deg), 06da62d (DG-138 swing: 19 of 146 movements now pass beside, 127 held). Main gate on a clean export of 67c2c4c: 242 of 242, 0 skipped, 136 known issues; main falsified DG-140. verify-r6 found DG-144 to DG-148. Round 7 (wf_9e022581-90d, rows R7-1, R7-2) on DG-144 to DG-148 and the DG-138 crosses.
 
 ## 2026-12-04 (late): app follow ups closed
 
