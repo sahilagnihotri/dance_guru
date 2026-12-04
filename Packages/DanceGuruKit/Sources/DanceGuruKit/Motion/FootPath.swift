@@ -2,35 +2,24 @@ import Foundation
 
 /// The way the moving foot travels across one movement, on the floor plan.
 ///
-/// By default the foot first draws in to the collect point beside the standing foot, reaching it at
-/// `collectAt` of the movement, and then travels to its mark. Authored via points (`Movement.via`) bend
-/// that second stroke: one centripetal Catmull Rom curve runs from the collect point through every via
-/// point, in order, to the mark, and the foot moves along it by arc length, so it passes each via point
-/// at speed and lands at rest. With `collect` nil (`Movement.collect` false for the role) the foot skips
-/// the collect point and the one curve runs from where it starts, through the via points, to the mark
-/// over the whole movement. Without via points every stroke is straight, as before via points existed.
+/// One centripetal Catmull Rom curve runs from where the foot starts, through the collect point beside the
+/// standing foot, through every authored via point (`Movement.via`) in order, to the mark. The foot moves
+/// along it by arc length, eased from rest to rest over the whole movement, so it brushes through the
+/// collect point and each via point at speed instead of stopping there (DG-108 rank 1: "Brush through on
+/// every step", https://web.mit.edu/al24406/www/dance/7june.html). With `collect` nil (`Movement.collect`
+/// false for the role) the curve skips the collect point. Two knots give a straight stroke.
 struct FootPath: Sendable {
     /// Points along the curve and the arc length up to each.
     let samples: [SIMD2<Double>]
     let arc: [Double]
-    /// Where the foot starts and the collect point, when it draws in before setting out on the curve.
-    let drawIn: (from: SIMD2<Double>, to: SIMD2<Double>)?
-
-    /// Movement fraction at which the foot is beside the standing foot, unless a style says otherwise.
-    static let collectAt = 0.4
     /// Curve samples per knot to knot segment. The foot moves along straight chords between them.
     static let perSegment = 24
 
     init(start: SIMD2<Double>, collect: SIMD2<Double>?, via: [SIMD2<Double>], end: SIMD2<Double>) {
-        var knots: [SIMD2<Double>]
-        if let c = collect {
-            drawIn = (start, c)
-            knots = [c]
-        } else {
-            drawIn = nil
-            knots = [start]
+        var knots = [start]
+        for v in [collect].compactMap({ $0 }) + via where StepValidator.distance(v, knots[knots.count - 1]) > 1e-6 {
+            knots.append(v)
         }
-        for v in via where StepValidator.distance(v, knots[knots.count - 1]) > 1e-6 { knots.append(v) }
         if StepValidator.distance(end, knots[knots.count - 1]) > 1e-6 || knots.count == 1 { knots.append(end) }
 
         var samples = [knots[0]]
@@ -57,19 +46,12 @@ struct FootPath: Sendable {
         self.arc = arc
     }
 
-    /// Length of the curve after any draw in.
+    /// Length of the curve.
     var length: Double { arc[arc.count - 1] }
 
-    /// The foot's floor point at movement fraction `t`, beside the standing foot at `collectAt`, 0.4.
-    func position(_ t: Double) -> SIMD2<Double> { position(t, collectAt: Self.collectAt) }
-
-    /// The foot's floor point at movement fraction `t`, beside the standing foot at `collectAt`.
-    func position(_ t: Double, collectAt: Double) -> SIMD2<Double> {
-        var t = min(max(t, 0), 1)
-        if let d = drawIn {
-            if t < collectAt { return d.from + (d.to - d.from) * CouplePoseSolver.smoothstep(t / collectAt) }
-            t = (t - collectAt) / (1 - collectAt)
-        }
+    /// The foot's floor point at movement fraction `t`.
+    func position(_ t: Double) -> SIMD2<Double> {
+        let t = min(max(t, 0), 1)
         let total = length
         guard total > 1e-12 else { return samples[samples.count - 1] }
         let target = CouplePoseSolver.smoothstep(t) * total

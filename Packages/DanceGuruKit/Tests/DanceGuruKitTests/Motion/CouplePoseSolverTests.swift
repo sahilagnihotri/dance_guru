@@ -131,7 +131,9 @@ struct CouplePoseSolverTests {
         #expect(abs(follower.rightFoot.y - dims.ankleHeight) < 1e-9)
     }
 
-    @Test func collectsAtFortyPercent() {
+    /// The free foot comes in beside the standing foot on its way: somewhere in the movement the two feet
+    /// are closer than 0.15 m, however far the foot travels.
+    @Test func freeFootComesInBesideTheStandingFoot() {
         var checked = 0
         for step in Self.library {
             let seq = Self.single(step)
@@ -142,12 +144,12 @@ struct CouplePoseSolverTests {
                     let moving = from.weight.other
                     let travel = StepValidator.distance(from.placement(moving).pos, to.placement(moving).pos)
                     guard travel > 0.2 else { continue }
-                    // The foot's own clock reaches the collect point at 0.4; a staccato style starts it late.
-                    let action = StyleAction.of(step.style)
-                    let at = action.footStarts + action.footCollects * (action.footArrives - action.footStarts)
-                    let body = solver.pose(sequence: seq, atBeat: m.startBeat + at * m.beats, role: role)
-                    let (free, standing) = moving == .left ? (body.leftFoot, body.rightFoot) : (body.rightFoot, body.leftFoot)
-                    #expect(length(free - standing) < 0.15, "\(step.id) \(role) travel \(travel)")
+                    let closest = (0...100).map { k -> Double in
+                        let body = solver.pose(sequence: seq, atBeat: m.startBeat + Double(k) / 100 * m.beats, role: role)
+                        return moving == .left ? length(body.leftFoot - body.rightFoot)
+                                               : length(body.rightFoot - body.leftFoot)
+                    }.min()!
+                    #expect(closest < 0.15, "\(step.id) \(role) travel \(travel), closest \(closest)")
                     checked += 1
                 }
                 before = m.end
@@ -368,26 +370,30 @@ struct CouplePoseSolverTests {
 
     // MARK: Foot paths and via points (DG-96)
 
-    /// The two strokes every movement had before via points: start to the collect point by 40 percent,
-    /// then on to the mark, each eased from rest to rest.
-    static func twoStrokes(_ a: SIMD2<Double>, _ c: SIMD2<Double>, _ b: SIMD2<Double>, _ t: Double) -> SIMD2<Double> {
-        t < 0.4 ? a + (c - a) * CouplePoseSolver.smoothstep(t / 0.4)
-            : c + (b - c) * CouplePoseSolver.smoothstep((t - 0.4) / 0.6)
-    }
-
-    /// Without via points the path is exactly the two strokes it always was, so every authored figure
-    /// moves as before.
-    @Test func footPathWithoutViaPointsIsTheTwoStrokes() {
+    /// The foot brushes through the collect point (DG-108 rank 1): the path starts where the foot is, ends
+    /// on the mark, comes within 2 mm of the collect point, and is still moving there. The old path drew
+    /// in to the collect point, stopped, and set out again.
+    @Test func footPathBrushesThroughTheCollectPoint() {
         var rng = SystemRandomNumberGenerator()
         func r() -> Double { Double.random(in: -0.5...0.5, using: &rng) }
+        var checked = 0
         for _ in 0..<200 {
             let a = SIMD2(r(), r()), c = SIMD2(r(), r()), b = SIMD2(r(), r())
+            guard StepValidator.distance(a, c) > 0.05, StepValidator.distance(c, b) > 0.05 else { continue }
             let path = FootPath(start: a, collect: c, via: [], end: b)
-            for k in 0...100 {
-                let t = Double(k) / 100
-                #expect(StepValidator.distance(path.position(t), Self.twoStrokes(a, c, b, t)) < 1e-9)
-            }
+            #expect(StepValidator.distance(path.position(0), a) < 1e-9)
+            #expect(StepValidator.distance(path.position(1), b) < 1e-9)
+            let n = 1000
+            let k = (0...n).min { StepValidator.distance(path.position(Double($0) / Double(n)), c)
+                < StepValidator.distance(path.position(Double($1) / Double(n)), c) }!
+            #expect(StepValidator.distance(path.position(Double(k) / Double(n)), c) < 0.002)
+            let t = Double(k) / Double(n), dt = 0.002
+            let speed = StepValidator.distance(path.position(t + dt), path.position(t - dt))
+            // At least a twentieth of the mean speed along the whole path.
+            #expect(speed > 0.05 * path.length * 2 * dt, "stops at the collect point")
+            checked += 1
         }
+        #expect(checked > 50)
     }
 
     /// Closest the sampled path comes to `p`.
@@ -412,7 +418,7 @@ struct CouplePoseSolverTests {
             }
             for v in via { #expect(Self.nearest(path.position, v) < 0.002, "collect \(String(describing: collect))") }
             #expect(when(via[0]) < when(via[1]))
-            if collect != nil { #expect(StepValidator.distance(path.position(0.4), c) < 1e-9) }
+            if collect != nil { #expect(Self.nearest(path.position, c) < 0.002) }
         }
         let rondo = FootPath(start: a, collect: nil, via: [SIMD2(0.2, 0.2)], end: a)
         #expect(Self.nearest(rondo.position, SIMD2(0.2, 0.2)) < 0.002)

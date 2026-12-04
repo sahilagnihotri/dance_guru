@@ -194,11 +194,8 @@ struct FeetMotionTests {
     /// quarter of its peak; the audit measured at most 0.048 with the stop at the collect point. The 0.25
     /// bound is the audit's, not from a source.
     ///
-    /// Known issue, not fixed: one Catmull Rom curve through the collect point passes this (0 slow of 440),
-    /// but takes tango.ochos.forward to 0.0595 m, under the 0.06 m leg clearance rule, and the open reverse
-    /// turn and sanguchito under content's 0.072 m margin (agent-notes/feet.md; the curve is kept in
-    /// DerivedData only). It waits on more room in ochos.forward. If the foot ever passes at speed, the known
-    /// issue goes unrecorded and this fails.
+    /// The foot runs along one Catmull Rom curve through the collect point (`FootPath`, DG-118): 0 slow of
+    /// 440 on 2026-12-04, against 437 with the old stop at the collect point (agent-notes/collect-r3.md).
     @Test func freeFootPassesTheCollectPointAtSpeed() {
         var slow: [(String, Double)] = [], measured = 0
         for track in tracks() where track.travel > 0.05 {
@@ -216,9 +213,7 @@ struct FeetMotionTests {
         print("FEET-COLLECT measured \(measured), slow \(slow.count), worst "
               + slow.prefix(5).map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
         #expect(measured > 300)
-        withKnownIssue("the free foot still stops at the collect point, DG-108 rank 1") {
-            #expect(slow.count == 0, "\(slow.count) movements stop at the collect point, worst \(slow.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
-        }
+        #expect(slow.count == 0, "\(slow.count) movements stop at the collect point, worst \(slow.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
     }
 
     // MARK: rank 2, ballroom tango holds its level

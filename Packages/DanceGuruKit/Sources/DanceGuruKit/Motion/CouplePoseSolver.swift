@@ -44,8 +44,6 @@ public struct StyleAction: Equatable, Sendable {
     /// body arrives over it.
     public var footStarts: Double
     public var footArrives: Double
-    /// How far through its own travel the foot is beside the standing foot (`FootPath.collectAt`).
-    public var footCollects: Double
     /// How high the moving ankle rises at the middle of its travel, metres; nil keeps
     /// `BodyDimensions.footLift`.
     public var footLift: Double?
@@ -53,11 +51,9 @@ public struct StyleAction: Equatable, Sendable {
     /// carries all the weight; nil turns it with the weight shift instead.
     public var pivotEnds: Double?
 
-    public init(footStarts: Double = 0, footArrives: Double = 1, footCollects: Double = 0.4,
-                footLift: Double? = nil, pivotEnds: Double? = nil) {
+    public init(footStarts: Double = 0, footArrives: Double = 1, footLift: Double? = nil, pivotEnds: Double? = nil) {
         self.footStarts = footStarts
         self.footArrives = footArrives
-        self.footCollects = footCollects
         self.footLift = footLift
         self.pivotEnds = pivotEnds
     }
@@ -70,8 +66,8 @@ public struct StyleAction: Equatable, Sendable {
     /// (same page). The foot waits for the first fifth of the movement, travels in the next 0.55 and
     /// holds its mark for the last quarter while the body arrives. The numbers are not from a source: a
     /// narrower window swings the knee more than 5 cm in a hundredth of a beat in a one beat quick
-    /// (agent-notes/feet.md), and half of the window goes to the draw in, as the knee moves fastest when
-    /// the foot passes under the hip.
+    /// (agent-notes/feet.md). Inside the window the foot brushes through the collect point without
+    /// stopping (`FootPath`), as in every style.
     /// The Argentine styles walk continuously ("Brush through on every step",
     /// https://web.mit.edu/al24406/www/dance/7june.html) and keep the whole movement.
     ///
@@ -90,7 +86,7 @@ public struct StyleAction: Equatable, Sendable {
     /// promenade (agent-notes/feet.md).
     public static func of(_ style: Style?) -> StyleAction {
         switch style {
-        case .ballroomTango: StyleAction(footStarts: 0.2, footArrives: 0.75, footCollects: 0.5, footLift: 0.025)
+        case .ballroomTango: StyleAction(footStarts: 0.2, footArrives: 0.75, footLift: 0.025)
         case .tango, .milonga, .vals: StyleAction(footLift: 0.01, pivotEnds: 0.3)
         case nil: .neutral
         }
@@ -241,10 +237,7 @@ public struct CouplePoseSolver: Sendable {
             let side: Double = moving == .right ? 1 : -1
             let collectPoint = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
             let path = FootPath(start: moveFrom.pos, collect: collect ? collectPoint : nil, via: via, end: moveTo.pos)
-            let collectsAt = action.footCollects
-            movePos = Self.around(standPos, side: Self.right(standYaw) * side, at: footT) {
-                path.position($0, collectAt: collectsAt)
-            }
+            movePos = Self.around(standPos, side: Self.right(standYaw) * side, at: footT, path: path.position)
             lift = (action.footLift ?? d.footLift) * sin(.pi * footT)
         } else {
             movePos = Self.lerp(moveFrom.pos, moveTo.pos, footT)
