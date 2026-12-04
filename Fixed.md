@@ -2,6 +2,9 @@
 
 ## 2026-12-04
 
+- Movement round 8 (wf_23365925-bbb), tests only, checked by verify-r8 (3f612c4) three times on a clean export of f550639 and by main on a clean export of 3f612c4: DanceGuruKit 246 of 246, 0 skipped, 136 known issues. Look probes identical to round 7 (1429 lines).
+- DG-152 (2791c83) moveAsideEasesInAndOut also bounds the aside speed as it sets off and comes back at 0.1 of its peak (unsourced): HEAD 0.0001, linear ramp 1.029 fails, 06da62d profile 1.87 fails (verify-r8).
+- DG-153 (83493b6) keptMoveAsidePlanBelongsToItsOwnMovement: 12 movement pairs, each differing in one plan input, must match a fresh solve. Main falsified it (via left out of the key: 3.65 mm off); verify-r8 also caught moveFrom.angle, pivotEnds, collect and collectGap. Step length and standing x are not varied (DG-155).
 - Movement round 7 (wf_9e022581-90d, resumed after the session closed), checked by verify-r7 (2172a6e) three times on a clean export of 104800c and by main on a clean export of 2172a6e: DanceGuruKit 245 of 245, 0 skipped, 136 known issues, suite 122 s down to about 38 s. Main falsified DG-147 (grounded knee bend measured against the new line: groundedKneeNeverSwingsSideways fails at 0.112 m mannequin, 0.023 m human).
 - DG-144 (2cd73ed) the move aside is a quintic smootherstep plateau on the foot's travel, zero at both marks: free foot floor acceleration rock.turn leader mv2 16.19 to 2.77, side.step leader mv4 16.46 to 2.74 (verify-r7 probe), aside onset 6 mm jump to under 0.1 mm. moveAsideEasesInAndOut fails on the 06da62d profile. Its blind spot to a linear ramp is DG-152; rock.turn leader mv1 is DG-149.
 - DG-145 (c1c6b6b) freeFootMovesAsideOnlyBetweenItsMarks goes through solve() and sits after freeFootComesInBesideTheStandingFoot; fails with the call site zeroed (verify-r7).
