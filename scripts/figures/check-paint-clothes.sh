@@ -4,11 +4,14 @@
 # foot and hand texels, failing if they are not what the painter writes.
 #
 # What this is and is not. The painter needs the Quaternius glTF pack, which is not in the repo, so this builds
-# a one mesh glTF of five flat quads, each in its own cell of a 64x64 uniform grey texture, each at a chosen
-# bind pose position under a chosen joint. The painter reads positions, UVs, joint names and weights only, so
-# this exercises its real classification and repaint code on the same inputs the build gives it. Because the
-# base texture is uniform grey every texel has the mean brightness, so the cloth shade factor is exactly 1
-# and the expected colour is the outfit colour in sRGB (leader: white shirt, charcoal trousers, black shoes).
+# a one mesh glTF of six flat quads (chest, thigh, sleeve, foot, hand, back), each in its own 8 texel cell
+# of an 80x80 texture of uniform skin tone (200 150 120), each at a chosen bind pose position under a chosen
+# joint. The painter reads positions, UVs, joint names and weights only, so this exercises its real
+# classification and repaint code on the same inputs the build gives it. Because the leader's base texture
+# is uniform every texel has the mean brightness, so the cloth shade factor is exactly 1 and the expected
+# colour is the outfit colour in sRGB (leader: white shirt, charcoal trousers, black shoes). The follower's
+# base copy has a grey (100 100 100) band in the back cell, standing for painted underwear the painter must
+# turn back into skin.
 # The expected values below are written out here from the painter's table, not computed by the painter, so
 # a change to a colour or a height band in paint_clothes.swift fails this check until it is changed here too.
 # It does NOT check the real figure's UV layout or the runtime OutfitPainter in the app (DG-76: the follower
@@ -111,8 +114,8 @@ echo "== leader =="
 mkdir -p "$work/l"; cp "$work/base.png" "$work/normal.png" "$work/rough.png" "$work/l/"
 run_painter "$work/body.gltf" leader "$work/l" >"$work/l.out" 2>&1; rc=$?
 [ $rc = 0 ] || { echo "painter failed rc=$rc"; cat "$work/l.out"; exit 1; }
-# Cells: 0 chest, 1 thigh, 2 sleeve, 3 foot, 4 hand. Expected sRGB: shirt (0.86, 0.86, 0.84) = 239 239 236,
-# trousers (0.07, 0.07, 0.08) = 75 75 80, shoes (0.02, 0.02, 0.02) = 39 39 39, bare hand stays 128 128 128.
+# Cells: 0 chest, 1 thigh, 2 sleeve, 3 foot, 4 hand (5 back is the follower's). Expected sRGB: shirt (0.86, 0.86, 0.84) = 239 239 236,
+# trousers (0.07, 0.07, 0.08) = 75 75 80, shoes (0.02, 0.02, 0.02) = 39 39 39, bare hand stays 200 150 120.
 expect_px "leader chest is shirt white"      "$work/l/base.png" 0 "239 239 236"
 expect_px "leader thigh is charcoal trouser" "$work/l/base.png" 1 "75 75 80"
 expect_px "leader sleeve is shirt white"     "$work/l/base.png" 2 "239 239 236"
