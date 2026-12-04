@@ -40,7 +40,7 @@ struct LearnView: View {
         case .v: "V embrace"
         }
     }
-    private var sequence: PracticeSequence { .single(step) }
+    private var sequence: PracticeSequence { session.sequence }
 
     var body: some View {
         ScrollView {
@@ -139,7 +139,8 @@ struct LearnView: View {
     @ViewBuilder private var stage: some View {
         if showFootprints {
             let mirrored = session.clock.mirrored
-            let body = solver.pose(sequence: sequence, atBeat: session.beat, role: session.role)
+            // The footprints sit in the figure's own frame, so the live feet are placed in it too.
+            let body = solver.pose(sequence: .single(step), atBeat: session.beat, role: session.role)
             FootprintMapView(prints: FootprintLayout.prints(step: step, role: session.role, mirrored: mirrored),
                              live: FootprintLayout.live(body, mirrored: mirrored))
         } else {

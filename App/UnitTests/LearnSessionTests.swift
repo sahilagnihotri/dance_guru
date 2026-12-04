@@ -84,4 +84,35 @@ struct LearnSessionTests {
         #expect(session.movementIndex == 3)
         #expect(session.cue == step.movements[3].cue.follower)
     }
+
+    /// DG-101: the open reverse turn ends turned 270, so the repeat after a wrap must start where the
+    /// last one ended, not snap back by the turn.
+    @Test(arguments: ["ballroom.tango.open.reverse.turn", "ballroom.tango.back.corte"])
+    func wrappedRepeatStartsWhereThePreviousEnded(id: String) throws {
+        let step = try #require(StepCatalog.library.first { $0.id == id })
+        var session = LearnSession(step: step, role: .leader)
+        let solver = CouplePoseSolver()
+        for _ in 0..<5 {
+            let ending = session.sequence
+            let endPose = solver.pose(sequence: ending, atBeat: step.durationBeats, role: .leader)
+            // Play to just past the end so the clock wraps.
+            session.advance(seconds: (step.durationBeats - session.beat) + 0.001)
+            let startPose = solver.pose(sequence: session.sequence, atBeat: 0, role: .leader)
+            let gap = (endPose.pelvis - startPose.pelvis)
+            #expect((gap * gap).sum().squareRoot() < 0.01)
+            var yaw = (endPose.torsoYaw - startPose.torsoYaw).truncatingRemainder(dividingBy: 360)
+            if yaw > 180 { yaw -= 360 }
+            if yaw < -180 { yaw += 360 }
+            #expect(abs(yaw) < 1)
+        }
+        #expect(session.repeats == 5)
+    }
+
+    @Test func partialLoopDoesNotCarry() throws {
+        let step = try #require(StepCatalog.library.first { $0.id == "ballroom.tango.open.reverse.turn" })
+        var session = LearnSession(step: step, role: .leader)
+        session.setLoop(1...2)
+        session.advance(seconds: 30)
+        #expect(session.repeats == 0)
+    }
 }

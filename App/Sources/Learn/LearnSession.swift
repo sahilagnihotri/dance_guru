@@ -11,6 +11,12 @@ struct LearnSession: Equatable {
     var playing = true
     /// Counts to repeat, 1-based within the step. Starts as the whole step.
     private(set) var loopCounts: ClosedRange<Int>
+    /// How many times the whole step has wrapped, so a turned figure's next repeat starts where the last
+    /// ended (DG-101). Stays 0 while only part of the step loops, since that part does not end turned.
+    private(set) var repeats = 0
+
+    /// The floor sequence for the repeat now playing.
+    var sequence: PracticeSequence { LoopCarry(step: step).sequence(atLoop: repeats) }
 
     /// Typical practice tempos, the middle of each style's range in the rhythm synth. Ballroom tango is
     /// the middle of its 31 to 33 bars a minute, 128 quicks.
@@ -53,6 +59,7 @@ struct LearnSession: Equatable {
         let first = min(max(counts.lowerBound, 1), stepCounts)
         let last = min(max(counts.upperBound, first), stepCounts)
         loopCounts = first...last
+        repeats = 0
         if !loopBeats.contains(beat) { clock.sync(toBeat: loopBeats.lowerBound) }
     }
 
@@ -62,6 +69,7 @@ struct LearnSession: Equatable {
         let loop = loopBeats
         if beat >= loop.upperBound {
             let length = loop.upperBound - loop.lowerBound
+            if loopCounts == 1...stepCounts { repeats += 1 }
             clock.sync(toBeat: loop.lowerBound + (beat - loop.upperBound).truncatingRemainder(dividingBy: length))
         } else if beat < loop.lowerBound {
             clock.sync(toBeat: loop.lowerBound)
