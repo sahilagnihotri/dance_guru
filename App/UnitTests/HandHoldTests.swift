@@ -178,6 +178,56 @@ struct HandHoldTests {
         #expect(flat > 0.3, "the hold sits \(flat) m from the middle of her chest")
     }
 
+    /// The hand targets are taken from the grounded bodies (DG-142). Grounding raises the hips and pelvis
+    /// where ballroom heel room lets a foot rise onto its ball (DG-117), and the shoulders rise with them, so
+    /// the hands must rise too. Found on a generated ballroom sequence (advanced, 4 phrases, seed 7, the
+    /// sequence `ballroomGroundingNeverJumps` measures): the beat with the largest pelvis raise, which must
+    /// be over 2 cm or the check would compare two equal poses. There every hand target the scene uses must
+    /// be the embrace of the poses it draws, and some hand must sit higher than its target taken before
+    /// grounding.
+    @Test func handTargetsFollowTheGroundedBodies() throws {
+        let sequence = try SequenceGenerator.generate(
+            SequenceRequest(style: .ballroomTango, level: .advanced, phrases: 4, seed: 7), library: StepCatalog.library)
+        let ankle = solver.dimensions.ankleHeight
+        let leadRig = HumanRig.for(.leader), followRig = HumanRig.for(.follower)
+        func posed(_ beat: Double) -> (raise: Double, fitted: (BodyPose, BodyPose),
+                                       scene: (lead: BodyPose, leadDetail: PoseDetail, follow: BodyPose,
+                                               followDetail: PoseDetail, arms: EmbraceTargets)) {
+            let l = solver.pose(sequence: sequence, atBeat: beat, role: .leader)
+            let f = solver.pose(sequence: sequence, atBeat: beat, role: .follower)
+            let scene = CoupleScene.human(
+                sequence: sequence, atBeat: beat, l, PoseDetail.at(sequence: sequence, atBeat: beat, role: .leader),
+                rig: leadRig, f, PoseDetail.at(sequence: sequence, atBeat: beat, role: .follower), rig: followRig,
+                solverAnkleHeight: ankle)
+            let fl = HumanRetarget.refit(l, to: leadRig, solverAnkleHeight: ankle)
+            let ff = HumanRetarget.refit(f, to: followRig, solverAnkleHeight: ankle)
+            let raise = max(scene.lead.pelvis.y - fl.pelvis.y, scene.follow.pelvis.y - ff.pelvis.y)
+            return (raise, (fl, ff), scene)
+        }
+        var best = (raise: 0.0, beat: 0.0), beat = 0.0
+        while beat <= sequence.durationBeats {
+            let r = posed(beat).raise
+            if r > best.raise { best = (r, beat) }
+            beat += 0.05
+        }
+        note("largest pelvis raise \(best.raise) m at beat \(best.beat)")
+        #expect(best.raise > 0.02, "no frame raises the pelvis: \(best.raise) m")
+        let p = posed(best.beat)
+        let expected = HumanRetarget.embrace(sequence: sequence, atBeat: best.beat, leader: p.scene.lead,
+                                             follower: p.scene.follow, leaderRig: leadRig, followerRig: followRig)
+        for (name, arm) in [("leader left", \EmbraceTargets.leaderLeft), ("leader right", \.leaderRight),
+                            ("follower left", \.followerLeft), ("follower right", \.followerRight)] {
+            let off = simd_distance(p.scene.arms[keyPath: arm].hand, expected[keyPath: arm].hand)
+            #expect(off < 1e-9, "\(name) hand target is \(off) m from the grounded body's hold")
+        }
+        let before = HumanRetarget.embrace(sequence: sequence, atBeat: best.beat, leader: p.fitted.0,
+                                           follower: p.fitted.1, leaderRig: leadRig, followerRig: followRig)
+        let rise = [\EmbraceTargets.leaderLeft, \.leaderRight, \.followerLeft, \.followerRight]
+            .map { p.scene.arms[keyPath: $0].hand.y - before[keyPath: $0].hand.y }.max() ?? 0
+        note("the hand targets rise up to \(rise) m with grounding")
+        #expect(rise > 0.005, "no hand rises with the body: \(rise) m")
+    }
+
     /// The joined hands in the close embrace, close up from four sides (DG-64). Saved for a person to look
     /// at: the leader's left hand holding the follower's right.
     @Test(arguments: [(SIMD3<Float>(-0.45, 0.05, 0.1), "open-side"), (SIMD3<Float>(0.1, 0.1, 0.45), "behind-leader"),
