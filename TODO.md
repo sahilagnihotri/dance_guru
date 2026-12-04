@@ -5,7 +5,7 @@ Live version: none (nothing built yet)
 
 ## 2026-12-04 (afternoon): movement round 3 closed
 
-Workflow wf_15164b25-3cb done 15:50, 4 agents. Main session gates on a clean export of 7c170c7: DanceGuruKit 234 of 234 (10 known issues, all DG-117's 2 cm target), DanceGuruTests 274 of 274, both 0 skipped. verify-r3 falsified 9 of 9; main falsified DG-118 (solver and foot path set back to 44ba003: freeFootPassesTheCollectPointAtSpeed fails with 437 of 440 slow; restored, passes with 0). Closed: DG-118 (6d8318d, room in d17ed99), DG-115 (497bba6), DG-122 (b2f660b, 44ba003; the head source that contradicts the code is DG-125). DG-117 partial: the bob is pinned so it cannot grow (f376e65), the fix needs the app pipeline. New DG-125 to DG-127; next free ID DG-128.
+Workflow wf_15164b25-3cb done 15:50, 4 agents. Main session gates on a clean export of 7c170c7: DanceGuruKit 234 of 234 (10 known issues, all DG-117's 2 cm target), DanceGuruTests 274 of 274, both 0 skipped. verify-r3 falsified 9 of 9; main falsified DG-118 (solver and foot path set back to 44ba003: freeFootPassesTheCollectPointAtSpeed fails with 437 of 440 slow; restored, passes with 0). Closed: DG-118 (6d8318d, room in d17ed99), DG-115 (497bba6), DG-122 (b2f660b, 44ba003; the head source that contradicts the code is DG-125). DG-117 partial: the bob is pinned so it cannot grow (f376e65), the fix needs the app pipeline. New DG-125 to DG-127; next free ID DG-128. Round 4 started at once (rows R4-1, R4-2): DG-117 in the grounding and refit, DG-127 side step room.
 
 A second workflow (wf_8bca9c48-290) runs beside it on items in other files: B-1 audio (DG-124, DG-110), B-2 validator (DG-114), B-3 app data (DG-75, DG-54, DG-57), B-4 scripts (DG-56, DG-39, DG-76).
 

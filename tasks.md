@@ -6,6 +6,8 @@ Last Updated: 2026-12-04
 
 | ID | Goal | Owned paths | Owner | Status | Closes |
 |----|------|-------------|-------|--------|--------|
+| R4-1 | motion: DG-117 ballroom bob back to neutral and toward 2 cm (heel release in grounding, pelvis raise after refit) | `Packages/DanceGuruKit/Sources/DanceGuruKit/Motion/`, `Packages/DanceGuruKit/Tests/DanceGuruKitTests/Motion/` | workflow agent | in-progress | DG-117 |
+| R4-2 | content: DG-127 side step margin room | `scripts/content/author_steps_ballroom.py`, `Packages/DanceGuruKit/Sources/DanceGuruKit/Resources/steps/ballroom.*`, `Packages/DanceGuruKit/Tests/DanceGuruKitTests/Steps/ClearanceMarginTests.swift` | workflow agent | in-progress | DG-127 |
 | B-1 | audio: DG-124 bar phase, then DG-110 licence research | `Packages/DanceGuruAudio/`, `scripts/audio/` | workflow agent | in-progress | DG-124, DG-110 |
 | B-2 | validator: DG-114 turns over 180 degrees | `Steps/StepValidator.swift`, `Tests/.../Steps/StepValidatorTests.swift` | workflow agent | in-progress | DG-114 |
 | B-3 | app data: DG-75 outfit into UserSettings, DG-54 merge on sync, DG-57 count test | `Packages/DanceGuruStore/`, `App/Sources/SettingsView.swift`, `App/Sources/Figures/Outfit.swift`, `App/Sources/Figures/CoupleView.swift` (outfit reads only), `App/Sources/Learn/`, `App/Sources/Practice/` (outfit reads only), `App/UnitTests/` | workflow agent | in-progress | DG-75, DG-54, DG-57. appdata-b asked to also own `App/Sources/Music/UnlistedRecordingsView.swift` and `UnlistedRecordings.swift` (a seam for the DG-57 test, a call site for the DG-54 merge). Not answered while the workflow runs (a reply would fork it), so it keeps them off limits. Nobody else owns them: wire them in after the workflow closes. |
