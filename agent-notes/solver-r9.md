@@ -72,3 +72,32 @@ second difference at the reversal 12.47 mm per (0.01 beat)^2 in milonga.traspie.
 that reverses must come to rest. Not fixed: making FootPath slow to rest at a reversal changes about 85 bundled
 movements and how sharp a turn counts as a reversal is a design choice (turns run continuously from 120 to 180).
 Reported as a deferral.
+
+## DG-156: the move aside key no longer needs sideWay
+
+`aroundUsingSide` uses the standing foot's turn at this moment (`sideWay`) only to pick the way round, and only when
+the path crosses the 0.06 m ankle ring nearly through its middle (`usesSide`). Probe (DerivedData/solver-r9-dev,
+ProbeSideR9Tests, output DerivedData/solver-r9-side.txt), counting every solve where `usesSide` is true:
+
+| Where | solves going round by the side | with a move aside plan |
+|---|---|---|
+| bundled steps, both roles, every 0.01 beat (89888 poses) | 3601 | 0 |
+| 20000 random swings past a standing ankle, neutral, tango and ballroom styles, 39 moments each | 99710 | 0 |
+
+Why (an argument for a still standing foot, not a proof): the way round spans more than 0.9 of a half turn, so it
+comes within 9 degrees of the standing foot's own line, 0.06 m ahead of or behind its ankle. The free ankle lies on
+the free centreline, so the gap there is at most about 0.01 m (0.014 m behind, past the heel); reaching footGap
+0.046 needs over 0.03 m aside, more than besideMost plus the centimetre besideNeeded searches.
+
+Change: when `usesSide`, the solver takes no plan at all (Beside.none) and does not touch the cache; the key loses
+`usesSide` and `sideWay`. Poses are unchanged by construction (every such solve already had no plan).
+
+Test `goingRoundTheAnkleTakesNoMoveAside`: 4000 seeded swings along the standing foot's line (within 30 degrees),
+0.30 to 0.45 m behind to as far ahead, up to 5 cm aside, feet within 15 degrees of parallel, so both marks are
+clear and only the pass is not; 723 go round by the side, 0 get a plan from besidePlan.
+Falsified in an export (DerivedData/solver-r9-c):
+- besideMost 0.05: FAILS, 26 of 723 get a plan.
+- besideMost 0.05 and the ankle gap guard removed: FAILS, 26 of 723.
+- A first draft with random headings and yaws passed both mutants (0 of 644): most of its swings had a mark
+  inside the standing foot, which besidePlan refuses first. Replaced by the swings above.
+- Restored: passes, 0 of 723.

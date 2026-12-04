@@ -269,23 +269,39 @@ public struct CouplePoseSolver: Sendable {
             }
             // The plan depends only on the movement and on where `around` sends the foot, so it is worked out
             // once and kept (DG-146): working it out for every pose made the solver several times slower. The
-            // key is everything `standAt` and `freeAt` read; the standing foot's turn only through `sideWay`,
-            // and only when it chose the way round.
-            var key: [Double] = [side, d.collectGap, collect ? 1 : 0, action.footStarts, action.footArrives,
-                                 action.pivotEnds ?? -1, action.pivotEnds == nil ? 1 : 0,
-                                 moveFrom.pos.x, moveFrom.pos.y, moveFrom.angle, moveTo.pos.x, moveTo.pos.y, moveTo.angle,
-                                 standFrom.pos.x, standFrom.pos.y, standFrom.angle,
-                                 standTo.pos.x, standTo.pos.y, standTo.angle, standPos.x, standPos.y, usesSide ? 1 : 0]
-            if usesSide { key += [sideWay.x, sideWay.y] }
-            for v in via { key += [v.x, v.y] }
-            let plan = Self.besidePlans.withLock { $0[key] } ?? {
-                let made = Self.besidePlan(natural: side, stand: standAt, free: freeAt)
-                Self.besidePlans.withLock { plans in
-                    if plans.count >= Self.besidePlansKept { plans.removeAll(keepingCapacity: true) }
-                    plans[key] = made
-                }
-                return made
-            }()
+            // key is everything `standAt` and `freeAt` read.
+            //
+            // DG-156: a foot that goes round the standing ankle the way `sideWay` chooses (`usesSide`) takes no
+            // move aside, so the key never needs the standing foot's turn at this moment. That way round crosses
+            // the ankleGap ring nearly through its middle (more than 0.9 of a half turn), so its arc comes within
+            // 0.05 of a half turn (9 degrees) of the standing foot's own line, 0.06 m ahead of its ankle or behind
+            // it. There the free ankle, which lies on the free foot's centreline, is at most 0.06 sin 9 degrees,
+            // about 0.01 m, from the standing foot's centreline (0.014 m behind, past the 0.05 m heel), so passing
+            // beside at `footGap` 0.046 m would need a move aside of more than 0.03 m, over `besideMost` plus the
+            // centimetre `besideNeeded` searches, and `besidePlan` returns none. That is an argument for a still
+            // standing foot, not a proof: the plan samples the path, and the standing foot may slide and turn while
+            // the free one passes. So the plan is skipped outright here, and the claim is measured: on 2026-12-04
+            // (agent-notes/solver-r9.md): 3601 such solves in the bundled steps and 99710 in 20000 random
+            // movements, none with a plan. CouplePoseSolverTests.goingRoundTheAnkleTakesNoMoveAside holds it.
+            let plan: Beside
+            if usesSide {
+                plan = .none
+            } else {
+                var key: [Double] = [side, d.collectGap, collect ? 1 : 0, action.footStarts, action.footArrives,
+                                     action.pivotEnds ?? -1, action.pivotEnds == nil ? 1 : 0,
+                                     moveFrom.pos.x, moveFrom.pos.y, moveFrom.angle, moveTo.pos.x, moveTo.pos.y, moveTo.angle,
+                                     standFrom.pos.x, standFrom.pos.y, standFrom.angle,
+                                     standTo.pos.x, standTo.pos.y, standTo.angle, standPos.x, standPos.y]
+                for v in via { key += [v.x, v.y] }
+                plan = Self.besidePlans.withLock { $0[key] } ?? {
+                    let made = Self.besidePlan(natural: side, stand: standAt, free: freeAt)
+                    Self.besidePlans.withLock { plans in
+                        if plans.count >= Self.besidePlansKept { plans.removeAll(keepingCapacity: true) }
+                        plans[key] = made
+                    }
+                    return made
+                }()
+            }
             asideMove = Self.right(standAt(footT).yaw) * plan.at(footT, free: freeAt(footT).pos)
             movePos = passing(footT) + asideMove
             lift = (action.footLift ?? d.footLift) * sin(.pi * footT)

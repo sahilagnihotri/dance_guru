@@ -289,6 +289,41 @@ struct CouplePoseSolverTests {
         #expect(worst <= 0.0015, "his free foot jerks aside at \(String(format: "%.2f", worst * 1000)) mm per (0.01 beat)^2")
     }
 
+    /// DG-156: the solver skips the move aside when the free foot goes round the standing ankle the way the
+    /// standing foot's side chooses (`aroundUsingSide` reports `usesSide`), and so leaves the standing foot's
+    /// turn out of the kept plan's key. That is only no loss if `besidePlan` would find no plan there anyway:
+    /// the way round crosses the ankle ring nearly through its middle and passes within about 1 cm of the
+    /// standing foot's line, more than `besideMost` can clear. The swings here are the case that matters: a step
+    /// along the standing foot's line (within 30 degrees), from 0.30 to 0.45 m behind its ankle to as far ahead,
+    /// up to 5 cm to one side, both feet nearly parallel, so both marks are clear of the standing foot and only
+    /// the pass is not. Every one that goes round by the side gets no plan from `besidePlan`.
+    @Test func goingRoundTheAnkleTakesNoMoveAside() {
+        var rng = SplitMix64(seed: 156)
+        func r(_ a: Double, _ b: Double) -> Double { Double.random(in: a...b, using: &rng) }
+        var round = 0, planned = 0
+        for _ in 0..<4000 {
+            let centre = SIMD2(r(-0.02, 0.02), r(-0.02, 0.02)), standYaw = r(-180, 180)
+            // Forward on the floor plan for a yaw is (-sin, cos); `right` is (cos, sin).
+            let heading = (standYaw + r(-30, 30)) * .pi / 180
+            let dir = SIMD2(-sin(heading), cos(heading)), across = SIMD2(cos(heading), sin(heading))
+            let off = r(-0.05, 0.05)
+            let a = centre - dir * r(0.30, 0.45) + across * off, b = centre + dir * r(0.30, 0.45) + across * off
+            let fromYaw = standYaw + r(-15, 15), toYaw = standYaw + r(-15, 15)
+            let side: Double = r(0, 1) < 0.5 ? 1 : -1
+            let path = FootPath(start: a, collect: nil, via: [], end: b)
+            let (passing, usesSide) = CouplePoseSolver.aroundUsingSide(centre, side: CouplePoseSolver.right(standYaw) * side,
+                                                                       path: path.position)
+            guard usesSide else { continue }
+            round += 1
+            let plan = CouplePoseSolver.besidePlan(natural: side, stand: { _ in (centre, standYaw) },
+                                                   free: { u in (passing(u), CouplePoseSolver.lerp(fromYaw, toYaw, CouplePoseSolver.smoothstep(u))) })
+            if plan != .none { planned += 1 }
+        }
+        print("ROUND-THE-ANKLE \(round) swings go round by the side, \(planned) with a move aside plan")
+        #expect(round > 100)
+        #expect(planned == 0, "\(planned) swings that go round the ankle would move aside, so the plan needs the standing foot's turn")
+    }
+
     /// DG-153: the solver keeps each movement's move aside plan (DG-146), keyed by what the plan reads. A
     /// movement solved right after another that differs from it in one of those inputs alone must get its own
     /// plan, the same move aside as when it is solved with nothing kept. Each pair starts from the
