@@ -115,6 +115,39 @@ struct MusicUnlistedTests {
         #expect(count == 1, "Settings left \(count) records for one file")
     }
 
+    /// DG-57: the Settings row counts the recordings with no record. A file dropped in shows "1"; after it is
+    /// deleted and the list reports the change, the row shows "None". A count worked out in body would stay
+    /// at "1", since SwiftUI cannot see a file go.
+    @Test func settingsRowCountFollowsTheFolderWhenTheListReportsAChange() async throws {
+        let settings = try SettingsStore.current(in: context)
+        let lost = try drop("lost.m4a")
+        let counter = UnlistedCount(files: files)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let host = UIHostingController(rootView: NavigationStack {
+            VStack { UnlistedRecordingsRow(settings: settings, files: files, counter: counter) }
+        }.modelContainer(container))
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+
+        // Drawn text is not reachable from a unit test (the accessibility tree reads empty), so the check
+        // reads the value the row draws, `counter.label`, which only the hosted row fills in. The row sits in
+        // a stack, not a Form: a Form's rows never appeared in this window, so their onAppear never ran.
+        func shows(_ text: String) async throws -> Bool {
+            for _ in 0..<30 {
+                if counter.label == text { return true }
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            return false
+        }
+        #expect(try await shows("1"), "row read \(counter.label)")
+
+        try FileManager.default.removeItem(at: lost)
+        // What the list calls after a delete.
+        counter.recount()
+        #expect(try await shows("None"), "row read \(counter.label)")
+    }
+
     @Test func addingBackMakesARecordForTheFileInPlaceThenAnalysesAndNamesIt() async throws {
         let url = try drop("lost.m4a", seconds: 30)
         let bytes = try Data(contentsOf: url)

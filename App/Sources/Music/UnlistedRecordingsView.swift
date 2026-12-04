@@ -103,27 +103,58 @@ struct UnlistedRecordingsView: View {
     }
 }
 
-/// The Settings row that opens the list, with how many there are. The count comes from a directory
-/// listing, which SwiftUI cannot observe, so it is held in state and counted again when the row appears
-/// (including on the way back from the list), when the library changes, and when the list reports a
-/// delete or an add back.
+/// How many recordings in a folder no library record points to. A directory listing cannot be observed,
+/// so the count is held here and taken again when asked: when the row appears, when the library changes,
+/// and when the list reports a delete or an add back. The row holds it in state, and a test can hold the
+/// same object and ask for a recount as the list does.
+@MainActor
+@Observable
+final class UnlistedCount {
+    let files: SongFiles
+    private(set) var count = 0
+    /// The library as last seen by the row, so a recount asked for by the list uses it.
+    private var songs: [SavedSong] = []
+
+    init(files: SongFiles) { self.files = files }
+
+    /// The row's value: "None" or the number.
+    var label: String { count == 0 ? "None" : "\(count)" }
+
+    func recount(songs: [SavedSong]) {
+        self.songs = songs
+        recount()
+    }
+
+    func recount() { count = Self.count(files: files, songs: songs) }
+
+    static func count(files: SongFiles, songs: [SavedSong]) -> Int {
+        UnlistedRecordings.find(files: files, songs: songs).count
+    }
+}
+
+/// The Settings row that opens the list, with how many there are. The count lives in an `UnlistedCount`
+/// held in state, because SwiftUI cannot see a file appear or go.
 struct UnlistedRecordingsRow: View {
     let settings: UserSettings
     @Query private var songs: [SavedSong]
-    @State private var count = 0
+    @State private var counter: UnlistedCount
+
+    /// `files` is the folder counted, the app's own by default. A test passes `counter` to hold the count
+    /// it reads and to ask for a recount as the list does.
+    init(settings: UserSettings, files: SongFiles = MusicFactory.files(uiTesting: LaunchOptions.current.isUITesting),
+         counter: UnlistedCount? = nil) {
+        self.settings = settings
+        _counter = State(initialValue: counter ?? UnlistedCount(files: files))
+    }
 
     var body: some View {
         NavigationLink {
-            UnlistedRecordingsView(settings: settings, changed: recount)
+            UnlistedRecordingsView(settings: settings, changed: { counter.recount() })
         } label: {
-            LabeledContent("Recordings not in the library", value: count == 0 ? "None" : "\(count)")
+            LabeledContent("Recordings not in the library", value: counter.label)
         }
         .accessibilityIdentifier("settings.unlisted")
-        .onAppear(perform: recount)
-        .onChange(of: songs.map(\.audioFileName)) { recount() }
-    }
-
-    private func recount() {
-        count = UnlistedRecordings.find(files: MusicFactory.files(uiTesting: LaunchOptions.current.isUITesting), songs: songs).count
+        .onAppear { counter.recount(songs: songs) }
+        .onChange(of: songs.map(\.audioFileName)) { counter.recount(songs: songs) }
     }
 }
