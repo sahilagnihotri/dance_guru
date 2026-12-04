@@ -11,7 +11,8 @@ import Testing
 /// current path, so a foot path change of that size still leaves them clear. Each fix moves where a foot goes
 /// or how it gets there, never the rule: see SIDE_STEP_EASE and ROCK1_TRACK, ORT5_VIA_FROM_LEFT
 /// (scripts/content/author_steps_ballroom.py), and SANDWICH_OUT, HL_TURN and the sanguchito's straight routes
-/// (author_steps_sacada.py).
+/// (author_steps_sacada.py). The forward ochos joined for DG-118, whose trial curve through the collect point took
+/// them to 0.0595 m: OCHOS_FWD_LEFT and OCHOS_FWD_RIGHT (author_steps.py) give 0.076 m now.
 @Suite("Clearance margins")
 struct ClearanceMarginTests {
     let solver = CouplePoseSolver()
@@ -19,7 +20,8 @@ struct ClearanceMarginTests {
     /// The rule plus the room the foot path change needs.
     static let margined = LegClearanceTests.minimumClearance + 0.012
 
-    static let tight = ["ballroom.tango.open.reverse.turn", "ballroom.tango.side.step", "tango.sanguchito"]
+    static let tight = ["ballroom.tango.open.reverse.turn", "ballroom.tango.side.step", "tango.sanguchito",
+                        "tango.ochos.forward"]
 
     /// The closest leg approach over one bundled step on its own, sampled every 0.05 beat after refit, the way
     /// LegClearanceTests samples it, and the beat and bone pair where it happens.

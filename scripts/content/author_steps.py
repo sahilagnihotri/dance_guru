@@ -77,6 +77,14 @@ def cruzada():
          (2, lead(-0.26, 0.63, -0.14, 0.63, "left"), foll(-0.14, 0.98, -0.26, 0.98, "right"),
           "Close your right foot without weight", "Wait on your right")])
 
+# Forward ochos, her first two steps forward across him (left, then right). They were (-0.10, 0.05) and
+# (0.10, -0.25); each now lands 0.02 m shorter so her standing shin keeps clear of his on the beat he steps
+# back past it, leaving room for the free foot to pass the collect point at speed (DG-118). This is a
+# clearance adjustment, not a sourced size: no source read gives the length of a forward ocho step, and
+# Tanguito only says, for the sacada, "Take a large step in your forward ocho".
+OCHOS_FWD_LEFT = (-0.10, 0.07)
+OCHOS_FWD_RIGHT = (0.10, -0.23)
+
 def ochos(back):
     # Follower pivots on the standing foot, then steps. Facing angles: 180 is towards the leader.
     sgn = 1 if back else -1   # back ochos travel +y (away), forward ochos travel -y (towards)
@@ -98,8 +106,8 @@ def ochos(back):
         notes = ["The follower's chest stays facing the leader while the hips pivot.",
                  "Each ocho is a pivot on the standing foot, then a step back."]
     else:
-        F = [((-0.10, 0.05), (-0.06, 0.35)), ((-0.10, 0.05), (0.10, -0.25)),
-             ((0.10, -0.55), (0.10, -0.25)), ((0.10, -0.55), (-0.02, -0.55))]
+        F = [(OCHOS_FWD_LEFT, (-0.06, 0.35)), (OCHOS_FWD_LEFT, OCHOS_FWD_RIGHT),
+             ((0.10, -0.55), OCHOS_FWD_RIGHT), ((0.10, -0.55), (-0.02, -0.55))]
         Ld = [((-0.06, 0), (0.06, -0.30)), ((-0.06, -0.60), (0.06, -0.30)),
               ((-0.06, -0.60), (0.10, -0.90)), ((-0.02, -0.90), (0.10, -0.90))]
         cues = [("Step back with your right, turning your chest to the right", "Pivot and step forward with your left"),

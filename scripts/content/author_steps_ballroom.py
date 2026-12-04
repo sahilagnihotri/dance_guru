@@ -489,7 +489,10 @@ IN_LINE_FRAME = 150
 # the via point and 0.095 m with it.
 # The chart gives where the foot lands, "RF to side and slightly back", not its route. Taking both feet, or his
 # alone, straight to their marks without the collect point brought the legs to 0.002 and 0.009 m.
-ORT5_VIA_FROM_LEFT = (0.19, 0.0)
+# The via point moved from 0.19 to 0.28 m for DG-118, a clearance adjustment: with one Catmull Rom curve through
+# the collect point her right thigh came to 0.064 m of his left thigh at 0.19 (beat 5.60) and 0.079 m at 0.28.
+# The current solver measures 0.096 m either way.
+ORT5_VIA_FROM_LEFT = (0.28, 0.0)
 # Step 1: how far his left lands in front of where it started, how far her right lands behind where it
 # started, and how far each crosses past the standing foot's line (0 is on the line).
 STEP1_FORWARD, STEP1_BACK, STEP1_CROSS = 0.145, 0.23, 0.0

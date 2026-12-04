@@ -222,6 +222,18 @@ def w180(x):
 # 30), which swings the point beside it, where his right draws in as he steps back, away from her left shin.
 SANDWICH_OUT = 0.128
 HL_TURN = 10
+# His right steps back from the sandwich 0.35 m along her 45 degree line and 0.05 m to its left.
+SANDWICH_BACK = 0.35
+SANDWICH_BACK_SIDE = 0.05
+# Room for the free foot to pass the collect point at speed (DG-118): one Catmull Rom curve from start through the
+# collect point to the mark bowed his right toward her left foot. These are clearance adjustments, not sourced
+# routes; the sources give where each foot lands, not how it travels. SANDWICH_VIA is a via point for his right
+# stepping back (movement 5), 0.06 m to the right of his left foot and 0.10 m behind it along his left foot's
+# facing. SANDWICH_OUT_VIA is a floor point (x, y) his right passes as it steps out against her left (movement 3).
+# Measured on that trial curve: 0.063 m without either, 0.074 m with SANDWICH_VIA, 0.076 m with both. Under the
+# current solver the figure stays at 0.073 m (beat 10.60, movement 8), with or without them.
+SANDWICH_VIA = (0.06, -0.10)
+SANDWICH_OUT_VIA = (0.14, 0.18)
 
 
 def sanguchito():
@@ -236,7 +248,7 @@ def sanguchito():
     I = add(L1, unit(255), 0.12)              # his left against the inside of it
     hr = 105                                  # his right toe turned in across her foot; his hips stay under his chest
     hl = w180(heading(I, L1) + HL_TURN)
-    B = add(add(O, fw(45), -0.35), rt(45), -0.05)    # his right steps back on a diagonal
+    B = add(add(O, fw(45), -SANDWICH_BACK), rt(45), -SANDWICH_BACK_SIDE)    # his right steps back on a diagonal
     ft = 230                                  # her chest stays turned toward him while her feet point across
     ma = (180 + a) / 2
     f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=190, la=a, ra=ma, pivot=ma - 180)
@@ -256,6 +268,11 @@ def sanguchito():
     # She comes forward onto her left, its toe turned 30 degrees further counterclockwise, and closes her right on the far
     # side of his left foot, 0.14 m along it and 0.08 m across, so his foot lies between hers.
     la5 = 300
+    out_route = {"via": {"leader": [[r3(SANDWICH_OUT_VIA[0]), r3(SANDWICH_OUT_VIA[1])]]}} if SANDWICH_OUT_VIA else {}
+    back_route = {}
+    if SANDWICH_VIA:
+        V = add(add(I, rt(hl), SANDWICH_VIA[0]), fw(hl), SANDWICH_VIA[1])
+        back_route = {"via": {"leader": [[r3(V[0]), r3(V[1])]]}}
     f5 = foll(L1[0], L1[1], R2[0], R2[1], "left", torso=ft, la=la5, ra=a)
     side = 1 if (L1[0] - I[0]) * rt(hl)[0] + (L1[1] - I[1]) * rt(hl)[1] > 0 else -1
     C = add(add(I, fw(hl), 0.14), rt(hl), -side * 0.08)
@@ -282,11 +299,11 @@ def sanguchito():
         (2, l2, f2, "Lead her back step with your chest, weight stays on your left",
          "Step back with your right and leave your left extended toward him"),
         (1, l3, f2, "Place your right against the outside of her left foot and take your weight onto it",
-         "Stay on your right, your left foot stays where it is"),
+         "Stay on your right, your left foot stays where it is", out_route),
         (1, l4, f2, "Close your left against the inside of her left foot and take your weight onto it",
          "Stay still until he calls you forward", {"collect": {"leader": False}}),
         (2, l5, f5, "Step back on a diagonal with your right, leave your left in place",
-         "Come forward onto your left"),
+         "Come forward onto your left", back_route),
         (1, l5, f6, "Wait, your left stays forward on the floor",
          "Close your right on the other side of his left foot, you may decorate", {"collect": {"follower": False}}),
         (1, l5, f7, "Invite her over your foot with your chest, your left stays",
