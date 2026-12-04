@@ -16,6 +16,11 @@ public final class UserSettings {
     public var haptics: Bool = true
     /// Rigged human models on the Learn and Practice stages, or the mannequins with their simpler shapes.
     public var humanFigures: Bool = true
+    /// The human follower's dress and shoes, as the app's `Dress` and `Shoes` raw values (DG-75). Kept here
+    /// rather than in `UserDefaults` so the choice syncs like the rest. Empty until chosen, which the app
+    /// reads as its standard outfit; an unknown value from a newer version reads the same way.
+    public var followerDress: String = ""
+    public var followerShoes: String = ""
 
     public init(createdAt: Date = .now) {
         self.createdAt = createdAt

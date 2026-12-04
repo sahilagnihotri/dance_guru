@@ -40,6 +40,20 @@ struct UserProgressTests {
         #expect(reopened.spokenCount)
     }
 
+    /// DG-75: the follower outfit is a synced setting. Empty on a new record, kept across contexts once set.
+    @Test func followerOutfitPersists() throws {
+        let first = ModelContext(store)
+        let settings = try SettingsStore.current(in: first)
+        #expect(settings.followerDress.isEmpty && settings.followerShoes.isEmpty)
+        settings.followerDress = "classic"
+        settings.followerShoes = "court"
+        try first.save()
+
+        let reopened = try SettingsStore.current(in: ModelContext(store))
+        #expect(reopened.followerDress == "classic")
+        #expect(reopened.followerShoes == "court")
+    }
+
     @Test func currentDoesNotDuplicate() throws {
         let context = store.mainContext
         _ = try SettingsStore.current(in: context)

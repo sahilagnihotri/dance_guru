@@ -1,4 +1,5 @@
 import CoreGraphics
+import DanceGuruStore
 import Foundation
 import ImageIO
 
@@ -78,23 +79,45 @@ struct Outfit: Hashable, Sendable {
 
     static let standard = Outfit(dress: .slit, shoes: .sandal)
 
-    /// The `UserDefaults` keys Settings stores the choice under.
-    static let dressKey = "follower.dress", shoesKey = "follower.shoes"
+    /// The `UserDefaults` keys the choice was kept under before it moved into `UserSettings` (DG-75). Read
+    /// once by `migrate`, then removed.
+    static let legacyDressKey = "follower.dress", legacyShoesKey = "follower.shoes"
 
     init(dress: Dress, shoes: Shoes) {
         self.dress = dress
         self.shoes = shoes
     }
 
-    /// The stored choice. A missing or unknown value (from a newer version, say) falls back to the standard.
-    init(defaults: UserDefaults) {
-        dress = defaults.string(forKey: Self.dressKey).flatMap(Dress.init(rawValue:)) ?? Self.standard.dress
-        shoes = defaults.string(forKey: Self.shoesKey).flatMap(Shoes.init(rawValue:)) ?? Self.standard.shoes
+    /// The synced choice. An empty part (never chosen) or an unknown one (from a newer version, say) falls
+    /// back to the standard.
+    init(settings: UserSettings) {
+        dress = Dress(rawValue: settings.followerDress) ?? Self.standard.dress
+        shoes = Shoes(rawValue: settings.followerShoes) ?? Self.standard.shoes
     }
 
-    func save(to defaults: UserDefaults) {
-        defaults.set(dress.rawValue, forKey: Self.dressKey)
-        defaults.set(shoes.rawValue, forKey: Self.shoesKey)
+    func save(to settings: UserSettings) {
+        settings.followerDress = dress.rawValue
+        settings.followerShoes = shoes.rawValue
+    }
+
+    /// Moves a choice made before DG-75 out of `defaults` into `settings`, so a dancer keeps it. A part
+    /// already set in `settings` (synced from another device, say) is kept, and an unknown old value is
+    /// dropped. The old keys are removed either way, so this does its work once per device and is a no-op
+    /// after. Returns true when it changed `settings`.
+    @discardableResult
+    static func migrate(from defaults: UserDefaults, into settings: UserSettings) -> Bool {
+        var changed = false
+        if settings.followerDress.isEmpty, let raw = defaults.string(forKey: legacyDressKey), Dress(rawValue: raw) != nil {
+            settings.followerDress = raw
+            changed = true
+        }
+        if settings.followerShoes.isEmpty, let raw = defaults.string(forKey: legacyShoesKey), Shoes(rawValue: raw) != nil {
+            settings.followerShoes = raw
+            changed = true
+        }
+        defaults.removeObject(forKey: legacyDressKey)
+        defaults.removeObject(forKey: legacyShoesKey)
+        return changed
     }
 
     /// For the couple view's accessibility value.

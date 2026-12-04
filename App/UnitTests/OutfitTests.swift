@@ -1,4 +1,6 @@
+import DanceGuruStore
 import Foundation
+import SwiftData
 import SwiftUI
 import Testing
 @testable import DanceGuru
@@ -14,29 +16,60 @@ struct OutfitTests {
         return defaults
     }
 
-    /// What the Settings pickers write (through `@AppStorage` with the same keys) is what the couple view
-    /// reads, and the other way round.
+    /// DG-75: what the Settings pickers write (through `Outfit.save(to:)` on the synced settings) is what the
+    /// couple view reads (`Outfit(settings:)`), across a save and a fresh context, as a later launch or a
+    /// synced device would read it.
     @Test func settingsRoundTrip() throws {
-        let defaults = try freshDefaults()
-        #expect(Outfit(defaults: defaults) == .standard, "nothing stored reads as the standard outfit")
-
-        let dress = AppStorage(wrappedValue: Outfit.standard.dress, Outfit.dressKey, store: defaults)
-        let shoes = AppStorage(wrappedValue: Outfit.standard.shoes, Outfit.shoesKey, store: defaults)
+        let container = try DanceGuruSchema.container(storage: .inMemory)
+        let settings = try SettingsStore.current(in: container.mainContext)
+        #expect(Outfit(settings: settings) == .standard, "nothing chosen reads as the standard outfit")
         for d in Dress.allCases {
             for s in Shoes.allCases {
-                dress.wrappedValue = d
-                shoes.wrappedValue = s
-                #expect(Outfit(defaults: defaults) == Outfit(dress: d, shoes: s))
+                Outfit(dress: d, shoes: s).save(to: settings)
+                try container.mainContext.save()
+                let reread = try SettingsStore.current(in: ModelContext(container))
+                #expect(Outfit(settings: reread) == Outfit(dress: d, shoes: s))
             }
         }
-        Outfit(dress: .classic, shoes: .court).save(to: defaults)
-        // A fresh AppStorage, as a Settings screen opened later would make, reads what was saved.
-        #expect(AppStorage(wrappedValue: Dress.slit, Outfit.dressKey, store: defaults).wrappedValue == .classic)
-        #expect(AppStorage(wrappedValue: Shoes.sandal, Outfit.shoesKey, store: defaults).wrappedValue == .court)
+        settings.followerDress = "ballgown"
+        settings.followerShoes = "boots"
+        #expect(Outfit(settings: settings) == .standard, "an unknown value falls back")
+    }
 
-        defaults.set("ballgown", forKey: Outfit.dressKey)
-        defaults.set("boots", forKey: Outfit.shoesKey)
-        #expect(Outfit(defaults: defaults) == .standard, "an unknown value falls back")
+    /// DG-75: a choice kept in user defaults by an older version moves into the settings once, and the old
+    /// keys are gone after, so a later change in Settings is not undone by a second migration.
+    @Test func migratesTheOldDefaultsChoiceOnce() throws {
+        let defaults = try freshDefaults()
+        defaults.set(Dress.blackVelvet.rawValue, forKey: Outfit.legacyDressKey)
+        defaults.set(Shoes.court.rawValue, forKey: Outfit.legacyShoesKey)
+        let container = try DanceGuruSchema.container(storage: .inMemory)
+        let settings = try SettingsStore.current(in: container.mainContext)
+
+        #expect(Outfit.migrate(from: defaults, into: settings))
+        #expect(Outfit(settings: settings) == Outfit(dress: .blackVelvet, shoes: .court), "the dancer keeps the choice")
+        #expect(defaults.string(forKey: Outfit.legacyDressKey) == nil && defaults.string(forKey: Outfit.legacyShoesKey) == nil)
+
+        Outfit(dress: .classic, shoes: .sandal).save(to: settings)
+        #expect(!Outfit.migrate(from: defaults, into: settings), "a second run changes nothing")
+        #expect(Outfit(settings: settings) == Outfit(dress: .classic, shoes: .sandal))
+    }
+
+    /// A part already in the synced settings (chosen on another device) wins over this device's old value,
+    /// an unknown old value is dropped, and nothing stored migrates as nothing.
+    @Test func migrationKeepsASyncedChoiceAndDropsUnknownValues() throws {
+        let container = try DanceGuruSchema.container(storage: .inMemory)
+        let settings = try SettingsStore.current(in: container.mainContext)
+        let empty = try freshDefaults()
+        #expect(!Outfit.migrate(from: empty, into: settings))
+        #expect(settings.followerDress.isEmpty && settings.followerShoes.isEmpty)
+
+        let defaults = try freshDefaults()
+        settings.followerDress = Dress.openBack.rawValue
+        defaults.set(Dress.classic.rawValue, forKey: Outfit.legacyDressKey)
+        defaults.set("boots", forKey: Outfit.legacyShoesKey)
+        #expect(!Outfit.migrate(from: defaults, into: settings))
+        #expect(settings.followerDress == Dress.openBack.rawValue && settings.followerShoes.isEmpty)
+        #expect(defaults.string(forKey: Outfit.legacyDressKey) == nil && defaults.string(forKey: Outfit.legacyShoesKey) == nil)
     }
 
     /// The bundled mask has every cut, and the cuts nest as designed: the classic dress covers the most,

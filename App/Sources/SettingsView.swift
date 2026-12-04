@@ -6,14 +6,17 @@ struct SettingsView: View {
     @Bindable var settings: UserSettings
     @State private var versionTaps = 0
     @State private var showAnnotate = false
-    @AppStorage(Outfit.dressKey) private var dress = Outfit.standard.dress
-    @AppStorage(Outfit.shoesKey) private var shoes = Outfit.standard.shoes
 
     /// Tapping the version this many times opens the hidden annotate tool.
     static let annotateTaps = 7
 
     private var role: Binding<Role> {
         Binding(get: { settings.role ?? .leader }, set: { settings.role = $0 })
+    }
+
+    /// The follower outfit, kept in the synced settings (DG-75).
+    private var outfit: Binding<Outfit> {
+        Binding(get: { Outfit(settings: settings) }, set: { $0.save(to: settings) })
     }
 
     var body: some View {
@@ -32,11 +35,11 @@ struct SettingsView: View {
                     .accessibilityIdentifier("settings.figures")
                 }
                 Section {
-                    Picker("Dress", selection: $dress) {
+                    Picker("Dress", selection: outfit.dress) {
                         ForEach(Dress.allCases) { Text($0.title).tag($0) }
                     }
                     .accessibilityIdentifier("settings.dress")
-                    Picker("Shoes", selection: $shoes) {
+                    Picker("Shoes", selection: outfit.shoes) {
                         ForEach(Shoes.allCases) { Text($0.title).tag($0) }
                     }
                     .accessibilityIdentifier("settings.shoes")
@@ -70,6 +73,8 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            // A choice made before the outfit moved into the synced settings is carried over once.
+            .onAppear { Outfit.migrate(from: .standard, into: settings) }
             .navigationDestination(isPresented: $showAnnotate) { AnnotateView() }
         }
     }

@@ -1,6 +1,8 @@
 import RealityKit
+import SwiftData
 import SwiftUI
 import DanceGuruKit
+import DanceGuruStore
 
 /// The leader and follower posed at `beat`, seen from the chosen camera. Your own role is highlighted.
 struct CoupleView: View {
@@ -11,8 +13,8 @@ struct CoupleView: View {
     var mirrored = false
     var showMarks = true
     @Environment(\.humanFigures) private var humanFigures
-    @AppStorage(Outfit.dressKey) private var dress = Outfit.standard.dress
-    @AppStorage(Outfit.shoesKey) private var shoes = Outfit.standard.shoes
+    /// The follower outfit comes from the synced settings (DG-75); the oldest record wins, as everywhere.
+    @Query(sort: \UserSettings.createdAt) private var allSettings: [UserSettings]
     /// What the follower is wearing on screen, once painted.
     @State private var worn: String?
 
@@ -20,9 +22,11 @@ struct CoupleView: View {
     @State private var orbitDegrees = 35.0
     @State private var dragStart: Double?
 
+    private var outfit: Outfit { allSettings.first.map(Outfit.init(settings:)) ?? .standard }
+
     var body: some View {
         RealityView { content in
-            let outfit = Outfit(dress: dress, shoes: shoes)
+            if let settings = allSettings.first { Outfit.migrate(from: .standard, into: settings) }
             let made = await CoupleScene.make(me: me, human: humanFigures, outfit: outfit)
             content.add(made.root)
             #if os(iOS)
@@ -38,9 +42,9 @@ struct CoupleView: View {
         }
         .id(humanFigures)
         // Settings changes the outfit live, without building the scene again.
-        .task(id: Outfit(dress: dress, shoes: shoes)) {
+        .task(id: outfit) {
             guard let scene else { return }
-            await scene.wear(Outfit(dress: dress, shoes: shoes))
+            await scene.wear(outfit)
             worn = scene.worn
         }
         .gesture(
