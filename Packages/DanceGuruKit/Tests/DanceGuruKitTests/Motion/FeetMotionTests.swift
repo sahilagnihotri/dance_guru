@@ -150,4 +150,35 @@ struct FeetMotionTests {
         #expect(measured > 300)
         #expect(near.isEmpty, "\(near.count) movements pass through the standing foot, worst \(near.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
     }
+
+    // MARK: rank 8, pivot while the foot carries the weight
+
+    /// A dancer pivots on the standing foot while it carries the weight, then steps: ochos are "Step
+    /// Forward with the first foot", "Pivot Forward on the first foot", "Step Forward with the 2nd foot"
+    /// (https://sites.google.com/a/malevos-tango.com/home/tangobasics/lesson-3-pivot-ocho), with the weight
+    /// kept on the pivoting foot and the free foot held at its ankle
+    /// (https://web.mit.edu/al24406/www/dance/7june.html). So in every Argentine movement whose standing
+    /// foot turns more than 30 degrees, at least 90 percent of the turn is done before a tenth of the weight
+    /// has left that foot; before DG-108 rank 8 it was 10 percent. The 30 degree and 90 percent bounds are not from a
+    /// source. The sources are Argentine; ballroom tango keeps its pivot on the weight shift (deferred,
+    /// agent-notes/feet.md).
+    @Test func pivotsWhileTheFootCarriesTheWeight() {
+        var late: [(String, Double)] = [], measured = 0
+        // The first sample at which a tenth of the weight has left the standing foot.
+        let k = (0...Self.samples).first {
+            let t = Double($0) / Double(Self.samples)
+            return CouplePoseSolver.smoothstep((t - CouplePoseSolver.weightStarts)
+                                               / (CouplePoseSolver.weightArrives - CouplePoseSolver.weightStarts)) >= 0.1
+        }!
+        for track in tracks() where abs(track.pivot) > 30 && track.style != .ballroomTango {
+            measured += 1
+            let done = CouplePoseSolver.wrap(track.standingYaw[k] - track.standingYaw[0]) / track.pivot
+            if done < 0.9 { late.append(("\(track.stepID) m\(track.index) \(track.role)", done)) }
+        }
+        late.sort { $0.1 < $1.1 }
+        print("FEET-PIVOT measured \(measured) at t \(Double(k) / Double(Self.samples)), late \(late.count), worst "
+              + late.prefix(5).map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
+        #expect(measured > 50)
+        #expect(late.isEmpty, "\(late.count) pivots happen while the weight leaves, worst \(late.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
+    }
 }

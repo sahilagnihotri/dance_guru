@@ -89,3 +89,27 @@ Numbers (clean export of HEAD f91ef00 plus my files):
 * Falsified: `around` returning `path(u)` gives "65 movements pass through the standing foot, worst
   tango.parada m0 follower 0.005"; restored, it passes.
 * Whole kit suite: 216 passed, 0 failed, 0 skipped.
+
+## 2026-12-04 d) DG-108 rank 8, pivot while the foot carries the weight
+
+Change: `StyleAction.pivotEnds`. In tango, milonga and vals the standing foot turns on its own clock,
+`smoothstep(t / 0.3)`, so the pivot is done before the weight starts to leave at t 0.3 and the free foot is
+still near the collect point. Sources: ochos "Pivot Forward on the first foot", then "Step Forward with the
+2nd foot" (malevos-tango lesson 3), weight kept on the pivoting foot (MIT 7june notes). 0.3 is the audit's
+window, not sourced. The hips follow the feet (`hipYaw` is the mean of the foot yaws), so they turn early too.
+
+Ballroom tango keeps turning with the weight shift. No source in hand covers ballroom pivot timing, and the
+same clock there (tried 0.3, then 0.2 to match the staccato foot's wait) breaks leg clearance: at 0.2,
+walks 0.032 m, promenade 0.032, open reverse turn 0.040, side step 0.055, rock turn 0.059. Left as it was.
+
+Test: `FeetMotionTests.pivotsWhileTheFootCarriesTheWeight`, every Argentine movement whose standing foot
+turns more than 30 degrees; the share of the pivot done at the first sample where a tenth of the weight has
+left (t 0.42) must be at least 0.9. Bounds unsourced.
+
+* Before: 77 measured, 77 late, every one at 0.104 of its pivot.
+* After: 77 measured, 0 late.
+* Leg clearance after: giro.left 0.170 to 0.161, giro.right 0.178 to 0.191, media.luna 0.155 to 0.144,
+  ochos.back 0.147 to 0.156, vals.turn 0.169 to 0.159; ocho.cortado stays 0.061, every ballroom floor unchanged.
+* Falsified: Argentine `pivotEnds: nil` gives "77 pivots happen while the weight leaves, worst tango.parada
+  m2 follower 0.104"; restored, it passes.
+* Whole kit suite (clean export of HEAD 38416b3 plus my files): 217 passed, 0 failed, 0 skipped.

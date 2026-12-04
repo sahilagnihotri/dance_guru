@@ -49,13 +49,17 @@ public struct StyleAction: Equatable, Sendable {
     /// How high the moving ankle rises at the middle of its travel, metres; nil keeps
     /// `BodyDimensions.footLift`.
     public var footLift: Double?
+    /// The movement fraction by which the standing foot has done its pivot, turning from t 0 while it
+    /// carries all the weight; nil turns it with the weight shift instead.
+    public var pivotEnds: Double?
 
     public init(footStarts: Double = 0, footArrives: Double = 1, footCollects: Double = 0.4,
-                footLift: Double? = nil) {
+                footLift: Double? = nil, pivotEnds: Double? = nil) {
         self.footStarts = footStarts
         self.footArrives = footArrives
         self.footCollects = footCollects
         self.footLift = footLift
+        self.pivotEnds = pivotEnds
     }
 
     public static let neutral = StyleAction()
@@ -75,10 +79,19 @@ public struct StyleAction: Equatable, Sendable {
     /// about what lets the sole skim. Ballroom tango feet "pick up and place onto the floor"
     /// (https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA), so they leave it, but stay low:
     /// 2.5 cm. Both heights are not from a source; only that Argentine brushes and ballroom picks up is.
+    ///
+    /// Pivot (DG-108 rank 8): in the Argentine styles the standing foot turns while it carries all the
+    /// weight, then the dancer steps: ochos are "Pivot Forward on the first foot", then "Step Forward with
+    /// the 2nd foot" (https://sites.google.com/a/malevos-tango.com/home/tangobasics/lesson-3-pivot-ocho),
+    /// with the weight kept on the pivoting foot (https://web.mit.edu/al24406/www/dance/7june.html). So the
+    /// pivot is done by t 0.3, when the weight starts to leave (`CouplePoseSolver.weightStarts`); 0.3 is the
+    /// audit's window, not a sourced figure. Ballroom tango keeps turning with the weight shift: no source
+    /// here covers it, and turning its feet early brings the partners' legs to 0.032 m in the walks and the
+    /// promenade (agent-notes/feet.md).
     public static func of(_ style: Style?) -> StyleAction {
         switch style {
         case .ballroomTango: StyleAction(footStarts: 0.2, footArrives: 0.75, footCollects: 0.5, footLift: 0.025)
-        case .tango, .milonga, .vals: StyleAction(footLift: 0.01)
+        case .tango, .milonga, .vals: StyleAction(footLift: 0.01, pivotEnds: 0.3)
         case nil: .neutral
         }
     }
@@ -216,7 +229,9 @@ public struct CouplePoseSolver: Sendable {
         // Standing foot: stays put, but may pivot.
         let standFrom = from.placement(standing), standTo = to.placement(standing)
         let standPos = Self.lerp(standFrom.pos, standTo.pos, shift)
-        let standYaw = Self.lerp(standFrom.angle, standTo.angle, shift)
+        // The pivot is done while this foot still carries the weight, before the shift starts (DG-108 rank 8).
+        let turned = action.pivotEnds.map { Self.smoothstep(t / $0) } ?? shift
+        let standYaw = Self.lerp(standFrom.angle, standTo.angle, turned)
 
         // Moving foot: past the standing foot and through any via points to its mark, lifting on the way.
         let moveFrom = from.placement(moving), moveTo = to.placement(moving)
