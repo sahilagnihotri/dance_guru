@@ -599,7 +599,8 @@ def ort_centres():
 
 # A practice sequence chains any figure after any other and turns it by what came before (DG-103), so a figure
 # does not start in the room alignment it is charted from. Cues therefore name turns and directions relative to
-# the dancer, never the room, and the turned figures say so.
+# the dancer, never the room. A teaching note that names a room alignment says it is the charted one, and the
+# figure also carries SEQUENCE_NOTE (DG-115, BallroomNoteAlignmentTests).
 SEQUENCE_NOTE = ("In a practice sequence the figure starts wherever the one before it ended, so follow the turn "
                  "rather than the room.")
 
@@ -609,7 +610,7 @@ def open_reverse():
     open_reverse_turn(c, ort_centres(), ORT_FRAMES)
     notes = [
         "The open reverse turn turns three quarters to the left: quick, quick, slow, then the closed finish, quick, quick, slow.",
-        "On the floor it starts facing diagonally to the centre and ends facing diagonally to the wall. Here the start is the figure's own forward.",
+        "As charted it starts facing diagonally to the centre and ends facing diagonally to the wall. Here the start is the figure's own forward.",
         SEQUENCE_NOTE,
         "On the slow the leader steps back and the follower steps forward in line in front of them, the lady in line version of the figure.",
         "The leader turns a quarter on step 2 and an eighth on step 3; the follower turns three eighths on step 2. Both turn three eighths more into the closed finish.",
@@ -644,7 +645,8 @@ def walks_link():
     link_and_promenade(c)
     notes = [
         "Two tango walks, a left and a right, then the progressive link, which opens the couple into promenade position. Slow, slow, quick, quick.",
-        "The walks curve an eighth to the left, from diagonal to wall to facing the line of dance. The link's second step turns the leader's feet the eighth back to the right as the follower turns a quarter into promenade.",
+        "The walks curve an eighth to the left, charted from diagonal to wall to facing the line of dance. The link's second step turns the leader's feet the eighth back to the right as the follower turns a quarter into promenade.",
+        SEQUENCE_NOTE,
         "A figure here has to end in the closed hold, so the closed promenade (slow, quick, quick, slow) follows the link, as it usually does on the floor.",
     ] + WALK_NOTES
     return step("ballroom.tango.walks", "beginner", "Walks and progressive link", notes, c)
@@ -655,7 +657,8 @@ def closed_promenade():
     link_and_promenade(c)
     notes = [
         "The progressive link (quick, quick) opens the couple into promenade position: the leader's body turns right and the follower turns a quarter right, so they face the same way in a V.",
-        "In promenade both step to the side along the line of dance on a slow, then forward and across on a quick.",
+        "In promenade both step to the side on a slow, charted along the line of dance, then forward and across on a quick.",
+        SEQUENCE_NOTE,
         "On the next quick the follower turns a quarter left back to face the leader, and on the last slow both close.",
         "The leader closes the right foot level with the arch of the left, otherwise it is in the follower's way.",
     ]
@@ -707,7 +710,8 @@ def side_step_rock():
         "The follower's second step is a rocking side action rather than a travelling one; the third step is a full tango walk.",
         "It ends on the leader's left foot, so the rock turn follows: slow, quick, quick, slow, quick, quick, slow.",
         "The rock turn turns a quarter to the right on the rock, then the closed finish turns a quarter back to the left.",
-        "The side step curves an eighth to the left, so at a corner the couple ends facing diagonal to wall of the new line of dance and the rock turn is danced from there.",
+        "The side step curves an eighth to the left. As charted at a corner, the couple ends facing diagonal to wall of the new line of dance and the rock turn is danced from there.",
+        SEQUENCE_NOTE,
     ]
     return step("ballroom.tango.side.step", "beginner", "Progressive side step and rock turn", notes, c, turned=45)
 
@@ -766,7 +770,7 @@ def back_corte():
            cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
     notes = [
         "The back corte travels backward for the leader: left back with the shoulders winding right, right back across the body, then the closed finish. Slow, quick, quick, slow.",
-        "It turns three eighths to the left: an eighth on the second step, then a quarter into the closed finish. On the floor it starts backing the line of dance and ends facing diagonally to the wall.",
+        "It turns three eighths to the left: an eighth on the second step, then a quarter into the closed finish. As charted it starts backing the line of dance and ends facing diagonally to the wall.",
         SEQUENCE_NOTE,
         "The follower walks forward: right, left across the body, right to the side, left closes.",
     ]

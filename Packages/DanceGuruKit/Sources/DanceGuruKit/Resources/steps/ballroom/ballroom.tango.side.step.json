@@ -13,7 +13,8 @@
     "The follower's second step is a rocking side action rather than a travelling one; the third step is a full tango walk.",
     "It ends on the leader's left foot, so the rock turn follows: slow, quick, quick, slow, quick, quick, slow.",
     "The rock turn turns a quarter to the right on the rock, then the closed finish turns a quarter back to the left.",
-    "The side step curves an eighth to the left, so at a corner the couple ends facing diagonal to wall of the new line of dance and the rock turn is danced from there."
+    "The side step curves an eighth to the left. As charted at a corner, the couple ends facing diagonal to wall of the new line of dance and the rock turn is danced from there.",
+    "In a practice sequence the figure starts wherever the one before it ended, so follow the turn rather than the room."
   ],
   "start": {
     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, -0.065], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},

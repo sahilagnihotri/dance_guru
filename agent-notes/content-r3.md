@@ -58,3 +58,19 @@ HEAD's ochos JSON it failed, "tango.ochos.forward: legs 0.061 m apart at beat 4.
   trial's own expected change. LegClearanceTests and ClearanceMarginTests passed there.
 * The shared tree failed 1499 records in CouplePoseSolverTests.feetStayOnTheirMarksAtMovementEnd and others,
   from a sibling's uncommitted CouplePoseSolver.swift, not from content; hence the clean copy.
+
+## 2026-12-04: DG-115 ballroom teaching notes name the charted alignment
+
+The four notes agent-notes/sequence.md listed, plus one more the new test found: closed promenade, "step to the
+side along the line of dance". Each now says the alignment is the charted one ("As charted it starts ...",
+"charted from diagonal to wall ...", "charted along the line of dance", "As charted at a corner ..."). Walks,
+promenade and side step gained SEQUENCE_NOTE ("In a practice sequence the figure starts wherever the one before
+it ended, so follow the turn rather than the room."); back corte and ORT already had it. Only teaching_notes
+changed in the five JSON files.
+
+Test: T/Steps/BallroomNoteAlignmentTests.swift. Any ballroom teaching note with a room word (the list in
+SequenceGeneratorTests.roomWords: line of dance, wall, centre, center, diagonal) must contain "charted", and its
+figure must carry the sequence note; it also requires at least 4 room notes so it cannot pass on nothing.
+Falsified on a clean copy of d17ed99: with the committed ballroom JSON it failed with 8 issues (5 notes without
+"charted": back.corte, ORT, promenade, side.step, walks; 3 figures without the sequence note: promenade,
+side.step, walks). With the new JSON it passed. Full kit suite on that copy: 234 passed, 0 failed, 0 skipped.
