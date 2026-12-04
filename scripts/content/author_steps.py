@@ -459,7 +459,8 @@ def milonga_traspie_back():
     """The traspie back, version A (documentation/research/2026-12-03-new-steps-research.json,
     ochos-traspie-etc, 3b; Yang): his right back with part weight (quick), rebound onto the left (quick), full
     weight back onto the right (slow). Version A ends on the other foot, so the left then closes to the right
-    with weight to come home to the start shape."""
+    with weight to come home to the start shape. DG-82 ruling (agent-notes/research-argentine.md, low confidence):
+    keep the close and cite Tanguito's "collect and change your weight immediately" for it, notes only."""
     moves = [
         (0.5, lead(-0.06, 0, 0.06, -0.25, "right"), foll(0.06, 0.1, -0.06, 0.35, "left"),
          "Quick: back with your right, part of your weight", "Quick: forward with your left, part of your weight"),
@@ -476,7 +477,7 @@ def milonga_traspie_back():
         "Follower: left foot forward with part of the weight (quick), back onto the right (quick), all the weight forward onto the left (slow). Close the right forward to the left with weight.",
         "Only the first step travels; the rebound and the slow change weight between feet that stay where they are.",
         "The leader steps back against the line of dance, so look before you step; on a crowded floor dance it small.",
-        "Choice made: the close at the end is the app's, so the figure ends in the shape it starts in. Yang's traspie ends on the right foot one step back, and teachers go on with a side step or repeat it on the other foot. The app shows the half weight as a full change for the quick.",
+        "The close at the end follows a teacher's rule for the traspie, 'After the rebound, collect and change your weight immediately' (Tanguito, milonga class notes), so the figure ends in the shape it starts in. Yang's traspie back is shown ending on the right foot one step back, and teachers also go on with a side step or repeat it on the other foot; no source shows this back version closing, so a teacher should check it. The app shows the half weight as a full change for the quick.",
     ]
     return step("milonga.traspie.back", "milonga", "intermediate", "Traspié back", "close", notes, moves)
 

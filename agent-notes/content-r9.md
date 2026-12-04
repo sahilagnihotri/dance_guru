@@ -59,3 +59,10 @@ left stays", and the note "He turns his chest to his right and she steps forward
 still, and lets her step forward...", since the ruling found no source for the chest turn. No pose changed (JSON diff
 is the cue and the note only). New test `SacadaFamilyTests.sanguchitoLeaderPausesForThePasada`: falsified with
 HEAD's JSON (cue and note checks fail), passes restored. DG-80 can close.
+
+## DG-82 back traspie close note (one commit, notes only)
+
+Low confidence ruling, so notes only: the "Choice made: the close at the end is the app's" note in
+milonga.traspie.back now cites Tanguito's "After the rebound, collect and change your weight immediately" for the
+close and says no source shows this back version closing, so a teacher should check it. No pose or timing changed
+(JSON diff is that one note). No test added: a note text pin would only restate the string.

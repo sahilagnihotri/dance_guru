@@ -13,7 +13,7 @@
     "Follower: left foot forward with part of the weight (quick), back onto the right (quick), all the weight forward onto the left (slow). Close the right forward to the left with weight.",
     "Only the first step travels; the rebound and the slow change weight between feet that stay where they are.",
     "The leader steps back against the line of dance, so look before you step; on a crowded floor dance it small.",
-    "Choice made: the close at the end is the app's, so the figure ends in the shape it starts in. Yang's traspie ends on the right foot one step back, and teachers go on with a side step or repeat it on the other foot. The app shows the half weight as a full change for the quick."
+    "The close at the end follows a teacher's rule for the traspie, 'After the rebound, collect and change your weight immediately' (Tanguito, milonga class notes), so the figure ends in the shape it starts in. Yang's traspie back is shown ending on the right foot one step back, and teachers also go on with a side step or repeat it on the other foot; no source shows this back version closing, so a teacher should check it. The app shows the half weight as a full change for the quick."
   ],
   "start": {
     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
