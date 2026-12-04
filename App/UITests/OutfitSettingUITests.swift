@@ -21,7 +21,8 @@ final class OutfitSettingUITests: XCTestCase {
         let outfit = app.descendants(matching: .any)["couple.outfit"]
         XCTAssertTrue(outfit.waitForExistence(timeout: 5))
 
-        // The choice outlives a launch (it is kept in user defaults), so start from a known outfit.
+        // The choice is kept in the synced settings, which a UI test launch starts empty and in memory,
+        // so this is the standard outfit; set it anyway so the test does not depend on that.
         wear("Slit", "Tango sandal", app: app)
         expect(outfit, shows: "Slit, Tango sandal", "the standard outfit")
 

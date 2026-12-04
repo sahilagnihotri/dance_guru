@@ -26,7 +26,6 @@ struct CoupleView: View {
 
     var body: some View {
         RealityView { content in
-            if let settings = allSettings.first { Outfit.migrate(from: .standard, into: settings) }
             let made = await CoupleScene.make(me: me, human: humanFigures, outfit: outfit)
             content.add(made.root)
             #if os(iOS)

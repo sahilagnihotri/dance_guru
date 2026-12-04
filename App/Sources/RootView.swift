@@ -8,6 +8,8 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \UserSettings.createdAt) private var allSettings: [UserSettings]
     @Query private var songs: [SavedSong]
+    /// Where an outfit chosen before DG-75 was kept. Tests pass a defaults suite of their own.
+    var legacyDefaults: UserDefaults = .standard
 
     var body: some View {
         Group {
@@ -23,6 +25,11 @@ struct RootView: View {
         }
         .task {
             if allSettings.isEmpty { _ = try? SettingsStore.current(in: context) }
+        }
+        // A follower outfit chosen before it moved into the synced settings is carried over once (DG-75),
+        // here and only here, before any screen reads it.
+        .task(id: allSettings.first?.persistentModelID) {
+            if let settings = allSettings.first { Outfit.migrate(from: legacyDefaults, into: settings) }
         }
         // One record per recording file (DG-54, DG-128). A record iCloud delivers late for a file that was
         // added back is merged here, whichever screen is open, not only while Settings is.

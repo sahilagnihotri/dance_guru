@@ -3,6 +3,7 @@ import Foundation
 import SwiftData
 import SwiftUI
 import Testing
+import UIKit
 @testable import DanceGuru
 
 /// DG-67: the follower's outfit, stored by Settings and painted from the bundled mask.
@@ -52,6 +53,26 @@ struct OutfitTests {
         Outfit(dress: .classic, shoes: .sandal).save(to: settings)
         #expect(!Outfit.migrate(from: defaults, into: settings), "a second run changes nothing")
         #expect(Outfit(settings: settings) == Outfit(dress: .classic, shoes: .sandal))
+    }
+
+    /// DG-75 call site: the root view runs the migration once on launch, before Settings or the couple view
+    /// is ever shown (here the first launch role choice is on screen).
+    @Test func theRootMigratesTheOldChoiceOnLaunch() async throws {
+        let defaults = try freshDefaults()
+        defaults.set(Dress.blackVelvet.rawValue, forKey: Outfit.legacyDressKey)
+        defaults.set(Shoes.court.rawValue, forKey: Outfit.legacyShoesKey)
+        let container = try DanceGuruSchema.container(storage: .inMemory)
+        let settings = try SettingsStore.current(in: container.mainContext)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = UIHostingController(rootView: RootView(legacyDefaults: defaults).modelContainer(container))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+
+        for _ in 0..<30 where Outfit(settings: settings) == .standard {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(Outfit(settings: settings) == Outfit(dress: .blackVelvet, shoes: .court), "the dancer keeps the choice")
+        #expect(defaults.string(forKey: Outfit.legacyDressKey) == nil && defaults.string(forKey: Outfit.legacyShoesKey) == nil)
     }
 
     /// A part already in the synced settings (chosen on another device) wins over this device's old value,

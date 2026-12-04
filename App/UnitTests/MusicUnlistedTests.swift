@@ -92,12 +92,9 @@ struct MusicUnlistedTests {
     /// DG-54 call site: Settings, where add back lives, merges when the library changes under it, so the old
     /// record arriving while Settings is open leaves one record without anything else being done.
     @Test func settingsMergesTheOldRecordWhenItArrives() async throws {
-        let name = "OutfitLegacy.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
         let settings = try SettingsStore.current(in: context)
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        window.rootViewController = UIHostingController(rootView: SettingsView(settings: settings, legacyDefaults: defaults)
+        window.rootViewController = UIHostingController(rootView: SettingsView(settings: settings)
             .modelContainer(container))
         window.makeKeyAndVisible()
         defer { window.isHidden = true; window.rootViewController = nil }
@@ -118,11 +115,15 @@ struct MusicUnlistedTests {
     /// DG-128: the root view merges too, so the old record arriving while any screen is open (here the
     /// first launch role choice, with Settings never shown) leaves one record for the file.
     @Test func rootMergesTheOldRecordWhenItArrives() async throws {
+        // The root also runs the outfit migration: a throwaway defaults suite, never the app's own.
+        let name = "OutfitLegacy.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
         let settings = try SettingsStore.current(in: context)
         settings.role = nil
         try context.save()
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        window.rootViewController = UIHostingController(rootView: RootView().modelContainer(container))
+        window.rootViewController = UIHostingController(rootView: RootView(legacyDefaults: defaults).modelContainer(container))
         window.makeKeyAndVisible()
         defer { window.isHidden = true; window.rootViewController = nil }
         try await Task.sleep(for: .seconds(1))
