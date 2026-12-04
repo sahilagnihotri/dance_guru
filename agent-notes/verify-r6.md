@@ -52,7 +52,8 @@ passed all three times; it is still unseeded (verify-r5), so three greens do not
   aside, beat 6.37 to 6.51); rock.turn follower mv3 3.3 to 9.4; side.step follower mv5 3.4 to 8.1. The profile is a
   rate limited tent plus an unlimited `here` floor, so velocity steps at the ends. A 2 to 3 cm sideways flick
   over a fifth of a beat at 1.5 to 2.5 cm lift: small, but it is the only path that changed shape. No foot swings
-  out wide (largest sideways departure from the straight line unchanged per movement to 7 mm).
+  out wide: the largest sideways departure from the straight line between marks changed by at most 7 mm per
+  movement, except rock.turn leader mv1, 0.000 to 0.029 m (a straight step now bows 3 cm aside).
 - Toe room on the stretched front leg in walks: follower right asked 6.3 at t0.7 is shown 24.1 at t0.8 and 25 to
   the end (was 5.3, 9.7, 13.4, 15). A quick toe flick up to 25 deg, under the 4 deg per frame bound; weight
   share on that foot is 0.18 or less. Worth a look on screen.
