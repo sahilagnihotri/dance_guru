@@ -46,9 +46,19 @@ public final class BeatTracker {
 
     public var estimate: BeatEstimate? { cached }
 
-    public init(sampleRate: Double, pattern: RhythmPattern) {
+    /// Raw accent weights per bar position used for the downbeat phase. Defaults to the pattern's.
+    let rawAccents: [Double]
+
+    public convenience init(sampleRate: Double, pattern: RhythmPattern) {
+        self.init(sampleRate: sampleRate, pattern: pattern, accents: Self.rawAccents(pattern))
+    }
+
+    /// For evaluation: run the tracker with other accent weights (one per beat of the bar).
+    init(sampleRate: Double, pattern: RhythmPattern, accents: [Double]) {
+        precondition(accents.count == pattern.beatsPerBar)
         self.sampleRate = sampleRate
         self.pattern = pattern
+        self.rawAccents = accents
         self.onset = OnsetStrength(sampleRate: sampleRate)
         self.accentSum = [Double](repeating: 0, count: pattern.beatsPerBar)
         self.accentCount = [Double](repeating: 0, count: pattern.beatsPerBar)
@@ -172,15 +182,8 @@ public final class BeatTracker {
         }
 
         // Downbeat phase: the bar position whose accents best match the pattern's template.
-        let template = Self.accentTemplate(pattern)
         let means = (0..<bar).map { tCount[$0] > 0 ? tSum[$0] / tCount[$0] : 0 }
-        var phase = 0
-        var bestScore = -Double.infinity
-        for ph in 0..<bar {
-            var sc = 0.0
-            for j in 0..<bar { sc += means[j] * template[(j - ph + bar) % bar] }
-            if sc > bestScore + 1e-9 { bestScore = sc; phase = ph }
-        }
+        let phase = Self.barPhase(means: means, template: Self.centred(rawAccents))
         let allTimes = frozen + tentative
         let allIdx = frozenIdx + tentativeIdx
         let downbeats = zip(allTimes, allIdx).filter { $0.1 % bar == phase }.map(\.0)
@@ -199,21 +202,39 @@ public final class BeatTracker {
         cached = BeatEstimate(bpm: bpm, beatTimes: allTimes, downbeatTimes: downbeats, confidence: confidence)
     }
 
+    /// The bar position (index into `means`) that is beat 1: the rotation of the centred template that
+    /// best matches the mean accent at each position. Ties go to the lowest position.
+    static func barPhase(means: [Double], template: [Double]) -> Int {
+        let bar = template.count
+        var phase = 0
+        var bestScore = -Double.infinity
+        for ph in 0..<bar {
+            var sc = 0.0
+            for j in 0..<bar { sc += means[j] * template[(j - ph + bar) % bar] }
+            if sc > bestScore + 1e-9 { bestScore = sc; phase = ph }
+        }
+        return phase
+    }
+
     /// Relative accent weight of each beat in the bar, centred so a flat pattern scores zero.
-    static func accentTemplate(_ pattern: RhythmPattern) -> [Double] {
-        let raw: [Double]
+    static func accentTemplate(_ pattern: RhythmPattern) -> [Double] { centred(rawAccents(pattern)) }
+
+    static func centred(_ raw: [Double]) -> [Double] {
+        let m = raw.reduce(0, +) / Double(raw.count)
+        return raw.map { $0 - m }
+    }
+
+    static func rawAccents(_ pattern: RhythmPattern) -> [Double] {
         switch pattern {
-        case .tango: raw = [1.0, 0.5, 0.75, 0.5]
-        case .milonga: raw = [1.0, 0.6]
-        case .vals: raw = [1.0, 0.4, 0.4]
+        case .tango: [1.0, 0.5, 0.75, 0.5]
+        case .milonga: [1.0, 0.6]
+        case .vals: [1.0, 0.4, 0.4]
         // Ballroom tango is written in 2/4 and counted in 4/4, so quicks 1 and 3 are the written
         // downbeats and the first of each pair opens the phrase. Set from published descriptions, not
         // tuned on recordings (DG-7). Only the order 1 > 3 > 2 = 4 decides the phase on the sourced
         // fixture in BallroomTangoDownbeatTests: a near flat 1, 0.9, 0.95, 0.9 passes it too.
-        case .ballroomTango: raw = [1.0, 0.55, 0.8, 0.55]
+        case .ballroomTango: [1.0, 0.55, 0.8, 0.55]
         }
-        let m = raw.reduce(0, +) / Double(raw.count)
-        return raw.map { $0 - m }
     }
 
     /// Tempo period in frames, from autocorrelation weighted by the pattern prior.
