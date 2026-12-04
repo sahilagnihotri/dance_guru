@@ -115,3 +115,72 @@ less". No distances in the chart; the 0.15 m close is the DG-100 brief's visibil
   FootPath should rerun it against the new rock turn step 5 and 6.
 - Open: her close is 0.40 m on a slow, long for a close. Narrowing it further means pairing her step 5 still
   nearer the new facing, which turns her "LF fwd" into a diagonal. Needs a teacher's eye.
+
+## 2026-12-04 DG-99 CBMP and the net turn pinned in tests
+
+Sources (quoted words):
+- de Boer walk_LF and progressive_link step 1: "LF fwd in CBMP" / lady "RF back in CBMP".
+- de Boer closed_promenade step 2: "RF fwd & across in CBMP" / "LF fwd & across in CBMP".
+- de Boer side_step steps 1 and 3: "LF fwd in CBMP" / "RF back in CBMP", "1/8 to L gradually over 1-3".
+- Rock turn step 5: de Boer says "RF back". Dance Central (https://www.dancecentral.info/ballroom/international-style/tango/rock-turn/)
+  says "RF back in CBMP" and the lady's "LF fwd in CBMP".
+
+New tests in BallroomFigureTests.swift:
+- cbmpStepsLandOnOrAcrossTheStandingFootsLine. It covers walks 0, 2 and 5, promenade 0 and 3, side.step 0 and 2,
+  and rock.turn 0, so 16 role steps. The moving foot must land on or across the standing foot's line, measured
+  in the standing foot's angle, with 0.01 m of tolerance.
+- everyFigureDeclaresTheTurnItMakes. The declared netTurn must match the turn each standing foot and each foot
+  actually makes, start to end, for both roles. The figures turn walks 0, promenade 0, side.step 45, rock.turn 0,
+  back.corte 135, ORT 270 and pause 0.
+
+Falsification:
+- The first version of the CBMP test used the weighted foot as the standing foot, so it compared the moving foot
+  with itself and passed on the old JSON. Fixed to `moving.other`.
+- On the old JSON the fixed test failed 16 times, giving the short of the line distance for leader and follower:
+  - walks 0: 0.027 and 0.145
+  - walks 2: 0.10 and 0.10
+  - promenade 0: 0.10 and 0.10
+  - side.step 0: 0.049 and 0.131
+  - side.step 2: 0.079 and 0.161
+  - rock.turn 0: 0.12 and 0.12
+- The net turn test was falsified in the isolated copy by changing side.step ends_turned_by from 45 to 405,
+  which the validator's modulo check alone does not catch as a figure fact. Both
+  everyFigureDeclaresTheTurnItMakes and sideStepTurnsAnEighthLeftAndTheRockTurnFollowsInThatFrame failed, giving 405 against 45. The copy
+  was then resynced.
+
+Script changes:
+- Couple.pa records the frame the follower was last paired in, and about_centre measures from it. A step that
+  keeps pair_a=c.pa leaves her offset alone, so both partners can be in CBMP on the same step. When a step turns
+  the hold by an angle θ, she moves relative to him by a chord of about 0.326 x 2 sin(θ/2).
+- Walks: the LF walk lands on the right foot's line, keeping the pair frame. On the RF walk the hold turns half
+  the eighth (22.5), and link step 2 turns the rest. With the whole eighth on the RF walk she travelled 0.65 m
+  on the walk and 0.52 m on the link.
+- Link step 1 now goes 0.13 m forward, up from 0.10. From closed feet it moves 0.12 m across onto the line, and
+  the travel cue rule needs along > |side|.
+- Side step:
+  - Steps 1 and 3 turn the hold 15 degrees about the couple's centre with the leader's left placed 0.04 m across,
+    which lands it 0.08 m across his line. Her right lands on her line (0.000).
+  - Step 2 now goes 0.18 m to the side, down from 0.23. At 0.23, step 3 moved more to the side than forward
+    (0.27 against 0.20), which failed the cue rule.
+  - Her step 2 is 0.14 m to her side, and her stance there is 0.14 m.
+  - Rejected: the step 1 hold lock, where step 3 failed the cue at a 0.20 width, and turning the hold 0 to 45 on
+    step 2, which squeezed her stance to 0.03 to 0.11 m.
+- Walk to the rock turn: the RF walk goes straight along the line.
+
+Measured cue and leg clearance:
+- The Python mirror of travelCuesMoveTheFootThatWay printed no failures.
+- Leg clearance minimums:
+  - side.step 0.062 m at beat 1.00 (leader left shin to follower left shin)
+  - walks 0.074 m
+  - promenade 0.061 m
+  - rock.turn 0.062 m
+
+Suites, whole kit:
+- Isolated copy at HEAD 4bb7f18 plus this change: 202 cases, 202 passed, 0 failed, 0 skipped.
+- Shared tree: 202 cases, 202 passed, 0 failed, 0 skipped. The FootPath collect and leg failures that siblings
+  saw earlier do not reproduce at 4bb7f18.
+
+Deferred:
+- Rock turn step 5 in CBMP is not pinned. Turning the hold back to put her LF fwd in CBMP made her step 6 travel
+  0.75 to 0.84 m and her step 5 0.61 to 0.71 m. Before DG-99 his RF lands 0.12 m short of the line and her LF
+  0.094 m short. de Boer does not say CBMP there, and Dance Central does.

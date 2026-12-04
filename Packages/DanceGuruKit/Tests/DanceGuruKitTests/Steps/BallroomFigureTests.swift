@@ -284,6 +284,76 @@ struct BallroomFigureTests {
         #expect(m.follower.right.pos.y - step.start.follower.right.pos.y >= 0.1, "the follower's right goes back")
     }
 
+    /// DG-99, CBMP on every step the charts give it, for both partners. CBMP puts the moving foot on or across
+    /// the standing foot's line, measured in the standing foot's facing after the step: a moving left lands on or
+    /// to the right of the right foot's line, a moving right on or to the left of the left foot's line, within
+    /// 1 cm. Sources, each "in CBMP" for the man and the lady:
+    /// - LF walk, man "LF fwd in CBMP", lady "RF back in CBMP" (de Boer,
+    ///   http://dance.djurredeboer.nl/standard/tango/walk_LF.html). The walks figure and the walk into the rock turn.
+    /// - Progressive link step 1, the same words (de Boer, http://dance.djurredeboer.nl/standard/tango/progressive_link.html).
+    /// - Closed promenade step 2, man "RF fwd & across in CBMP", lady "LF fwd & across in CBMP" (de Boer,
+    ///   http://dance.djurredeboer.nl/standard/tango/closed_promenade.html).
+    /// - Progressive side step steps 1 and 3, man "LF fwd in CBMP", lady "RF back in CBMP" (de Boer,
+    ///   http://dance.djurredeboer.nl/standard/tango/side_step.html).
+    /// Not pinned: rock turn step 5, man "RF back in CBMP", lady "LF fwd in CBMP" in Dance Central
+    /// (https://www.dancecentral.info/ballroom/international-style/tango/rock-turn/) but "RF back" in de Boer. On the
+    /// left foot's line his right has to go at least 0.20 m behind it, and with the closed finish paired as it is
+    /// her step 6 then travels 0.75 m or more on a quick (agent-notes/ballroom-figures.md, DG-99).
+    static let cbmpSteps: [String: [Int]] = [
+        "ballroom.tango.walks": [0, 2, 5],
+        "ballroom.tango.promenade": [0, 3],
+        "ballroom.tango.side.step": [0, 2],
+        "ballroom.tango.rock.turn": [0],
+    ]
+
+    @Test func cbmpStepsLandOnOrAcrossTheStandingFootsLine() throws {
+        var checked = 0
+        for (id, indices) in Self.cbmpSteps {
+            let step = try Self.bundled(id)
+            for i in indices {
+                let before = i == 0 ? step.start : step.movements[i - 1].end, m = step.movements[i]
+                for role in Role.allCases {
+                    let pose = m.end.pose(for: role)
+                    let moving = before.pose(for: role).weight.other, standing = pose.placement(moving.other)
+                    #expect(pose.weight == moving, "\(id) movement \(i) \(role): weight goes onto the moving foot")
+                    let d = pose.placement(moving).pos - standing.pos, a = standing.angle * .pi / 180
+                    let side = d.x * cos(a) + d.y * sin(a)
+                    // Across is toward the standing foot's side: rightward for a moving left, leftward for a right.
+                    let across = moving == .left ? side : -side
+                    #expect(across >= -0.01, "\(id) movement \(i) \(role): \(moving) lands \(-across) m short of the standing foot's line")
+                    checked += 1
+                }
+            }
+        }
+        #expect(checked == 16)
+    }
+
+    /// DG-99, the net turn each figure declares is the turn its standing feet actually make: the leader's and the
+    /// follower's standing foot at the end face the start's angle plus `netTurn`. Walks, link and promenade end
+    /// square (the walks' eighth left is turned back on link step 2, DG-97), the side step ends an eighth left
+    /// (DG-98), the rock turn's quarter right is turned back by the closed finish, the back corte turns 3/8 left
+    /// and the open reverse turn 3/4 left.
+    @Test func everyFigureDeclaresTheTurnItMakes() throws {
+        let expected: [String: Double] = [
+            "ballroom.tango.walks": 0, "ballroom.tango.promenade": 0, "ballroom.tango.side.step": 45,
+            "ballroom.tango.rock.turn": 0, "ballroom.tango.back.corte": 135, "ballroom.tango.open.reverse.turn": 270,
+            "ballroom.tango.pause": 0,
+        ]
+        #expect(Set(expected.keys) == Set(Self.timing.keys))
+        for (id, turn) in expected {
+            let step = try Self.bundled(id)
+            #expect(step.netTurn == turn, "\(id) declares \(step.netTurn)")
+            for role in Role.allCases {
+                let s = step.start.pose(for: role), e = step.end.pose(for: role)
+                let made = e.placement(e.weight).angle - s.placement(s.weight).angle
+                #expect(made == turn, "\(id) \(role): the standing foot turns \(made), not \(turn)")
+                for foot in Foot.allCases {
+                    #expect(e.placement(foot).angle - s.placement(foot).angle == turn, "\(id) \(role) \(foot) ends turned wrong")
+                }
+            }
+        }
+    }
+
     /// Only the back corte and the open reverse turn are intermediate; nothing is advanced. The pause is the
     /// only filler.
     @Test func levelsMatchTheSyllabus() throws {

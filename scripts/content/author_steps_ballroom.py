@@ -99,6 +99,7 @@ class Couple:
         self.fa = {"left": 180.0, "right": 180.0}
         self.mw, self.fw = "right", "left"
         self.mt, self.ft = 0.0, 180.0
+        self.pa = 0.0                      # the couple frame the follower's feet were last paired in
         self.f["left"] = self.partner("right", 0)
         self.f["right"] = self.partner("left", 0)
         self.moves = []
@@ -138,6 +139,7 @@ class Couple:
             self.f[ffree] = follower_to
         else:
             self.f[ffree] = self.partner(mfree, a if pair_a is None else pair_a, pp)
+        self.pa = a if pair_a is None else pair_a
         if weight:
             self.mw, self.fw = mfree, ffree
         self.mt = a if torso is None else torso
@@ -222,7 +224,7 @@ def frame_point(a, side, ahead):
     return add((0.0, 0.0), (side, rt(a)), (ahead, fw(a)))
 
 
-def walk_to(c, foot, a):
+def walk_to(c, foot, a, pair=None):
     """Where the leader's `foot` lands for a tango walk that curves to facing a. It goes WALK ahead of the other
     foot along the new facing, on its own track, and the couple turns about its centre rather than about the
     leader: turning the hold from the old facing to a swings the follower's paired foot by the change in the
@@ -230,13 +232,14 @@ def walk_to(c, foot, a):
     half. Pivoting about the leader alone threw the follower's first backward walk 0.20 m to her side for 0.18 m
     back."""
     other = c.m["right" if foot == "left" else "left"]
-    return about_centre(c, frame_point(a, side_of(c.m[foot], a), ahead_of(other, a) + WALK), a)
+    return about_centre(c, frame_point(a, side_of(c.m[foot], a), ahead_of(other, a) + WALK), a if pair is None else pair)
 
 
 def about_centre(c, p, a):
-    """The leader's landing p moved so that a turn of the hold to facing a goes about the couple's centre: the
-    leader takes half the change in the (OX, D) offset one way and the follower's paired foot the other half."""
-    was, now = local((0.0, 0.0), c.ma[c.mw], OX, D), local((0.0, 0.0), a, OX, D)
+    """The leader's landing p moved so that a turn of the hold to the couple frame a goes about the couple's
+    centre: the leader takes half the change in the (OX, D) offset one way and the follower's paired foot the
+    other half. The turn is measured from the frame the follower was last paired in (Couple.pa)."""
+    was, now = local((0.0, 0.0), c.pa, OX, D), local((0.0, 0.0), a, OX, D)
     return add(p, (0.5, (was[0] - now[0], was[1] - now[1])))
 
 
@@ -249,24 +252,36 @@ WALK_CURVE = (22.5, 45.0)
 
 
 def walks(c):
-    """LF walk and RF walk, slow slow, curving an eighth to the left from DW to LOD."""
+    """LF walk and RF walk, slow slow, curving an eighth to the left from DW to LOD.
+
+    The LF walk is "LF fwd in CBMP", lady "RF back in CBMP" (de Boer, walk_LF.html above, DG-99): his left lands
+    on his right foot's line in the new facing, and the hold is not turned on this step (pair_a stays the start's
+    frame), so her right lands on her left foot's line the same way. Turning the hold here as well swung her right
+    0.145 m to her right of that line. The RF walk then turns the hold about the couple's centre."""
     a = WALK_CURVE[0]
-    c.move(S, walk_to(c, "left", a), a=a, cue=("Walk forward with your left, heel first, curving left",
+    r = c.m["right"]
+    c.move(S, frame_point(a, side_of(r, a), ahead_of(r, a) + WALK), a=a, pair_a=c.pa, cue=("Walk forward with your left, heel first, curving left",
                                                "Walk back with your right, ball then heel, curving left"))
+    # The hold turns only half the eighth on the RF walk (to 22.5) and the rest on link step 2, where the
+    # follower's feet go to their promenade places in any case. Turning it the whole eighth here swung her left
+    # 0.65 m on this walk and 0.52 m on the link's small step; link step 1 is in CBMP, so it keeps the frame.
     a = WALK_CURVE[1]
-    c.move(S, walk_to(c, "right", a), a=a, cue=("Walk forward with your right, right side leading, now facing the line of dance",
+    c.move(S, walk_to(c, "right", a, pair=WALK_CURVE[0]), a=a, pair_a=WALK_CURVE[0], cue=("Walk forward with your right, right side leading, now facing the line of dance",
                                                 "Walk back with your left, left side leading"))
 
 
 def link_and_promenade(c):
     """Progressive link (QQ) into promenade position, then the closed promenade (SQQS) back to closed."""
     # Link 1 keeps the facing the couple has (no turn, de Boer and Dance Central), LOD after the curving walks.
-    # Measured in that frame: 0.10 m to the left of the standing right foot's track, 0.10 m ahead of the leading
-    # foot (with the feet closed the right is CLOSE_BACK behind the left).
+    # "LF fwd in CBMP", lady "RF back in CBMP" (de Boer progressive_link.html, DG-99): measured in that frame the
+    # left lands on the standing right foot's line (it was 0.10 m to the left of it), 0.13 m ahead of the leading
+    # foot (with the feet closed the right is CLOSE_BACK behind the left). The hold keeps its frame, so the
+    # follower's right lands on her left foot's line too. 0.13 rather than 0.10: from closed feet the left moves
+    # 0.12 m across onto the line, and a forward step has to go further forward than across.
     a1 = c.ma[c.mw]
-    l1 = frame_point(a1, side_of(c.m["right"], a1) - 0.10,
-                     max(ahead_of(c.m["left"], a1), ahead_of(c.m["right"], a1)) + 0.10)
-    c.move(Q, l1, a=a1, cue=("Small step forward with your left across your body",
+    l1 = frame_point(a1, side_of(c.m["right"], a1),
+                     max(ahead_of(c.m["left"], a1), ahead_of(c.m["right"], a1)) + 0.13)
+    c.move(Q, l1, a=a1, pair_a=c.pa, cue=("Small step forward with your left across your body",
                              "Small step back with your right across your body"))
     # Link 2: the leader's right goes to the side and a little back; the follower's left goes to the side and a
     # little back, so the couple opens into promenade position. The follower's quarter turn right is complete on
@@ -495,17 +510,27 @@ def closed_promenade():
     return step("ballroom.tango.promenade", "beginner", "Closed promenade", notes, c)
 
 
+SIDE_STEP_CROSS = 0.04
+
+
 def side_step_rock():
     # de Boer (http://dance.djurredeboer.nl/standard/tango/side_step.html): "1/8 to L gradually over 1-3", facing
     # between DW and LOD on 1 and 2 and LOD on 3; at a corner it ends "Facing DW of new LOD" and the rock turn
     # follows. The eighth is spread evenly, 15 degrees a step, and each foot lands where it did when the figure
     # had no turn, measured from the standing foot in the step's own frame: step 1 0.09 m left of the right foot
     # and 0.315 m ahead, step 2 0.23 m right of the left and 0.05 m back, step 3 0.12 m left and 0.30 m ahead.
+    # Steps 1 and 3 are "LF fwd in CBMP", lady "RF back in CBMP" (DG-99). The hold turns 15 degrees on each step
+    # about the couple's centre, which carries her right 0.08 m to her right of where his foot's placement would
+    # put it, so his left is placed 0.04 m across his right foot's line and lands 0.08 m across it after the
+    # centre shift, and her right lands on her left foot's line. Before DG-99 his left landed 0.09 and 0.12 m short
+    # of the line and her right 0.13 and 0.16 m. Step 2 went 0.23 m to the side: with the left now crossing, step
+    # 3 then moved more to the side than forward (0.27 against 0.20), so step 2 is 0.18 m to the side, 0.22 m
+    # after the centre shift. Her step 2 is 0.14 m to her side (it was 0.155).
     c = Couple()
     for a, (side, ahead), beats, cue in [
-            (15.0, (-0.09, 0.315), Q, ("Left foot forward across your body", "Right foot back across your body")),
-            (30.0, (0.23, -0.05), Q, ("Right foot to the side and a little back", "Left foot to the side and a little forward")),
-            (45.0, (-0.12, 0.30), S, ("Left foot forward across your body, a full walk", "Right foot back across your body, a full walk"))]:
+            (15.0, (SIDE_STEP_CROSS, 0.315), Q, ("Left foot forward across your body", "Right foot back across your body")),
+            (30.0, (0.18, -0.05), Q, ("Right foot to the side and a little back", "Left foot to the side and a little forward")),
+            (45.0, (SIDE_STEP_CROSS, 0.30), S, ("Left foot forward across your body, a full walk", "Right foot back across your body, a full walk"))]:
         c.move(beats, about_centre(c, local(c.m[c.mw], a, side, ahead), a), a=a, cue=cue)
     rock_turn(c, base=45.0)
     notes = [
@@ -521,7 +546,8 @@ def side_step_rock():
 def walk_rock():
     c = Couple()
     l, r = c.m["left"], c.m["right"]
-    c.move(S, (l[0], r[1] + WALK), cue=("Walk forward with your left, heel first", "Walk back with your right, ball then heel"))
+    # "LF fwd in CBMP", lady "RF back in CBMP" (de Boer walk_LF.html, DG-99): on the right foot's line.
+    c.move(S, (r[0], r[1] + WALK), cue=("Walk forward with your left, heel first", "Walk back with your right, ball then heel"))
     rock_turn(c)
     notes = [
         "A left walk, then the rock turn: slow, then slow, quick, quick, slow, quick, quick, slow.",
