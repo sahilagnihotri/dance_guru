@@ -115,6 +115,30 @@ struct MusicUnlistedTests {
         #expect(count == 1, "Settings left \(count) records for one file")
     }
 
+    /// DG-128: the root view merges too, so the old record arriving while any screen is open (here the
+    /// first launch role choice, with Settings never shown) leaves one record for the file.
+    @Test func rootMergesTheOldRecordWhenItArrives() async throws {
+        let settings = try SettingsStore.current(in: context)
+        settings.role = nil
+        try context.save()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = UIHostingController(rootView: RootView().modelContainer(container))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+        try await Task.sleep(for: .seconds(1))
+
+        try drop("lost.m4a")
+        let item = try #require(try listed().first)
+        try UnlistedRecordings.addBack(item, style: .tango, files: files, context: context)
+        _ = try deliverOldRecord(for: "lost.m4a")
+        var count = 2
+        for _ in 0..<30 where count > 1 {
+            try await Task.sleep(for: .milliseconds(100))
+            count = try context.fetchCount(FetchDescriptor<SavedSong>())
+        }
+        #expect(count == 1, "the root left \(count) records for one file")
+    }
+
     /// DG-57: the Settings row counts the recordings with no record. A file dropped in shows "1"; after it is
     /// deleted and the list reports the change, the row shows "None". A count worked out in body would stay
     /// at "1", since SwiftUI cannot see a file go.
