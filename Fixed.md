@@ -2,6 +2,7 @@
 
 ## 2026-12-04
 
+- DG-155 (f04bd26) keptMoveAsidePlanBelongsToItsOwnMovement adds pairs that differ in moveFrom.y, moveTo.y, standFrom.x and standFrom.y; each blank fails it (test-r9). Main falsified moveFrom.y (10.8 mm off) on a clean export and ran the kit: 246 of 246, 0 skipped. sideWay stays uncaught (DG-156).
 - Movement round 8 (wf_23365925-bbb), tests only, checked by verify-r8 (3f612c4) three times on a clean export of f550639 and by main on a clean export of 3f612c4: DanceGuruKit 246 of 246, 0 skipped, 136 known issues. Look probes identical to round 7 (1429 lines).
 - DG-152 (2791c83) moveAsideEasesInAndOut also bounds the aside speed as it sets off and comes back at 0.1 of its peak (unsourced): HEAD 0.0001, linear ramp 1.029 fails, 06da62d profile 1.87 fails (verify-r8).
 - DG-153 (83493b6) keptMoveAsidePlanBelongsToItsOwnMovement: 12 movement pairs, each differing in one plan input, must match a fresh solve. Main falsified it (via left out of the key: 3.65 mm off); verify-r8 also caught moveFrom.angle, pivotEnds, collect and collectGap. Step length and standing x are not varied (DG-155).
