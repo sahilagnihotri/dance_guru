@@ -12,7 +12,7 @@
     "It comes from a back ocho. She steps back onto her right and leaves her left extended toward him.",
     "He places his right against the outside of her left foot, then closes his left against the inside, toes to her toes and not beyond.",
     "He steps back with his right and leaves his left where it is. She comes forward onto her left and closes her right, so her feet hold his left foot.",
-    "She can pause there to decorate. He turns his chest to his right and she steps forward with her right over his left foot.",
+    "She can pause there to decorate. He pauses, his chest still, and lets her step forward with her right over his left foot when she is ready.",
     "The embrace opens during the figure to give her room. She ends by pivoting to face him and collecting; some teachers finish with a forward ocho instead."
   ],
   "start": {
@@ -51,7 +51,7 @@
     {"start_beat": 9, "beats": 1,
      "leader":   {"left": {"pos": [-0.031, 0.184], "angle": -5.0}, "right": {"pos": [0.303, 0.108], "angle": 45}, "weight": "right", "torso": 10, "pivot": 0.0},
      "follower": {"left": {"pos": [0.0, 0.3], "angle": 300}, "right": {"pos": [0.179, 0.286], "angle": 260.914}, "weight": "right", "torso": 230, "pivot": 0.0},
-     "cue": {"leader": "Invite her over your foot with your chest, your left stays", "follower": "Step forward with your right over his left foot"},
+     "cue": {"leader": "Pause and let her step over your foot, your left stays", "follower": "Step forward with your right over his left foot"},
      "collect": {"follower": false}},
     {"start_beat": 10, "beats": 2,
      "leader":   {"left": {"pos": [0.179, -0.064], "angle": 0.0}, "right": {"pos": [0.303, 0.108], "angle": 45}, "weight": "left", "torso": 0.0, "pivot": 0.0},

@@ -92,6 +92,19 @@ struct SacadaFamilyTests {
                 "her right does not cross over his left foot")
     }
 
+    /// DG-80 ruling (agent-notes/research-argentine.md): no source found puts a chest turn in the sanguchito, and
+    /// one says the leader pauses. So on her pasada his chest stays where it was in the sandwich, his cue asks
+    /// him to pause and let her step over his foot, and no note tells him to turn his chest.
+    @Test func sanguchitoLeaderPausesForThePasada() throws {
+        let s = try step("tango.sanguchito")
+        let m = s.movements
+        let i = try #require(m.firstIndex { $0.cue.follower.lowercased().contains("over his left foot") },
+                             "no pasada cue")
+        #expect(m[i].leader.torso == m[i - 1].leader.torso, "his chest turns on the pasada")
+        #expect(m[i].cue.leader.lowercased().contains("pause and let her step over your foot"), "cue: \(m[i].cue.leader)")
+        #expect(!s.teachingNotes.contains { $0.lowercased().contains("turns his chest") }, "a note turns his chest")
+    }
+
     /// The joined hands stay out to the leader's left while she travels round him, as for every figure
     /// in HumanRigTests; this names the figure and beat when it fails.
     @Test(arguments: ["tango.parada", "tango.sacada", "tango.sanguchito"])

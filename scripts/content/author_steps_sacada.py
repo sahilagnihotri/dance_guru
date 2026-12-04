@@ -290,7 +290,7 @@ def sanguchito():
         "It comes from a back ocho. She steps back onto her right and leaves her left extended toward him.",
         "He places his right against the outside of her left foot, then closes his left against the inside, toes to her toes and not beyond.",
         "He steps back with his right and leaves his left where it is. She comes forward onto her left and closes her right, so her feet hold his left foot.",
-        "She can pause there to decorate. He turns his chest to his right and she steps forward with her right over his left foot.",
+        "She can pause there to decorate. He pauses, his chest still, and lets her step forward with her right over his left foot when she is ready.",
         "The embrace opens during the figure to give her room. She ends by pivoting to face him and collecting; some teachers finish with a forward ocho instead.",
     ]
     return step("tango.sanguchito", "beginner", "Sanguchito", "open", notes, [
@@ -306,7 +306,9 @@ def sanguchito():
          "Come forward onto your left", back_route),
         (1, l5, f6, "Wait, your left stays forward on the floor",
          "Close your right on the other side of his left foot, you may decorate", {"collect": {"follower": False}}),
-        (1, l5, f7, "Invite her over your foot with your chest, your left stays",
+        # DG-80 ruling (agent-notes/research-argentine.md): no source found puts a chest turn in the sanguchito and
+        # one says the leader pauses, so his chest stays at 45 and the cue asks him to pause.
+        (1, l5, f7, "Pause and let her step over your foot, your left stays",
          "Step forward with your right over his left foot", {"collect": {"follower": False}}),
         (2, l8, f8, "Bring your left back toward your right and take your weight onto it",
          "Pivot on your right to face him and collect your left"),

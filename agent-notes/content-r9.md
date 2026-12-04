@@ -50,3 +50,12 @@ Test `TangoFigureTests.tangoTraspieChangesWeightThreeTimesInTwoCounts` (renamed 
 on counts 2, and, 3, hold on 6, ends on his left, six counts. Falsified: with HEAD's JSON it fails (beats [2, 0.5,
 0.5, 1, 2, 2]; the first run crashed on m[6], so the beats check is now a #require); restored, 6 of 6 pass. Full kit
 suite on the probe tree: 259 tests, 0 failed, 0 skipped.
+
+## DG-80 sanguchito leader cue (one commit)
+
+Ruling: no change to his chest (stays 45), add "pause and let her step over your foot" to his pasada cue. Cue
+"Invite her over your foot with your chest, your left stays" became "Pause and let her step over your foot, your
+left stays", and the note "He turns his chest to his right and she steps forward..." became "He pauses, his chest
+still, and lets her step forward...", since the ruling found no source for the chest turn. No pose changed (JSON diff
+is the cue and the note only). New test `SacadaFamilyTests.sanguchitoLeaderPausesForThePasada`: falsified with
+HEAD's JSON (cue and note checks fail), passes restored. DG-80 can close.
