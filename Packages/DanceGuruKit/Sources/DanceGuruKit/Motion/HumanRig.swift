@@ -165,7 +165,10 @@ extension HumanRetarget {
         func leg(hip: SIMD3<Double>, old: (hip: SIMD3<Double>, knee: SIMD3<Double>, ankle: SIMD3<Double>), yaw: Double)
             -> (knee: SIMD3<Double>, ankle: SIMD3<Double>) {
             let oldHip = old.hip + lift, oldKnee = old.knee + lift, ankle = old.ankle + lift
-            let axis = simd_normalize(ankle - hip)
+            // The way the solver's knee bends, square to the solver's own hip to ankle line. Measured against
+            // the moved hip's line instead, part of the solver's thigh leaked in as a sideways bend, which a
+            // grounded foot on its ball then swung 14 cm across in 0.07 beat (DG-147).
+            let axis = simd_normalize(ankle - oldHip)
             var bend = (oldKnee - oldHip) - axis * simd_dot(oldKnee - oldHip, axis)
             if simd_length(bend) < 1e-4 { bend = forward(yaw: yaw) }
             let r = twoBone(root: hip, target: ankle, upper: rig.thigh, lower: rig.shin, pole: bend)

@@ -186,6 +186,75 @@ struct FeetMotionTests {
         #expect(pelvis.0 <= 0.015, "\(drawn): grounded pelvis jumps \(pelvis.0) m at beat \(pelvis.1), \(pelvis.2)")
     }
 
+    /// A grounded knee bends the way the solver's knee bends, so it never swings across the leg (DG-147). The
+    /// knee's offset from its hip to ankle line, measured across the foot (square to the toes on the floor),
+    /// may not change by more than 1.5 cm in 0.01 beat (about twice the worst after the fix, unsourced), over
+    /// generated ballroom sequences on seeds 1 to 7, both roles, mannequin and human, after the pair
+    /// grounding. Before the fix the leader's right knee on
+    /// seed 5 swung 14 cm sideways in 0.07 beat from beat 5.19 while the solver's knee moved 1.5 cm, by this
+    /// measure 0.112 m in one 0.01 beat on the mannequin and 0.034 m on the human: a nearly straight solver
+    /// leg was measured against the raised hip's line (and on the human the refitted hip's), so part of the
+    /// thigh read as a sideways bend, which the foot rising onto its ball then opened up.
+    @Test(arguments: [Drawn.mannequin, .human])
+    func groundedKneeNeverSwingsSideways(drawn: Drawn) throws {
+        let d = solver.dimensions
+        func legs(_ role: Role) -> PoseDetail.Legs {
+            guard drawn == .human else {
+                return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
+            }
+            let rig = HumanRig.for(role)
+            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+        }
+        func dot(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> Double { (a * b).sum() }
+        // The knee's offset from the line from hip to ankle.
+        func bend(_ hip: SIMD3<Double>, _ knee: SIMD3<Double>, _ ankle: SIMD3<Double>) -> SIMD3<Double> {
+            let axis = (ankle - hip) / CouplePoseSolver.length(ankle - hip)
+            return (knee - hip) - axis * dot(knee - hip, axis)
+        }
+        func bends(_ b: BodyPose) -> [(SIMD3<Double>, Double)] {
+            [(bend(b.leftHip, b.leftKnee, b.leftFoot), b.leftFootYaw),
+             (bend(b.rightHip, b.rightKnee, b.rightFoot), b.rightFootYaw)]
+        }
+        var worst = (0.0, 0.0, ""), frames = 0
+        for seed in 1...7 {
+            let seq = try SequenceGenerator.generate(
+                SequenceRequest(style: .ballroomTango, level: .advanced, phrases: 4, seed: UInt64(seed)),
+                library: CouplePoseSolverTests.library)
+            func posed(_ beat: Double, _ role: Role) -> BodyPose {
+                let b = solver.pose(sequence: seq, atBeat: beat, role: role)
+                return drawn == .human
+                    ? HumanRetarget.refit(b, to: HumanRig.for(role), solverAnkleHeight: d.ankleHeight) : b
+            }
+            func grounded(_ beat: Double) -> [BodyPose] {
+                let g = PoseDetail.grounded(
+                    leader: posed(beat, .leader), PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
+                    legs: legs(.leader),
+                    follower: posed(beat, .follower), PoseDetail.at(sequence: seq, atBeat: beat, role: .follower),
+                    legs: legs(.follower))
+                return [g.leader.pose, g.follower.pose]
+            }
+            var last = grounded(0), beat = 0.01
+            while beat <= seq.durationBeats {
+                let now = grounded(beat)
+                for (role, (a, b)) in zip(Role.allCases, zip(last, now)) {
+                    for (foot, (was, now)) in zip(Foot.allCases, zip(bends(a), bends(b))) {
+                        let toes = PoseDetail.toes(now.1)
+                        let across = SIMD3(-toes.z, 0, toes.x)
+                        let swing = abs(dot(now.0 - was.0, across))
+                        frames += 1
+                        if swing > worst.0 { worst = (swing, beat, "seed \(seed) \(role) \(foot)") }
+                    }
+                }
+                last = now
+                beat += 0.01
+            }
+        }
+        print("KNEE-SWING \(drawn) worst sideways \(Self.f3(worst.0)) m in 0.01 beat at beat \(Self.f3(worst.1)) "
+              + "\(worst.2), frames \(frames)")
+        #expect(frames > 10000)
+        #expect(worst.0 <= 0.015, "\(drawn): grounded knee swings \(worst.0) m sideways at beat \(worst.1), \(worst.2)")
+    }
+
     /// A foot on the floor never rises onto its ball and then rocks back onto its heel inside one movement
     /// (DG-117, agent-notes/verify-r4.md section 4). The model's footwork asks a standing foot to lift its
     /// heel (a forward step) or its toes (a back step), never one then the other, so a grounded pitch that

@@ -403,7 +403,9 @@ extension PoseDetail {
                 pitch *= lo
             }
             let newAnkle = rolled(side, pitch)
-            let newKnee = Self.knee(hip: hip, ankle: newAnkle, oldKnee: knee, yaw: yaw(side), thigh: thigh, shin: shin)
+            let oldHip = side == .left ? pose.leftHip : pose.rightHip
+            let newKnee = Self.knee(hip: hip, ankle: newAnkle, oldHip: oldHip, oldKnee: knee, oldAnkle: ankle(side),
+                                    yaw: yaw(side), thigh: thigh, shin: shin)
             if side == .left {
                 out.leftFoot = newAnkle; out.leftKnee = newKnee; shown.leftFootPitch = pitch
             } else {
@@ -539,15 +541,20 @@ extension PoseDetail {
         return out
     }
 
-    /// Two-bone knee for a moved ankle, bending the way the old knee did.
-    static func knee(hip: SIMD3<Double>, ankle: SIMD3<Double>, oldKnee: SIMD3<Double>, yaw: Double, thigh: Double,
-                     shin: Double) -> SIMD3<Double> {
+    /// Two-bone knee for a moved hip and ankle, bending the way the old knee bent from the old hip to ankle
+    /// line. Measuring the old knee against the new line instead lets the old thigh leak in as bend, which
+    /// pointed a nearly straight leg's knee sideways when its foot rose onto its ball (DG-147).
+    static func knee(hip: SIMD3<Double>, ankle: SIMD3<Double>, oldHip: SIMD3<Double>, oldKnee: SIMD3<Double>,
+                     oldAnkle: SIMD3<Double>, yaw: Double, thigh: Double, shin: Double) -> SIMD3<Double> {
         let leg = ankle - hip
         let length = max(CouplePoseSolver.length(leg), 1e-6)
         let axis = leg / length
         let along = (thigh * thigh - shin * shin + length * length) / (2 * length)
         let out = max(0, thigh * thigh - along * along).squareRoot()
-        var bend = (oldKnee - hip) - axis * ((oldKnee - hip) * axis).sum()
+        let oldLeg = oldAnkle - oldHip
+        let oldAxis = oldLeg / max(CouplePoseSolver.length(oldLeg), 1e-6)
+        let oldBend = (oldKnee - oldHip) - oldAxis * ((oldKnee - oldHip) * oldAxis).sum()
+        var bend = oldBend - axis * (oldBend * axis).sum()
         if CouplePoseSolver.length(bend) < 1e-6 { bend = toes(yaw) - axis * (toes(yaw) * axis).sum() }
         if CouplePoseSolver.length(bend) < 1e-6 { return hip + axis * along }
         return hip + axis * along + bend / CouplePoseSolver.length(bend) * out
