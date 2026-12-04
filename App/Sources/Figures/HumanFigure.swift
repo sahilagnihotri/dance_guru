@@ -337,9 +337,13 @@ final class HumanFigure: DancerFigure {
     private var lastPosition: [SIMD3<Float>] = []
 
     /// Poses the figure. `pose` must be fitted to `rig` and anatomical (mirror it with
-    /// `HumanRetarget.mirrored`). Without arm targets the arms hang at the sides.
-    func apply(_ pose: BodyPose, left: EmbraceTargets.Arm? = nil, right: EmbraceTargets.Arm? = nil) {
-        let solved = HumanRetarget.solve(pose)
+    /// `HumanRetarget.mirrored`, and `detail` with `mirroredAnatomically`). Without arm targets the arms hang
+    /// at the sides. `detail` pitches each foot about its own across axis, toes up for positive degrees.
+    func apply(_ pose: BodyPose, detail: PoseDetail = .neutral, left: EmbraceTargets.Arm? = nil,
+               right: EmbraceTargets.Arm? = nil) {
+        var solved = HumanRetarget.solve(pose)
+        solved.leftFoot = Self.pitched(solved.leftFoot, yaw: pose.leftFootYaw, degrees: detail.leftFootPitch)
+        solved.rightFoot = Self.pitched(solved.rightFoot, yaw: pose.rightFootYaw, degrees: detail.rightFootPitch)
         var delta: [Int: simd_quatf] = [:], bend: [Int: simd_quatf] = [:]
         func skeleton(_ q: simd_quatd, _ bone: String) {
             guard let i = index[bone] else { return }
@@ -395,6 +399,14 @@ final class HumanFigure: DancerFigure {
         let arrowAt = FigureGeometry.torsoArrow(pose), axisAt = FigureGeometry.axis(pose)
         place(arrow, from: arrowAt.from, to: arrowAt.to)
         place(axis, from: axisAt.from, to: axisAt.to)
+    }
+
+    /// A foot's rotation turned about the foot's across axis (its right) by `degrees`: toes up when positive.
+    static func pitched(_ q: simd_quatd, yaw: Double, degrees: Double) -> simd_quatd {
+        guard degrees != 0 else { return q }
+        let toes = HumanRetarget.forward(yaw: yaw)
+        let across = simd_normalize(simd_cross(toes, SIMD3<Double>(0, 1, 0)))
+        return simd_quatd(angle: degrees * .pi / 180, axis: across) * q
     }
 
     /// Local transforms and skeleton space positions with each driven bone turned by its delta from rest.

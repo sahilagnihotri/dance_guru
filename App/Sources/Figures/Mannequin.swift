@@ -84,7 +84,9 @@ final class Mannequin {
         limbs[.axis]?.isEnabled = on
     }
 
-    func apply(_ pose: BodyPose) {
+    /// Poses the figure. `detail` pitches each foot (mirror it with `mirroredKeepingNames` alongside
+    /// `FigureGeometry.mirrored`).
+    func apply(_ pose: BodyPose, detail: PoseDetail = .neutral) {
         let f = FigureGeometry.float
         let upper = FigureGeometry.upperBody(pose)
         place(.leftThigh, from: f(pose.leftHip), to: f(pose.leftKnee))
@@ -94,8 +96,10 @@ final class Mannequin {
         place(.spine, from: f(pose.pelvis), to: upper.chest)
         place(.neck, from: upper.chest, to: upper.head)
         place(.shoulders, from: upper.leftShoulder, to: upper.rightShoulder)
-        place(.leftFoot, from: f(pose.leftFoot), to: FigureGeometry.toe(ankle: f(pose.leftFoot), yaw: pose.leftFootYaw))
-        place(.rightFoot, from: f(pose.rightFoot), to: FigureGeometry.toe(ankle: f(pose.rightFoot), yaw: pose.rightFootYaw))
+        place(.leftFoot, from: f(pose.leftFoot), to: FigureGeometry.toe(ankle: f(pose.leftFoot), yaw: pose.leftFootYaw,
+                                                                         pitch: detail.leftFootPitch))
+        place(.rightFoot, from: f(pose.rightFoot), to: FigureGeometry.toe(ankle: f(pose.rightFoot), yaw: pose.rightFootYaw,
+                                                                           pitch: detail.rightFootPitch))
         let arrow = FigureGeometry.torsoArrow(pose), axis = FigureGeometry.axis(pose)
         place(.torsoArrow, from: arrow.from, to: arrow.to)
         place(.axis, from: axis.from, to: axis.to)

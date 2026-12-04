@@ -70,10 +70,12 @@ enum FigureGeometry {
         return SIMD3(Float(cos(a)), 0, Float(-sin(a)))
     }
 
-    /// The tip of the foot: ahead of the ankle along its yaw, at the floor.
-    static func toe(ankle: SIMD3<Float>, yaw: Double) -> SIMD3<Float> {
-        var tip = ankle + forward(yaw) * footLength
-        tip.y = 0.02
+    /// The tip of the foot: ahead of the ankle along its yaw, at the floor. A pitched foot (degrees, toes up
+    /// when positive) raises its tip by the pitch, or with its heel up keeps the tip down, a little shorter.
+    static func toe(ankle: SIMD3<Float>, yaw: Double, pitch: Double = 0) -> SIMD3<Float> {
+        let r = Float(pitch * .pi / 180)
+        var tip = ankle + forward(yaw) * footLength * cos(r)
+        tip.y = max(0.01, 0.02 + footLength * sin(r))
         return tip
     }
 

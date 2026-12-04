@@ -98,6 +98,48 @@ struct HumanFigureTests {
         #expect(checked >= 20 * 8 * 2)
     }
 
+    /// How far a foot's ball is pitched up from the bind pose, in degrees about the foot's across axis.
+    func footPitch(_ figure: HumanFigure, _ side: String) throws -> Double {
+        func up(_ v: SIMD3<Float>) -> Double {
+            atan2(Double(v.y), Double(simd_length(SIMD3(v.x, 0, v.z)))) * 180 / .pi
+        }
+        let now = try #require(figure.position(of: "ball_\(side)")) - #require(figure.position(of: "foot_\(side)"))
+        let rest = try #require(figure.restPosition(of: "ball_\(side)")) - #require(figure.restPosition(of: "foot_\(side)"))
+        return up(now) - up(rest)
+    }
+
+    /// `apply` pitches each foot by the detail: toes up for a heel lead on one foot, heel up on the other.
+    @Test(arguments: [Role.leader, .follower])
+    func footPitchFollowsTheDetail(role: Role) async throws {
+        let figure = try await figure(role)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.basic8" })
+        let b = HumanRetarget.refit(solver.pose(sequence: .single(step), atBeat: 0, role: role), to: figure.rig,
+                                    solverAnkleHeight: solver.dimensions.ankleHeight)
+        figure.apply(b)
+        let flat = (try footPitch(figure, "l"), try footPitch(figure, "r"))
+        figure.apply(b, detail: PoseDetail(leftFootPitch: 15, rightFootPitch: -25))
+        let left = try footPitch(figure, "l") - flat.0, right = try footPitch(figure, "r") - flat.1
+        #expect(abs(left - 15) < 2, "\(role) left foot pitched \(left), wants 15")
+        #expect(abs(right + 25) < 2, "\(role) right foot pitched \(right), wants -25")
+    }
+
+    /// The scene draws the heel lead (DG-108): landing the first forward walk of ballroom tango the leader's
+    /// left toes are up and his right heel is released. Mirrored, the figure's feet swap with the image.
+    @Test(arguments: [false, true])
+    func sceneLeadsWithTheHeel(mirrored: Bool) async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true)
+        let lead = try #require(scene.leader as? HumanFigure)
+        let step = try #require(StepCatalog.library.first { $0.id == "ballroom.tango.walks" })
+        scene.update(sequence: .single(step), beat: 0, me: .leader, camera: .orbit, orbitDegrees: 0, mirrored: mirrored)
+        let standing = (try footPitch(lead, "l"), try footPitch(lead, "r"))
+        scene.update(sequence: .single(step), beat: 1.95, me: .leader, camera: .orbit, orbitDegrees: 0, mirrored: mirrored)
+        let (moving, back) = mirrored ? ("r", "l") : ("l", "r")
+        let lift = try footPitch(lead, moving) - (mirrored ? standing.1 : standing.0)
+        let release = try footPitch(lead, back) - (mirrored ? standing.0 : standing.1)
+        #expect(lift > 10, "leading foot \(moving) pitched \(lift), wants a heel lead")
+        #expect(release < -10, "back foot \(back) pitched \(release), wants its heel released")
+    }
+
     /// The chest faces the solver's torso yaw: the left shoulder is on the figure's left.
     @Test func chestFacesTheTorsoYaw() async throws {
         let lead = try await figure(.leader)

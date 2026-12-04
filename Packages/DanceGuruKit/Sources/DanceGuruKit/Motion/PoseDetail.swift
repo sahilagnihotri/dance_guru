@@ -1,0 +1,351 @@
+import Foundation
+
+/// What a `BodyPose` leaves out: how each foot is pitched (DG-108 rank 5).
+///
+/// Worked out from the sequence alone (the movement under the beat, the one before it, and the style), so
+/// it sits beside the solver without changing it. Pitch is in degrees about the foot's own across axis:
+/// positive lifts the toes (a heel lead, or the front foot's toe releasing), negative lifts the heel (a toe
+/// lead, or the back foot's heel releasing). Zero is flat.
+///
+/// Sources for the actions (the angles themselves are unsourced, chosen to read on screen):
+/// - Ballroom tango: "Forward walks are placed with the heel first, then flat." "Backward walks are taken
+///   with a toe first, with the heel lowering as the body moves over it." "At the same time, the toe of the
+///   forward foot should release from the floor as the body moves away." "Side steps and chasses normally
+///   use a whole foot or ball-flat action." https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA
+/// - Argentine tango: walk "with the ball of the foot touching the floor before the heel"
+///   (https://sites.google.com/site/stevenjoannatango/home/argentine-tango-dance-body-mechanic). Schools
+///   differ on the forward walk, so forward steps land flat here and only back steps lead with the toe.
+/// - The back foot releasing its heel on a forward step: no source found (agent-notes/movement-audit.md).
+public struct PoseDetail: Equatable, Sendable {
+    public var leftFootPitch: Double
+    public var rightFootPitch: Double
+
+    public init(leftFootPitch: Double = 0, rightFootPitch: Double = 0) {
+        self.leftFootPitch = leftFootPitch
+        self.rightFootPitch = rightFootPitch
+    }
+
+    public static let neutral = PoseDetail()
+
+    public func pitch(_ foot: Foot) -> Double { foot == .left ? leftFootPitch : rightFootPitch }
+
+    /// For `HumanRetarget.mirrored`, which swaps left and right.
+    public var mirroredAnatomically: PoseDetail {
+        PoseDetail(leftFootPitch: rightFootPitch, rightFootPitch: leftFootPitch)
+    }
+
+    /// For the mannequin's mirror, which keeps each foot's name.
+    public var mirroredKeepingNames: PoseDetail { self }
+
+    /// Both feet pitched `fraction` as far.
+    public func scaled(_ fraction: Double) -> PoseDetail {
+        var out = self
+        out.leftFootPitch *= fraction
+        out.rightFootPitch *= fraction
+        return out
+    }
+
+    // MARK: Foot actions, degrees
+
+    /// How a style's feet arrive and leave. `lead` is the arriving foot's pitch as it lands, by the way it
+    /// travels; `release` is the standing foot's pitch by the end of a step that travels away from it.
+    struct Footwork {
+        var forwardLead: Double
+        var backLead: Double
+        /// The back foot as the body moves forward off it: heel up.
+        var heelRelease: Double
+        /// The front foot as the body moves back off it: toes up.
+        var toeRelease: Double
+
+        static func of(_ style: Style) -> Footwork {
+            switch style {
+            case .ballroomTango: Footwork(forwardLead: 15, backLead: -15, heelRelease: -25, toeRelease: 15)
+            case .tango, .milonga, .vals: Footwork(forwardLead: 0, backLead: -15, heelRelease: -20, toeRelease: 10)
+            }
+        }
+    }
+
+    /// The arriving foot reaches its lead by this fraction of the movement and holds it to the landing.
+    static let leadBy = 0.75
+    /// The released foot starts to release at this fraction of the movement.
+    static let releaseFrom = 0.5
+    /// Beats after landing over which a led foot rolls flat as it takes the weight.
+    static let flattenBeats = 0.5
+    /// A step shorter than this travels too little to lead or release.
+    static let strideMetres = 0.08
+
+    /// One movement for one dancer: which foot moves, the pitch it lands with, and the pitch the standing
+    /// foot ends with.
+    struct Stride: Equatable {
+        var moving: Foot
+        var lead: Double
+        var release: Double
+
+        func endPitch(_ foot: Foot) -> Double { foot == moving ? lead : release }
+    }
+
+    static func stride(from: DancerPose, to: DancerPose, style: Style) -> Stride {
+        let moving = from.weight.other
+        let start = from.placement(moving), end = to.placement(moving)
+        let travel = end.pos - start.pos
+        // Weight must change onto the moving foot for it to lead and for the other to release.
+        guard to.weight == moving, StepValidator.distance(start.pos, end.pos) >= strideMetres else {
+            return Stride(moving: moving, lead: 0, release: 0)
+        }
+        // Along the way the foot points as it lands: toes first is forward, heel first is back.
+        let a = end.angle * .pi / 180
+        let along = travel.x * -sin(a) + travel.y * cos(a)
+        let across = travel.x * cos(a) + travel.y * sin(a)
+        let w = Footwork.of(style)
+        guard abs(along) >= abs(across) else { return Stride(moving: moving, lead: 0, release: 0) }
+        return along > 0 ? Stride(moving: moving, lead: w.forwardLead, release: w.heelRelease)
+                         : Stride(moving: moving, lead: w.backLead, release: w.toeRelease)
+    }
+
+    // MARK: Lookup
+
+    /// The movement under a beat, the one danced before it (across a step boundary too), and timing.
+    struct Moment {
+        var step: Step
+        var index: Int
+        /// Fraction through the movement, and beats since it started (negative inside a pause before it).
+        var t: Double
+        var sinceStart: Double
+        var from: CouplePose
+        var to: CouplePose
+        /// The previous movement's poses and how many beats ago it ended.
+        var previous: (from: CouplePose, to: CouplePose, style: Style, endedBeatsAgo: Double)?
+    }
+
+    static func moment(_ seq: PracticeSequence, beat: Double) -> Moment? {
+        guard let first = seq.placed.first else { return nil }
+        let b = min(max(beat, 0), seq.durationBeats)
+        let placedIndex = seq.placed.lastIndex { $0.startBeat <= b } ?? 0
+        let placed = seq.placed.indices.contains(placedIndex) ? seq.placed[placedIndex] : first
+        let step = placed.step
+        guard !step.movements.isEmpty else { return nil }
+        let local = b - placed.startBeat
+        let index = step.movements.firstIndex { local < $0.endBeat } ?? step.movements.count - 1
+        let m = step.movements[index]
+        let from = index == 0 ? step.start : step.movements[index - 1].end
+        var previous: (CouplePose, CouplePose, Style, Double)?
+        if index > 0 {
+            let p = step.movements[index - 1]
+            previous = (index == 1 ? step.start : step.movements[index - 2].end, p.end, step.style, local - p.endBeat)
+        } else if placedIndex > 0 {
+            let before = seq.placed[placedIndex - 1]
+            if let p = before.step.movements.last {
+                let n = before.step.movements.count
+                let pFrom = n == 1 ? before.step.start : before.step.movements[n - 2].end
+                previous = (pFrom, p.end, before.step.style, b - (before.startBeat + p.endBeat))
+            }
+        }
+        return Moment(step: step, index: index, t: min(max((local - m.startBeat) / m.beats, 0), 1),
+                      sinceStart: local - m.startBeat, from: from, to: m.end,
+                      previous: previous.map { (from: $0.0, to: $0.1, style: $0.2, endedBeatsAgo: $0.3) })
+    }
+
+    /// The foot pitches for `role` at `beat` of `sequence`.
+    public static func at(sequence: PracticeSequence, atBeat beat: Double, role: Role) -> PoseDetail {
+        guard let now = moment(sequence, beat: beat) else { return .neutral }
+        let s = stride(from: now.from.pose(for: role), to: now.to.pose(for: role), style: now.step.style)
+        let p = now.previous.map { stride(from: $0.from.pose(for: role), to: $0.to.pose(for: role), style: $0.style) }
+        let ago = now.previous?.endedBeatsAgo ?? 0
+        func pitch(_ foot: Foot) -> Double {
+            if foot == s.moving {
+                let start = p?.endPitch(foot) ?? 0
+                return CouplePoseSolver.lerp(start, s.lead, CouplePoseSolver.smoothstep(now.t / leadBy))
+            }
+            // The standing foot: rolls flat from its landing, then releases as the body moves off it.
+            let landed = p.map { $0.moving == foot ? $0.lead : $0.release } ?? 0
+            let flatten = landed * (1 - CouplePoseSolver.smoothstep(ago / flattenBeats))
+            let release = s.release * CouplePoseSolver.smoothstep((now.t - releaseFrom) / (1 - releaseFrom))
+            return flatten + release
+        }
+        return PoseDetail(leftFootPitch: pitch(.left), rightFootPitch: pitch(.right))
+    }
+}
+
+// MARK: Grounding
+
+/// Where a foot touches the floor, measured from its ankle joint along the foot, in metres.
+public struct FootShape: Equatable, Sendable {
+    public var ankleHeight: Double
+    /// Back from the ankle to where the heel meets the floor.
+    public var heelBack: Double
+    /// Forward from the ankle to the ball of the foot.
+    public var ballForward: Double
+
+    public init(ankleHeight: Double, heelBack: Double = 0.05, ballForward: Double = 0.14) {
+        self.ankleHeight = ankleHeight
+        self.heelBack = heelBack
+        self.ballForward = ballForward
+    }
+}
+
+extension PoseDetail {
+    /// `pose` with each pitched foot rolled about the point it stands on: about the heel for toes up and
+    /// about the ball for heel up, so the ankle rises and moves, the contact point stays put and nothing
+    /// sinks into the floor. Knees are solved again for the moved ankles (`thigh`, `shin`). A foot in the air
+    /// turns about its ankle instead, lifted only as far as keeps its heel and ball above the floor. Where a
+    /// leg cannot reach the rolled ankle the pitch is reduced until it can; the pitches actually shown come
+    /// back with the pose.
+    public static func grounded(_ pose: BodyPose, detail: PoseDetail, foot: FootShape, thigh: Double,
+                                shin: Double) -> (pose: BodyPose, detail: PoseDetail) {
+        var out = pose, shown = detail
+        let reach = 0.999 * (thigh + shin)
+        for side in Foot.allCases {
+            let hip = side == .left ? pose.leftHip : pose.rightHip
+            let knee = side == .left ? pose.leftKnee : pose.rightKnee
+            let ankle = side == .left ? pose.leftFoot : pose.rightFoot
+            let yaw = side == .left ? pose.leftFootYaw : pose.rightFootYaw
+            func rolled(_ pitch: Double) -> SIMD3<Double> {
+                roll(ankle: ankle, yaw: yaw, pitch: pitch, foot: foot)
+            }
+            func fits(_ pitch: Double) -> Bool { CouplePoseSolver.length(rolled(pitch) - hip) <= reach }
+            var pitch = detail.pitch(side)
+            if !fits(pitch) {
+                var lo = 0.0, hi = 1.0
+                for _ in 0..<24 {
+                    let mid = (lo + hi) / 2
+                    if fits(pitch * mid) { lo = mid } else { hi = mid }
+                }
+                pitch *= lo
+            }
+            let newAnkle = rolled(pitch)
+            let newKnee = Self.knee(hip: hip, ankle: newAnkle, oldKnee: knee, yaw: yaw, thigh: thigh, shin: shin)
+            if side == .left {
+                out.leftFoot = newAnkle; out.leftKnee = newKnee; shown.leftFootPitch = pitch
+            } else {
+                out.rightFoot = newAnkle; out.rightKnee = newKnee; shown.rightFootPitch = pitch
+            }
+        }
+        return (out, shown)
+    }
+
+    /// A dancer's legs as the grounding sees them.
+    public struct Legs: Equatable, Sendable {
+        public var foot: FootShape
+        public var thigh: Double
+        public var shin: Double
+
+        public init(foot: FootShape, thigh: Double, shin: Double) {
+            self.foot = foot
+            self.thigh = thigh
+            self.shin = shin
+        }
+    }
+
+    /// The closest the partners' leg bones may come once their feet are pitched, in metres.
+    public static let minimumClearance = 0.06
+
+    /// Grounds both partners together. A moved ankle and knee can bring a leg toward the partner's, so when
+    /// the pitched legs come closer than `minimumClearance` (and closer than they were flat), both feet are
+    /// pitched less, by one shared fraction, until they clear again. Flat legs are left as the solver had them.
+    public static func grounded(leader: BodyPose, _ leaderDetail: PoseDetail, legs leaderLegs: Legs,
+                                follower: BodyPose, _ followerDetail: PoseDetail, legs followerLegs: Legs)
+        -> (leader: (pose: BodyPose, detail: PoseDetail), follower: (pose: BodyPose, detail: PoseDetail)) {
+        func both(_ s: Double) -> (leader: (pose: BodyPose, detail: PoseDetail),
+                                   follower: (pose: BodyPose, detail: PoseDetail)) {
+            (grounded(leader, detail: leaderDetail.scaled(s), foot: leaderLegs.foot, thigh: leaderLegs.thigh,
+                      shin: leaderLegs.shin),
+             grounded(follower, detail: followerDetail.scaled(s), foot: followerLegs.foot,
+                      thigh: followerLegs.thigh, shin: followerLegs.shin))
+        }
+        let floor = min(minimumClearance, legClearance(leader, follower))
+        let full = both(1)
+        if legClearance(full.leader.pose, full.follower.pose) >= floor { return full }
+        var lo = 0.0, hi = 1.0
+        for _ in 0..<12 {
+            let mid = (lo + hi) / 2
+            let g = both(mid)
+            if legClearance(g.leader.pose, g.follower.pose) >= floor { lo = mid } else { hi = mid }
+        }
+        return both(lo)
+    }
+
+    /// The closest any leader leg bone comes to any follower leg bone.
+    static func legClearance(_ l: BodyPose, _ f: BodyPose) -> Double {
+        func bones(_ b: BodyPose) -> [(SIMD3<Double>, SIMD3<Double>)] {
+            [(b.leftHip, b.leftKnee), (b.leftKnee, b.leftFoot), (b.rightHip, b.rightKnee), (b.rightKnee, b.rightFoot)]
+        }
+        var best = Double.infinity
+        for (a0, a1) in bones(l) {
+            for (b0, b1) in bones(f) { best = min(best, segmentDistance(a0, a1, b0, b1)) }
+        }
+        return best
+    }
+
+    /// Closest distance between segments p0 p1 and q0 q1.
+    static func segmentDistance(_ p0: SIMD3<Double>, _ p1: SIMD3<Double>, _ q0: SIMD3<Double>,
+                                _ q1: SIMD3<Double>) -> Double {
+        func dot(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> Double { (a * b).sum() }
+        let d1 = p1 - p0, d2 = q1 - q0, r = p0 - q0
+        let a = dot(d1, d1), e = dot(d2, d2), f = dot(d2, r)
+        var s = 0.0, t = 0.0
+        if a < 1e-12 && e < 1e-12 { return CouplePoseSolver.length(p0 - q0) }
+        if a < 1e-12 {
+            t = min(max(f / e, 0), 1)
+        } else {
+            let c = dot(d1, r)
+            if e < 1e-12 {
+                s = min(max(-c / a, 0), 1)
+            } else {
+                let b = dot(d1, d2), denom = a * e - b * b
+                s = denom > 1e-12 ? min(max((b * f - c * e) / denom, 0), 1) : 0
+                t = (b * s + f) / e
+                if t < 0 {
+                    t = 0; s = min(max(-c / a, 0), 1)
+                } else if t > 1 {
+                    t = 1; s = min(max((b - c) / a, 0), 1)
+                }
+            }
+        }
+        return CouplePoseSolver.length(p0 + d1 * s - (q0 + d2 * t))
+    }
+
+    /// Unit vector a foot with `yaw` points along, in the scene frame.
+    static func toes(_ yaw: Double) -> SIMD3<Double> {
+        let a = yaw * .pi / 180
+        return SIMD3(-sin(a), 0, -cos(a))
+    }
+
+    /// The ankle of a foot pitched by `pitch` degrees: rolled about its heel or ball when that foot is down,
+    /// and in the air lifted only as far as keeps it off the floor.
+    static func roll(ankle: SIMD3<Double>, yaw: Double, pitch: Double, foot: FootShape) -> SIMD3<Double> {
+        let r = pitch * .pi / 180
+        // A point (along, up) from the ankle, turned by the pitch about the ankle.
+        func turned(_ along: Double, _ up: Double) -> (along: Double, up: Double) {
+            (along * cos(r) - up * sin(r), along * sin(r) + up * cos(r))
+        }
+        let f = toes(yaw)
+        // How far the foot is off the floor: 1 standing on it, 0 from 2 cm up.
+        let down = 1 - min(max((ankle.y - foot.ankleHeight) / 0.02, 0), 1)
+        var shift = SIMD3<Double>.zero
+        if pitch != 0 {
+            // The contact point, from the ankle, before and after the roll.
+            let contact = pitch > 0 ? (-foot.heelBack, -foot.ankleHeight) : (foot.ballForward, -foot.ankleHeight)
+            let moved = turned(contact.0, contact.1)
+            shift = (f * (contact.0 - moved.along) + SIMD3(0, contact.1 - moved.up, 0)) * down
+        }
+        var out = ankle + shift
+        // Neither the heel nor the ball goes through the floor.
+        let heel = turned(-foot.heelBack, -foot.ankleHeight), ball = turned(foot.ballForward, -foot.ankleHeight)
+        out.y = max(out.y, -min(heel.up, ball.up), ankle.y)
+        return out
+    }
+
+    /// Two-bone knee for a moved ankle, bending the way the old knee did.
+    static func knee(hip: SIMD3<Double>, ankle: SIMD3<Double>, oldKnee: SIMD3<Double>, yaw: Double, thigh: Double,
+                     shin: Double) -> SIMD3<Double> {
+        let leg = ankle - hip
+        let length = max(CouplePoseSolver.length(leg), 1e-6)
+        let axis = leg / length
+        let along = (thigh * thigh - shin * shin + length * length) / (2 * length)
+        let out = max(0, thigh * thigh - along * along).squareRoot()
+        var bend = (oldKnee - hip) - axis * ((oldKnee - hip) * axis).sum()
+        if CouplePoseSolver.length(bend) < 1e-6 { bend = toes(yaw) - axis * (toes(yaw) * axis).sum() }
+        if CouplePoseSolver.length(bend) < 1e-6 { return hip + axis * along }
+        return hip + axis * along + bend / CouplePoseSolver.length(bend) * out
+    }
+}

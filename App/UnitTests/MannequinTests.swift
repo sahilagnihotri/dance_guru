@@ -50,4 +50,27 @@ struct MannequinTests {
         scene.update(sequence: sequence, beat: 1, me: .follower, camera: .top, orbitDegrees: 0, showMarks: false)
         #expect(follower.limbs[.axis]?.isEnabled == false)
     }
+
+    /// The tip of a foot limb, from where `place` puts it.
+    static func toeTip(_ figure: Mannequin, _ limb: Mannequin.Limb) throws -> SIMD3<Float> {
+        let e = try #require(figure.limbs[limb])
+        return e.position + e.orientation.act(SIMD3(0, e.scale.y / 2, 0))
+    }
+
+    /// Heel lead (DG-108): landing the first forward walk of ballroom tango, the leader's left toe is up off
+    /// the floor while the standing right foot has its heel released, toe down. Mirroring keeps each foot's
+    /// name, so the same feet do it mirrored.
+    @Test(arguments: [false, true])
+    func feetPitchOnALanding(mirrored: Bool) throws {
+        let step = try #require(StepCatalog.library.first { $0.id == "ballroom.tango.walks" })
+        let scene = CoupleScene(me: .leader)
+        scene.update(sequence: .single(step), beat: 1.95, me: .leader, camera: .top, orbitDegrees: 0, mirrored: mirrored)
+        let leader = try #require(scene.leader as? Mannequin)
+        let left = try Self.toeTip(leader, .leftFoot), right = try Self.toeTip(leader, .rightFoot)
+        let rightAnkle = try #require(leader.joints[.rightAnkle]?.position)
+        // Flat, every toe sits at 0.02 m.
+        #expect(left.y > 0.06, "the leading left toe is at \(left.y) m, wants it lifted on the heel lead")
+        #expect(abs(right.y - 0.01) < 0.002, "the released right toe is at \(right.y) m, wants it on the floor")
+        #expect(rightAnkle.y > 0.11, "the released right ankle is at \(rightAnkle.y) m, wants the heel up")
+    }
 }

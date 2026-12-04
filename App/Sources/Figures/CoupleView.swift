@@ -127,6 +127,8 @@ final class CoupleScene {
         }
         var lead = solver.pose(sequence: sequence, atBeat: beat, role: .leader)
         var follow = solver.pose(sequence: sequence, atBeat: beat, role: .follower)
+        let leadDetail = PoseDetail.at(sequence: sequence, atBeat: beat, role: .leader)
+        let followDetail = PoseDetail.at(sequence: sequence, atBeat: beat, role: .follower)
         leader.showMarks(showMarks)
         follower.showMarks(showMarks)
         if let humanLeader = leader as? HumanFigure, let humanFollower = follower as? HumanFigure {
@@ -136,24 +138,52 @@ final class CoupleScene {
             // Each step's own embrace, blended across a change between steps.
             var arms = HumanRetarget.embrace(sequence: sequence, atBeat: beat, leader: lead, follower: follow,
                                              leaderRig: humanLeader.rig, followerRig: humanFollower.rig)
+            // Heel and toe leads: each foot rolls about its heel or ball, legs kept clear of the partner's.
+            let feet = Self.grounded(lead, leadDetail, legs: humanLeader.rig, follow, followDetail,
+                                     legs: humanFollower.rig)
+            lead = feet.leader.pose
+            follow = feet.follower.pose
+            var details = (lead: feet.leader.detail, follow: feet.follower.detail)
             if mirrored {
                 // A true mirror image: the figure's left arm does what the right arm did, flipped across x.
                 lead = HumanRetarget.mirrored(lead)
                 follow = HumanRetarget.mirrored(follow)
                 arms = arms.mirrored
+                details = (details.lead.mirroredAnatomically, details.follow.mirroredAnatomically)
             }
-            humanLeader.apply(lead, left: arms.leaderLeft, right: arms.leaderRight)
-            humanFollower.apply(follow, left: arms.followerLeft, right: arms.followerRight)
+            humanLeader.apply(lead, detail: details.lead, left: arms.leaderLeft, right: arms.leaderRight)
+            humanFollower.apply(follow, detail: details.follow, left: arms.followerLeft, right: arms.followerRight)
         } else if let mannequinLeader = leader as? Mannequin, let mannequinFollower = follower as? Mannequin {
+            let d = solver.dimensions
+            let legs = PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
+            let feet = PoseDetail.grounded(leader: lead, leadDetail, legs: legs, follower: follow, followDetail,
+                                           legs: legs)
+            lead = feet.leader.pose
+            follow = feet.follower.pose
+            var details = (lead: feet.leader.detail, follow: feet.follower.detail)
             if mirrored {
                 lead = FigureGeometry.mirrored(lead)
                 follow = FigureGeometry.mirrored(follow)
+                details = (details.lead.mirroredKeepingNames, details.follow.mirroredKeepingNames)
             }
-            mannequinLeader.apply(lead)
-            mannequinFollower.apply(follow)
+            mannequinLeader.apply(lead, detail: details.lead)
+            mannequinFollower.apply(follow, detail: details.follow)
         }
         let cam = FigureGeometry.camera(mode, orbitDegrees: orbitDegrees, me: me, leader: lead, follower: follow)
         camera.look(at: cam.target, from: cam.position, relativeTo: nil)
+    }
+}
+
+extension CoupleScene {
+    /// Grounds both fitted figures' pitched feet for their rigs (`PoseDetail.grounded`).
+    static func grounded(_ lead: BodyPose, _ leadDetail: PoseDetail, legs leadRig: HumanRig, _ follow: BodyPose,
+                         _ followDetail: PoseDetail, legs followRig: HumanRig)
+        -> (leader: (pose: BodyPose, detail: PoseDetail), follower: (pose: BodyPose, detail: PoseDetail)) {
+        func legs(_ rig: HumanRig) -> PoseDetail.Legs {
+            PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+        }
+        return PoseDetail.grounded(leader: lead, leadDetail, legs: legs(leadRig), follower: follow, followDetail,
+                                   legs: legs(followRig))
     }
 }
 
