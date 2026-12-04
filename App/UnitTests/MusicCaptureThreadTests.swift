@@ -97,14 +97,22 @@ struct MusicCaptureThreadTests {
     /// The callback the model hands over must not be main actor isolated, or Swift 6 stops the app.
     /// The recording is unharmed and the model hears the match. Goes through `MicCapture.start`, the
     /// production path, which hands the namer to the box.
-    @Test func theLiveNamerIsFedAndAnswersOnTheAudioThread() async throws {
+    ///
+    /// The model's capture is given the microphone permission outright (DG-134). With the default it read
+    /// the device's real permission, so on a simulator where it was never granted the start was refused
+    /// (`isRecording` false) or waited on a permission prompt nobody answers (one run hung for 20 minutes).
+    /// The time limit is a backstop so a later hang fails the test instead of stalling the run.
+    @Test(.timeLimit(.minutes(1)))
+    func theLiveNamerIsFedAndAnswersOnTheAudioThread() async throws {
         let (engine, format) = try toneEngine()
         let url = try MusicTestAudio.folder().appendingPathComponent("live.m4a")
         let namer = FakeLiveNamer(matchAfterBuffers: 3)
-        let m = SongRecordingModel(capture: SynthCapture(), matcher: FakeMatcher(), files: SongFiles(folder: url.deletingLastPathComponent()),
+        let capture = SynthCapture(permission: { .granted }, request: { true })
+        let m = SongRecordingModel(capture: capture, matcher: FakeMatcher(), files: SongFiles(folder: url.deletingLastPathComponent()),
                                    liveNamer: namer)
         await m.start()
-        #expect(m.isRecording && namer.began == 1)
+        try #require(m.isRecording, "the model did not start recording (state \(m.state)), so the live namer cannot be checked")
+        #expect(namer.began == 1)
 
         let wrapped = OfflineToneEngine(engine, format: format)
         let mic = MicCapture(engine: wrapped, center: NotificationCenter())
