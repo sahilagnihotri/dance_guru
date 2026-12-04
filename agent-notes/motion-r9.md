@@ -97,3 +97,28 @@ bounds how close. Falsified, each FAILS then passes restored:
 - pull overshoot (`over * 1.5`): slack 0.223 of reach at tango.basic8 beat 6.19.
 - no pull at all: pulled 0 and an arm 0.446 past its reach at tango.basic8 beat 6.19.
 Rig, retarget and arm raise suites: 37 passed after restore.
+
+---- 2026-12-04 ----
+
+## DG-140 and DG-141: unsourced tuning values against the research
+
+Ruling (agent-notes/research-ballroom.md, DG-140 and DG-141, confidence low): heel lead and toe release at most
+about 20 degrees (ordinary gait heel strike about 19); keep -25 heel room on the trailing ball (inside push off);
+the 4 degrees per 0.01 beat pitch bound stays a labelled pin (about 870 degrees per second at 130 bpm).
+
+No value changed in this commit: ballroom forward lead and toe release are 15 (inside 20), heel release and heel
+room -25 (kept), toe room already 15 (DG-150). Comments now cite the ruling (Footwork, the type header,
+roomFadeBeats, the 6 cm and 5 degree grounding scales), and say unsourced where nothing was found: back lead -15,
+every Argentine angle (-15, -20, 10), roomFadeBeats 0.5, the 6 cm / 5 degree scales and the 5 to 10 degree toe band.
+FeetMotionTests.ballroomGroundingNeverJumps now says its 4 degree and 1.5 cm bounds are pins (comment only).
+
+New test `FootAngleTests.footworkStaysInsideTheGaitRuling(style:)`: toes up asks (forward lead, toe release, toe
+room) 0 to 20, heel up asks (back lead, heel release, heel room) 0 to -25, every style. Falsified: ballroom forward
+lead 25 and Argentine heel release -30, FAILS (4 issues: ballroom forward lead 25, tango, milonga, vals heel
+release -30; the drawn test also failed, 1938 frames over 20); restored, passes.
+
+Out of my paths, still unsourced and untouched (solver files): move aside footGap +1 mm, besideMost 0.02,
+besideRate 0.6, besideSlowest 0.4, besideComesIn 0.14, the 4.5 mm move aside acceleration bound, the 4096 entry
+plan cache. The 12 degree per 0.1 beat toe rise bound is already labelled unsourced in FeetMotionTests.
+
+Full suite on a work copy of HEAD e3ce3bc plus these edits: 254 tests, 0 failed, 0 skipped, 136 known issues.

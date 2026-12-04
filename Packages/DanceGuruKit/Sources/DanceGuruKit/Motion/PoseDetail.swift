@@ -8,7 +8,8 @@ import Foundation
 /// positive lifts the toes (a heel lead, or the front foot's toe releasing), negative lifts the heel (a toe
 /// lead, or the back foot's heel releasing). Zero is flat.
 ///
-/// Sources for the actions (the angles themselves are unsourced, chosen to read on screen):
+/// Sources for the actions (no dance source gives the angles; see `Footwork` for the gait proxy they are
+/// held to, DG-140):
 /// - Ballroom tango: "Forward walks are placed with the heel first, then flat." "Backward walks are taken
 ///   with a toe first, with the heel lowering as the body moves over it." "At the same time, the toe of the
 ///   forward foot should release from the floor as the body moves away." "Side steps and chasses normally
@@ -109,6 +110,16 @@ public struct PoseDetail: Equatable, Sendable {
         var toeRelease: Double
         /// How far a standing foot may lift its heel so its leg reaches without the body sinking
         /// (`PoseDetail.heelRoom`, DG-117).
+        ///
+        /// The degrees (DG-140). No dance source gives an angle for a heel lead, a toe release or a heel
+        /// release. The research ruling (agent-notes/research-ballroom.md, DG-140 and DG-141, confidence low)
+        /// holds them to ordinary gait: a heel lead or toe release at most about 20 degrees, near the 18.7
+        /// +/- 2.8 degree foot floor angle at initial contact (Foot 2018, PubMed 30326414, a study of children,
+        /// read in a search summary only), so ballroom's 15 degree forward lead and toe release stay. The -25
+        /// degree heel release and heel room on the trailing ball are inside ordinary push off, so they stay.
+        /// The sourced rules are qualitative: forward steps are heel leads, the heel comes down gradually, the
+        /// front foot releases its toe going back, and feet stay low. The back lead (-15) and every Argentine
+        /// angle (-15 back lead, -20 heel release, 10 toe release) have no source and no ruling: unsourced.
         var heelRoom: Double
         /// How far a standing foot releasing its toes may lift them further so its leg reaches
         /// (`PoseDetail.toeRoom`, DG-117). Ballroom's is the toe release itself, 15 degrees, so it lifts the
@@ -142,7 +153,8 @@ public struct PoseDetail: Equatable, Sendable {
     /// Beats after landing over which a led foot rolls flat as it takes the weight.
     static let flattenBeats = 0.5
     /// Beats from the start of a movement over which a standing foot that is asked for a toe release loses
-    /// its heel room (DG-117), so it never rises onto its ball before rocking back onto its heel.
+    /// its heel room (DG-117), so it never rises onto its ball before rocking back onto its heel. Unsourced
+    /// (DG-140): the research found no timing for it.
     static let roomFadeBeats = 0.5
     /// A step shorter than this travels too little to lead or release.
     static let strideMetres = 0.08
@@ -369,7 +381,8 @@ extension PoseDetail {
         // The pitch each foot shows: its own, eased further onto its ball (toward `heelRoom`) the more its
         // leg falls short of the standing height, and only for a foot not on a toe lead; at most to the
         // release that lifts the hip highest. Both factors are continuous, so the release grows and fades
-        // with the shortfall. The 6 cm and 5 degree scales are chosen to fade it in, not taken from a source.
+        // with the shortfall. The 6 cm and 5 degree scales are chosen to fade it in, not taken from a source;
+        // the DG-140 research found none (agent-notes/research-ballroom.md).
         var pitches = [Foot.left: detail.leftFootPitch, .right: detail.rightFootPitch]
         if detail.leftHeelRoom < 0 || detail.rightHeelRoom < 0 || detail.leftToeRoom > 0 || detail.rightToeRoom > 0 {
             let top = standing ?? standingHeight(foot: foot, thigh: thigh, shin: shin)

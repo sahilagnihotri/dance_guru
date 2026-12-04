@@ -134,7 +134,10 @@ struct FeetMotionTests {
     /// The heel room grounding (DG-117) moves smoothly: across generated ballroom sequences on seeds 1 to 7,
     /// step boundaries included, on the mannequin and the human figures, no grounded foot pitch changes by
     /// more than 4 degrees in 0.01 beat and no pelvis by more than 1.5 cm (DG-141). The asked pitches keep
-    /// the 3 degree bound of `pitchNeverJumps`; the release adds a little to it.
+    /// the 3 degree bound of `pitchNeverJumps`; the release adds a little to it. Both bounds are pins, not
+    /// sources: 4 degrees per 0.01 beat is about 870 degrees per second at 130 bpm, and the DG-141 research
+    /// found no number for how fast a dancer's foot may pitch (agent-notes/research-ballroom.md, DG-140 and
+    /// DG-141). The 1.5 cm pelvis bound is unsourced too.
     @Test(arguments: [Drawn.mannequin, .human])
     func ballroomGroundingNeverJumps(drawn: Drawn) throws {
         let d = solver.dimensions

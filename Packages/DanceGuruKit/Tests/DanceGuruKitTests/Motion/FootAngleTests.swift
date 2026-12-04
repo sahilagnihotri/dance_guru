@@ -67,3 +67,19 @@ struct FootAngleTests {
         #expect(over.count == 0, "toes up \(worst.shown) degrees at beat \(worst.beat), \(worst.label)")
     }
 }
+
+extension FootAngleTests {
+    /// The asked foot angles stay inside the DG-140 ruling (agent-notes/research-ballroom.md, confidence low):
+    /// a heel lead or a toe release lifts the toes at most 20 degrees, about an ordinary walking heel strike,
+    /// and a heel lifts at most 25 degrees, inside ordinary push off. Every style's footwork.
+    @Test(arguments: Style.allCases)
+    func footworkStaysInsideTheGaitRuling(style: Style) {
+        let w = PoseDetail.Footwork.of(style)
+        for (name, toesUp) in [("forward lead", w.forwardLead), ("toe release", w.toeRelease), ("toe room", w.toeRoom)] {
+            #expect(toesUp >= 0 && toesUp <= 20, "\(style) \(name) \(toesUp) degrees")
+        }
+        for (name, heelUp) in [("back lead", w.backLead), ("heel release", w.heelRelease), ("heel room", w.heelRoom)] {
+            #expect(heelUp <= 0 && heelUp >= -25, "\(style) \(name) \(heelUp) degrees")
+        }
+    }
+}
