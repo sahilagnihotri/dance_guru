@@ -2,6 +2,9 @@
 
 ## 2026-12-04
 
+- DG-57 (919724a) the Settings count of recordings not in the library lives in an UnlistedCount counter over an injectable folder; settingsRowCountFollowsTheFolderWhenTheListReportsAChange hosts the row over a temp folder ("1", delete, recount, "None"), falsified twice by app-b2. Main gate 277 of 277.
+- DG-128 (3762f26) RootView merges duplicate song records on every change of the file names, so a record iCloud delivers late merges without opening Settings; rootMergesTheOldRecordWhenItArrives falsified by main on a clean export.
+- DG-75 tidy (6234626) Outfit.migrate runs once from RootView; theRootMigratesTheOldChoiceOnLaunch falsified by app-b2.
 - DG-127 side step (5985ff7, 4dda6f9) the progressive side step clears the 0.072 m margin by 2 cm (0.0721 to 0.092 m) through a near side via on his rock 6 (ROCK6_VIA_FROM_RIGHT (-0.14, -0.14), collect off), which keeps his free foot 0.065 m from his own standing heel. New OwnFeetClearanceTests (threshold 0.045 m, half the foot box) fails at 0.000 on the far side via. Other ballroom JSON byte identical. Verified by verify-r5.
 - DG-117 part (7b3691f, da02c23) trailing ballroom heel rolls onto its ball with the pelvis raised (leader walks and promenade bob 0.108 to 0.031/0.042 m), no heel room on a foot asked for a toe release so the front foot no longer rocks ball then heel (8 rocks to 0 in 26872 foot frames, FeetMotionTests.ballroomFootNeverRocksFromBallToHeel). Verified by verify-r4 and verify-r5. Follower bob still open.
 - Workflow B (wf_8bca9c48-290), checked by verify-b (351595f) on a clean export: DanceGuruAudio 69 of 69 with the dataset (86 excerpts), DanceGuruStore 18, StepValidator 30 plus BundledSteps 5, ui-test.sh self tests 27, check-paint-clothes.sh 19, all 0 skipped; 9 of 9 falsified. Main re-ran the store suite on a clean export of 351595f (18 of 18, 0 skipped) and falsified DG-54 (merge keeps the newest record: all 3 merge tests fail).
