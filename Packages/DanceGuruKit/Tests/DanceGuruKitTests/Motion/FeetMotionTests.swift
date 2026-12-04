@@ -255,6 +255,63 @@ struct FeetMotionTests {
         #expect(worst.0 <= 0.015, "\(drawn): grounded knee swings \(worst.0) m sideways at beat \(worst.1), \(worst.2)")
     }
 
+    /// A released foot's toes come up with the release asked of them, not in a flick (DG-148). Over any
+    /// 0.1 beat, the grounded toes-up pitch of either foot rises at most 12 degrees (unsourced: the room
+    /// following the asked release allows about 10.8, and the release itself rises at most about 4.5),
+    /// generated ballroom sequences on seeds 1 to 7, both roles, mannequin and human, pair grounding. Pitch
+    /// below flat counts as flat, so a heel coming down is not a toe flick. Before, toe room faded in over
+    /// the first half beat whatever the release, and the walks follower's front toes rose from 6 to 24
+    /// degrees in 0.1 beat while 5.3 to 9.7 were asked: 18.2 degrees on the human, 17.9 on the mannequin.
+    @Test(arguments: [Drawn.mannequin, .human])
+    func releasedToesRiseWithTheRelease(drawn: Drawn) throws {
+        let d = solver.dimensions
+        func legs(_ role: Role) -> PoseDetail.Legs {
+            guard drawn == .human else {
+                return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
+            }
+            let rig = HumanRig.for(role)
+            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+        }
+        var worst = (0.0, 0.0, ""), raised = 0
+        for seed in 1...7 {
+            let seq = try SequenceGenerator.generate(
+                SequenceRequest(style: .ballroomTango, level: .advanced, phrases: 4, seed: UInt64(seed)),
+                library: CouplePoseSolverTests.library)
+            func posed(_ beat: Double, _ role: Role) -> BodyPose {
+                let b = solver.pose(sequence: seq, atBeat: beat, role: role)
+                return drawn == .human
+                    ? HumanRetarget.refit(b, to: HumanRig.for(role), solverAnkleHeight: d.ankleHeight) : b
+            }
+            // The shown pitch of each foot, leader's then follower's.
+            func shown(_ beat: Double) -> [Double] {
+                let g = PoseDetail.grounded(
+                    leader: posed(beat, .leader), PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
+                    legs: legs(.leader),
+                    follower: posed(beat, .follower), PoseDetail.at(sequence: seq, atBeat: beat, role: .follower),
+                    legs: legs(.follower))
+                return [g.leader.detail, g.follower.detail].flatMap { detail in Foot.allCases.map { detail.pitch($0) } }
+            }
+            let names = Role.allCases.flatMap { role in Foot.allCases.map { "\(role) \($0)" } }
+            var window: [[Double]] = [], beat = 0.0
+            while beat <= seq.durationBeats {
+                window.append(shown(beat))
+                if window.count > 11 { window.removeFirst() }
+                if window.count == 11 {
+                    for (i, (was, now)) in zip(window[0], window[10]).enumerated() where now > 0 {
+                        if now > 10 { raised += 1 }
+                        let rise = now - max(was, 0)
+                        if rise > worst.0 { worst = (rise, beat, "seed \(seed) \(names[i])") }
+                    }
+                }
+                beat += 0.01
+            }
+        }
+        print("TOE-RISE \(drawn) worst \(Self.f3(worst.0)) degrees in 0.1 beat to beat \(Self.f3(worst.1)) \(worst.2), "
+              + "\(raised) frames over 10 degrees")
+        #expect(raised > 1000, "no released toes measured")
+        #expect(worst.0 <= 12, "\(drawn): toes rise \(worst.0) degrees in 0.1 beat to beat \(worst.1), \(worst.2)")
+    }
+
     /// A foot on the floor never rises onto its ball and then rocks back onto its heel inside one movement
     /// (DG-117, agent-notes/verify-r4.md section 4). The model's footwork asks a standing foot to lift its
     /// heel (a forward step) or its toes (a back step), never one then the other, so a grounded pitch that

@@ -291,12 +291,18 @@ public struct PoseDetail: Equatable, Sendable {
         // Toe room only for a standing foot asked to release its toes, the stretched front leg as the body
         // moves back off it. It comes in over the movement's first half beat, and a foot that had it in the
         // movement before keeps it, or loses it over the same half beat once it is the moving foot, so the
-        // grounded pitch does not jump (DG-141).
+        // grounded pitch does not jump (DG-141). It also grows with the toes the foot is asked to lift, in the
+        // footwork's own ratio of toe room to toe release (25 to 15 in ballroom tango), so the whole room
+        // arrives with the whole release. Faded in alone it was all there by t 0.5, and the walks follower's
+        // front toes flicked from 6 to 24 degrees in 0.1 beat while 5 to 10 were asked (DG-148).
         func toeRoom(_ foot: Foot) -> Double {
+            let work = Footwork.of(now.step.style)
             let fade = CouplePoseSolver.smoothstep(now.sinceStart / roomFadeBeats)
             let had = p.map { $0.moving != foot && $0.release > 0 } ?? false
             let has = foot != s.moving && s.release > 0
-            return Footwork.of(now.step.style).toeRoom * (had ? (has ? 1 : 1 - fade) : (has ? fade : 0))
+            let faded = work.toeRoom * (had ? (has ? 1 : 1 - fade) : (has ? fade : 0))
+            guard work.toeRelease > 0 else { return faded }
+            return min(faded, max(0, pitch(foot)) * work.toeRoom / work.toeRelease)
         }
         return PoseDetail(leftFootPitch: pitch(.left), rightFootPitch: pitch(.right), headYaw: headYaw(now, role: role),
                           leftHeelRoom: room(.left), rightHeelRoom: room(.right),
