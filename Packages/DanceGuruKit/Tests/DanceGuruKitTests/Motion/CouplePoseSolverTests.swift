@@ -133,21 +133,6 @@ struct CouplePoseSolverTests {
 
     /// The free foot comes in beside the standing foot on its way: somewhere in the movement the two feet
     /// are closer than 0.15 m, however far the foot travels.
-    /// A free foot swinging straight past its standing foot 3 cm to the side would pass its middle line inside
-    /// the standing foot; the solver moves it aside just enough while it passes and puts it back by both marks,
-    /// so no mark moves (DG-138).
-    @Test func freeFootMovesAsideOnlyBetweenItsMarks() {
-        let stand = { (_: Double) -> (pos: SIMD2<Double>, yaw: Double) in (SIMD2(0, 0), 0) }
-        let free = { (u: Double) -> (pos: SIMD2<Double>, yaw: Double) in (SIMD2(0.03, -0.3 + 0.6 * u), 0) }
-        func aside(_ u: Double) -> Double { CouplePoseSolver.beside(at: u, natural: 1, stand: stand, free: free) }
-        #expect(aside(0) == 0)
-        #expect(aside(1) == 0)
-        let mid = aside(0.5)
-        #expect(mid > 0.01, "moved \(mid) m aside where it passes")
-        let moved = free(0.5).pos + CouplePoseSolver.right(0) * mid
-        #expect(CouplePoseSolver.footGapBetween(moved, 0, SIMD2(0, 0), 0) >= 0.045)
-    }
-
     @Test func freeFootComesInBesideTheStandingFoot() {
         var checked = 0
         for step in Self.library {
@@ -171,6 +156,38 @@ struct CouplePoseSolverTests {
             }
         }
         #expect(checked > 20)
+    }
+
+    /// A free foot swinging straight past its standing foot 3 cm to the side would pass its middle line inside
+    /// the standing foot; the solver moves it aside just enough while it passes and puts it back by both marks,
+    /// so no mark moves (DG-138). Taken through `solve`, so it fails if the solver stops moving the foot aside,
+    /// not only if `besidePlan` does (DG-145).
+    @Test func freeFootMovesAsideOnlyBetweenItsMarks() {
+        // Her left stands at the origin facing +y; her right swings from 0.3 m behind it to 0.3 m ahead, on a
+        // straight track 3 cm to its right, with no collect point.
+        let standing = FootPlacement(pos: SIMD2(0, 0), angle: 0)
+        let from = DancerPose(left: standing, right: FootPlacement(pos: SIMD2(0.03, -0.3), angle: 0),
+                              weight: .left, torso: 0, pivot: 0)
+        let to = DancerPose(left: standing, right: FootPlacement(pos: SIMD2(0.03, 0.3), angle: 0),
+                            weight: .right, torso: 0, pivot: 0)
+        func floor(_ v: SIMD3<Double>) -> SIMD2<Double> { SIMD2(v.x, -v.z) }
+        func at(_ t: Double) -> BodyPose { solver.solve(from: from, to: to, t: t, offset: .zero, collect: false) }
+        #expect(StepValidator.distance(floor(at(0).rightFoot), SIMD2(0.03, -0.3)) < 1e-9)
+        #expect(StepValidator.distance(floor(at(1).rightFoot), SIMD2(0.03, 0.3)) < 1e-9)
+        var widest = 0.0, narrowest = Double.infinity
+        for k in 0...100 {
+            let p = at(Double(k) / 100), right = floor(p.rightFoot), left = floor(p.leftFoot)
+            widest = max(widest, right.x - 0.03)
+            if abs(right.y - left.y) < 0.2 {
+                narrowest = min(narrowest, CouplePoseSolver.footGapBetween(right, p.rightFootYaw, left, p.leftFootYaw))
+            }
+        }
+        print("MOVE-ASIDE fixture: widest \(widest) m beyond its track, narrowest centreline gap \(narrowest) m")
+        // Taking the ankle round the standing ankle alone puts it 3 cm beyond its track (`ankleGap`), and the
+        // heel and toe still pass 3 cm apart; moved aside, it goes more than a centimetre further, and never
+        // through the standing foot.
+        #expect(widest > 0.04, "moved \(widest) m aside")
+        #expect(narrowest >= 0.045, "free foot \(narrowest) m from the standing foot")
     }
 
     /// The most the move aside may add to the free foot's floor plane acceleration, metres per (0.01 beat)^2.

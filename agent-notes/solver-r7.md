@@ -87,3 +87,16 @@ pass on nothing.
 Falsified: in an export with the 06da62d `beside(at:)` put back at the solver call site
 (DerivedData/solver-r7-fals), the test FAILS, "the move aside adds 5.97 mm per (0.01 beat)^2 at
 ballroom.tango.rock.turn leader 2 beat 4.30". With the eased plan it PASSES (3.956 mm), in the full suite run.
+
+## DG-145: freeFootMovesAsideOnlyBetweenItsMarks goes through the solver
+
+The test called `CouplePoseSolver.beside(at:)` on a hand made path, so it would pass with the solver no longer
+using the move. It now calls `solver.solve(from:to:t:offset:collect:)` on a two pose fixture (her left standing at
+the origin, her right swinging from 0.3 m behind to 0.3 m ahead on a straight track 3 cm to its right) and reads
+the poses: both ankles on their marks at t 0 and 1, the free ankle more than 4 cm beyond its track somewhere
+(the way round the standing ankle alone gives 3 cm), and the centreline gap at least 0.045 m wherever the feet
+overlap along the line of travel. Measured: 4.6 cm beyond, gap 0.046 m. It also moved after
+freeFootComesInBesideTheStandingFoot, whose doc comment it had split.
+
+Falsified: with the move aside set to 0 at the solver call site (`asideMove = 0 * ...` in `solved`), the test
+FAILS: widest 0.03 m, gap 0.03 m. Restored, it PASSES (CouplePoseSolverTests 20 of 20).
