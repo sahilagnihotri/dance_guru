@@ -181,4 +181,36 @@ struct FeetMotionTests {
         #expect(measured > 50)
         #expect(late.isEmpty, "\(late.count) pivots happen while the weight leaves, worst \(late.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
     }
+
+    // MARK: rank 2, ballroom tango holds its level
+
+    /// "There is no rise & fall action in Tango. The body level should remain constant throughout"
+    /// (https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA), danced with "hips forward and
+    /// knees flexed" (https://rounddancing.net/dance/articles/guest/finch/tangointro.html). So in every
+    /// ballroom tango figure each dancer's pelvis stays within 2 cm of one height; the audit measured 5 to 9
+    /// cm. The 2 cm bound is not from a source. The Argentine walk keeps its softer action and is only
+    /// printed.
+    ///
+    /// Known issue, not fixed: a constant lowered level needs about 9 cm of knee flex, and at that depth the
+    /// partners' shins meet (0.001 m in the walks, ORT, side step; agent-notes/feet.md). It waits on a heel
+    /// release in the foot pose. If the level ever holds, the known issue goes unrecorded and this fails.
+    @Test func ballroomTangoHoldsItsLevel() {
+        var range: [String: (Double, Double)] = [:]
+        for track in tracks() {
+            let key = "\(track.stepID) \(track.role)"
+            let (lo, hi) = range[key] ?? (.infinity, -.infinity)
+            range[key] = (min(lo, track.pelvisHeight.min()!), max(hi, track.pelvisHeight.max()!))
+        }
+        let rows = range.map { ($0.key, $0.value.1 - $0.value.0, $0.value.0) }.sorted { $0.1 > $1.1 }
+        let ballroom = rows.filter { $0.0.hasPrefix("ballroom.") }
+        print("FEET-LEVEL ballroom " + ballroom.map { "\($0.0) \(Self.f3($0.1)) low \(Self.f3($0.2))" }.joined(separator: ", "))
+        print("FEET-LEVEL argentine worst " + rows.filter { !$0.0.hasPrefix("ballroom.") }.prefix(4)
+            .map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
+        #expect(ballroom.count >= 10)
+        withKnownIssue("ballroom tango still rises and falls, DG-108 rank 2") {
+            for row in ballroom {
+                #expect(row.1 <= 0.02, "\(row.0): pelvis moves \(Self.f3(row.1)) m")
+            }
+        }
+    }
 }

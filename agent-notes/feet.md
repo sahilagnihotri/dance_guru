@@ -113,3 +113,39 @@ left (t 0.42) must be at least 0.9. Bounds unsourced.
 * Falsified: Argentine `pivotEnds: nil` gives "77 pivots happen while the weight leaves, worst tango.parada
   m2 follower 0.104"; restored, it passes.
 * Whole kit suite (clean export of HEAD 38416b3 plus my files): 217 passed, 0 failed, 0 skipped.
+
+## 2026-12-04 Fix: the rank 8 pivot cost the sanguchito its clearance margin
+
+Commit 9ee1268 (rank 8) was measured on HEAD 38416b3, before content's 4b4bbf6 added ClearanceMarginTests. On HEAD
+9ee1268 that test fails: "tango.sanguchito: legs 0.060 m apart at beat 10.50, leader left thigh to follower
+right thigh, m.distance 0.0602466479885121, Self.margined 0.072". Bisect on the clean copy: pivot clock off
+(pivotEnds nil) gives 0.075, pivotEnds 0.4 gives 0.063, 0.3 gives 0.060. The early pivot swung the hips, and
+with them the thigh, toward the partner.
+
+Fix: the hips take the standing foot's yaw on the weight shift clock; the foot and its knee still pivot early.
+After: sanguchito 0.073 (beat 10.60), ORT 0.096, side.step 0.093, FEET-PIVOT still 77 measured, 0 late. That
+the hips follow the weight is a solver choice for clearance, not from a source. Falsified by the HEAD run above
+(the fix absent: 0.060, fails) and the run with it (0.073, passes).
+
+## 2026-12-04 Rank 2, ballroom tango level: not done
+
+Source: "There is no rise & fall action in Tango. The body level should remain constant throughout"
+(ballroomdancers.com ATA), "hips forward and knees flexed" (rounddancing.net finch tangointro). The 2 cm bound
+is unsourced.
+
+Before (HEAD 9ee1268): pelvis range per figure and role, promenade leader 0.108 (low 0.842), walks leader 0.108,
+side.step follower 0.098, rock.turn follower 0.098, walks follower 0.097, promenade follower 0.094, ORT follower
+0.068, side.step leader 0.062, back.corte follower 0.059, rock.turn leader 0.059, ORT leader 0.019, back.corte
+leader 0.017. Argentine worst parada follower 0.149.
+
+Tried: a constant ballroom level, pelvis capped at pelvisHeight minus `level`.
+- level 0.09: every range at most 0.019 (passes), but leg clearance collapses: back.corte 0.001, ORT 0.000,
+  promenade 0.001, rock.turn 0.003, side.step 0.001, walks 0.001, pause 0.060. Bent knees bring the shins
+  together.
+- level 0.03: ranges still 0.078 (promenade, walks leaders) and clearance already fails: side.step 0.003, rock.turn
+  0.004, walks 0.006, promenade 0.020, ORT 0.021.
+No constant level meets both the 2 cm range and the 0.06 m clearance rule. The low points come from the long
+ballroom strides, which the straight leg cannot reach without the pelvis dropping; holding the pelvis lower
+needs the trailing heel to release (audit item 5, the pose-detail sibling's area) or knees aimed away from
+the partner. The solver is unchanged. ballroomTangoHoldsItsLevel is committed under withKnownIssue: it prints
+the ranges and fails as soon as the level holds, so the known issue can be removed.

@@ -263,8 +263,13 @@ public struct CouplePoseSolver: Sendable {
         let (leftAnkle, rightAnkle) = moving == .left ? (moveAnkle, standAnkle) : (standAnkle, moveAnkle)
         let (leftYaw, rightYaw) = moving == .left ? (moveYaw, standYaw) : (standYaw, moveYaw)
 
-        // Hips sit across the direction the feet face on average.
-        let hipYaw = Self.meanAngle(leftYaw, rightYaw) ?? torso
+        // Hips sit across the direction the feet face on average, with the standing foot's share turning
+        // with the weight shift: an early pivot (`pivotEnds`) turns the foot and its knee, not the hips,
+        // which kept tango.sanguchito's thighs 0.060 m apart instead of 0.073 m (agent-notes/feet.md).
+        // That the hips follow the weight is a solver choice for clearance, not from a source.
+        let standHipYaw = Self.lerp(standFrom.angle, standTo.angle, shift)
+        let hipYaw = (moving == .left ? Self.meanAngle(moveYaw, standHipYaw)
+                                      : Self.meanAngle(standHipYaw, moveYaw)) ?? torso
         let across = Self.right(hipYaw) * d.hipHalfWidth
         let leftHipFloor = pelvisFloor - across, rightHipFloor = pelvisFloor + across
 
