@@ -100,3 +100,22 @@ freeFootComesInBesideTheStandingFoot, whose doc comment it had split.
 
 Falsified: with the move aside set to 0 at the solver call site (`asideMove = 0 * ...` in `solved`), the test
 FAILS: widest 0.03 m, gap 0.03 m. Restored, it PASSES (CouplePoseSolverTests 20 of 20).
+
+## DG-146: the move aside plan is kept per movement
+
+`solved` worked out `besidePlan` (192 need samples plus the guards' samples) for every pose. It is now kept in
+`CouplePoseSolver.besidePlans` (a `Mutex` dictionary, emptied at 4096 entries, unsourced size), keyed by
+everything `standAt` and `freeAt` read: the side, collect gap and collect flag, the style's foot clock and pivot
+end, both feet's start and end marks, the standing ankle's place, any via points, and the standing foot's turn
+(through the side vector) only when `around` used it to choose the way round (`aroundUsingSide`). Keying on the
+turn always would miss on every frame of a pivot.
+
+Identity: the pose dump (every bundled step, both roles, every 0.07 beat, 12883 lines of pelvis, feet, knees and
+foot yaws printed to 12 decimals) before the cache (DerivedData/probe-r7/dump-item1.txt) and after: largest
+difference 0.
+
+Timing, the same probe (every bundled step, both roles, every 0.01 beat, 89888 debug poses, run on its own):
+e151115 5.51 s; before the cache 25.70 s (21.07 s on 06da62d); after 5.28 s. Full kit suite on the dev export
+(with the 6 probe tests): 124 s before, 34 s after, 243 kit tests 0 failed 136 known issues both times.
+
+No new test: the cache must not change a pose, and the identity check above is what shows it.

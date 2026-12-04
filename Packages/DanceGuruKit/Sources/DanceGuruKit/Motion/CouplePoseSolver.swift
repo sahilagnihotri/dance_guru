@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Body measurements the solver works with, in metres.
 public struct BodyDimensions: Equatable, Sendable {
@@ -252,7 +253,8 @@ public struct CouplePoseSolver: Sendable {
             let side: Double = moving == .right ? 1 : -1
             let collectPoint = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
             let path = FootPath(start: moveFrom.pos, collect: collect ? collectPoint : nil, via: via, end: moveTo.pos)
-            let passing = Self.around(standPos, side: Self.right(standYaw) * side, path: path.position)
+            let sideWay = Self.right(standYaw) * side
+            let (passing, usesSide) = Self.aroundUsingSide(standPos, side: sideWay, path: path.position)
             // The standing foot and the free foot over this whole movement, by the foot's own clock, so the
             // move aside is one fixed profile per movement and never jumps from frame to frame.
             let standAt = { (u: Double) -> (pos: SIMD2<Double>, yaw: Double) in
@@ -265,7 +267,26 @@ public struct CouplePoseSolver: Sendable {
             let freeAt = { (u: Double) -> (pos: SIMD2<Double>, yaw: Double) in
                 (passing(u), Self.lerp(moveFrom.angle, moveTo.angle, Self.smoothstep(u)))
             }
-            asideMove = Self.right(standAt(footT).yaw) * Self.besidePlan(natural: side, stand: standAt, free: freeAt).at(footT, free: freeAt(footT).pos)
+            // The plan depends only on the movement and on where `around` sends the foot, so it is worked out
+            // once and kept (DG-146): working it out for every pose made the solver several times slower. The
+            // key is everything `standAt` and `freeAt` read; the standing foot's turn only through `sideWay`,
+            // and only when it chose the way round.
+            var key: [Double] = [side, d.collectGap, collect ? 1 : 0, action.footStarts, action.footArrives,
+                                 action.pivotEnds ?? -1, action.pivotEnds == nil ? 1 : 0,
+                                 moveFrom.pos.x, moveFrom.pos.y, moveFrom.angle, moveTo.pos.x, moveTo.pos.y, moveTo.angle,
+                                 standFrom.pos.x, standFrom.pos.y, standFrom.angle,
+                                 standTo.pos.x, standTo.pos.y, standTo.angle, standPos.x, standPos.y, usesSide ? 1 : 0]
+            if usesSide { key += [sideWay.x, sideWay.y] }
+            for v in via { key += [v.x, v.y] }
+            let plan = Self.besidePlans.withLock { $0[key] } ?? {
+                let made = Self.besidePlan(natural: side, stand: standAt, free: freeAt)
+                Self.besidePlans.withLock { plans in
+                    if plans.count >= Self.besidePlansKept { plans.removeAll(keepingCapacity: true) }
+                    plans[key] = made
+                }
+                return made
+            }()
+            asideMove = Self.right(standAt(footT).yaw) * plan.at(footT, free: freeAt(footT).pos)
             movePos = passing(footT) + asideMove
             lift = (action.footLift ?? d.footLift) * sin(.pi * footT)
         } else {
@@ -371,16 +392,24 @@ public struct CouplePoseSolver: Sendable {
     /// `around(_:side:at:path:)` for every progress at once: the crossings are found once.
     static func around(_ centre: SIMD2<Double>, side: SIMD2<Double>,
                        path: @escaping (Double) -> SIMD2<Double>) -> (Double) -> SIMD2<Double> {
+        aroundUsingSide(centre, side: side, path: path).path
+    }
+
+    /// `around(_:side:path:)`, and whether `side` chose the way round: when it did not, the path is the same
+    /// whatever `side` is.
+    static func aroundUsingSide(_ centre: SIMD2<Double>, side: SIMD2<Double>,
+                                path: @escaping (Double) -> SIMD2<Double>)
+        -> (path: (Double) -> SIMD2<Double>, usesSide: Bool) {
         let r = ankleGap
         func inside(_ u: Double) -> Bool { StepValidator.distance(path(u), centre) < r }
-        if inside(0) || inside(1) { return path }
+        if inside(0) || inside(1) { return (path, false) }
         let n = 48
         var first: Int?, last: Int?
         for k in 1..<n where inside(Double(k) / Double(n)) {
             if first == nil { first = k }
             last = k
         }
-        guard let first, let last else { return path }
+        guard let first, let last else { return (path, false) }
         // The boundary crossings, between the samples either side of them.
         func edge(_ outside: Double, _ within: Double) -> Double {
             var (a, b) = (outside, within)
@@ -392,24 +421,25 @@ public struct CouplePoseSolver: Sendable {
         }
         let enter = edge(Double(first - 1) / Double(n), Double(first) / Double(n))
         let leave = edge(Double(last + 1) / Double(n), Double(last) / Double(n))
-        guard leave > enter else { return path }
+        guard leave > enter else { return (path, false) }
         let a = path(enter) - centre, b = path(leave) - centre
         let from = atan2(a.y, a.x)
         var turn = atan2(b.y, b.x) - from
         turn = atan2(sin(turn), cos(turn))
-        if abs(turn) > 0.9 * .pi {
+        let usesSide = abs(turn) > 0.9 * .pi
+        if usesSide {
             let mid = from + turn / 2
             if cos(mid) * side.x + sin(mid) * side.y < 0 { turn -= (turn > 0 ? 2 : -2) * .pi }
         }
         // Round the arc at the pace the path itself keeps between the two crossings, so a style's timing
         // (a staccato foot's quick travel) carries through the detour.
         let pIn = path(enter), chord = path(leave) - pIn
-        return { u in
+        return ({ u in
             guard u > enter, u < leave else { return path(u) }
             let along = ((path(u) - pIn) * chord).sum() / max((chord * chord).sum(), 1e-12)
             let angle = from + turn * min(max(along, 0), 1)
             return centre + SIMD2(cos(angle), sin(angle)) * r
-        }
+        }, usesSide)
     }
 
     /// A foot on the floor plan, for keeping the free foot off the standing one (DG-138): its centreline from
@@ -608,6 +638,10 @@ public struct CouplePoseSolver: Sendable {
     /// moved path against its guards, in samples of the foot's progress. Unsourced: fine enough that the
     /// stretch found matches the 0.01 beat sampling of OwnFeetClearanceTests.
     static let besideSamples = 192, besideCheckSamples = 48
+    /// Plans already worked out, keyed by everything `besidePlan` reads (DG-146). Emptied when it holds
+    /// `besidePlansKept`, well over the 540 movements of the bundled steps. Unsourced size.
+    static let besidePlans = Mutex<[[Double]: Beside]>([:])
+    static let besidePlansKept = 4096
     /// The least travel, metres, by which the move aside follows the foot's progress along its travel rather
     /// than its clock. Unsourced: a foot that travels less than this barely passes anything.
     static let besideTravelLeast = 0.02
