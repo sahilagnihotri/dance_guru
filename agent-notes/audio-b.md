@@ -51,3 +51,61 @@ Falsified, each mutant restored afterwards:
 Not done: the harmonic vote is off for Argentine tango, milonga and vals because there is no
 annotated real audio for them to measure on. Swift test runs bare now (the sandbox note in audio.md
 applied to piped runs); the dataset evaluation takes about 3 minutes in debug, 1 s in release.
+
+## 2026-12-04: DG-110, may the Ballroom audio and annotations be redistributed?
+
+Sources read on 2026-12-04, with what they say:
+
+1. Annotations, https://github.com/CPJKU/BallroomAnnotations (README read from the downloaded
+   master.zip, MD5 d0c31e1a30c0caf8fd22dec25f2174cf, and the live page). There is no LICENSE file and no
+   licence field: `GET https://api.github.com/repos/CPJKU/BallroomAnnotations/license` answers
+   `"message": "Not Found", "status": "404"`. The README asks only for a citation: "If you use these
+   annotations we are happy if you cite the following paper: F. Krebs, S. Böck, and G. Widmer. Rhythmic
+   Pattern Modeling for Beat and Downbeat Tracking in Musical Audio ... ISMIR 2013". It says of the
+   audio: "It does not include the audio files." A public repository with no licence grants no rights
+   to copy beyond what GitHub's terms allow (viewing and forking on GitHub), so the earlier comment in
+   scripts/audio/fetch-ballroom-dataset.sh ("states no licence") is confirmed.
+2. Audio, https://mtg.upf.edu/ismir2004/contest/tempoContest/node5.html. Could not be read: the host
+   timed out from here on two tries (WebFetch ETIMEDOUT, curl 60 s), and web.archive.org is not
+   reachable from this tool. data1.tar.gz itself (MD5 2872a3e52070bc342a4510a95e2fa0b8) holds no
+   licence or readme, only the WAVs, BallroomData/allBallroomFiles and BallroomData/nada/. The nada
+   folder shows the provenance: getdance.sh ("Script for downloading dance music. Written by Simon
+   Dixon") and logs such as Tango.log listing the source URLs, for example
+   "http://www.ballroomdancers.com/Music/Media/100605.ram ... Libertango ... Ballroom Swing".
+   So the excerpts are 30 s previews of commercial recordings sold by ballroomdancers.com.
+3. Marchand and Peeters, "The Extended Ballroom Dataset", ISMIR 2016 late breaking demo,
+   https://bpb-us-e1.wpmucdn.com/wp.nyu.edu/dist/2/2294/files/2016/08/marchand-extended.pdf: "It was
+   extracted from the website www.ballroomdancers.com at that time", the footnote "This website sells
+   audio CDs of Ballroom dances and offers to listen to a 30-seconds preview of each track", and, for
+   their own extension of the same source, "we can't distribute the raw audio along the metadata (for
+   storage capacity and copyright reasons)". They ship a download script and MD5 list instead.
+4. mirdata, the loader index. https://mirdata.readthedocs.io/en/stable/source/quick_reference.html
+   shows a CC0 badge for Ballroom, while the loader itself,
+   https://raw.githubusercontent.com/mir-dataset-loaders/mirdata/master/mirdata/datasets/ballroom.py,
+   sets LICENSE_INFO to "Creative Commons Attribution Non Commercial Share Alike 4.0 International."
+   The two disagree with each other, and neither is a statement by the rights holders (the record
+   labels, ballroomdancers.com, MTG or JKU), so neither can be relied on.
+
+Findings:
+- Audio: no licence from anyone with the rights. It is commercial music, previews taken from a shop's
+  site; the people who built the follow up dataset say copyright stops them redistributing the audio.
+  Bundling it in the app or committing it to a public repo is not permitted on what can be found.
+- Annotations: no licence at all, so by default all rights are reserved. Bundling the .beats files in
+  the app or committing them to a public repo has no grant behind it. The only stated wish is a citation.
+- What the repo commits today: derived numbers only. BallroomTangoMeasuredAccents.swift holds four
+  normalised onset means per excerpt with the excerpt file names, and the tests pin aggregate scores.
+  No audio, no beat times. Facts measured from a work, such as aggregate statistics, are generally not
+  a copy of it, but this is an assessment, not legal advice; it is flagged for Sahil, not decided here.
+
+Recommendation:
+- Keep the current split: fetch the audio and annotations at test time with
+  scripts/audio/fetch-ballroom-dataset.sh into the ignored DerivedData/ballroom-dataset/, commit nothing
+  of either, ship nothing of either in the app. No change made to git ignore or tracking.
+- Keep the citation (Gouyon et al. 2006 for the data, Krebs, Böck and Widmer 2013 for the annotations)
+  next to the derived numbers, as BallroomTangoMeasuredAccents.swift already does.
+- If the app ever needs bundled example audio or beat grids, use material with an explicit licence or
+  record its own; or ask Florian Krebs (florian.krebs@jku.at, named in the README) for written
+  permission for the annotations. The audio cannot be cleared that way, since JKU and MTG do not own it.
+- Open question for Sahil: whether the per excerpt derived accent rows (with excerpt names) should stay
+  in a public repo or be reduced to the aggregate means. The assumption here is that they stay, as
+  derived facts with attribution; a wrong guess is cheap to reverse.
