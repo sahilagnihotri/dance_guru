@@ -45,14 +45,21 @@ public struct PoseDetail: Equatable, Sendable {
     /// leg cannot otherwise reach the hip at its standing height (DG-117); 0 gives none. See `grounded`.
     public var leftHeelRoom: Double
     public var rightHeelRoom: Double
+    /// The steepest toes up pitch, in degrees (positive), that grounding may give each foot already rolled
+    /// onto its heel by a toe release whose leg falls short of the standing height (DG-117,
+    /// agent-notes/motion-r6.md); 0 gives none. See `grounded`.
+    public var leftToeRoom: Double
+    public var rightToeRoom: Double
 
     public init(leftFootPitch: Double = 0, rightFootPitch: Double = 0, headYaw: Double = 0, leftHeelRoom: Double = 0,
-                rightHeelRoom: Double = 0) {
+                rightHeelRoom: Double = 0, leftToeRoom: Double = 0, rightToeRoom: Double = 0) {
         self.leftFootPitch = leftFootPitch
         self.rightFootPitch = rightFootPitch
         self.headYaw = headYaw
         self.leftHeelRoom = leftHeelRoom
         self.rightHeelRoom = rightHeelRoom
+        self.leftToeRoom = leftToeRoom
+        self.rightToeRoom = rightToeRoom
     }
 
     public static let neutral = PoseDetail()
@@ -61,25 +68,31 @@ public struct PoseDetail: Equatable, Sendable {
 
     public func heelRoom(_ foot: Foot) -> Double { foot == .left ? leftHeelRoom : rightHeelRoom }
 
+    public func toeRoom(_ foot: Foot) -> Double { foot == .left ? leftToeRoom : rightToeRoom }
+
     /// For `HumanRetarget.mirrored`, which swaps left and right. A mirror turns every yaw the other way.
     public var mirroredAnatomically: PoseDetail {
         PoseDetail(leftFootPitch: rightFootPitch, rightFootPitch: leftFootPitch, headYaw: -headYaw,
-                   leftHeelRoom: rightHeelRoom, rightHeelRoom: leftHeelRoom)
+                   leftHeelRoom: rightHeelRoom, rightHeelRoom: leftHeelRoom, leftToeRoom: rightToeRoom,
+                   rightToeRoom: leftToeRoom)
     }
 
     /// For the mannequin's mirror, which keeps each foot's name and turns every yaw the other way.
     public var mirroredKeepingNames: PoseDetail {
         PoseDetail(leftFootPitch: leftFootPitch, rightFootPitch: rightFootPitch, headYaw: -headYaw,
-                   leftHeelRoom: leftHeelRoom, rightHeelRoom: rightHeelRoom)
+                   leftHeelRoom: leftHeelRoom, rightHeelRoom: rightHeelRoom, leftToeRoom: leftToeRoom,
+                   rightToeRoom: rightToeRoom)
     }
 
-    /// Both feet pitched `fraction` as far, and `fraction` as much heel room; the head is left as it is.
+    /// Both feet pitched `fraction` as far, and `fraction` as much heel and toe room; the head is left as it is.
     public func scaled(_ fraction: Double) -> PoseDetail {
         var out = self
         out.leftFootPitch *= fraction
         out.rightFootPitch *= fraction
         out.leftHeelRoom *= fraction
         out.rightHeelRoom *= fraction
+        out.leftToeRoom *= fraction
+        out.rightToeRoom *= fraction
         return out
     }
 
@@ -97,6 +110,9 @@ public struct PoseDetail: Equatable, Sendable {
         /// How far a standing foot may lift its heel so its leg reaches without the body sinking
         /// (`PoseDetail.heelRoom`, DG-117).
         var heelRoom: Double
+        /// How far a standing foot releasing its toes may lift them further so its leg reaches
+        /// (`PoseDetail.toeRoom`, DG-117). Ballroom's 25 degrees mirrors its heel room; unsourced.
+        var toeRoom: Double
 
         /// Ballroom tango keeps its level ("The body level should remain constant throughout",
         /// https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA), so a stretched leg rises onto
@@ -105,9 +121,10 @@ public struct PoseDetail: Equatable, Sendable {
         /// softer level and gets none, so it is drawn as before.
         static func of(_ style: Style) -> Footwork {
             switch style {
-            case .ballroomTango: Footwork(forwardLead: 15, backLead: -15, heelRelease: -25, toeRelease: 15, heelRoom: -25)
+            case .ballroomTango: Footwork(forwardLead: 15, backLead: -15, heelRelease: -25, toeRelease: 15, heelRoom: -25,
+                                          toeRoom: 25)
             case .tango, .milonga, .vals: Footwork(forwardLead: 0, backLead: -15, heelRelease: -20, toeRelease: 10,
-                                                   heelRoom: 0)
+                                                   heelRoom: 0, toeRoom: 0)
             }
         }
     }
@@ -248,8 +265,13 @@ public struct PoseDetail: Equatable, Sendable {
         let ago = now.previous?.endedBeatsAgo ?? 0
         func pitch(_ foot: Foot) -> Double {
             if foot == s.moving {
+                // It turns toward its lead once it leaves the floor (`StyleAction.footStarts`, ballroom tango's
+                // staccato wait), so a foot still waiting behind keeps the pitch it had and its heel room;
+                // turning it from t 0 dropped the follower's promenade 3 cm (agent-notes/motion-r6.md).
+                let starts = StyleAction.of(now.step.style).footStarts
                 let start = p?.endPitch(foot) ?? 0
-                return CouplePoseSolver.lerp(start, s.lead, CouplePoseSolver.smoothstep(now.t / leadBy))
+                return CouplePoseSolver.lerp(start, s.lead,
+                                             CouplePoseSolver.smoothstep((now.t - starts) / (leadBy - starts)))
             }
             // The standing foot: rolls flat from its landing, then releases as the body moves off it.
             let landed = p.map { $0.moving == foot ? $0.lead : $0.release } ?? 0
@@ -266,8 +288,19 @@ public struct PoseDetail: Equatable, Sendable {
             guard foot != s.moving, s.release > 0 else { return room }
             return room * (1 - CouplePoseSolver.smoothstep(now.sinceStart / roomFadeBeats))
         }
+        // Toe room only for a standing foot asked to release its toes, the stretched front leg as the body
+        // moves back off it. It comes in over the movement's first half beat, and a foot that had it in the
+        // movement before keeps it, or loses it over the same half beat once it is the moving foot, so the
+        // grounded pitch does not jump (DG-141).
+        func toeRoom(_ foot: Foot) -> Double {
+            let fade = CouplePoseSolver.smoothstep(now.sinceStart / roomFadeBeats)
+            let had = p.map { $0.moving != foot && $0.release > 0 } ?? false
+            let has = foot != s.moving && s.release > 0
+            return Footwork.of(now.step.style).toeRoom * (had ? (has ? 1 : 1 - fade) : (has ? fade : 0))
+        }
         return PoseDetail(leftFootPitch: pitch(.left), rightFootPitch: pitch(.right), headYaw: headYaw(now, role: role),
-                          leftHeelRoom: room(.left), rightHeelRoom: room(.right))
+                          leftHeelRoom: room(.left), rightHeelRoom: room(.right),
+                          leftToeRoom: toeRoom(.left), rightToeRoom: toeRoom(.right))
     }
 }
 
@@ -301,7 +334,8 @@ extension PoseDetail {
     /// its ball, at most to its own room, and the hips rise back toward `standing` (the hip height of the
     /// solver's standing tall, fitted to these legs when nil) as far as the rolled feet let both legs
     /// reach, kept within the solver's hip drop of each other. The feet's contact points stay where the
-    /// solver put them; only the hips, the pelvis and the knees move up.
+    /// solver put them; only the hips, the pelvis and the knees move up. With toe room (`toeRoom(_:)`) a
+    /// foot asked more than 5 degrees toes up may lift them further the same way, rolling about its heel.
     public static func grounded(_ pose: BodyPose, detail: PoseDetail, foot: FootShape, thigh: Double,
                                 shin: Double, standing: Double? = nil) -> (pose: BodyPose, detail: PoseDetail) {
         var out = pose, shown = detail
@@ -316,7 +350,7 @@ extension PoseDetail {
         // release that lifts the hip highest. Both factors are continuous, so the release grows and fades
         // with the shortfall. The 6 cm and 5 degree scales are chosen to fade it in, not taken from a source.
         var pitches = [Foot.left: detail.leftFootPitch, .right: detail.rightFootPitch]
-        if detail.leftHeelRoom < 0 || detail.rightHeelRoom < 0 {
+        if detail.leftHeelRoom < 0 || detail.rightHeelRoom < 0 || detail.leftToeRoom > 0 || detail.rightToeRoom > 0 {
             let top = standing ?? standingHeight(foot: foot, thigh: thigh, shin: shin)
             func clamped(_ x: Double) -> Double { min(max(x, 0), 1) }
             for side in Foot.allCases {
@@ -330,8 +364,17 @@ extension PoseDetail {
                 for pitch in Swift.stride(from: own, through: room, by: -1) + [room] where height(pitch) > height(best) {
                     best = pitch
                 }
-                let weight = clamped((top - height(own)) / 0.06) * clamped(1 - own / 5)
-                pitches[side] = own + (best - own) * weight
+                // The same for a foot on its heel, toes further up, as far as its toe room. Its weight runs
+                // from 5 to 10 degrees asked, past the heel band's 0 to 5, so the two never pull at once;
+                // the 5 to 10 band is chosen to fade it in, unsourced.
+                let toes = max(detail.toeRoom(side), own)
+                var bestToes = own
+                for pitch in Swift.stride(from: own, through: toes, by: 1) + [toes] where height(pitch) > height(bestToes) {
+                    bestToes = pitch
+                }
+                let short = clamped((top - height(own)) / 0.06)
+                pitches[side] = own + (best - own) * short * clamped(1 - own / 5)
+                    + (bestToes - own) * short * clamped(own / 5 - 1)
             }
             let dims = BodyDimensions.default
             let drop = dims.hipDrop * leg / (dims.thigh + dims.shin)

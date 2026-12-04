@@ -407,14 +407,17 @@ struct FeetMotionTests {
     /// level ever holds, the known issue goes unrecorded and this fails.
     /// Pelvis range per ballroom figure and role, the larger of mannequin and human, measured 2026-12-04
     /// with the heel room, against 0.017 to 0.109 before it. Measured again after the toe releasing foot
-    /// lost its room (agent-notes/motion-r5.md): every row the same to 0.1 mm.
+    /// lost its room (agent-notes/motion-r5.md): every row the same to 0.1 mm. Repinned 2026-12-04 after
+    /// the toe releasing foot got toe room and the moving foot waits for `footStarts` before turning to its
+    /// lead (agent-notes/motion-r6.md): walks follower 0.091 to 0.085, promenade follower 0.059 to 0.038,
+    /// side step leader 0.058 to 0.037, rock turn leader 0.045 to 0.038, no row higher.
     static let pinnedLevel: [String: Double] = [
-        "ballroom.tango.walks follower": 0.091, "ballroom.tango.side.step follower": 0.060,
-        "ballroom.tango.rock.turn follower": 0.059, "ballroom.tango.promenade follower": 0.059,
-        "ballroom.tango.side.step leader": 0.058, "ballroom.tango.rock.turn leader": 0.045,
+        "ballroom.tango.walks follower": 0.085, "ballroom.tango.side.step follower": 0.060,
+        "ballroom.tango.rock.turn follower": 0.059, "ballroom.tango.promenade follower": 0.038,
+        "ballroom.tango.side.step leader": 0.037, "ballroom.tango.rock.turn leader": 0.038,
         "ballroom.tango.promenade leader": 0.042, "ballroom.tango.walks leader": 0.042,
         "ballroom.tango.open.reverse.turn follower": 0.042, "ballroom.tango.back.corte follower": 0.017,
-        "ballroom.tango.open.reverse.turn leader": 0.016, "ballroom.tango.back.corte leader": 0.011,
+        "ballroom.tango.open.reverse.turn leader": 0.014, "ballroom.tango.back.corte leader": 0.009,
         "ballroom.tango.pause leader": 0, "ballroom.tango.pause follower": 0,
     ]
 
@@ -425,7 +428,7 @@ struct FeetMotionTests {
         print("FEET-LEVEL ballroom " + ballroom.map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
         #expect(ballroom.count >= 10)
         // The bob must not grow while the 2 cm target waits: each figure keeps within 3 mm of the range
-        // measured on 2026-12-04 (agent-notes/motion-r4.md), and a new figure needs its own row here.
+        // measured on 2026-12-04 (agent-notes/motion-r6.md), and a new figure needs its own row here.
         for row in ballroom {
             guard let pinned = Self.pinnedLevel[row.0] else {
                 Issue.record("\(row.0) has no pinned pelvis range")
