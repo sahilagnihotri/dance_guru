@@ -560,29 +560,50 @@ struct CouplePoseSolverTests {
     /// The foot brushes through the collect point (DG-108 rank 1): the path starts where the foot is, ends
     /// on the mark, comes within 2 mm of the collect point, and is still moving there. The old path drew
     /// in to the collect point, stopped, and set out again.
-    /// Seeded: unseeded, a rare near hairpin start, collect and end slowed under the bound and failed 2 of 5 runs
-    /// (verify-r5). DEFER(DG-139) for whether such a hairpin occurs in the bundled content.
+    ///
+    /// DG-139: unseeded, this failed 2 of 5 runs (verify-r5). Every failure is a hairpin: the mark lies back
+    /// along the way the foot came in, so the path turns through 179.4 to 180 degrees at the collect point
+    /// (43 of 59113 paths over seeds 0 to 299, agent-notes/solver-r9.md). There the foot still moves along the
+    /// curve at 0.72 to 1.5 of its mean speed, but it turns round, so the straight distance it covers across
+    /// the collect point, which is what "still moving" is measured by, is near nothing. So a path that turns
+    /// through 179 degrees or more is measured along the curve instead (179 is unsourced, under the 179.4
+    /// seen). Whether a foot that reverses there should slow to rest is a separate question: DEFER(DG-139).
+    /// Sixteen seeds, so the hairpins are always among the paths checked.
     @Test func footPathBrushesThroughTheCollectPoint() {
-        var rng = SplitMix64(seed: 108)
-        func r() -> Double { Double.random(in: -0.5...0.5, using: &rng) }
-        var checked = 0
-        for _ in 0..<200 {
-            let a = SIMD2(r(), r()), c = SIMD2(r(), r()), b = SIMD2(r(), r())
-            guard StepValidator.distance(a, c) > 0.05, StepValidator.distance(c, b) > 0.05 else { continue }
-            let path = FootPath(start: a, collect: c, via: [], end: b)
-            #expect(StepValidator.distance(path.position(0), a) < 1e-9)
-            #expect(StepValidator.distance(path.position(1), b) < 1e-9)
-            let n = 1000
-            let k = (0...n).min { StepValidator.distance(path.position(Double($0) / Double(n)), c)
-                < StepValidator.distance(path.position(Double($1) / Double(n)), c) }!
-            #expect(StepValidator.distance(path.position(Double(k) / Double(n)), c) < 0.002)
-            let t = Double(k) / Double(n), dt = 0.002
-            let speed = StepValidator.distance(path.position(t + dt), path.position(t - dt))
-            // At least a twentieth of the mean speed along the whole path.
-            #expect(speed > 0.05 * path.length * 2 * dt, "stops at the collect point")
-            checked += 1
+        var checked = 0, hairpins = 0
+        for seed in UInt64(1)...16 {
+            var rng = SplitMix64(seed: seed)
+            func r() -> Double { Double.random(in: -0.5...0.5, using: &rng) }
+            for _ in 0..<200 {
+                let a = SIMD2(r(), r()), c = SIMD2(r(), r()), b = SIMD2(r(), r())
+                guard StepValidator.distance(a, c) > 0.05, StepValidator.distance(c, b) > 0.05 else { continue }
+                let path = FootPath(start: a, collect: c, via: [], end: b)
+                #expect(StepValidator.distance(path.position(0), a) < 1e-9)
+                #expect(StepValidator.distance(path.position(1), b) < 1e-9)
+                let n = 1000
+                let k = (0...n).min { StepValidator.distance(path.position(Double($0) / Double(n)), c)
+                    < StepValidator.distance(path.position(Double($1) / Double(n)), c) }!
+                #expect(StepValidator.distance(path.position(Double(k) / Double(n)), c) < 0.002)
+                let t = Double(k) / Double(n), dt = 0.002
+                let into = c - a, out = b - c
+                let turn = acos(min(max((into * out).sum() / (into * into).sum().squareRoot() / (out * out).sum().squareRoot(), -1), 1))
+                let hairpin = turn >= 179 * .pi / 180
+                // Straight across the collect point, or along the curve in fine pieces for a hairpin.
+                let pieces = hairpin ? 40 : 1
+                let speed = (0..<pieces).map { j in
+                    StepValidator.distance(path.position(t - dt + 2 * dt * Double(j + 1) / Double(pieces)),
+                                           path.position(t - dt + 2 * dt * Double(j) / Double(pieces)))
+                }.reduce(0, +)
+                // At least a twentieth of the mean speed along the whole path.
+                #expect(speed > 0.05 * path.length * 2 * dt,
+                        "stops at the collect point (seed \(seed), turn \(String(format: "%.1f", turn * 180 / .pi)) degrees)")
+                checked += 1
+                if hairpin { hairpins += 1 }
+            }
         }
-        #expect(checked > 50)
+        print("COLLECT-PATH checked \(checked), hairpins \(hairpins)")
+        #expect(checked > 2000)
+        #expect(hairpins > 0, "the seeds include a hairpin, so its measure is exercised")
     }
 
     /// Closest the sampled path comes to `p`.

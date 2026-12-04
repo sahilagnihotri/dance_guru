@@ -40,3 +40,35 @@ Falsified:
   CouplePoseSolverTests and FeetMotionTests pass.
 - New solver, `staccatoAllowed` emptied: FeetMotionTests fails with one issue (the 0.510 staccato), 9 known.
 - Restored: passes.
+
+## DG-139: the collect point test's hairpin
+
+Probe (DerivedData/solver-r9-dev, ProbeHairpinR9Tests, output DerivedData/solver-r9-hairpin.txt and
+solver-r9-hairpin-bundled.txt).
+
+Random paths: the test's draw over seeds 0 to 299 gives 59113 paths; 43 fail the "still moving" check (seeds 9,
+11, 15, 18, ...; seed 108 has none). All 43 turn through 179.4 to 180 degrees at the collect point (the mark lies
+back along the way the foot came in). Along the curve the foot is not slow there: 0.72 to 1.49 of its mean speed.
+The test measured the straight distance across the collect point over 0.004 of the movement, which is near nothing
+when the foot turns round. So the failure is the measure, not a slowdown.
+
+Change: the test now samples seeds 1 to 16 (3152 paths, 41 turning 179 degrees or more) and measures those hairpins
+along the curve (40 pieces) instead of straight across. 179 is unsourced, under the 179.4 seen.
+Falsified on an export of 0873b6d plus the new test (DerivedData/solver-r9-b):
+- hairpin measure removed (always straight across): FAILS, seeds 9, 11, 15 (turns 179.8, 180.0, 179.7).
+- FootPath mutated to stop at the collect point (smoothstep to rest at knot 1, then out): FAILS on paths of every
+  turn (15.7 to 178.8 degrees).
+- restored: passes, COLLECT-PATH checked 3152, hairpins 41.
+
+Bundled content: hairpins do occur. Of 436 movements with a collect and over 5 cm of path, 51 turn exactly 180
+degrees at the collect point and 34 more turn 120 to 178. The 180 ones are side and box steps where the foot
+starts 4 cm outside the collect point, comes in to it, and goes back out along the same line (or the reverse):
+milonga.side, tango.side, vals.side mv 2 and 3, milonga.traspie.side mv 0 to 3, milonga.traspie.box mv 3, vals.box
+mv 2 and 5, tango.baldosa mv 5, tango.basic8 mv 7, tango.salida.cruzada mv 8, both roles. On those the straight
+measure is 0.029 (traspie) to 0.147 (side) of mean speed, so the old test's measure would call them stopped, but
+along the curve the foot keeps its speed and reverses on the spot. That reversal at speed is a kink: whole foot
+second difference at the reversal 12.47 mm per (0.01 beat)^2 in milonga.traspie.side mv 0 and 1 (beats 0.11, 0.89),
+6.33 in milonga.side mv 0 to 3 (solver-r8 PROBE-ACC, unchanged solver for these Argentine movements). A real foot
+that reverses must come to rest. Not fixed: making FootPath slow to rest at a reversal changes about 85 bundled
+movements and how sharp a turn counts as a reversal is a design choice (turns run continuously from 120 to 180).
+Reported as a deferral.
