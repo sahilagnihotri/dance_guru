@@ -43,3 +43,29 @@ Findings:
 * Style switch on Practice rebuilds PracticeModel (onChange of settings.style), so a custom tempo resets to the new style's initial tempo. Consistent, not a bug.
 * Song sheet: the "Saved songs" button shows only when at least one playable song exists, so with showAll on the list is never empty; the empty footer only shows with the filter on. Existing songs stay tagged tango, so a ballroom dancer sees an empty filtered list until they toggle show all (worker already proposed a TODO).
 * Record menu label "Style: Ballroom tango" with lineLimit(1) fits a phone width; items show the short displayName inside a dance section, so "Tango" twice but under different headers. Item ids reuse DanceChoice.itemID, the same ids as the nav bar DancePicker items; the sheet covers that menu so no live collision.
+
+## 2026-12-04 round 2 app side check (DG-108 rank 5 and rank 10 app parts, DG-113, DG-109)
+
+Checked at HEAD 49b0e7e (5f70288, 49b0e7e, 944e0df, 7cf8cbc all present). Executed, not read.
+
+App unit suite (slot verify-app, device 00006050-001A61DA1151401C): 270 tests in 40 suites, 270 passed, 0 failed, 0 skipped (no skip lines in the result bundle). The learn worker reported 264 at 944e0df; the 6 extra cases are the rank 10 app tests (headTurnFollowsTheDetail x2, sceneTurnsHerHeadInPromenade x2, faceTurnsFromTheChest x2).
+
+Mutation run 1 (five mutations at once, restored from backups, git status clean after):
+* HumanFigure.pitched returns q unchanged: footPitchFollowsTheDetail failed both roles ('abs(left - 15) < 2', 'abs(right + 25) < 2'), sceneLeadsWithTheHeel failed both mirrored values ('lift > 10', 'release < -10').
+* FigureGeometry.toe ignores pitch: feetPitchOnALanding failed both ('left.y > 0.06', 'abs(right.y - 0.01) < 0.002').
+* Head bend in HumanFigure.apply switched off: headTurnFollowsTheDetail failed both roles ('abs(got - want) < 3'), sceneTurnsHerHeadInPromenade failed both mirrored values.
+* FigureGeometry.face ignores headYaw: faceTurnsFromTheChest failed both ('abs(he - sign * his) < 1', 'abs(she - sign * hers) < 1').
+* LearnSession.swift back to 944e0df^: resettingTheFullLoopKeepsTheCarry ('session.repeats == before') and oneAdvanceSpanningSeveralLoopsCountsEveryWrap ('session.repeats == 3') failed.
+Total 38 issues, every one in the expected tests and nothing else failed.
+
+Mutation run 2: CoupleView no longer applies mirroredAnatomically on the human figures when mirrored. Only mirrored: true cases failed, 8 issues: sceneLeadsWithTheHeel ('lift > 10', 'release < -10') and sceneTurnsHerHeadInPromenade (his and her head at all three beats). Confirms the worker's claim that the swap is covered only through the mirrored scene tests.
+
+Restored run: 270 passed, 0 failed, 0 skipped.
+
+DanceGuruAudio via SwiftPM (swift test --scratch-path DerivedData/spm-verify-app): it DID run here, so the audio worker's "SwiftPM cannot run in this sandbox" did not reproduce for me. 65 tests in 14 suites, 65 passed, 0 failed, 0 skipped (xunit: tests=65 failures=0 skipped=0). The dataset suite ran (114 s, 86 excerpts, not skipped). Measured rows match the claim exactly: beat F 0.892, downbeat F 0.673, bar phase 64/86, offsets 64,2,12,7,1, even 28/43, odd 36/43.
+
+Mutation: BeatTracker.lowWeight = 0.0. reportTangoDownbeats failed with 3 issues: 'all.downF >= 0.64' (0.6017), 'all.phaseCorrect >= 61' (58), 'pin odd >= 33' (32). The mutant reproduces the claimed before figures exactly (58/86, downbeat F 0.602, offsets 58,5,18,4,1). Restored, git clean.
+
+Weak spot found: the even half pin (>= 25) does not catch a full revert of the low band vote, since the old vote gives 26/43 on the even half. Only the whole set and odd half pins catch it. Minor, the whole set pin is the one that matters.
+
+Observation: with the low band vote on, the "near flat" template row gives exactly the shipped row's figures (64/86, same offsets), so on this dataset the shipped accent template's shape beyond its order adds nothing measurable. Not a defect.
