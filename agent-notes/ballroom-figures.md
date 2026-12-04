@@ -82,3 +82,36 @@ gradually over 1-3". At a corner it ends "Facing DW of new LOD" and a Rock Turn 
   (FootPath.swift, CouplePoseSolver.swift): partnersLegsNeverMeet fails on walks 0.006 m, ORT 0.023, back corte
   0.045, and also on milonga.traspie.box, milonga.traspie.side and tango.baldosa, which I do not touch;
   collectsAtFortyPercent fails on the ORT follower travel 0.34.
+
+## 2026-12-04 DG-100: rock turn closed finish, a real side step and a visible close
+
+Source: de Boer, http://dance.djurredeboer.nl/standard/tango/rock_turn.html. Man 5 "RF back", 6 "LF to side &
+slightly fwd", 7 "RF closes to LF, slightly behind"; lady 5 "LF fwd", 6 "RF to side & slightly back", 7 "LF
+closes to RF, slightly in front"; "Steps 5-7 are known as a Closed Finish". Turn "1/4 between 5-6, body turns
+less". No distances in the chart; the 0.15 m close is the DG-100 brief's visibility floor, not a dance fact.
+
+- Before: man step 6 landed 0.10 m left of the right foot, so the close moved his right 0.049 m (invisible).
+- Now: man step 6 lands 0.28 m left and 0.03 m forward of the right; the close moves his right 0.16 m.
+- The constraint that shapes it: her right on step 6 must pair in the hold's new facing (the validator checks
+  the closed end shape, and a -50 pair_a on step 6 failed bundledStepsHaveNoIssues with endShapeDiffers for the
+  follower). With only step 6 widened her right travelled 0.71 m on one quick. Measured sweeps (python over the
+  generated JSON) then set:
+  - leader step 5 lands 0.04 m behind his left (was 0.14): still a 0.41 m step back from where the right stood;
+  - follower step 4 pair_a -55 (was -75): her right moves 0.05 to the side and 0.14 ahead, still a small step
+    forward;
+  - follower step 5 pair_a -50 (was -80): her left moves 0.11 to the side and 0.43 ahead.
+  Result: her step 6 travels 0.56 m (0.56 side, 0.10 back: "to side & slightly back"), her feet are 0.54 m apart
+  after it, and her close travels 0.40 m (was 0.51 with the -80 frame, which also put her right thigh 0.047 m
+  from his left shin, failing leg clearance).
+- New test rockTurnClosedFinishIsASideStepAndAVisibleClose. On the old JSON it failed 4 times: step 6 landing
+  side -0.0997 and -0.100, close 0.0494 and 0.0492 m. Passes now in both figures.
+- Isolated full suite (HEAD 286f49c plus my files): 194 cases, 194 passed, 0 failed, 0 skipped.
+  LEG-CLEARANCE rock.turn 0.062 m, side.step 0.062 m.
+- Shared tree: 196 cases, 194 passed, 2 failed, 0 skipped, both against the sibling's uncommitted Motion work.
+  partnersLegsNeverMeet: ORT 0.055, tango.basic8 0.060, tango.cruzada 0.052, tango.sanguchito 0.057 (not mine
+  apart from the ORT, which passes at 0.062 on the committed solver). collectsAtFortyPercent: rock.turn leader
+  0.41 / follower 0.44 travel and the same in side.step fail under the sibling's FootPath solver, where they pass
+  on the committed one. Before DG-100 that shared failure was only the ORT follower (0.34). Whoever lands
+  FootPath should rerun it against the new rock turn step 5 and 6.
+- Open: her close is 0.40 m on a slow, long for a close. Narrowing it further means pairing her step 5 still
+  nearer the new facing, which turns her "LF fwd" into a diagonal. Needs a teacher's eye.

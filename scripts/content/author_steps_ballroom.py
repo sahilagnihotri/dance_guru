@@ -321,17 +321,26 @@ def rock_turn(c, base=0.0):
     # The turn on the rock has already left the left foot about 0.2 m behind the right, so the small step back
     # is taken from where the left foot is, not from the right foot: it travels 0.12 m further back. The
     # follower's right is paired in the -75 frame so their small step forward stays mostly forward (0.11 m
-    # ahead, 0.06 m to the side) after the -65 placement on step 2.
+    # ahead, 0.06 m to the side) after the -65 placement on step 2. DG-100 moved it to the -55 frame (0.05 m to
+    # the side, 0.14 m ahead, still a small step forward) so that her right is nearer where the wider step 6
+    # needs it.
     l4 = add(c.m["left"], (-0.12, fw(a)))
-    c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20, pair_a=base - 75,
+    c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20, pair_a=base - 55,
            cue=("Small step back with your left, shoulders turn right", "Small step forward with your right"))
     # Step 5 keeps facing -90: the quarter turn left is between 5 and 6, with the body turning less (torso -80).
-    c.move(Q, add(l4, (0.12, rt(a)), (-0.14, fw(a))), a=a, torso=a + 10, pair_a=base - 80,
+    # The right lands 0.04 m behind the left (0.14 before DG-100); from where it stood it is still a 0.41 m step
+    # back, and it leaves the follower's step 6 0.05 m shorter. Her left is paired in the -50 frame (it was -80):
+    # still a forward step (0.43 m ahead, 0.11 m to the side), and it leaves her feet 0.54 m apart after step 6
+    # instead of 0.65, so her right thigh clears his left shin and her close is 0.40 m, not 0.51.
+    c.move(Q, add(l4, (0.12, rt(a)), (-0.04, fw(a))), a=a, torso=a + 10, pair_a=base - 50,
            cue=("Right foot back, start turning left", "Left foot forward, start turning left"))
     r = c.m["right"]
-    # Step 6 lands 0.10 m to the left of the right foot and 0.02 m forward. A wider side step (0.22 m, as before)
-    # dragged the follower's paired right 0.76 m on one quick; this keeps it to 0.54 m.
-    c.move(Q, add(r, (-0.10, rt(base)), (0.02, fw(base))), a=base, torso=base - 20,
+    # Step 6, man "LF to side & slightly fwd", lady "RF to side & slightly back", then step 7 "RF closes to LF,
+    # slightly behind" (de Boer, DG-100). The left lands 0.28 m to the left of the right and 0.03 m forward, so
+    # the close moves his right a visible 0.16 m; at 0.10 m it moved 0.05 m and could not be seen. The
+    # follower's right must pair in the new facing (the close checks the end shape), so the quarter turn of the
+    # hold carries it 0.56 m on this quick, with steps 4 and 5 above set to keep it under 0.6 m.
+    c.move(Q, add(r, (-0.28, rt(base)), (0.03, fw(base))), a=base, torso=base - 20,
            cue=("Left foot to the side and a little forward, now facing your start",
                 "Right foot to the side and a little back"))
     l = c.m["left"]

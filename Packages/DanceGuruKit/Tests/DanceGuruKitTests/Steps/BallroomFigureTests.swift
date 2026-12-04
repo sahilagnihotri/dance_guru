@@ -169,6 +169,27 @@ struct BallroomFigureTests {
         }
     }
 
+    /// DG-100, the rock turn's closed finish against de Boer's chart
+    /// (http://dance.djurredeboer.nl/standard/tango/rock_turn.html): man step 6 "LF to side & slightly fwd",
+    /// step 7 "RF closes to LF, slightly behind"; lady step 6 "RF to side & slightly back", step 7 "LF closes to
+    /// RF, slightly in front"; "Steps 5-7 are known as a Closed Finish". A side step that the close then follows
+    /// has to be wide enough to see: the leader's left lands at least 0.15 m to the left of the right and a
+    /// little forward, and the leader's right then travels at least 0.15 m to close. The follower's right still
+    /// travels under 0.6 m on the quick of step 6.
+    @Test func rockTurnClosedFinishIsASideStepAndAVisibleClose() throws {
+        for (id, first) in Self.rockTurnStart {
+            let step = try Self.bundled(id)
+            func end(_ n: Int) -> CouplePose { step.movements[first + n - 1].end }
+            let six = Self.landing(end(6).leader, .left)
+            #expect(six.side <= -0.15 && six.ahead > 0 && six.ahead < -six.side,
+                    "\(id): leader step 6 lands \(six.side) to the right and \(six.ahead) ahead of their right")
+            let close = StepValidator.distance(end(7).leader.right.pos, end(6).leader.right.pos)
+            #expect(close >= 0.15, "\(id): the leader's right travels \(close) m to close")
+            let her = StepValidator.distance(end(6).follower.right.pos, end(5).follower.right.pos)
+            #expect(her < 0.6, "\(id): the follower's right travels \(her) m on the quick of step 6")
+        }
+    }
+
     /// DG-87, the tango close. de Boer's rock turn step 7 (http://dance.djurredeboer.nl/standard/tango/rock_turn.html)
     /// closes the leader's right "slightly behind" the left and the follower's left "slightly in front" of the
     /// right; Finch (https://rounddancing.net/dance/articles/guest/finch/advancedtango.html) puts the ball of the
