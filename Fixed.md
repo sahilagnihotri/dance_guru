@@ -2,6 +2,20 @@
 
 ## 2026-12-04
 
+- Round 9 (wf_ce591e83-d74), rulings by web research at Sahil's word, checked by verify-r9 (aeed519) and main (clean export, 262 of 262, 0 skipped; DG-121 falsified).
+- DG-149 (0873b6d) rock turn leader movement 1 eases aside on the foot's clock with a per movement staccato allowance of 0.52 (research-ballroom: the start mark is the charted one, LF in line with RF; the 0.5 bound had no source). Foot acceleration 3.90 to 0.94.
+- DG-150 (7e0c889) ballroom toe room 25 to 15 deg, the toe release (research-ballroom). Test bound gap is DG-158.
+- DG-117 stride (14ea6f8) the follower's backward walk matches the leader's forward stride (ratio 1.0); level pins lowered.
+- DG-156 (361baf1) the move aside is skipped when the foot goes round the ankle, sideWay dropped from the plan key. Test gap DG-159.
+- DG-151 (4aaf2fe) the two acceleration probes reconciled in agent-notes/solver-r9.md.
+- DG-121 (f40deac) a released heel settles flat over half a beat in a pause (was up 17.5 deg half a beat into vals.pause); releasedHeelSettlesInAPause, plus clearance pitch tested at frame rate.
+- DG-116 (6b5ab83) joined hands pulled in only as far as the arms' reach needs; test bounds it.
+- DG-142 (22f1c76) embrace hand targets come from the grounded bodies; test fails on the old order. Device look still owed with the other device checks.
+- DG-137 (0393260) StepValidator reports a half turn movement with no leader pivot (halfTurnWithoutPivot). A single movement past 180 with no pivot still reads the short way: the content stores only end facing, so authoring sets the pivot.
+- DG-136 (e3ce3bc) ui-test.sh stops xcodebuild at once on TERM or INT and reaps nested stale claims; 30 self tests against fakes. INT to a background job of a non interactive shell is ignored by bash itself (documented).
+- DG-132 ruled keep (agent-notes/research-licence.md): derived numeric rows with file stems and citations stay; fallback to neutral ids recorded if a rights holder objects.
+- DG-143 (7acc8c0) clearance margin exemptions recorded with their reason, only two figures stay exempt; every other figure held to 0.072 m.
+- DG-80 (1afbd34) sanguchito: the leader pauses for the pasada instead of turning his chest. DG-83 (67a5901) tango traspie re-timed to double time over two counts.
 - DG-155 (f04bd26) keptMoveAsidePlanBelongsToItsOwnMovement adds pairs that differ in moveFrom.y, moveTo.y, standFrom.x and standFrom.y; each blank fails it (test-r9). Main falsified moveFrom.y (10.8 mm off) on a clean export and ran the kit: 246 of 246, 0 skipped. sideWay stays uncaught (DG-156).
 - Movement round 8 (wf_23365925-bbb), tests only, checked by verify-r8 (3f612c4) three times on a clean export of f550639 and by main on a clean export of 3f612c4: DanceGuruKit 246 of 246, 0 skipped, 136 known issues. Look probes identical to round 7 (1429 lines).
 - DG-152 (2791c83) moveAsideEasesInAndOut also bounds the aside speed as it sets off and comes back at 0.1 of its peak (unsourced): HEAD 0.0001, linear ramp 1.029 fails, 06da62d profile 1.87 fails (verify-r8).
