@@ -140,3 +140,61 @@ still steps somewhere in those movements even though the move aside is now eased
 are the corners where `around` joins its arc to the path and the straight chords FootPath moves along between its
 24 samples per segment. walks leader 0 at beat 0.730: the raw second difference at h 0.0001 (0.0214 mm) is a speed
 step of about 0.21 m per beat. Reported as a deferral.
+
+## DG-138 crosses: route beside then across, prototyped, not landed
+
+Ruling (agent-notes/research-ballroom.md, DG-138): no higher lift (feetLiftPerStyle stays 0.015 m Argentine and
+0.03 m ballroom, so nothing in that test changed); the free foot passes beside the standing foot and crosses its
+line only once it is clear lengthwise; charted locks stay as named exemptions; the 19 marks movements need chart
+changes.
+
+### Classification of the 127 held movements (DerivedData/solver-r9-dev, ProbeCrossR9Tests, output
+DerivedData/solver-r9-cross.txt), in the standing foot's start frame
+
+| Class | Count | Meaning |
+|---|---|---|
+| mark-start-inside / mark-end-inside | 10 / 11 | a mark itself is under footGap from the standing foot: chart change or charted lock |
+| pivot>45 | 22 | the standing foot turns more than 45 degrees (media.luna 8, ochos, parada, sacada, ...) |
+| cross-room | 23 | marks on opposite sides, and one mark is clear of the standing foot lengthwise (heel past toe or toe past heel, 5 mm spare) |
+| cross-short | 38 | marks on opposite sides, neither mark clear lengthwise (giro.left 8, giro.right follower 8, vals.turn 8, ORT 4, ...); the giros pivot exactly 45 degrees, so they land here |
+| same-side | 23 | both marks on one side; the pass goes through because of a pivot or the swing (giro.right leader 8, rock.turn 3, ...) |
+
+By figure: back.corte cross-short 2, marks 2, pivot 1; open.reverse.turn cross-room 1, cross-short 4, marks 4,
+pivot 2; promenade cross-room 2, cross-short 1, marks 4, pivot 1; rock.turn same-side 3; side.step cross-room 4,
+same-side 2; walks cross-room 4, cross-short 1, marks 4, pivot 1; baldosa cross-room 2, same-side 1; basic8
+cross-room 4, same-side 2; cruzada cross-room 1, cross-short 1; giro.left cross-short 8; giro.right cross-short 8,
+same-side 8; media.luna cross-short 1, pivot 8; ocho.cortado cross-room 1; ocho.milonguero cross-short 2, same-side
+3; ochos.back pivot 2, same-side 1; ochos.forward pivot 2; parada cross-short 1, marks 2, pivot 2; sacada cross-room
+2, pivot 2; salida.cruzada cross-room 2, same-side 1; sanguchito cross-short 1, marks 5, pivot 1, same-side 2;
+vals.turn cross-short 8.
+
+### Prototype (solver-r9-dev, `crossLane`, not committed)
+
+For a movement without authored via points, both marks clear of the standing foot and the standing foot turning
+22.5 degrees or less: pick a lane beside the standing foot at the collect gap (0.08 m, ankles about touching), on
+the start mark's side, else the end mark's, else the natural side. If the start is not in the lane it must be
+clear lengthwise and the foot first moves across into the lane level with its start; then through the collect
+point (only if the pass spans the standing ankle); then, if the end is not in the lane and is clear lengthwise,
+along the lane level with the end and across onto it. These become via points in that order, collect off.
+
+Measured (ProbeOwnR9Tests, DerivedData/solver-r9-own.txt): 26 of the 127 held movements come clear (gap 0.050 to
+0.126 m): ORT follower 2, promenade leader 3, rock.turn leader 0 and follower 0 and 1, side.step leader 0, 1, 3 and
+follower 1, 3, walks leader 1, 5 and follower 1, baldosa leader 2, 4, basic8 leader 2, 3, 4 and follower 4, 6,
+cruzada follower 2, ocho.cortado follower 2, sacada follower 1, 5, salida.cruzada follower 5, 7. No movement that
+passed before fails.
+
+But the whole kit suite on that prototype (DerivedData/solver-r9-lane-swift-testing.xml) breaks 9 tests:
+- partnersLegsNeverMeet: legs 0.024 m (side.step), 0.010 (baldosa), 0.003 (basic8), 0.003 (cruzada), 0.001
+  (salida.cruzada), against the 0.06 m rule. The lane walks the free foot beside the standing foot and then across,
+  and in those figures the partner's foot is there.
+- sideStepKeepsRoomOverTheMargin and figureKeepsRoomForTheFootPathChange: the same side step 0.024 m.
+- freeFootComesInBesideTheStandingFoot: 9 long steps no longer come within 0.15 m (closest 0.18 to 0.40 m), where
+  the lane skips the collect.
+- ballroomTangoHoldsItsLevel (one new row over its known issues), ballroomGroundingNeverJumps (mannequin 11.2 deg),
+  moveAsideEasesInAndOut (fewer than 19 movements moved aside), keptMoveAsidePlan (key without the lane), and the
+  own feet table (26 held movements now clear).
+
+So the route needs per figure work against the partner (where the lane may run, or a narrower lane in the figures
+where the partner stands beside), more than one commit. Not landed. cross-short (38) and the pivots (22) need the
+ruling's "collect beside the ankle and pivot before stepping out" timing, also not started; marks (21) are chart
+changes (content). DEFER(DG-138) stays open.
