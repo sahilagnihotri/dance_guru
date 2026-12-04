@@ -2,6 +2,10 @@
 
 ## 2026-12-04
 
+- DG-108 round 2 (verify-motion re-measured each): rank 9 ballroom staccato (dd8f155, moving fraction 0.742 to 0.417); rank 7 lift per style (0628dec, Argentine 0.010 m, ballroom 0.025 m); rank 3 free foot around the standing ankle (38416b3, 65 of 440 through to 0); rank 8 Argentine pivot on the weighted foot (9ee1268, 2889916, 95 percent done at t 0.26 instead of 0.82); rank 6 body carry across same direction boundaries (d36f0e9, engine only); rank 5 heel and toe leads (5f70288); rank 10 her head in ballroom promenade (49b0e7e). Clearance margins for side step, sanguchito and ORT (4b4bbf6). Follow ups DG-117 to DG-122.
+- DG-109 (7cf8cbc) low band vote in the downbeat decision; dataset figures pinned: beat F at least 0.87, downbeat F at least 0.64, bar phase at least 61 of 86 (now 64). Rest is DG-124.
+- DG-112 (d9721b0) ballroom figures chained by syllabus order: mean pause share under 0.08, no back to back repeats, beginner and intermediate differ for 190 or more of 200 seeds. Advanced content is DG-123.
+- DG-113 (944e0df) setLoop of the full step keeps repeats; one long advance counts every wrap.
 - DG-97 (0045380) walks curve an eighth left, the progressive link turns back into promenade; DG-98 (e298460) progressive side step an eighth left, rock turn danced in the turned frame; DG-100 (817d7bb) rock turn closed finish; DG-99 (69a6153) CBMP placement and declared net turn pinned for walks, link, promenade, side step and rock turn. With these DG-85 is done. verify-kit falsified each.
 - DG-87 part: CLOSE_BACK 0.065 m from Garza's 2 to 3 inches (939520a), research in agent-notes/distance-research.md (d686f4c). Rest stays in TODO.
 - DG-102 (bb99a7b) the validator checks a declared turn's direction against the danced turn and that it is a multiple of 45. Main session falsified: with the 45 check off, turnMustBeMultipleOf45 fails.
