@@ -37,3 +37,28 @@ Whole kit suite (clean copy at HEAD dd8f155 plus my files): 213 tests, 0 failure
 
 Known: a sub millimetre position seam (about 0.45 mm) at some ballroom boundaries predates this
 work; the overshoot test samples inside each movement so it does not count it.
+
+## 2026-12-04: DG-108 rank 11, CBM torso lead: not changed, the target conflicts with its source
+
+Source read directly (https://en.wikipedia.org/wiki/Contra_body_movement): "The body and the leg must
+move at the same time, and not one after the other." "The left leg moves forward as the right side of
+the body moves forward." The page does not say the body turn leads the leg or starts before it; its
+foxtrot example has the body "begin rotation" during the step.
+
+Measured at HEAD d36f0e9 (single figure sequences, every movement whose torso turns over 20 degrees,
+fraction of the movement's turn, moving ankle travel and body floor travel done at t 0.25 / 0.5):
+
+| Style | n | torso | moving foot | body floor |
+|---|---|---|---|---|
+| Ballroom tango | 39 | 0.18 / 0.47 (worst 0.09 at 0.25) | 0.03 / 0.39 | 0.19 / 0.50 |
+| Tango | 61 | 0.22 / 0.50 | 0.19 / 0.33 | 0.12 / 0.28 |
+| Vals | 16 | 0.25 / 0.51 | 0.21 / 0.36 | 0.11 / 0.25 |
+
+The audit's target (at least 0.35 of the turn at t 0.25) was set before rank 9 (dd8f155) made the
+ballroom foot wait for the first fifth of each movement. Now the ballroom torso is already ahead of the
+leg at t 0.25 (0.18 against 0.03) and level with the body. Raising it to 0.35 would turn the body well
+before the leg moves, which is the "one after the other" the source rules out. So no ease was added.
+What the source does support is a torso that runs on the moving leg's clock in ballroom (wait the first
+fifth, turn while the foot travels), which would move the 0.25 number down, not up. That is a decision
+for the owner of the movement plan, not this worker. The foot column is a rough measure (ankle travel
+along its chord, pivots and back steps read odd values), good enough for the 0.03 against 0.18 gap.
