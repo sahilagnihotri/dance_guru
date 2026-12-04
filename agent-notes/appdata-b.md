@@ -17,3 +17,9 @@
 - SettingsView gained `legacyDefaults` (default `.standard`) so the hosted test runs the DG-75 migration against a throwaway defaults suite, never the app's own.
 - Measured: DanceGuruStore 18 of 18, app unit target 274 of 274, 0 skipped.
 - Falsified: merge loop disabled in the store: three store merge tests and both app tests failed. Settings `.task` removed: settingsMergesTheOldRecordWhenItArrives failed alone. Deterministic order removed and field adoption removed: all three store tests failed. Name rank ignored: all three failed. Restored: green.
+
+## 2026-12-04: DG-57 not done, needs a seam outside these paths
+
+- `UnlistedRecordingsRow` counts `MusicFactory.files(uiTesting: LaunchOptions.current.isUITesting)`. In a unit run that is false, so the row reads the test host's real Documents/Music. A test that can fail when the count is computed in body has to change files in the folder the row reads and then call the list's `changed` callback. With no way to inject the folder, it would write and delete in the app's real container on My Mac, which these rules forbid.
+- Needed in App/Sources/Music/UnlistedRecordingsView.swift (not owned here): give `UnlistedRecordingsRow` a `files: SongFiles` parameter, defaulting to today's value, and pull the recount into a small `@Observable` counter or a static `count(files:songs:)` that the row holds in state. Then host the row in a window over a temp folder: drop a file, read "1", delete it and call `changed`, then expect "None". Falsify by moving the count back into body.
+- Asked main for these two files at the start; no reply before the end of this run.
