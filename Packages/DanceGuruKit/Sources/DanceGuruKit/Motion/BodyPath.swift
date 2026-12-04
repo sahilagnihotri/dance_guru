@@ -4,26 +4,41 @@ import Foundation
 /// CouplePoseSolver so the body and the feet can be refined separately, DG-108).
 extension CouplePoseSolver {
     /// Where the body is over the floor (turned by the step's rotation, before its offset) and which way
-    /// the torso faces, at
-    /// `beat`. Keys sit at the step's start and at the end of every movement, over the weighted foot,
-    /// plus a key at the start of any movement that follows a pause. Between keys a cubic Hermite curve
-    /// runs, with tangents chosen per axis the monotone (Fritsch and Carlson) way: velocity is shared at
-    /// each key so the body never jerks, and the curve never overshoots a key, so the body never leans
-    /// past the foot it is stepping onto. The tangent is zero at the step's ends and wherever the
-    /// figure reverses on that axis, which is where a dancer does settle.
+    /// the torso faces, at `beat`. Keys sit at the step's start and at the end of every movement, over
+    /// the weighted foot, plus a key at the start of any movement that follows a pause. Between keys a
+    /// cubic Hermite curve runs, with tangents chosen per axis of the step's own frame the monotone
+    /// (Fritsch and Carlson) way: velocity is shared at each key so the body never jerks, and the curve
+    /// never overshoots a key, so the body never leans past the foot it is stepping onto. The tangent is
+    /// zero wherever the figure reverses on that axis, which is where a dancer does settle.
+    ///
+    /// At a boundary between two figures the body carries on when both travel the same way (DG-108 rank
+    /// 6, `carries`): both figures use the one tangent `boundaryTangent` gives there. Otherwise, and at
+    /// the sequence's ends, the body settles at the boundary. Every bundled figure ends in a close or a
+    /// hold, which is where a couple comes to rest, so this changes nothing in them today; it is for
+    /// figures that hand on a walk.
     func bodyPath(_ seq: PracticeSequence, beat: Double, role: Role) -> (floor: SIMD2<Double>, torso: Double)? {
-        guard let first = seq.placed.first else { return nil }
+        guard !seq.placed.isEmpty else { return nil }
         let b = min(max(beat, 0), seq.durationBeats)
-        let placed = seq.placed.last { $0.startBeat <= b } ?? first
+        let index = seq.placed.lastIndex { $0.startBeat <= b } ?? 0
+        let placed = seq.placed[index]
         let local = b - placed.startBeat
         let keys = Self.bodyKeys(placed.step, role: role)
         guard keys.count > 1 else {
             return keys.first.map { (FootPlacement.rotate($0.floor, by: placed.rotation), $0.torso + placed.rotation) }
         }
         let times = keys.map(\.beat)
-        let xs = Self.monotoneTangents(times, keys.map(\.floor.x))
-        let ys = Self.monotoneTangents(times, keys.map(\.floor.y))
-        let ts = Self.monotoneTangents(times, keys.map(\.torso))
+        var xs = Self.monotoneTangents(times, keys.map(\.floor.x))
+        var ys = Self.monotoneTangents(times, keys.map(\.floor.y))
+        var ts = Self.monotoneTangents(times, keys.map(\.torso))
+        // A carried boundary: the tangent both figures share, turned into this step's frame.
+        if index > 0, let m = Self.boundaryTangent(seq.placed[index - 1], placed, role: role) {
+            let v = FootPlacement.rotate(m.floor, by: -placed.rotation)
+            (xs[0], ys[0], ts[0]) = (v.x, v.y, m.torso)
+        }
+        if index + 1 < seq.placed.count, let m = Self.boundaryTangent(placed, seq.placed[index + 1], role: role) {
+            let v = FootPlacement.rotate(m.floor, by: -placed.rotation), n = keys.count - 1
+            (xs[n], ys[n], ts[n]) = (v.x, v.y, m.torso)
+        }
         let i = min(times.lastIndex { $0 <= local } ?? 0, keys.count - 2)
         let span = times[i + 1] - times[i]
         let u = min(max((local - times[i]) / span, 0), 1)
@@ -38,6 +53,50 @@ extension CouplePoseSolver {
         // Curved in the step's own frame, then turned as the step is placed (the offset is added in `solve`).
         return (FootPlacement.rotate(floor, by: placed.rotation),
                 hermite(k0.torso, k1.torso, ts[i], ts[i + 1]) + placed.rotation)
+    }
+
+    /// How closely two figures' travel must agree for the body to carry through the boundary between
+    /// them: the cosine of the angle between the last chord of one and the first chord of the next. 0.5 is
+    /// within 60 degrees, the same test that counts a walk inside one figure (CouplePoseSolverTests).
+    static let carryCosine = 0.5
+
+    /// Whether the body carries through a boundary from chord `before` into chord `after` (metres, in one
+    /// frame): both travel more than a millimetre and head the same way.
+    static func carries(_ before: SIMD2<Double>, _ after: SIMD2<Double>) -> Bool {
+        let lb = (before * before).sum().squareRoot(), la = (after * after).sum().squareRoot()
+        guard lb > 0.001, la > 0.001 else { return false }
+        return (before * after).sum() / (lb * la) > carryCosine
+    }
+
+    /// The body's velocity on the sequence floor (metres per beat) and the torso's turn rate (degrees per
+    /// beat) at the boundary from `a` into `b`, when the body carries through it; nil when it settles
+    /// there. Both figures ask for it and so get the same answer, which keeps the velocity continuous.
+    /// It is the monotone tangent of `a`'s last chord and `b`'s first in `a`'s frame, scaled down if
+    /// needed so it also keeps `b`'s first movement from overshooting in `b`'s frame (each axis the same
+    /// sign as the chord and at most three times it, the Fritsch and Carlson bound).
+    static func boundaryTangent(_ a: PlacedStep, _ b: PlacedStep, role: Role) -> (floor: SIMD2<Double>, torso: Double)? {
+        let ka = bodyKeys(a.step, role: role), kb = bodyKeys(b.step, role: role)
+        guard ka.count > 1, kb.count > 1 else { return nil }
+        let n = ka.count
+        let ha = ka[n - 1].beat - ka[n - 2].beat, hb = kb[1].beat - kb[0].beat
+        guard ha > 1e-9, hb > 1e-9 else { return nil }
+        // Chords as velocities, both in `a`'s frame.
+        let da = (ka[n - 1].floor - ka[n - 2].floor) / ha
+        let dbOwn = (kb[1].floor - kb[0].floor) / hb
+        let db = FootPlacement.rotate(dbOwn, by: b.rotation - a.rotation)
+        guard carries(da, db) else { return nil }
+        func slope(_ d0: Double, _ d1: Double) -> Double {
+            monotoneTangents([-ha, 0, hb], [-d0 * ha, 0, d1 * hb])[1]
+        }
+        let va = SIMD2(slope(da.x, db.x), slope(da.y, db.y))
+        // The same velocity in `b`'s frame, held within its first chord per axis.
+        let vb = FootPlacement.rotate(va, by: a.rotation - b.rotation)
+        var scale = 1.0
+        for (v, d) in [(vb.x, dbOwn.x), (vb.y, dbOwn.y)] where abs(v) > 1e-9 {
+            if v * d <= 0 { scale = 0 } else { scale = min(scale, 3 * abs(d) / abs(v)) }
+        }
+        let torsoA = (ka[n - 1].torso - ka[n - 2].torso) / ha, torsoB = (kb[1].torso - kb[0].torso) / hb
+        return (FootPlacement.rotate(va * scale, by: a.rotation), slope(torsoA, torsoB))
     }
 
     /// The body's keys for one step: beat, weighted foot position and torso yaw, the torso unwrapped so
