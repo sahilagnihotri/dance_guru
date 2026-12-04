@@ -577,63 +577,97 @@ public struct CouplePoseSolver: Sendable {
             height = max(height, m)
         }
         guard let first else { return .none }
+        let origin = free(0).pos, travel = free(1).pos - origin, length2 = (travel * travel).sum()
+        /// The plan eased on the foot's progress along its travel (`clock` false) or on its own clock.
+        func shaped(clock: Bool) -> Beside? {
+            var plan = Beside(sign: sign, height: height, origin: origin,
+                              along: !clock && length2 > besideTravelLeast * besideTravelLeast ? travel / length2 : .zero)
+            let u = (0...n).map { k in plan.progress(Double(k) / Double(n), free(Double(k) / Double(n)).pos) }
+            // Held over the progress from the last sample before the stretch to the first after it, so the foot is
+            // fully aside wherever between samples it might need to be.
+            let held = u[(first - 1)...(last + 1)]
+            plan.full = held.min()!
+            plan.back = held.max()!
+            func covers(_ p: Beside) -> Bool { (first...last).allSatisfy { k in abs(p.at(u[k])) >= need[k] - 1e-12 } }
+            func eased(full: Double, back: Double) -> Beside {
+                var p = plan
+                p.full = full; p.back = back
+                p.start = max(0, full - besideEase); p.end = min(1, back + besideEase)
+                return p
+            }
+            // Where a mark is too near the stretch to ease out over `besideEase` before it, the ease runs on into
+            // the stretch, as long as it still covers what each sample there needs.
+            var full = plan.full, back = plan.back
+            if full < besideEase {
+                var k = Int((min(back, besideEase) * Double(n)).rounded(.down))
+                while Double(k) / Double(n) > full, !covers(eased(full: Double(k) / Double(n), back: back)) { k -= 1 }
+                full = max(full, Double(k) / Double(n))
+            }
+            if 1 - back < besideEase {
+                var k = Int((max(full, 1 - besideEase) * Double(n)).rounded(.up))
+                while Double(k) / Double(n) < back, !covers(eased(full: full, back: Double(k) / Double(n))) { k += 1 }
+                back = min(back, Double(k) / Double(n))
+            }
+            plan = eased(full: full, back: back)
+            // A pass that begins or ends at a mark leaves no room to ease.
+            guard plan.full > plan.start, plan.end > plan.back, plan.back >= plan.full else { return nil }
+            // The move aside never brings the ankles closer than `ankleGap` where they were not already.
+            let g = besideCheckSamples
+            for k in 1..<g {
+                let s = Double(k) / Double(g), a = stand(s), b = free(s).pos
+                let moved = b + right(a.yaw) * plan.at(s, free: b)
+                if StepValidator.distance(moved, a.pos) < min(ankleGap, StepValidator.distance(b, a.pos)) - 1e-9 { return nil }
+            }
+            // Nor may it stop the foot where it passes the collect point (FeetMotionTests, at speed), or keep a
+            // long step from coming in near the standing foot (CouplePoseSolverTests, comes in beside).
+            let moved = (0...g).map { k -> SIMD2<Double> in
+                let s = Double(k) / Double(g)
+                let b = free(s).pos
+                return b + right(stand(s).yaw) * plan.at(s, free: b)
+            }
+            let speeds = zip(moved, moved.dropFirst()).map { StepValidator.distance($0, $1) }
+            if let peak = speeds.max(), peak > 0,
+               (speeds[(g / 5)..<(4 * g / 5)].min() ?? 0) / peak < besideSlowest { return nil }
+            let closestBefore = (0...g).map { StepValidator.distance(free(Double($0) / Double(g)).pos, stand(Double($0) / Double(g)).pos) }.min() ?? 0
+            let closestAfter = (0...g).map { StepValidator.distance(moved[$0], stand(Double($0) / Double(g)).pos) }.min() ?? 0
+            if closestBefore < besideComesIn, closestAfter >= besideComesIn { return nil }
+            return plan
+        }
         // The ease runs on the foot's progress along its travel, not on its clock, so the foot moves aside
         // only as fast as it travels: a staccato foot that sets off sharply would otherwise be pushed aside
         // before it moves, and move for longer (FeetMotionTests, staccato).
-        let origin = free(0).pos, travel = free(1).pos - origin, length2 = (travel * travel).sum()
-        var plan = Beside(sign: sign, height: height, origin: origin,
-                          along: length2 > besideTravelLeast * besideTravelLeast ? travel / length2 : .zero)
-        let u = (0...n).map { k in plan.progress(Double(k) / Double(n), free(Double(k) / Double(n)).pos) }
-        // Held over the progress from the last sample before the stretch to the first after it, so the foot is
-        // fully aside wherever between samples it might need to be.
-        let held = u[(first - 1)...(last + 1)]
-        plan.full = held.min()!
-        plan.back = held.max()!
-        func covers(_ p: Beside) -> Bool { (first...last).allSatisfy { k in abs(p.at(u[k])) >= need[k] - 1e-12 } }
-        func eased(full: Double, back: Double) -> Beside {
-            var p = plan
-            p.full = full; p.back = back
-            p.start = max(0, full - besideEase); p.end = min(1, back + besideEase)
-            return p
-        }
-        // Where a mark is too near the stretch to ease out over `besideEase` before it, the ease runs on into
-        // the stretch, as long as it still covers what each sample there needs.
-        var full = plan.full, back = plan.back
-        if full < besideEase {
-            var k = Int((min(back, besideEase) * Double(n)).rounded(.down))
-            while Double(k) / Double(n) > full, !covers(eased(full: Double(k) / Double(n), back: back)) { k -= 1 }
-            full = max(full, Double(k) / Double(n))
-        }
-        if 1 - back < besideEase {
-            var k = Int((max(full, 1 - besideEase) * Double(n)).rounded(.up))
-            while Double(k) / Double(n) < back, !covers(eased(full: full, back: Double(k) / Double(n))) { k += 1 }
-            back = min(back, Double(k) / Double(n))
-        }
-        plan = eased(full: full, back: back)
-        // A pass that begins or ends at a mark leaves no room to ease.
-        guard plan.full > plan.start, plan.end > plan.back, plan.back >= plan.full else { return .none }
-        // The move aside never brings the ankles closer than `ankleGap` where they were not already.
-        let g = besideCheckSamples
-        for k in 1..<g {
-            let s = Double(k) / Double(g), a = stand(s), b = free(s).pos
-            let moved = b + right(a.yaw) * plan.at(s, free: b)
-            if StepValidator.distance(moved, a.pos) < min(ankleGap, StepValidator.distance(b, a.pos)) - 1e-9 { return .none }
-        }
-        // Nor may it stop the foot where it passes the collect point (FeetMotionTests, at speed), or keep a
-        // long step from coming in near the standing foot (CouplePoseSolverTests, comes in beside).
-        let moved = (0...g).map { k -> SIMD2<Double> in
-            let s = Double(k) / Double(g)
-            let b = free(s).pos
+        guard let onTravel = shaped(clock: false) else { return .none }
+        // DG-149: where the foot needs its move aside within its first few millimetres of travel, the travel ease
+        // has almost no travel to run over and jerks the foot sideways (ballroom.tango.rock.turn leader movement
+        // 1: 3.90 mm per (0.01 beat)^2 against 0.94 on the clock). There the clock ease is taken, at the cost of
+        // a slightly longer moving share (0.510 against the 0.5 staccato bound), as ruled from research
+        // (agent-notes/research-ballroom.md, DG-149: the sources ask only "delay, then move quickly", and the 0.5
+        // bound is the movement audit's own). `besideClockGain` keeps every other bundled movement on the travel
+        // ease, as the ruling asks.
+        guard let onClock = shaped(clock: true),
+              besidePeakAcceleration(onTravel, stand: stand, free: free)
+                > besideClockGain * besidePeakAcceleration(onClock, stand: stand, free: free) else { return onTravel }
+        return onClock
+    }
+    /// The largest second difference of the moved free foot's floor point over `besideSamples` steps of its
+    /// clock, a stand in for its acceleration that both eases are compared by.
+    static func besidePeakAcceleration(_ plan: Beside, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double),
+                                       free: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> Double {
+        let m = besideSamples
+        let points = (0...m).map { k -> SIMD2<Double> in
+            let s = Double(k) / Double(m), b = free(s).pos
             return b + right(stand(s).yaw) * plan.at(s, free: b)
         }
-        let speeds = zip(moved, moved.dropFirst()).map { StepValidator.distance($0, $1) }
-        if let peak = speeds.max(), peak > 0,
-           (speeds[(g / 5)..<(4 * g / 5)].min() ?? 0) / peak < besideSlowest { return .none }
-        let closestBefore = (0...g).map { StepValidator.distance(free(Double($0) / Double(g)).pos, stand(Double($0) / Double(g)).pos) }.min() ?? 0
-        let closestAfter = (0...g).map { StepValidator.distance(moved[$0], stand(Double($0) / Double(g)).pos) }.min() ?? 0
-        if closestBefore < besideComesIn, closestAfter >= besideComesIn { return .none }
-        return plan
+        return (1..<m).map { k in
+            let a = points[k + 1] - 2 * points[k] + points[k - 1]
+            return (a * a).sum().squareRoot()
+        }.max() ?? 0
     }
+    /// How many times smoother the clock ease must make the moved foot before `besidePlan` takes it over the
+    /// travel ease (DG-149). Unsourced: measured on 2026-12-04 (agent-notes/solver-r9.md), the clock ease is
+    /// 5.5 times smoother for ballroom.tango.rock.turn leader movement 1 and at most 2.5 times for every other
+    /// bundled movement (tango.sanguchito leader 8), so 3 takes it for that movement alone, as ruled.
+    static let besideClockGain = 3.0
     /// How finely `besidePlan` looks for the stretch that needs a move aside, and how finely it checks the
     /// moved path against its guards, in samples of the foot's progress. Unsourced: fine enough that the
     /// stretch found matches the 0.01 beat sampling of OwnFeetClearanceTests.

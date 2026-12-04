@@ -259,6 +259,36 @@ struct CouplePoseSolverTests {
                 "the move aside \(worstOnset.at) at \(String(format: "%.3f", worstOnset.share)) of its fastest speed")
     }
 
+    /// DG-149: the leader's first rock turn step must move aside within its first centimetre of travel (his
+    /// free toe starts 5 cm behind his standing heel on the same track). Eased on the foot's travel, that move
+    /// jerked the whole foot at 3.90 mm per (0.01 beat)^2; eased on its clock it is 0.94
+    /// (agent-notes/solver-r9.md). The bound 1.5 mm is unsourced, between the two. The ruling that lets this
+    /// movement take the clock ease is in agent-notes/research-ballroom.md.
+    @Test func rockTurnFirstStepMovesAsideSmoothly() throws {
+        let step = try #require(Self.library.first { $0.id == "ballroom.tango.rock.turn" })
+        let m = step.movements[1]
+        let seq = Self.single(step)
+        let n = Int((m.beats / 0.01).rounded())
+        let points = (0...n).map { k -> [SIMD2<Double>] in
+            let p = solver.posed(sequence: seq, atBeat: m.startBeat + min(Double(k) * 0.01, m.beats * (1 - 1e-6)), role: .leader)
+            return [SIMD2(p.pose.leftFoot.x, p.pose.leftFoot.z), SIMD2(p.pose.rightFoot.x, p.pose.rightFoot.z)]
+        }
+        var worst = 0.0, aside = 0.0
+        for k in 1..<n {
+            for f in 0..<2 {
+                let a = points[k + 1][f] - 2 * points[k][f] + points[k - 1][f]
+                worst = max(worst, (a * a).sum().squareRoot())
+            }
+        }
+        for k in 0...n {
+            let p = solver.posed(sequence: seq, atBeat: m.startBeat + min(Double(k) * 0.01, m.beats * (1 - 1e-6)), role: .leader)
+            aside = max(aside, (p.aside * p.aside).sum().squareRoot())
+        }
+        print("ROCK-TURN-1 leader foot acceleration \(String(format: "%.3f", worst * 1000)) mm, aside \(String(format: "%.1f", aside * 1000)) mm")
+        #expect(aside > 0.02, "the step still moves aside to pass his standing foot")
+        #expect(worst <= 0.0015, "his free foot jerks aside at \(String(format: "%.2f", worst * 1000)) mm per (0.01 beat)^2")
+    }
+
     /// DG-153: the solver keeps each movement's move aside plan (DG-146), keyed by what the plan reads. A
     /// movement solved right after another that differs from it in one of those inputs alone must get its own
     /// plan, the same move aside as when it is solved with nothing kept. Each pair starts from the

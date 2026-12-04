@@ -387,13 +387,31 @@ struct FeetMotionTests {
     /// the floor" (https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA). So the moving foot
     /// waits, travels in at most half of the movement, and holds. The Argentine styles are not staccato
     /// and keep moving through most of the movement (the audit measured 0.68 for tango).
+    ///
+    /// The 0.5 bound is the movement audit's own choice, not a number from a source: the sources only say
+    /// to delay the foot and then move it quickly. One movement may move for up to 0.52 (`staccatoAllowed`).
+    static let staccatoMost = 0.5
+    /// DG-149, ruled from research (agent-notes/research-ballroom.md): the leader's first rock turn step sets
+    /// off with his free toe 5 cm behind his standing heel on the same track (the charted "LF in line with RF,
+    /// not across"), so it must move aside within its first centimetre of travel. The solver eases that move
+    /// on the foot's clock there (`CouplePoseSolver.besideClockGain`), which cuts the foot's acceleration from
+    /// 3.90 to 0.94 mm per (0.01 beat)^2 and lengthens its moving share to 0.510. 0.52 is the ruling's allowance.
+    static let staccatoAllowed: [String: Double] = ["ballroom.tango.rock.turn leader 1": 0.52]
+
     @Test func ballroomTangoFootMovesSharplyThenHolds() {
         var ballroom: [Double] = [], argentine: [Double] = []
+        var allowedSeen = Set<String>()
         for track in tracks() where track.travel > 0.001 {
             let fraction = Self.movingFraction(track)
             if track.style == .ballroomTango {
                 ballroom.append(fraction)
-                #expect(fraction <= 0.5, "\(track.stepID) m\(track.index) \(track.role): moving \(Self.f3(fraction))")
+                let key = "\(track.stepID) \(track.role) \(track.index)"
+                let most = Self.staccatoAllowed[key] ?? Self.staccatoMost
+                if Self.staccatoAllowed[key] != nil {
+                    allowedSeen.insert(key)
+                    print("FEET-STACCATO allowed \(key) moving \(Self.f3(fraction)) of \(Self.f3(most))")
+                }
+                #expect(fraction <= most, "\(track.stepID) m\(track.index) \(track.role): moving \(Self.f3(fraction))")
             } else {
                 argentine.append(fraction)
             }
@@ -402,6 +420,7 @@ struct FeetMotionTests {
         print("FEET-STACCATO ballroom n \(ballroom.count) mean \(Self.f3(mean(ballroom))) max \(Self.f3(ballroom.max() ?? 0))"
               + " | argentine n \(argentine.count) mean \(Self.f3(mean(argentine))) min \(Self.f3(argentine.min() ?? 0))")
         #expect(ballroom.count > 30)
+        #expect(allowedSeen == Set(Self.staccatoAllowed.keys), "every allowance names a bundled ballroom movement")
         // Argentine keeps its continuous walk: the moving foot is in motion for most of the movement.
         #expect(mean(argentine) > 0.6)
     }
