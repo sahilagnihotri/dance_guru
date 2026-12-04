@@ -30,7 +30,11 @@ case " $* " in *" test "*) ;; *) echo "FAKE xcodebuild: unexpected call $*" >&2;
 holds() { local h; h="$(readlink "$DG_UI_LOCK_DIR" 2>/dev/null || cat "$DG_UI_LOCK_DIR/pid" 2>/dev/null)"; [ "${h%%.*}" = "$PPID" ] || echo "notholder $1 $PPID" >> "$LOG"; }
 holds start
 echo "start $*" >> "$LOG"
-sleep "${FAKE_SLEEP:-1}"
+# Logs its pid, and a TERM it receives, so a test can tell that the script stopped it (DG-136).
+echo "xpid $$" >> "$LOG"
+trap 'echo "killed $$" >> "$LOG"; kill $! 2>/dev/null; exit 143' TERM
+sleep "${FAKE_SLEEP:-1}" &
+wait $!
 holds end
 echo "end" >> "$LOG"
 exit "${FAKE_RC:-0}"
@@ -206,8 +210,7 @@ rm -rf "$DG_UI_LOCK_DIR"
 
 # 15. TERM and INT drop the lock and the simulator. Signals go only to the script run this test started.
 # The script runs under set -m so INT is not ignored (a background job of a non interactive shell ignores INT
-# from the start and a trap cannot undo that). Bash runs a trap only after its foreground child ends, so the
-# fake xcodebuild sleeps 2 s and the signal lands during it.
+# from the start and a trap cannot undo that). The signal lands while the fake xcodebuild sleeps 2 s.
 for sig in TERM INT; do
   want=143; [ $sig = INT ] && want=130
   rm -rf "$DG_UI_LOCK_DIR"; : > "$LOG"; rm -f "$T/sig.rc"
@@ -238,6 +241,43 @@ kill -9 $k1 2>/dev/null; wait $k1 2>/dev/null
 claims="$(ls "$DG_UI_LOCK_DIR".reap.* 2>/dev/null | wc -l | tr -d ' ')"
 out="$(FAKE_SLEEP=0 limited 2>&1)"; rc=$?
 { [ "$claims" = 1 ] && [ $rc = 0 ] && grep -q '^end' "$LOG" && ! lock_present && [ -z "$(ls "$DG_UI_LOCK_DIR".reap.* 2>/dev/null)" ]; } && check "stale claim from a SIGKILLed takeover is reaped" ok || check "stale claim from a SIGKILLed takeover is reaped" "claims=$claims rc=$rc out=$out"
+rm -rf "$DG_UI_LOCK_DIR" "$DG_UI_LOCK_DIR".*
+
+# 17. A TERM or INT sent to the script alone, not its process group, while xcodebuild runs: the script
+# stops at once instead of waiting for the run, stops xcodebuild, deletes the simulator and drops the lock
+# (DG-136). TERM is sent to a plain background job, INT to one under set -m (a plain background job of a
+# non interactive shell ignores INT, a limit no script can lift). Only the fake xcodebuild is ever reached.
+for sig in TERM INT; do
+  want=143; [ $sig = INT ] && want=130
+  rm -rf "$DG_UI_LOCK_DIR"; : > "$LOG"; rm -f "$T/stop.rc" "$T/stop.secs"
+  ( [ $sig = INT ] && set -m
+    FAKE_SLEEP=30 $BASH_BIN "$SCRIPT" >"$T/stop.out" 2>&1 & sp=$!
+    ( sleep 40; kill -9 $sp 2>/dev/null ) >/dev/null 2>&1 & dog=$!
+    for _ in $(seq 1 50); do grep -q '^xpid' "$LOG" && break; sleep 0.1; done
+    s0=$(date +%s); kill -$sig $sp; wait $sp; echo $? > "$T/stop.rc"; echo $(( $(date +%s) - s0 )) > "$T/stop.secs"
+    kill $dog 2>/dev/null; wait $dog 2>/dev/null )
+  xpid="$(sed -n 's/^xpid //p' "$LOG")"
+  { [ "$(cat "$T/stop.rc")" = $want ] && [ "$(cat "$T/stop.secs")" -le 5 ] && grep -q "^killed $xpid" "$LOG" \
+      && ! kill -0 "$xpid" 2>/dev/null && grep -q '^delete FAKE-UDID' "$LOG" && ! lock_present; } \
+    && check "$sig to the script alone stops xcodebuild at once" ok \
+    || check "$sig to the script alone stops xcodebuild at once" "rc=$(cat "$T/stop.rc") secs=$(cat "$T/stop.secs") log=$(cat "$LOG")"
+  [ -n "$xpid" ] && kill -9 "$xpid" 2>/dev/null
+done
+rm -rf "$DG_UI_LOCK_DIR"
+
+# 18. Claims on claims left by runs SIGKILLed while reaping (DG-136): the lock names dead D1, the takeover
+# claim for D1 names dead D2, and the claim on that claim names dead D3. The next run reaps them level by
+# level and takes over, rather than printing paths to remove by hand and waiting for ever.
+dead_pid() { sleep 0.1 & local d=$!; wait $d; echo $d; }
+d1=$(dead_pid); d2=$(dead_pid); d3=$(dead_pid)
+make_lock "$d1"; : > "$LOG"
+ln -s "$d2.test" "$DG_UI_LOCK_DIR.reap.$d1.test"
+ln -s "$d3.test" "$DG_UI_LOCK_DIR.reap.$d1.test.reap.$d2.test"
+out="$(FAKE_SLEEP=0 limited 2>&1)"; rc=$?
+left="$(ls -A "$T" | grep -E '^lock($|[.])' | tr '\n' ' ')"
+{ [ $rc = 0 ] && grep -q '^end' "$LOG" && [ -z "$left" ] && ! echo "$out" | grep -q 'remove "'; } \
+  && check "claims on claims from SIGKILLed reaps are reaped" ok \
+  || check "claims on claims from SIGKILLed reaps are reaped" "rc=$rc left=$left out=$out"
 rm -rf "$DG_UI_LOCK_DIR" "$DG_UI_LOCK_DIR".*
 
 [ $fails = 0 ] && echo "all passed" || echo "$fails failed"

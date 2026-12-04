@@ -16,6 +16,7 @@
 #   DG_UI_TAKEOVER_PAUSE  test seam only: seconds to pause between the dead check and the takeover claim
 #   DG_UI_CLAIM_PAUSE  test seam only: seconds to pause between winning the takeover claim and the removal
 #   DG_UI_POLL         seconds between lock checks, default 5
+#   DG_UI_STOP_GRACE   seconds cleanup waits for xcodebuild to stop after TERM before KILL, default 10
 #
 # Inside the Claude Code sandbox this script must be listed in sandbox.excludedCommands (REQUIREMENT for Sahil:
 # add scripts/dev/ui-test.sh there) and run bare, with no pipe, redirect or env prefix, or simctl and
@@ -41,9 +42,21 @@
 #   the live lock inside it (BSD mv into a directory), two runs held the lock at once, and the first run's
 #   exit trap deleted the second's lock. Test 11 in tests/test-ui-test.sh forces that order.
 # - A run killed with SIGKILL between winning a claim and removing it leaves the claim behind. Waiters see
-#   that the claim's owner pid is dead and remove it (reap_stale_claim, guarded by a second claim in the
-#   same way) and then take over the lock. Residual: a SIGKILL inside that second step leaves a second
-#   claim and waiters print the three paths to remove by hand. INT and TERM remove claims via the exit trap.
+#   that the claim's owner pid is dead and remove it (reap_stale_claim, guarded by a claim on that claim in
+#   the same way) and then take over the lock. A SIGKILL inside that step leaves the claim on the claim, and
+#   the next waiter reaps that one the same way, one level deeper, up to 8 levels (DG-136); only past that
+#   do waiters print the paths to remove by hand. INT and TERM remove claims via the exit trap.
+#
+# Signals (DG-136, measured with /bin/bash 3.2.57 on macOS):
+# - xcodebuild runs as a background child that the script waits for. Bash runs a trap only after its
+#   foreground child ends, so with xcodebuild in the foreground an INT sent to the script alone waited for
+#   the whole test run. The wait builtin returns at once on a trapped signal. The exit trap stops
+#   xcodebuild (TERM, then KILL after DG_UI_STOP_GRACE seconds) before deleting its simulator.
+# - TERM has no trap of its own: with none, bash dies at once on TERM and still runs the EXIT trap, exit
+#   code 143. The old 'exit 143' TERM trap only made TERM wait for the foreground child.
+# - Limit that a script cannot lift: started as a background job of a non interactive shell (cmd & in a
+#   script, without set -m), bash ignores INT from the start and a trap cannot undo that, so INT does
+#   nothing there. Send TERM instead, which works in every case.
 # - A real directory at $LOCK (the lock format before round 3) is refused with a message, never touched.
 set -uo pipefail
 
@@ -60,8 +73,24 @@ CLAIM=""
 CLAIM2=""
 HINTED=0
 UDID=""
+XPID=""
+
+# Stops the running xcodebuild, if any: TERM, then KILL if it is still there after DG_UI_STOP_GRACE seconds.
+stop_xcodebuild() {
+  local tries
+  [ -n "$XPID" ] || return 0
+  if kill -TERM "$XPID" 2>/dev/null; then
+    tries=$(( ${DG_UI_STOP_GRACE:-10} * 10 ))
+    while [ "$tries" -gt 0 ] && kill -0 "$XPID" 2>/dev/null; do sleep 0.1; tries=$((tries - 1)); done
+    kill -KILL "$XPID" 2>/dev/null || true
+    echo "ui-test: stopped xcodebuild (pid $XPID)" >&2
+  fi
+  wait "$XPID" 2>/dev/null
+  XPID=""
+}
 
 cleanup() {
+  stop_xcodebuild
   if [ -n "$UDID" ]; then
     xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true
     xcrun simctl delete "$UDID" >/dev/null 2>&1 || true
@@ -82,7 +111,12 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 130' INT
-trap 'exit 143' TERM
+
+# A sleep the INT trap can cut short (a foreground sleep would hold the trap back until it ends).
+pause() {
+  sleep "$1" &
+  wait $!
+}
 
 # Is the pid alive? Returns 0 alive, 1 dead. Only ESRCH ("No such process") counts as dead. EPERM (the process
 # exists but is not visible or owned, as in the sandbox) and anything unrecognised count as alive.
@@ -138,9 +172,11 @@ take_over() {
 # The claim $1 names a dead claimant $2 (SIGKILL between winning the claim and dropping it). Remove it so the
 # next pass can take over the stale lock. Removing a claim needs its own claim ($1.reap.$2, again a symlink,
 # so one waiter wins) and the claim is removed only if it still names $2, so a live claim is never removed.
-# Residual: a SIGKILL inside this few line window leaves the second claim, and the hint names both paths.
+# A SIGKILL inside this few line window leaves the claim on the claim; the next waiter finds its claimant
+# dead too and reaps it by the same steps one level down ($3 is the depth). Past 8 levels the hint names the
+# paths to remove by hand.
 reap_stale_claim() {
-  local claim="$1" dead="$2" claim2="$1.reap.$2" c2
+  local claim="$1" dead="$2" depth="${3:-1}" claim2="$1.reap.$2" c2
   if ln -sn "$TOKEN" "$claim2" 2>/dev/null; then
     CLAIM2="$claim2"
     if [ "$(readlink "$claim" 2>/dev/null)" = "$dead" ]; then
@@ -152,6 +188,10 @@ reap_stale_claim() {
     return 0
   fi
   c2="$(readlink "$claim2" 2>/dev/null || true)"
+  if [ -n "$c2" ] && [ "$depth" -lt 8 ] && ! pid_alive "${c2%%.*}"; then
+    reap_stale_claim "$claim2" "$c2" $((depth + 1))
+    return 1
+  fi
   if [ "$HINTED" = 0 ] && [ -n "$c2" ] && ! pid_alive "${c2%%.*}"; then
     echo "ui-test: a takeover was interrupted twice. If no UI test run is going, remove" >&2
     echo "ui-test: \"$LOCK\", \"$claim\" and \"$claim2\", then run again." >&2
@@ -189,14 +229,14 @@ acquire_lock() {
     if ! pid_alive "${holder%%.*}"; then
       sleep "${DG_UI_TAKEOVER_PAUSE:-0}"
       take_over "$holder" && continue
-      sleep "$POLL"
+      pause "$POLL"
       continue
     fi
     if [ "$announced" = 0 ]; then
       echo "ui-test: waiting for another UI test run (pid ${holder%%.*}) to finish, lock $LOCK"
       announced=1
     fi
-    sleep "$POLL"
+    pause "$POLL"
   done
 }
 
@@ -212,7 +252,10 @@ for a in "$@"; do ARGS+=("$a"); done
 if [ "${#ARGS[@]}" -eq 0 ]; then ARGS=(-only-testing:DanceGuruUITests); fi
 
 xcodebuild -project "$ROOT/DanceGuru.xcodeproj" -scheme DanceGuru \
-  -destination "id=$UDID" -derivedDataPath "$DERIVED" test "${ARGS[@]}"
+  -destination "id=$UDID" -derivedDataPath "$DERIVED" test "${ARGS[@]}" &
+XPID=$!
+wait "$XPID"
 rc=$?
+XPID=""
 echo "ui-test: xcodebuild exited $rc"
 exit $rc
