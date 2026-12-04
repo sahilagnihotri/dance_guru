@@ -357,7 +357,9 @@ final class MusicUITests: XCTestCase {
 
     /// Picks Ballroom tango in the record sheet's style menu. SwiftUI does not pass a menu item's
     /// accessibility id on to the system menu on iOS 26, so the item is picked by label: both dances offer
-    /// a "Tango" and Argentine tango is listed first, so the last one is Ballroom (DG-89, DG-105).
+    /// a "Tango". Their order is not fixed (the menu opens upward from the style button and iOS then lists
+    /// it bottom up, DG-130), so the pick is the "Tango" without the checkmark: a recording starts as
+    /// Argentine tango, which carries the mark (DG-89, DG-105).
     @MainActor
     private func pickBallroomTango(_ app: XCUIApplication) {
         let menu = app.buttons["music.recordStyle"]
@@ -366,17 +368,11 @@ final class MusicUITests: XCTestCase {
         menu.tap()
         let tangos = app.buttons.matching(NSPredicate(format: "label == 'Tango'"))
         XCTAssertTrue(tangos.firstMatch.waitForExistence(timeout: 5), "Tango is offered")
-        let openMenu = app.debugDescription
-        tangos.element(boundBy: tangos.count - 1).tap()
-        if menu.value as? String != "Ballroom tango" {
-            // DG-130: on the first run the pick left the menu on "Tango". Keep the open menu's tree so the
-            // next failure shows how iOS 26 exposes the two "Tango" items.
-            print("DG-130 open menu, \(tangos.count) Tango matches:\n\(openMenu)")
-            let attachment = XCTAttachment(string: openMenu)
-            attachment.name = "open style menu"
-            attachment.lifetime = .keepAlways
-            add(attachment)
-        }
+        XCTAssertEqual(tangos.count, 2, "both dances offer a Tango")
+        let unmarked = (0..<tangos.count).map { tangos.element(boundBy: $0) }
+            .filter { !$0.images["checkmark"].exists }
+        XCTAssertEqual(unmarked.count, 1, "only Argentine tango, the current style, is checked")
+        unmarked.first?.tap()
         XCTAssertEqual(menu.value as? String, "Ballroom tango", "the menu shows the choice")
     }
 
