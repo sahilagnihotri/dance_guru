@@ -230,8 +230,8 @@ SANDWICH_BACK_SIDE = 0.05
 # routes; the sources give where each foot lands, not how it travels. SANDWICH_VIA is a via point for his right
 # stepping back (movement 5), 0.06 m to the right of his left foot and 0.10 m behind it along his left foot's
 # facing. SANDWICH_OUT_VIA is a floor point (x, y) his right passes as it steps out against her left (movement 3).
-# Measured on that trial curve: 0.063 m without either, 0.074 m with SANDWICH_VIA, 0.076 m with both. Under the
-# current solver the figure stays at 0.073 m (beat 10.60, movement 8), with or without them.
+# Measured with that curve (in the solver since 6d8318d): 0.063 m without either, 0.074 m with SANDWICH_VIA,
+# 0.076 m with both. Before the curve the figure measured 0.073 m (beat 10.60, movement 8) with or without them.
 SANDWICH_VIA = (0.06, -0.10)
 SANDWICH_OUT_VIA = (0.14, 0.18)
 

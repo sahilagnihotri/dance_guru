@@ -2,6 +2,10 @@
 
 ## 2026-12-04
 
+- DG-118 (6d8318d) the free foot runs one Catmull Rom curve through the collect point and its via points, by arc length inside its own window: movements that stop at the collect point 437 of 440 to 0, every leg clearance still at least 0.06 m. Content room in d17ed99 (ochos forward shorter first steps, sanguchito and ORT step 5 via points). verify-r3 and the main session both falsified it.
+- DG-115 (497bba6) ballroom notes say their room alignment is the charted one, walks, promenade and side step carry the practice sequence note; BallroomNoteAlignmentTests fails with 8 issues on the old notes.
+- DG-122 (b2f660b, 44ba003) citations quote what the pages say ("passes beside" was not on tangogostop; head direction now from the ATA overview and West and Caves harmony-semi.pdf), unsourced parts marked; the grounding test checks grounding's own clearance promise. Contradicting head source left as DG-125.
+- DG-117 part (f376e65) ballroom pelvis range pinned per figure at measured plus 3 mm, fails for a figure without a row; the bob itself stays open.
 - DG-108 round 2 (verify-motion re-measured each): rank 9 ballroom staccato (dd8f155, moving fraction 0.742 to 0.417); rank 7 lift per style (0628dec, Argentine 0.010 m, ballroom 0.025 m); rank 3 free foot around the standing ankle (38416b3, 65 of 440 through to 0); rank 8 Argentine pivot on the weighted foot (9ee1268, 2889916, 95 percent done at t 0.26 instead of 0.82); rank 6 body carry across same direction boundaries (d36f0e9, engine only); rank 5 heel and toe leads (5f70288); rank 10 her head in ballroom promenade (49b0e7e). Clearance margins for side step, sanguchito and ORT (4b4bbf6). Follow ups DG-117 to DG-122.
 - DG-109 (7cf8cbc) low band vote in the downbeat decision; dataset figures pinned: beat F at least 0.87, downbeat F at least 0.64, bar phase at least 61 of 86 (now 64). Rest is DG-124.
 - DG-112 (d9721b0) ballroom figures chained by syllabus order: mean pause share under 0.08, no back to back repeats, beginner and intermediate differ for 190 or more of 200 seeds. Advanced content is DG-123.
