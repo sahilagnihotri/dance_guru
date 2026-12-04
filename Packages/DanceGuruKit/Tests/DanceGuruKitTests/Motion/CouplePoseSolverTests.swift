@@ -198,36 +198,65 @@ struct CouplePoseSolverTests {
     /// old profile's.
     static let asideAccelerationMost = 0.0045
 
+    /// The fastest the move aside may set off from nothing, or come back to nothing, as a share of its own
+    /// fastest speed in that movement (DG-152). An eased move starts and ends at rest, so just after it sets
+    /// off its speed is near zero; a move that ramps aside at a steady rate is already at full speed there,
+    /// a share of about 1. Measured on 2026-12-04 (agent-notes/solver-r8.md): eased worst 0.0001, a linear
+    /// ramp 1.03, the 06da62d profile 1.87. 0.1 is unsourced, well apart from both.
+    static let asideOnsetSpeedMost = 0.1
+
     /// DG-144: the free foot eases aside and back while it passes its standing foot, with no jump in its
     /// speed. Over every movement of every bundled step, both roles, every 0.01 beat, the move aside is
-    /// nothing on both marks and its second difference stays under `asideAccelerationMost`.
+    /// nothing on both marks and its second difference stays under `asideAccelerationMost`. DG-152: a steady
+    /// ramp keeps its second difference low too, so the speed where the move sets off and where it comes
+    /// back is also looked at, every 0.0001 beat across the 0.01 beat frame where it starts or stops, and
+    /// held under `asideOnsetSpeedMost` of the move's fastest speed.
     @Test func moveAsideEasesInAndOut() {
-        var moved = Set<String>(), worst = (acc: 0.0, at: "")
+        var moved = Set<String>(), worst = (acc: 0.0, at: ""), worstOnset = (share: 0.0, at: "")
         for step in Self.library.sorted(by: { $0.id < $1.id }) {
             let seq = Self.single(step)
             for role in Role.allCases {
                 for (i, m) in step.movements.enumerated() {
                     let n = Int((m.beats / 0.01).rounded())
                     guard n >= 2 else { continue }
-                    let aside = (0...n).map { k in
-                        solver.posed(sequence: seq, atBeat: m.startBeat + min(Double(k) * 0.01, m.beats * (1 - 1e-9)),
-                                     role: role).aside
+                    func aside(_ beat: Double) -> SIMD2<Double> {
+                        solver.posed(sequence: seq, atBeat: m.startBeat + min(beat, m.beats * (1 - 1e-9)), role: role).aside
                     }
+                    let asides = (0...n).map { aside(Double($0) * 0.01) }
                     let key = "\(step.id) \(role) \(i)"
-                    if aside.contains(where: { $0 != .zero }) { moved.insert(key) }
-                    #expect(aside[0] == .zero && aside[n] == .zero, "\(key) is moved aside on a mark")
+                    #expect(asides[0] == .zero && asides[n] == .zero, "\(key) is moved aside on a mark")
                     for k in 1..<n {
-                        let a = aside[k + 1] - 2 * aside[k] + aside[k - 1]
+                        let a = asides[k + 1] - 2 * asides[k] + asides[k - 1]
                         let acc = (a * a).sum().squareRoot()
                         if acc > worst.acc { worst = (acc, "\(key) beat \(String(format: "%.2f", m.startBeat + Double(k) * 0.01))") }
+                    }
+                    guard let first = asides.firstIndex(where: { $0 != .zero }),
+                          let last = asides.lastIndex(where: { $0 != .zero }) else { continue }
+                    moved.insert(key)
+                    // Metres per beat.
+                    let fastest = zip(asides, asides.dropFirst()).map { StepValidator.distance($0, $1) / 0.01 }.max()!
+                    // Across the frame where the move sets off, and the frame where it comes back (read backwards),
+                    // the speed over the first few 0.0001 beat slices after it leaves nothing.
+                    let fine = 100
+                    for (from, sign, end) in [(Double(first - 1) * 0.01, 1.0, "sets off"), (Double(last + 1) * 0.01, -1.0, "comes back")] {
+                        let slices = (0...fine).map { aside(from + sign * Double($0) * 0.01 / Double(fine)) }
+                        guard let j = slices.firstIndex(where: { $0 != .zero }) else { continue }
+                        let speed = (j..<min(j + 3, fine + 1)).map { StepValidator.distance(slices[$0], slices[$0 - 1]) / (0.01 / Double(fine)) }.max()!
+                        let share = speed / fastest
+                        if share > worstOnset.share {
+                            worstOnset = (share, "\(key) \(end) near beat \(String(format: "%.4f", m.startBeat + from + sign * Double(j) * 0.01 / Double(fine)))")
+                        }
                     }
                 }
             }
         }
         print("ASIDE-ACCELERATION \(moved.count) movements moved aside, worst \(String(format: "%.3f", worst.acc * 1000)) mm at \(worst.at)")
+        print("ASIDE-ONSET worst speed share \(String(format: "%.4f", worstOnset.share)) at \(worstOnset.at)")
         #expect(moved.count >= 19, "the 19 movements DG-138 cleared are all moved aside")
         #expect(worst.acc <= Self.asideAccelerationMost,
                 "the move aside adds \(String(format: "%.2f", worst.acc * 1000)) mm per (0.01 beat)^2 at \(worst.at)")
+        #expect(worstOnset.share <= Self.asideOnsetSpeedMost,
+                "the move aside \(worstOnset.at) at \(String(format: "%.3f", worstOnset.share)) of its fastest speed")
     }
 
     @Test func kneeLengthsPreserved() throws {
