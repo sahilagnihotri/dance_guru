@@ -97,8 +97,8 @@ enum BallroomDataset {
         var downbeatOffset: Int?
     }
 
-    static func evaluate(_ e: Excerpt, accents: [Double]) -> Score {
-        let t = BeatTracker(sampleRate: e.sampleRate, pattern: .ballroomTango, accents: accents)
+    static func evaluate(_ e: Excerpt, accents: [Double], harmonicWeight: Double? = nil) -> Score {
+        let t = BeatTracker(sampleRate: e.sampleRate, pattern: .ballroomTango, accents: accents, harmonicWeight: harmonicWeight)
         var i = 0
         while i < e.samples.count {
             t.process(Array(e.samples[i..<min(e.samples.count, i + 4096)]))
@@ -161,10 +161,10 @@ struct BallroomDatasetEvaluation {
         try? gen.write(to: BallroomDataset.root.appendingPathComponent("tango-accents.generated.txt"), atomically: true, encoding: .utf8)
 
         // Score every excerpt once per template (in parallel), then aggregate over the subsets.
-        func scores(_ w: [Double]) -> [BallroomDataset.Score] {
+        func scores(_ w: [Double], harmonicWeight: Double? = nil) -> [BallroomDataset.Score] {
             let box = ScoreBox(count: usable.count)
             DispatchQueue.concurrentPerform(iterations: usable.count) { i in
-                box.set(i, BallroomDataset.evaluate(usable[i], accents: w))
+                box.set(i, BallroomDataset.evaluate(usable[i], accents: w, harmonicWeight: harmonicWeight))
             }
             return box.values
         }
@@ -192,19 +192,31 @@ struct BallroomDatasetEvaluation {
             let sc = scores(w)
             let all = row(c, sc, Array(usable.indices))
             if c == Self.candidates[0].0 {
-                // DG-109: the shipped template on 86 real excerpts. Measured with the low band vote: beat F
-                // 0.892, downbeat F 0.673, bar phase 64 of 86 (it was 58 of 86 on the broadband vote alone,
-                // downbeat F 0.602). The bars sit a little under the measurement so a regression fails.
+                // DG-109 and DG-124: the shipped tracker on 86 real excerpts, with the low band vote and the
+                // harmonic change vote. Measured: beat F 0.892, downbeat F 0.756, bar phase 73 of 86 (64 of 86
+                // and downbeat F 0.673 without the harmonic vote, 58 of 86 and 0.602 with neither). Without the
+                // low band vote but with the harmonic one: 68 of 86, halves 32 and 36.
+                // The bars sit a little under the measurement so a revert of either vote fails.
                 #expect(all.beatF >= 0.87, "beat F \(all.beatF)")
-                #expect(all.downF >= 0.64, "downbeat F \(all.downF)")
-                #expect(all.phaseCorrect >= 61, "bar phase correct \(all.phaseCorrect) of \(usable.count)")
-                // Both halves, so one half cannot carry the other (measured 28 of 43 and 36 of 43).
-                #expect(row("\(c) pin even", sc, even).phaseCorrect >= 25)
-                #expect(row("\(c) pin odd", sc, odd).phaseCorrect >= 33)
+                #expect(all.downF >= 0.74, "downbeat F \(all.downF)")
+                #expect(all.phaseCorrect >= 72, "bar phase correct \(all.phaseCorrect) of \(usable.count)")
+                // Both halves, so one half cannot carry the other. The harmonic weight was chosen on the even
+                // half (measured 32 of 43, 28 without the vote); the odd half is held out (measured 41 of 43,
+                // 36 without it).
+                #expect(row("\(c) pin even", sc, even).phaseCorrect >= 31)
+                #expect(row("\(c) pin odd", sc, odd).phaseCorrect >= 40)
             }
             row("\(c) on odd", sc, odd)
             row("\(c) on even", sc, even)
         }
+        // DG-124: the same tracker without the harmonic change vote, for the before and after figures.
+        let noHarmony = scores(Self.candidates[0].1, harmonicWeight: 0)
+        // The low band vote on its own, pinned per half: with the harmonic vote on, a revert of the low band
+        // vote leaves the even half at 32 of 43, so only this row can show it there. Measured 64 of 86,
+        // halves 28 and 36; with the low band vote reverted 58 of 86, halves 26 and 32.
+        #expect(row("shipped without harmonic vote", noHarmony, Array(usable.indices)).phaseCorrect >= 62)
+        #expect(row("shipped without harmonic vote on even", noHarmony, even).phaseCorrect >= 27)
+        #expect(row("shipped without harmonic vote on odd", noHarmony, odd).phaseCorrect >= 34)
         row("fitted on even [\(fmt(fitEven))] tested on odd", scores(fitEven), odd)
         row("fitted on odd [\(fmt(fitOdd))] tested on even", scores(fitOdd), even)
     }
