@@ -101,3 +101,42 @@ Falsified in an export (DerivedData/solver-r9-c):
 - A first draft with random headings and yaws passed both mutants (0 of 644): most of its swings had a mark
   inside the standing foot, which besidePlan refuses first. Replaced by the swings above.
 - Restored: passes, 0 of 723.
+
+## DG-151: why verify-r6's and solver-r7's foot acceleration figures differ
+
+Probe (DerivedData/solver-r9-probe151.swift) run on an export of 06da62d (the solver verify-r6 measured,
+DerivedData/solver-r9-r6-151.txt) and on 0873b6d (DerivedData/solver-r9-dev-151.txt). Both probes take the
+largest second difference of an ankle's floor point. They differ in two ways:
+- verify-r6 (ProbeR6LookTests.freeFootPaths) samples every movement at 200 steps, so h = beats / 200 (0.005 beat
+  for a one beat movement), and divides by (h / 0.01)^2 to report "per (0.01 beat)^2".
+- solver-r7 (and PROBE-ACC, and moveAsideEasesInAndOut) samples every 0.01 beat and reports the raw figure.
+- verify-r6 takes only the foot that travels further; solver-r7 the larger of both. That made no difference in any
+  movement below.
+
+At 06da62d, mm:
+
+| Movement (beats) | raw at 0.01 | verify-r6 (h 0.005, x4) | normalised at 0.001 | at 0.0001 |
+|---|---|---|---|---|
+| rock.turn leader 2 (1) | 6.83 | 16.19 | 96.87 | 656.07 |
+| side.step leader 4 (1) | 6.25 | 16.46 | 60.70 | 447.30 |
+| rock.turn follower 3 (1) | 4.28 | 9.40 | 48.41 | 527.24 |
+| side.step follower 5 (1) | 4.63 | 8.12 | 27.22 | 528.95 |
+| walks leader 0 (2) | 5.43 | 5.43 (h is 0.01) | 29.91 | 213.88 |
+
+Both reproduce exactly (16.19, 16.46, 9.40, 8.12 are verify-r6's; 6.83 is solver-r7's). They differ because
+verify-r6 scales by h^2, which holds only for motion whose speed changes smoothly. The 06da62d move aside stepped
+the speed at its ends, and there the second difference falls only as h, so the scaled figure grows without
+bound as h shrinks (6.83 at 0.01 becomes 656 at 0.0001). For a two beat movement verify-r6's h is 0.01 and the two
+agree exactly (walks leader 0, 5.43).
+
+Which is right: solver-r7's, for comparing against the tests, since it is the measure the bounds are written in (a
+fixed 0.01 beat frame). verify-r6's figure is not a property of the motion: it depends on the sampling step and on
+the movement's length, so one beat and two beat movements are not comparable in it. Neither is an acceleration
+where the speed steps; there the true acceleration is unbounded.
+
+Side finding: at 0873b6d the scaled figure still grows as h shrinks (rock.turn leader 2: 2.27 raw at 0.01, 2.77
+at h 0.005, 13.24 at 0.001, 151.37 at 0.0001; walks leader 0 the same as at 06da62d, 213.88), so the foot's speed
+still steps somewhere in those movements even though the move aside is now eased. Not traced; likely candidates
+are the corners where `around` joins its arc to the path and the straight chords FootPath moves along between its
+24 samples per segment. walks leader 0 at beat 0.730: the raw second difference at h 0.0001 (0.0214 mm) is a speed
+step of about 0.21 m per beat. Reported as a deferral.
