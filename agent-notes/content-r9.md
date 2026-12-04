@@ -23,3 +23,18 @@ New test `BallroomFigureTests.backwardWalkStrideMatchesTheForwardWalk`. Falsifie
 with HEAD's walks JSON it fails (walk 2 leader 0.265, follower 0.380) and the level pin fails at 0.085 against
 0.041; restored, both pass. Full kit suite on the probe tree: 258 tests (257 plus the scratch probe), 0 failed,
 0 skipped.
+
+## DG-143 clearance margin exemptions (one commit)
+
+Measured (ClearanceMarginTests.minimum, refit, every 0.05 beat) on the tree after 14ea6f8: rock.turn 0.0649 m
+(beat 1.50, leader left shin to follower left shin), ocho.cortado 0.0612 (beat 2.45), baldosa 0.0880, basic8 0.0731,
+salida.cruzada 0.0731. So of the five figures in the ruling only rock.turn and ocho.cortado are still under the
+0.072 m margin; the other three already clear it.
+
+Per the ruling (keep exempt, do not move marks), `ClearanceMarginTests.exempt` records the two with the sourced
+reason (Hilton: knees and thighs touching; Wikipedia close embrace: right foot between the partner's feet) and pins
+each at its measured gap less 3 mm, never under the 0.06 m rule. New `everyFigureClearsTheMarginOrIsExempt` checks
+every bundled figure, so baldosa, basic8 and salida.cruzada are held to the margin.
+
+Falsified in the probe tree: exempt list cut to rock.turn pinned at 0.070, both new tests fail (rock.turn 0.0649
+against 0.070; "tango.ocho.cortado 0.0612" under the margin with no ruling); restored, 4 of 4 pass.

@@ -13,7 +13,8 @@ import Testing
 /// (scripts/content/author_steps_ballroom.py), and SANDWICH_OUT, HL_TURN and the sanguchito's straight routes
 /// (author_steps_sacada.py). The forward ochos joined for DG-118, whose trial curve through the collect point took
 /// them to 0.0595 m: OCHOS_FWD_LEFT and OCHOS_FWD_RIGHT (author_steps.py) give 0.076 m now. The rock turn after a
-/// left walk (ballroom.tango.rock.turn, 0.065 m) is not on the list: see agent-notes/content-r4.md.
+/// left walk (ballroom.tango.rock.turn, 0.065 m) is not on the list: see agent-notes/content-r4.md, and the DG-143
+/// exemptions below.
 @Suite("Clearance margins")
 struct ClearanceMarginTests {
     let solver = CouplePoseSolver()
@@ -58,5 +59,39 @@ struct ClearanceMarginTests {
         let m = try minimum("ballroom.tango.side.step")
         #expect(m.distance >= Self.margined + 0.01,
                 "side step: legs \(String(format: "%.4f", m.distance)) m apart at beat \(m.beat), \(m.pair)")
+    }
+
+    /// DG-143: figures under the 0.072 m margin but over the 0.06 m rule, kept as they are by ruling
+    /// (agent-notes/research-ballroom.md, DG-143). Real partners' legs come closer than this: in the ballroom
+    /// tango hold "their knees and thighs are touching, or at least very close to each other"
+    /// (https://rounddancing.net/dance/articles/guest/hilton/tango.html), and in close embrace "each has their
+    /// right foot in between the feet of their partner" (https://en.wikipedia.org/wiki/Close_embrace). So the
+    /// margin is a render safety margin for the foot path, not a dance rule, and moving the charted marks apart
+    /// would make these figures less true to the dance. Values are the closest approach measured on 2026-12-04
+    /// (agent-notes/content-r9.md); each may not fall more than 3 mm below it, nor below the rule. The ruling
+    /// named five figures; baldosa (0.088), basic8 and salida cruzada (0.073) now clear the margin and are held
+    /// to it by `everyFigureClearsTheMarginOrIsExempt`.
+    static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649, "tango.ocho.cortado": 0.0612]
+
+    @Test func exemptFiguresHoldTheirMeasuredGap() throws {
+        for (id, pinned) in Self.exempt.sorted(by: { $0.key < $1.key }) {
+            let m = try minimum(id)
+            print("CLEARANCE-EXEMPT \(id) \(String(format: "%.4f", m.distance)) m at beat \(String(format: "%.2f", m.beat)), \(m.pair)")
+            #expect(m.distance >= max(pinned - 0.003, LegClearanceTests.minimumClearance),
+                    "\(id): legs \(String(format: "%.4f", m.distance)) m apart at beat \(m.beat), pinned \(pinned)")
+        }
+    }
+
+    /// Every bundled figure either clears the margin, is one of the tight figures above, or is exempt by the
+    /// DG-143 ruling with its reason. A new figure under the margin must be fixed or ruled on, not slip in.
+    @Test func everyFigureClearsTheMarginOrIsExempt() throws {
+        var under: [String] = []
+        for step in CouplePoseSolverTests.library where Self.exempt[step.id] == nil {
+            let m = try minimum(step.id)
+            if m.distance < Self.margined {
+                under.append("\(step.id) \(String(format: "%.4f", m.distance))")
+            }
+        }
+        #expect(under.isEmpty, "under the \(Self.margined) m margin with no ruling: \(under)")
     }
 }
