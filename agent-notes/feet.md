@@ -59,3 +59,33 @@ Falsified: with the lift back to BodyDimensions.footLift for every style the tes
 (Argentine 0.040, ballroom 0.040). Restored, it passes.
 
 Whole kit suite (clean export of HEAD plus these files): 205 passed, 0 failed, 0 skipped.
+
+## 2026-12-04 c) DG-108 rank 3, the free foot goes around the standing foot
+
+Change: `CouplePoseSolver.around` sends the moving ankle around the standing ankle. Where the foot path
+would come closer than `ankleGap`, the foot follows a circle of that radius from where the path enters it to
+where it leaves, the short way, or on the moving foot's own side when both ways are about as long. The arc is
+timed by the path's own progress between the two crossings, so the ballroom staccato clock survives it. A path
+that starts or ends inside the circle (a close) is left alone.
+
+Test: `FeetMotionTests.freeFootGoesAroundTheStandingFoot`, every movement whose free foot starts and ends
+clear of the standing ankle, 101 samples each.
+
+Radius: the audit used 7 cm (unsourced). At 7 cm the detour itself broke an invariant: tango.sanguchito leg
+clearance fell from 0.063 to 0.051 m at beat 9.25 (m6, the follower's right foot passing her left on the
+leader's side, leader left shin to follower right shin). Always detouring on the moving foot's own side
+instead fixed nothing there and broke `continuousAcrossStepBoundaries` (0.126 m jumps). Timing the arc by
+the movement's clock pushed ballroom.tango.walks m2 leader's moving fraction to 0.510, over the 0.5 staccato
+bound, which timing by path progress fixed. Chosen: 6 cm between ankle centres, ankles brushing as they pass.
+Not a sourced figure.
+
+Numbers (clean export of HEAD f91ef00 plus my files):
+* At 7 cm, before: 440 measured, 82 through, worst tango.parada m0 follower 0.005.
+* At 6 cm, before (detour switched off): 440 measured, 65 through, worst tango.parada m0 follower 0.005,
+  then giro.left and vals.turn 0.006, salida.cruzada 0.009, basic8 0.012.
+* After: 440 measured, 0 through.
+* Leg clearance after: sanguchito 0.061 (was 0.063), parada 0.111 (was 0.109); every other floor unchanged.
+* Staccato after: ballroom mean 0.420 max 0.500; Argentine mean 0.667. Lift unchanged.
+* Falsified: `around` returning `path(u)` gives "65 movements pass through the standing foot, worst
+  tango.parada m0 follower 0.005"; restored, it passes.
+* Whole kit suite: 216 passed, 0 failed, 0 skipped.

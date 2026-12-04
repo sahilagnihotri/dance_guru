@@ -122,4 +122,32 @@ struct FeetMotionTests {
         #expect(ballroomLow > argentineTop + 0.005, "ballroom feet pick up: \(Self.f3(ballroomLow)) m")
         #expect(ballroomTop <= 0.03, "ballroom feet skim low: \(Self.f3(ballroomTop)) m")
     }
+
+    // MARK: rank 3, the free foot goes around the standing foot
+
+    /// The closest the two ankles may come while the free foot passes. A foot cannot travel through the
+    /// other: the free foot "passes beside" the standing foot as it collects
+    /// (https://www.rounddancing.net/dance/articles/tangogostop.html), never through it. 6 cm between
+    /// ankle centres, ankles brushing, is not from a source; the audit used 7 cm, which the solver cannot
+    /// keep without the partners' legs meeting in tango.sanguchito (agent-notes/feet.md).
+    static let ankleGap = 0.06
+
+    @Test func freeFootGoesAroundTheStandingFoot() {
+        var near: [(String, Double)] = [], measured = 0
+        for track in tracks() where track.travel > 0.001 {
+            // A step that starts or ends against the standing foot (a close) is not passing it.
+            let gap = { (k: Int) in StepValidator.distance(track.moving[k], track.standing[k]) }
+            guard gap(0) > Self.ankleGap, gap(track.moving.count - 1) > Self.ankleGap else { continue }
+            measured += 1
+            let closest = track.moving.indices.map(gap).min() ?? 0
+            if closest < Self.ankleGap - 0.001 {
+                near.append(("\(track.stepID) m\(track.index) \(track.role)", closest))
+            }
+        }
+        near.sort { $0.1 < $1.1 }
+        print("FEET-PASS measured \(measured), through \(near.count), worst "
+              + near.prefix(5).map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
+        #expect(measured > 300)
+        #expect(near.isEmpty, "\(near.count) movements pass through the standing foot, worst \(near.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
+    }
 }

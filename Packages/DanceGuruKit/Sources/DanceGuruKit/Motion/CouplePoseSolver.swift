@@ -225,8 +225,11 @@ public struct CouplePoseSolver: Sendable {
         if StepValidator.distance(moveFrom.pos, moveTo.pos) > Self.stillMetres || !via.isEmpty {
             let side: Double = moving == .right ? 1 : -1
             let collectPoint = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
-            movePos = FootPath(start: moveFrom.pos, collect: collect ? collectPoint : nil, via: via, end: moveTo.pos)
-                .position(footT, collectAt: action.footCollects)
+            let path = FootPath(start: moveFrom.pos, collect: collect ? collectPoint : nil, via: via, end: moveTo.pos)
+            let collectsAt = action.footCollects
+            movePos = Self.around(standPos, side: Self.right(standYaw) * side, at: footT) {
+                path.position($0, collectAt: collectsAt)
+            }
             lift = (action.footLift ?? d.footLift) * sin(.pi * footT)
         } else {
             movePos = Self.lerp(moveFrom.pos, moveTo.pos, footT)
@@ -304,6 +307,57 @@ public struct CouplePoseSolver: Sendable {
 
     static func world(_ p: SIMD2<Double>, height: Double) -> SIMD3<Double> {
         SIMD3(p.x, height, -p.y)
+    }
+
+    /// The closest the free ankle comes to the standing ankle while it passes (DG-108 rank 3): the free
+    /// foot passes beside the standing foot, never through it. 6 cm between ankle centres lets the ankles
+    /// brush as they pass; it is not a sourced figure. The movement audit used 7 cm, but at 7 cm the
+    /// follower's detour in tango.sanguchito brings the partners' shins to 0.051 m, under the 0.06 m leg
+    /// clearance (agent-notes/feet.md). The collect point sits at 8 cm.
+    static let ankleGap = 0.06
+
+    /// The free foot's floor point at its progress `u`, sent around the standing ankle at `centre`: where
+    /// `path` would come closer than `ankleGap`, the foot follows the circle of that radius from where
+    /// the path enters it to where it leaves, the short way round, or towards `side` when both ways are
+    /// about as long. A path that starts or ends inside the circle (a close) is left alone.
+    static func around(_ centre: SIMD2<Double>, side: SIMD2<Double>, at u: Double,
+                       path: (Double) -> SIMD2<Double>) -> SIMD2<Double> {
+        let r = ankleGap
+        func inside(_ u: Double) -> Bool { StepValidator.distance(path(u), centre) < r }
+        if inside(0) || inside(1) { return path(u) }
+        let n = 48
+        var first: Int?, last: Int?
+        for k in 1..<n where inside(Double(k) / Double(n)) {
+            if first == nil { first = k }
+            last = k
+        }
+        guard let first, let last else { return path(u) }
+        // The boundary crossings, between the samples either side of them.
+        func edge(_ outside: Double, _ within: Double) -> Double {
+            var (a, b) = (outside, within)
+            for _ in 0..<20 {
+                let m = (a + b) / 2
+                if inside(m) { b = m } else { a = m }
+            }
+            return a
+        }
+        let enter = edge(Double(first - 1) / Double(n), Double(first) / Double(n))
+        let leave = edge(Double(last + 1) / Double(n), Double(last) / Double(n))
+        guard u > enter, u < leave, leave > enter else { return path(u) }
+        let a = path(enter) - centre, b = path(leave) - centre
+        let from = atan2(a.y, a.x)
+        var turn = atan2(b.y, b.x) - from
+        turn = atan2(sin(turn), cos(turn))
+        if abs(turn) > 0.9 * .pi {
+            let mid = from + turn / 2
+            if cos(mid) * side.x + sin(mid) * side.y < 0 { turn -= (turn > 0 ? 2 : -2) * .pi }
+        }
+        // Round the arc at the pace the path itself keeps between the two crossings, so a style's timing
+        // (a staccato foot's quick travel) carries through the detour.
+        let pIn = path(enter), chord = path(leave) - pIn
+        let along = ((path(u) - pIn) * chord).sum() / max((chord * chord).sum(), 1e-12)
+        let angle = from + turn * min(max(along, 0), 1)
+        return centre + SIMD2(cos(angle), sin(angle)) * r
     }
 
     /// Floor plan unit vector to the right of a dancer facing `degrees`.
