@@ -118,3 +118,9 @@ the free foot far off its charted line.
 Counts before and after: 127 held (76 cross by this probe), unchanged. Needs a ruling: either a higher lift
 allowed only while the foot crosses (the lift bounds would need a source for crossing feet), or chart
 changes. DEFER(DG-138) stays open.
+
+## Final suite
+
+Clean export of 4f14918 (DerivedData/solver-r8-export): 246 tests, 0 failed, 0 skipped, 136 known issues,
+38.9 s (DerivedData/solver-r8-final-swift-testing.xml). The new test keptMoveAsidePlanBelongsToItsOwnMovement
+is among them. ASIDE-ONSET worst share 0.0001, ASIDE-ACCELERATION 3.956 mm, FEET-STACCATO ballroom max 0.500.
