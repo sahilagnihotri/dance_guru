@@ -147,6 +147,22 @@ struct TangoFigureTests {
         #expect(step.durationCounts == 6)
     }
 
+    /// DG-40 ruling (b), agent-notes/research-argentine.md: the milonga baldosa is the tango baldosa danced as
+    /// milonga lisa, a step on every beat. Same six marks for both roles, one beat each, six beats (three 2/4 bars),
+    /// starting and ending with the leader's weight on his left.
+    @Test func milongaBaldosaIsTheTangoBoxOneStepPerBeat() throws {
+        let milonga = try Self.bundled("milonga.baldosa"), tango = try Self.bundled("tango.baldosa")
+        #expect(milonga.style == .milonga && milonga.level == .beginner)
+        #expect(milonga.movements.map(\.beats) == Array(repeating: 1.0, count: 6), "beats \(milonga.movements.map(\.beats))")
+        #expect(milonga.start == tango.start)
+        try #require(milonga.movements.count == tango.movements.count)
+        for (m, t) in zip(milonga.movements, tango.movements) {
+            #expect(m.leader == t.leader && m.follower == t.follower, "movement at beat \(m.startBeat) differs from the tango box")
+        }
+        #expect(milonga.start.leader.weight == .left && milonga.movements.last?.leader.weight == .left)
+        #expect(milonga.durationBeats == 6)
+    }
+
     /// The milonga traspies (research 3a and 3b): a quick step and a quick rebound that sends the weight back to
     /// the foot it came from without moving the feet, then a slow, both dancers at the same moment in parallel
     /// system. On the box the quick step lands beside his right, to his left; going back his right lands

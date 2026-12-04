@@ -357,12 +357,18 @@ def salida_cruzada():
     ]
     return step("tango.salida.cruzada", "tango", "beginner", "Salida cruzada", "close", notes, moves)
 
-def baldosa():
+def baldosa(style="tango", beats=2):
     """The baldosa, the six count box (documentation/research/2026-12-03-new-steps-research.json,
     ochos-traspie-etc, 4a; Dance Central's six step basic). Counts 1 to 3 are the basic eight's (tango.basic8.json):
     his right back, his left to the side, his right forward outside her right. On count 4 his left steps forward
     into her track, which tells her it is the six step and not the eight; count 5 is his right to the side and
-    count 6 closes the left with weight. She mirrors, in parallel system all the way, and her feet never cross."""
+    count 6 closes the left with weight. She mirrors, in parallel system all the way, and her feet never cross.
+
+    The milonga baldosa (DG-40 ruling (b), agent-notes/research-argentine.md: milonga lisa is a step on every beat,
+    Tanguito's milonga class notes) is the same box with one step per beat, six beats, three 2/4 bars, and the same
+    marks: no source gives milonga step lengths for the box."""
+    if style == "milonga":
+        return milonga_baldosa(beats)
     moves = [
         (2, lead(-0.06, 0, 0.06, -0.35, "right"), foll(0.06, 0, -0.06, 0.35, "left"),
          "Count 1: step back with your right foot, a small step", "Count 1: step forward with your left foot"),
@@ -387,6 +393,22 @@ def baldosa():
         "In milonga lisa the same box is danced one step per beat.",
     ]
     return step("tango.baldosa", "tango", "beginner", "Baldosa", "close", notes, moves)
+
+def milonga_baldosa(beats=1):
+    """tango.baldosa's marks with one step per beat (see baldosa above)."""
+    t = baldosa()
+    moves = []
+    for i, m in enumerate(t["movements"]):
+        cl = m["cue"]["leader"].replace("Count %d:" % (i + 1), "Beat %d:" % (i + 1))
+        cf = m["cue"]["follower"].replace("Count %d:" % (i + 1), "Beat %d:" % (i + 1))
+        moves.append((beats, m["leader"], m["follower"], cl, cf))
+    notes = [
+        "The baldosa (floor tile) in milonga: the same six step box as the tango baldosa, one step on every beat, so it takes three bars of 2/4. Leader: back with the right, side with the left, forward with the right outside her, forward with the left, side with the right, close the left. Follower: forward left, side right, back left, back right, side left, close right.",
+        "Stepping on every beat is milonga lisa, the plain milonga rhythm. Let the weight arrive on each beat, with no pause between steps.",
+        "Both stay in parallel system: he always stands on the opposite foot to hers.",
+        "Choice made: the marks are the tango baldosa's. Milonga steps are usually shorter, but no source gives lengths for the box; a teacher may want it smaller.",
+    ]
+    return step("milonga.baldosa", "milonga", "beginner", "Baldosa", "close", notes, moves)
 
 def tango_traspie(stride=0.25):
     """The walk with a traspie, a triple step (Tejas Tango glossary: 'Cross foot; triple step', a syncopated walking
@@ -517,6 +539,7 @@ steps = [
                      ["Quick, quick, slow: rock forward and back in double time, then bring the foot home.",
                       "Keep the steps small; milonga is fast."])),
     ("milonga", milonga_traspie_box()),
+    ("milonga", baldosa("milonga", 1)),
     ("milonga", milonga_traspie_back()),
     ("vals", walk("vals.walk", "vals", 3, 0.35, "Vals walk")),
     ("vals", pause("vals.pause", "vals", 3)),

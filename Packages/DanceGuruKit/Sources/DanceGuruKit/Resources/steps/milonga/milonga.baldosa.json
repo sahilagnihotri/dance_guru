@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "milonga.baldosa",
+  "dance": "tango",
+  "style": "milonga",
+  "level": "beginner",
+  "name": "Baldosa",
+  "embrace": "close",
+  "reviewed": false,
+  "teaching_notes": [
+    "The baldosa (floor tile) in milonga: the same six step box as the tango baldosa, one step on every beat, so it takes three bars of 2/4. Leader: back with the right, side with the left, forward with the right outside her, forward with the left, side with the right, close the left. Follower: forward left, side right, back left, back right, side left, close right.",
+    "Stepping on every beat is milonga lisa, the plain milonga rhythm. Let the weight arrive on each beat, with no pause between steps.",
+    "Both stay in parallel system: he always stands on the opposite foot to hers.",
+    "Choice made: the marks are the tango baldosa's. Milonga steps are usually shorter, but no source gives lengths for the box; a teacher may want it smaller."
+  ],
+  "start": {
+    "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+    "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0}
+  },
+  "movements": [
+    {"start_beat": 0, "beats": 1,
+     "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, -0.35], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.0], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Beat 1: step back with your right foot, a small step", "follower": "Beat 1: step forward with your left foot"}},
+    {"start_beat": 1, "beats": 1,
+     "leader":   {"left": {"pos": [-0.42, -0.35], "angle": 0.0}, "right": {"pos": [0.06, -0.35], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.0], "angle": 180}, "right": {"pos": [-0.36, 0.0], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Beat 2: side step to your left", "follower": "Beat 2: side step to your right"}},
+    {"start_beat": 2, "beats": 1,
+     "leader":   {"left": {"pos": [-0.42, -0.35], "angle": 0.0}, "right": {"pos": [-0.5, 0.0], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [-0.24, 0.35], "angle": 180}, "right": {"pos": [-0.36, 0.0], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Beat 3: forward with your right, outside her right foot", "follower": "Beat 3: back with your left"}},
+    {"start_beat": 3, "beats": 1,
+     "leader":   {"left": {"pos": [-0.42, 0.35], "angle": 0.0}, "right": {"pos": [-0.5, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [-0.24, 0.35], "angle": 180}, "right": {"pos": [-0.42, 0.7], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Beat 4: forward with your left, into her track", "follower": "Beat 4: back with your right"}},
+    {"start_beat": 4, "beats": 1,
+     "leader":   {"left": {"pos": [-0.42, 0.35], "angle": 0.0}, "right": {"pos": [-0.18, 0.35], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [-0.18, 0.7], "angle": 180}, "right": {"pos": [-0.42, 0.7], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Beat 5: side step to your right", "follower": "Beat 5: side step to your left"}},
+    {"start_beat": 5, "beats": 1,
+     "leader":   {"left": {"pos": [-0.3, 0.35], "angle": 0.0}, "right": {"pos": [-0.18, 0.35], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "follower": {"left": {"pos": [-0.18, 0.7], "angle": 180}, "right": {"pos": [-0.3, 0.7], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "cue": {"leader": "Beat 6: close your left foot to your right and change weight", "follower": "Beat 6: close your right foot to your left and change weight"}}
+  ]
+}

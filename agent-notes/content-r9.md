@@ -90,3 +90,15 @@ never 15 cm; no source gives a lean angle. The 0.52 m spacing and the 10 degree 
 ruling's condition (keep the spacing only if the drawn chest surface gap is 0.03 to 0.10 m) needs a chest surface
 measurement on the rig, which no test has; and the torso arrow change is app code. Both reported as deferrals.
 The first four notes are unchanged (checked equal before writing), so openLessonNoteNamesTheReachLimit still holds.
+
+## DG-40 (b) milonga baldosa (one commit)
+
+New figure milonga.baldosa (beginner): tango.baldosa's six marks, one step per beat (six beats, three 2/4 bars),
+built in author_steps.py from baldosa() so the two cannot drift. Cues say "Beat N"; notes say the marks are the
+tango box's because no source gives milonga box lengths. Leg clearance passes the 0.072 m margin
+(everyFigureClearsTheMarginOrIsExempt). Own feet: it holds the same three crosses as tango.baldosa (leader 2, 3, 4:
+0.001, 0.002, 0.000 m), so OwnFeetClearanceTests.throughToday GREW by three, 127 to 130, recorded as DG-138 crosses.
+REPORTED: the list grows by these three; they clear when the tango baldosa's do.
+
+Test `TangoFigureTests.milongaBaldosaIsTheTangoBoxOneStepPerBeat`: fails with the JSON removed ("missing step
+milonga.baldosa"), passes with it. Full kit suite on the probe tree: 261 tests, 0 failed, 0 skipped.
