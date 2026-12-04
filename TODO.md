@@ -9,7 +9,7 @@ Workflow wf_15164b25-3cb done 15:50, 4 agents. Main session gates on a clean exp
 
 ## 2026-12-04 (night): round 8 closed, two rulings needed
 
-Workflow wf_23365925-bbb, 2 agents, tests only. verify-r8 and main on clean exports: 246 of 246, 0 skipped, 136 known issues; main falsified DG-153. Closed DG-152, DG-153. DG-149 and the DG-138 crosses have no fix inside today's rules and now wait on Sahil (rulings in their entries). New DG-155. A hybrid aside profile (clock ease once under way) passes the suite but is mixed; code in DerivedData/solver-r8-dev, not committed, recorded under DG-149.
+Workflow wf_23365925-bbb, 2 agents, tests only. verify-r8 and main on clean exports: 246 of 246, 0 skipped, 136 known issues; main falsified DG-153. Closed DG-152, DG-153. DG-149 and the DG-138 crosses have no fix inside today's rules and now wait on Sahil (rulings in their entries). New DG-155, now with agent test-r9 (row R9-1). A hybrid aside profile (clock ease once under way) passes the suite but is mixed; code in DerivedData/solver-r8-dev, not committed, recorded under DG-149.
 
 ## 2026-12-04 (night): round 7 closed, round 8 ran
 
