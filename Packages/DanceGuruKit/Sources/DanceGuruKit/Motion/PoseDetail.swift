@@ -19,11 +19,22 @@ import Foundation
 /// - The back foot releasing its heel on a forward step: no source found (agent-notes/movement-audit.md).
 ///
 /// Head, ballroom tango: in the closed hold both partners look to their own left; in promenade the man's
-/// head stays to his left and the lady turns hers to the right, and her head goes back with the close
-/// ("head snap"). Sources: https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA and the
-/// rounddancing.net articles on head position in closed and semi-closed position. Argentine tango: the
-/// head stays with the chest; no source was found for that, and it is the rest position, so nothing is
-/// drawn. The angles and the snap time are unsourced.
+/// head stays to his left and the lady turns hers to the right, and her head goes back with the close.
+/// Sources, as read on 2026-12-04:
+/// - The Tango overview names "a sharp head snap to promenade position" and says nothing more about the
+///   head (https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA).
+/// - In semi-closed (promenade) "Both dancers look toward the direction they are moving"; the lead "looks
+///   to the LOD as he steps forward", and the follow "adds a maximum 1/8 of a rotation of the head to her
+///   right" (Kaye West and Larry Caves, Harmonious Movement, Semi-Closed / Promenade,
+///   https://home.csulb.edu/~kwest/wido/articles/harmony-semi.pdf).
+/// - Folding back to closed is "a sharp but slight rotation of the woman's head and upper body to the
+///   left" (https://www.rounddancing.net/dance/articles/tangogostop.html).
+/// - Closed hold: the follow's head is "to her left", but she "does not (1) rotate her head" against her
+///   body; the look comes from her body turning under it (West and Caves, Refining Closed Position,
+///   https://home.csulb.edu/~kwest/wido/articles/harmony-cp.pdf). That disagrees with turning her head 30
+///   degrees from her chest here (DG-122). The man's head to his left in the closed hold: no source found.
+/// Argentine tango: the head stays with the chest; no source was found for that, and it is the rest
+/// position, so nothing is drawn. The angles and the snap time are unsourced.
 public struct PoseDetail: Equatable, Sendable {
     public var leftFootPitch: Double
     public var rightFootPitch: Double

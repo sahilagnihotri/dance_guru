@@ -126,8 +126,10 @@ struct FeetMotionTests {
     // MARK: rank 3, the free foot goes around the standing foot
 
     /// The closest the two ankles may come while the free foot passes. A foot cannot travel through the
-    /// other: the free foot "passes beside" the standing foot as it collects
-    /// (https://www.rounddancing.net/dance/articles/tangogostop.html), never through it. 6 cm between
+    /// other. The tango article has the dancer "bring the trail foot to the lead foot", closing with "the
+    /// ball of the trail foot about even with the instep of the lead foot"
+    /// (https://www.rounddancing.net/dance/articles/tangogostop.html); it does not say the free foot passes
+    /// beside the standing foot, so the path around it is drawn from anatomy, not a source. 6 cm between
     /// ankle centres, ankles brushing, is not from a source; the audit used 7 cm, which the solver cannot
     /// keep without the partners' legs meeting in tango.sanguchito (agent-notes/feet.md).
     static let ankleGap = 0.06
