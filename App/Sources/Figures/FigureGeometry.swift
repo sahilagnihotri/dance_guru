@@ -79,6 +79,14 @@ enum FigureGeometry {
         return tip
     }
 
+    /// How far the mannequin's nose reaches from the head's centre: out past the 0.11 m head sphere.
+    static let faceLength: Float = 0.17
+
+    /// The tip of the mannequin's nose: level from the head, along the chest's yaw turned by the head's.
+    static func face(head: SIMD3<Float>, torsoYaw: Double, headYaw: Double) -> SIMD3<Float> {
+        head + forward(torsoYaw + headYaw) * faceLength
+    }
+
     static func upperBody(_ pose: BodyPose) -> UpperBody {
         let pelvis = float(pose.pelvis)
         // The chest and head lean forward over the pelvis with the pose (the open embrace's poise).

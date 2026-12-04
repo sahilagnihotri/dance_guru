@@ -140,6 +140,45 @@ struct HumanFigureTests {
         #expect(release < -10, "back foot \(back) pitched \(release), wants its heel released")
     }
 
+    /// Degrees the head faces to the left of the chest, both read from the posed skeleton.
+    static func headTurn(_ figure: HumanFigure) throws -> Double {
+        func heading(_ v: SIMD3<Float>) -> Double { atan2(Double(-v.x), Double(-v.z)) * 180 / .pi }
+        let d = heading(try #require(figure.facing(of: "Head"))) - heading(try #require(figure.facing(of: "spine_03")))
+        let r = (d + 180).truncatingRemainder(dividingBy: 360)
+        return (r < 0 ? r + 360 : r) - 180
+    }
+
+    /// `apply` turns the head from the chest by the detail's head yaw, left for positive degrees.
+    @Test(arguments: [Role.leader, .follower])
+    func headTurnFollowsTheDetail(role: Role) async throws {
+        let figure = try await figure(role)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.basic8" })
+        let b = HumanRetarget.refit(solver.pose(sequence: .single(step), atBeat: 0, role: role), to: figure.rig,
+                                    solverAnkleHeight: solver.dimensions.ankleHeight)
+        for want in [0.0, 30, -40] {
+            figure.apply(b, detail: PoseDetail(headYaw: want))
+            let got = try Self.headTurn(figure)
+            #expect(abs(got - want) < 3, "\(role) head turned \(got) from the chest, wants \(want)")
+        }
+    }
+
+    /// The scene draws the ballroom tango heads (DG-108 rank 10): both look left in the closed hold, and in
+    /// promenade she looks right while he still looks left. Mirrored, every turn goes the other way.
+    @Test(arguments: [false, true])
+    func sceneTurnsHerHeadInPromenade(mirrored: Bool) async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true)
+        let lead = try #require(scene.leader as? HumanFigure), follow = try #require(scene.follower as? HumanFigure)
+        let step = try #require(StepCatalog.library.first { $0.id == "ballroom.tango.promenade" })
+        let sign = mirrored ? -1.0 : 1
+        for (beat, his, hers) in [(0.5, 30.0, 30.0), (2.5, 30, -40), (6.9, 30, 30)] {
+            scene.update(sequence: .single(step), beat: beat, me: .leader, camera: .orbit, orbitDegrees: 0,
+                         mirrored: mirrored)
+            let he = try Self.headTurn(lead), she = try Self.headTurn(follow)
+            #expect(abs(he - sign * his) < 4, "beat \(beat): his head turned \(he), wants \(sign * his)")
+            #expect(abs(she - sign * hers) < 4, "beat \(beat): her head turned \(she), wants \(sign * hers)")
+        }
+    }
+
     /// The chest faces the solver's torso yaw: the left shoulder is on the figure's left.
     @Test func chestFacesTheTorsoYaw() async throws {
         let lead = try await figure(.leader)

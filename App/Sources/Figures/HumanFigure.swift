@@ -334,11 +334,24 @@ final class HumanFigure: DancerFigure {
         index[joint].map { Self.turn.act(restPosition[$0]) }
     }
 
+    /// Which way a joint faces in the couple frame after the last `apply`: the way the bind pose faced,
+    /// turned with the joint.
+    func facing(of joint: String) -> SIMD3<Float>? {
+        guard let i = index[joint], lastRotation.indices.contains(i) else { return nil }
+        let turned = lastRotation[i] * restRotation[i].inverse
+        return Self.turn.act(turned.act(Self.turn.inverse.act(SIMD3(0, 0, -1))))
+    }
+
     private var lastPosition: [SIMD3<Float>] = []
+    private var lastRotation: [simd_quatf] = []
+
+    /// The head turns against the chest by the detail's head yaw, shared between the neck and the head.
+    static let headTurnShares: [(bone: String, share: Double)] = [("neck_01", 0.4), ("Head", 0.6)]
 
     /// Poses the figure. `pose` must be fitted to `rig` and anatomical (mirror it with
     /// `HumanRetarget.mirrored`, and `detail` with `mirroredAnatomically`). Without arm targets the arms hang
-    /// at the sides. `detail` pitches each foot about its own across axis, toes up for positive degrees.
+    /// at the sides. `detail` pitches each foot about its own across axis, toes up for positive degrees, and
+    /// turns the neck and head against the chest about the chest's up axis, to the left for positive degrees.
     func apply(_ pose: BodyPose, detail: PoseDetail = .neutral, left: EmbraceTargets.Arm? = nil,
                right: EmbraceTargets.Arm? = nil) {
         var solved = HumanRetarget.solve(pose)
@@ -392,9 +405,17 @@ final class HumanFigure: DancerFigure {
                 for b in bends ?? [] { bend[b.joint] = simd_quatf(angle: Float(min(amount, 1)) * b.angle, axis: b.axis) }
             }
         }
+        // The bind pose stands upright and the couple frame only turns it about y, so the skeleton's up is y.
+        if detail.headYaw != 0 {
+            for (bone, share) in Self.headTurnShares {
+                guard let i = index[bone] else { continue }
+                bend[i] = simd_quatf(angle: Float(detail.headYaw * share * .pi / 180), axis: SIMD3(0, 1, 0))
+            }
+        }
         pose3 = forwardKinematics(delta: delta, bend: bend, pelvis: pelvisAt)
         model.jointTransforms = pose3.local
         lastPosition = pose3.position
+        lastRotation = pose3.rotation
 
         let arrowAt = FigureGeometry.torsoArrow(pose), axisAt = FigureGeometry.axis(pose)
         place(arrow, from: arrowAt.from, to: arrowAt.to)
@@ -413,7 +434,8 @@ final class HumanFigure: DancerFigure {
     /// A `bend` turns a joint against its parent instead: a rotation given in the bind pose's skeleton
     /// space, carried round with whatever the parent does.
     private func forwardKinematics(delta: [Int: simd_quatf], bend: [Int: simd_quatf] = [:],
-                                   pelvis pelvisAt: SIMD3<Float>) -> (local: [Transform], position: [SIMD3<Float>]) {
+                                   pelvis pelvisAt: SIMD3<Float>)
+        -> (local: [Transform], position: [SIMD3<Float>], rotation: [simd_quatf]) {
         var local = rest
         var rotation = restRotation, position = restPosition
         let pelvis = index["pelvis"]
@@ -432,7 +454,7 @@ final class HumanFigure: DancerFigure {
             if i == pelvis { local[i].translation = pr.inverse.act(pelvisAt - pp) }
             position[i] = pp + pr.act(local[i].translation)
         }
-        return (local, position)
+        return (local, position, rotation)
     }
 
     private func place(_ entity: ModelEntity, from a: SIMD3<Float>, to b: SIMD3<Float>) {

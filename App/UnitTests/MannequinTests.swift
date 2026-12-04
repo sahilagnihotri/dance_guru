@@ -57,6 +57,32 @@ struct MannequinTests {
         return e.position + e.orientation.act(SIMD3(0, e.scale.y / 2, 0))
     }
 
+    /// Degrees a limb points to the left of another, seen from above.
+    static func turn(_ figure: Mannequin, _ limb: Mannequin.Limb, from base: Mannequin.Limb) throws -> Double {
+        func heading(_ l: Mannequin.Limb) throws -> Double {
+            let v = try #require(figure.limbs[l]).orientation.act(SIMD3<Float>(0, 1, 0))
+            return atan2(Double(-v.x), Double(-v.z)) * 180 / .pi
+        }
+        let r = (try heading(limb) - heading(base) + 180).truncatingRemainder(dividingBy: 360)
+        return (r < 0 ? r + 360 : r) - 180
+    }
+
+    /// The mannequin's face shows the ballroom tango heads (DG-108 rank 10): left in the closed hold, hers to
+    /// the right in promenade, his still left; mirrored, the other way.
+    @Test(arguments: [false, true])
+    func faceTurnsFromTheChest(mirrored: Bool) throws {
+        let step = try #require(StepCatalog.library.first { $0.id == "ballroom.tango.promenade" })
+        let scene = CoupleScene(me: .leader)
+        let sign = mirrored ? -1.0 : 1
+        for (beat, his, hers) in [(0.5, 30.0, 30.0), (2.5, 30, -40)] {
+            scene.update(sequence: .single(step), beat: beat, me: .leader, camera: .top, orbitDegrees: 0, mirrored: mirrored)
+            let lead = try #require(scene.leader as? Mannequin), follow = try #require(scene.follower as? Mannequin)
+            let he = try Self.turn(lead, .face, from: .torsoArrow), she = try Self.turn(follow, .face, from: .torsoArrow)
+            #expect(abs(he - sign * his) < 1, "beat \(beat): his face turned \(he), wants \(sign * his)")
+            #expect(abs(she - sign * hers) < 1, "beat \(beat): her face turned \(she), wants \(sign * hers)")
+        }
+    }
+
     /// Heel lead (DG-108): landing the first forward walk of ballroom tango, the leader's left toe is up off
     /// the floor while the standing right foot has its heel released, toe down. Mirroring keeps each foot's
     /// name, so the same feet do it mirrored.

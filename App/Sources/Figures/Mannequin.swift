@@ -19,6 +19,8 @@ final class Mannequin {
 
     enum Limb: CaseIterable {
         case leftThigh, rightThigh, leftShin, rightShin, spine, neck, shoulders, leftFoot, rightFoot
+        /// A short nose from the head the way the face looks.
+        case face
         /// Teaching marks: where the chest faces, and the plumb line of the dancer's axis.
         case torsoArrow, axis
     }
@@ -44,6 +46,8 @@ final class Mannequin {
                 mesh = .generateCylinder(height: 1, radius: 0.11)
             case .shoulders:
                 mesh = .generateCylinder(height: 1, radius: 0.05)
+            case .face:
+                mesh = .generateCylinder(height: 1, radius: 0.03)
             case .torsoArrow:
                 mesh = .generateCylinder(height: 1, radius: 0.02)
             case .axis:
@@ -84,8 +88,8 @@ final class Mannequin {
         limbs[.axis]?.isEnabled = on
     }
 
-    /// Poses the figure. `detail` pitches each foot (mirror it with `mirroredKeepingNames` alongside
-    /// `FigureGeometry.mirrored`).
+    /// Poses the figure. `detail` pitches each foot and turns the face from the chest (mirror it with
+    /// `mirroredKeepingNames` alongside `FigureGeometry.mirrored`).
     func apply(_ pose: BodyPose, detail: PoseDetail = .neutral) {
         let f = FigureGeometry.float
         let upper = FigureGeometry.upperBody(pose)
@@ -104,6 +108,8 @@ final class Mannequin {
         place(.torsoArrow, from: arrow.from, to: arrow.to)
         place(.axis, from: axis.from, to: axis.to)
         joints[.head]?.position = upper.head
+        place(.face, from: upper.head, to: FigureGeometry.face(head: upper.head, torsoYaw: pose.torsoYaw,
+                                                               headYaw: detail.headYaw))
         joints[.pelvis]?.position = f(pose.pelvis)
         joints[.leftKnee]?.position = f(pose.leftKnee)
         joints[.rightKnee]?.position = f(pose.rightKnee)

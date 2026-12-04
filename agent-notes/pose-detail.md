@@ -55,3 +55,50 @@ Suites:
 Known limits:
 - A released heel stays up through a pause gap before the next movement.
 - The clearance bisection can change the shown pitch from frame to frame wherever it engages. It is not measured at the frame rate, only every 0.05 beat.
+
+## 2026-12-04 item b: head (rank 10)
+
+`PoseDetail.headYaw` is the head's turn from the chest, in degrees, positive to the dancer's left. Both mirrors negate it.
+
+Ballroom tango (`Heads.of(.ballroomTango)`):
+- The leader is +30 always.
+- The follower is +30 in the closed hold and -40 in promenade.
+- She snaps over 0.25 beat at the start of the movement whose end pose changes the hold.
+
+Promenade is `PoseDetail.isPromenade`: the follower's chest at least 25 degrees to her right of square.
+- The bundled promenade movements turn it 50 to 55 degrees out.
+- Every closed movement turns it 20 at most (walks, promenade, side step, rock turn, open reverse turns, back corte, pause).
+
+Argentine styles: 0, so the head stays with the chest.
+
+Sources:
+- The ATA overview on ballroomdancers.com describes the head snap.
+- rounddancing.net, in closed position, puts both heads to their own left. In semi-closed position the man keeps his head left and the lady looks right.
+- The task brief said his head turns. The sources say his stays left, so only hers turns. This needs a ruling if the brief meant otherwise.
+- Unsourced: the Argentine "head with the chest" rule (it is the rest pose, so nothing is drawn), every angle, and the 0.25 beat snap.
+
+Measured:
+- Before: no head turn anywhere. Head yaw from chest was 0 for both roles at every beat.
+- After, ballroom.tango.promenade:
+  - follower +30 at beat 0.5, -40 at beats 2.5 and 4.5, +30 at beat 6.9
+  - leader +30 throughout
+- The largest change per 0.01 beat is under 5 degrees (seeds 7 and 11).
+- Human rig: the turn is 40% on neck_01 and 60% on Head, as bends about the skeleton's up. The rig shows the wanted turn within 3 degrees.
+- Mannequin: a new `face` limb, a 0.17 m nose from the head along torso yaw plus head yaw.
+
+Falsified:
+- Kit:
+  - follower promenade at +30: `ballroomPromenadeTurnsHerHeadRightAndBack` failed ("follower head at beat 2.5 is 30.0, wants -40.0") and `ballroomHeadsFollowTheHold` failed ("ballroom.tango.promenade beat 1.021: follower head 30.0, wants -40.0")
+  - Argentine heads at +30: `argentineHeadStaysWithTheChest` failed ("milonga.lesson.walk .leader beat 0.0")
+  - no mirror negation: `mirroringTurnsTheHeadTheOtherWay` failed
+  - snap 0.001 beat alone: `headNeverJumps` failed for both seeds ("the head jumps 70.0 degrees at beat 9.01")
+- App:
+  - no neck or head bend and a face ignoring head yaw: `headTurnFollowsTheDetail` (2 cases), `sceneTurnsHerHeadInPromenade` (both) and `faceTurnsFromTheChest` (both) failed, 24 issues
+  - head yaw un-negated after the scene's mirror: only the mirrored cases of `sceneTurnsHerHeadInPromenade` and `faceTurnsFromTheChest` failed, 10 issues
+
+Suites:
+- Kit in the real tree: 230 passed, 0 failed, 0 skipped.
+- Kit on a clean export of HEAD plus my files: 229, 0, 0.
+- App DanceGuruTests: 270 passed, 0 failed.
+
+Note from the intermediate run: while a sibling's uncommitted CouplePoseSolver.swift edit was in the tree, the existing `partnersLegsNeverMeet` failed on the flat solver poses (tango.ochos.forward beat 4.25, 0.0595 m). The grounding test failed at the same frame and distance. It is not caused by grounding, and it was gone in the final run after the sibling's edit left the tree.

@@ -1,6 +1,7 @@
 import Foundation
 
-/// What a `BodyPose` leaves out: how each foot is pitched (DG-108 rank 5).
+/// What a `BodyPose` leaves out: how each foot is pitched (DG-108 rank 5) and where the head looks
+/// against the chest (DG-108 rank 10).
 ///
 /// Worked out from the sequence alone (the movement under the beat, the one before it, and the style), so
 /// it sits beside the solver without changing it. Pitch is in degrees about the foot's own across axis:
@@ -16,28 +17,41 @@ import Foundation
 ///   (https://sites.google.com/site/stevenjoannatango/home/argentine-tango-dance-body-mechanic). Schools
 ///   differ on the forward walk, so forward steps land flat here and only back steps lead with the toe.
 /// - The back foot releasing its heel on a forward step: no source found (agent-notes/movement-audit.md).
+///
+/// Head, ballroom tango: in the closed hold both partners look to their own left; in promenade the man's
+/// head stays to his left and the lady turns hers to the right, and her head goes back with the close
+/// ("head snap"). Sources: https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA and the
+/// rounddancing.net articles on head position in closed and semi-closed position. Argentine tango: the
+/// head stays with the chest; no source was found for that, and it is the rest position, so nothing is
+/// drawn. The angles and the snap time are unsourced.
 public struct PoseDetail: Equatable, Sendable {
     public var leftFootPitch: Double
     public var rightFootPitch: Double
+    /// Degrees the head is turned from the chest, about the chest's up axis: positive to the dancer's
+    /// left, as a positive yaw turns.
+    public var headYaw: Double
 
-    public init(leftFootPitch: Double = 0, rightFootPitch: Double = 0) {
+    public init(leftFootPitch: Double = 0, rightFootPitch: Double = 0, headYaw: Double = 0) {
         self.leftFootPitch = leftFootPitch
         self.rightFootPitch = rightFootPitch
+        self.headYaw = headYaw
     }
 
     public static let neutral = PoseDetail()
 
     public func pitch(_ foot: Foot) -> Double { foot == .left ? leftFootPitch : rightFootPitch }
 
-    /// For `HumanRetarget.mirrored`, which swaps left and right.
+    /// For `HumanRetarget.mirrored`, which swaps left and right. A mirror turns every yaw the other way.
     public var mirroredAnatomically: PoseDetail {
-        PoseDetail(leftFootPitch: rightFootPitch, rightFootPitch: leftFootPitch)
+        PoseDetail(leftFootPitch: rightFootPitch, rightFootPitch: leftFootPitch, headYaw: -headYaw)
     }
 
-    /// For the mannequin's mirror, which keeps each foot's name.
-    public var mirroredKeepingNames: PoseDetail { self }
+    /// For the mannequin's mirror, which keeps each foot's name and turns every yaw the other way.
+    public var mirroredKeepingNames: PoseDetail {
+        PoseDetail(leftFootPitch: leftFootPitch, rightFootPitch: rightFootPitch, headYaw: -headYaw)
+    }
 
-    /// Both feet pitched `fraction` as far.
+    /// Both feet pitched `fraction` as far; the head is left as it is.
     public func scaled(_ fraction: Double) -> PoseDetail {
         var out = self
         out.leftFootPitch *= fraction
@@ -145,7 +159,52 @@ public struct PoseDetail: Equatable, Sendable {
                       previous: previous.map { (from: $0.0, to: $0.1, style: $0.2, endedBeatsAgo: $0.3) })
     }
 
-    /// The foot pitches for `role` at `beat` of `sequence`.
+    // MARK: Head, degrees
+
+    /// Where each partner's head looks against the chest in a style's closed hold and in promenade, or nil
+    /// where the head stays with the chest.
+    struct Heads {
+        var leaderClosed: Double
+        var leaderPromenade: Double
+        var followerClosed: Double
+        var followerPromenade: Double
+
+        static func of(_ style: Style) -> Heads? {
+            switch style {
+            case .ballroomTango: Heads(leaderClosed: 30, leaderPromenade: 30, followerClosed: 30, followerPromenade: -40)
+            case .tango, .milonga, .vals: nil
+            }
+        }
+
+        func yaw(_ role: Role, promenade: Bool) -> Double {
+            switch role {
+            case .leader: promenade ? leaderPromenade : leaderClosed
+            case .follower: promenade ? followerPromenade : followerClosed
+            }
+        }
+    }
+
+    /// Beats the head takes to snap to a new position, at the start of the movement that changes the hold.
+    static let headSnapBeats = 0.25
+    /// The follower's chest turned at least this far to her right of facing the leader is promenade: the
+    /// bundled promenade figures turn it 50 to 55 degrees, closed figures 20 at most.
+    static let promenadeDegrees = 25.0
+
+    /// Whether the couple stands in promenade: the follower's chest turned well to her right of square.
+    public static func isPromenade(_ couple: CouplePose) -> Bool {
+        var d = (couple.follower.torso - couple.leader.torso - 180).truncatingRemainder(dividingBy: 360)
+        if d >= 180 { d -= 360 } else if d < -180 { d += 360 }
+        return d <= -promenadeDegrees
+    }
+
+    static func headYaw(_ now: Moment, role: Role) -> Double {
+        guard let heads = Heads.of(now.step.style) else { return 0 }
+        let from = heads.yaw(role, promenade: isPromenade(now.from))
+        let to = heads.yaw(role, promenade: isPromenade(now.to))
+        return CouplePoseSolver.lerp(from, to, CouplePoseSolver.smoothstep(now.sinceStart / headSnapBeats))
+    }
+
+    /// The foot pitches and head turn for `role` at `beat` of `sequence`.
     public static func at(sequence: PracticeSequence, atBeat beat: Double, role: Role) -> PoseDetail {
         guard let now = moment(sequence, beat: beat) else { return .neutral }
         let s = stride(from: now.from.pose(for: role), to: now.to.pose(for: role), style: now.step.style)
@@ -162,7 +221,7 @@ public struct PoseDetail: Equatable, Sendable {
             let release = s.release * CouplePoseSolver.smoothstep((now.t - releaseFrom) / (1 - releaseFrom))
             return flatten + release
         }
-        return PoseDetail(leftFootPitch: pitch(.left), rightFootPitch: pitch(.right))
+        return PoseDetail(leftFootPitch: pitch(.left), rightFootPitch: pitch(.right), headYaw: headYaw(now, role: role))
     }
 }
 
