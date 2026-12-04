@@ -7,6 +7,10 @@ Live version: none (nothing built yet)
 
 Workflow wf_15164b25-3cb done 15:50, 4 agents. Main session gates on a clean export of 7c170c7: DanceGuruKit 234 of 234 (10 known issues, all DG-117's 2 cm target), DanceGuruTests 274 of 274, both 0 skipped. verify-r3 falsified 9 of 9; main falsified DG-118 (solver and foot path set back to 44ba003: freeFootPassesTheCollectPointAtSpeed fails with 437 of 440 slow; restored, passes with 0). Closed: DG-118 (6d8318d, room in d17ed99), DG-115 (497bba6), DG-122 (b2f660b, 44ba003; the head source that contradicts the code is DG-125). DG-117 partial: the bob is pinned so it cannot grow (f376e65), the fix needs the app pipeline. New DG-125 to DG-127; next free ID DG-128. Round 4 started at once (rows R4-1, R4-2): DG-117 in the grounding and refit, DG-127 side step room.
 
+## 2026-12-04 (late night): round 9, rulings by research
+
+Sahil (2026-12-04): "use best guesses based on internet research" for the rulings (DG-149, DG-138, DG-143, DG-150, DG-132, DG-133, DG-119) and the teacher items (DG-4, DG-40, DG-43, DG-44, DG-79 to DG-83, DG-87, DG-120, DG-125, DG-140, DG-141), and do the group of items that need no one (DG-142, DG-116, DG-121, DG-41, DG-117, DG-137, DG-136, DG-139, DG-151, DG-156, DG-123). Workflow wf_ce591e83-d74 (rows R9-1 to R9-4): three research agents, then solver-r9, motion-r9, app-r9 in parallel, then content-r9, then verify-r9. DG-133 is not deployed by an agent (needs Sahil's CloudKit console); research writes the checklist. DG-10 to DG-13 stay parked.
+
 ## 2026-12-04 (night): round 8 closed, two rulings needed
 
 Workflow wf_23365925-bbb, 2 agents, tests only. verify-r8 and main on clean exports: 246 of 246, 0 skipped, 136 known issues; main falsified DG-153. Closed DG-152, DG-153. DG-149 and the DG-138 crosses have no fix inside today's rules and now wait on Sahil (rulings in their entries). New DG-155, closed by test-r9 (f04bd26, main falsified it); its sideWay residue is DG-156. A hybrid aside profile (clock ease once under way) passes the suite but is mixed; code in DerivedData/solver-r8-dev, not committed, recorded under DG-149.
