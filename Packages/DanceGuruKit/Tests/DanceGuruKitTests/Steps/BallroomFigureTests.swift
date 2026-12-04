@@ -72,6 +72,31 @@ struct BallroomFigureTests {
         #expect(side.x < -0.15 && side.y > 0.15, "the slow travels forward and to the leader's left, the way the promenade opens, \(side)")
     }
 
+    /// DG-97, walks and link against the charts. de Boer's LF walk
+    /// (http://dance.djurredeboer.nl/standard/tango/walk_LF.html) faces LOD after "1/8 to L before step 1", and
+    /// "Over consecutive LF and RF Walks, more or less gradual turn may be made". Dance Central's progressive link
+    /// (https://www.dancecentral.info/ballroom/international-style/tango/progressive-link/): "Walks naturally curve
+    /// to left", so a link after two walks begun facing DW starts with the man's feet pointing along LOD; step 1 has
+    /// no turn and step 2 is facing DW, an eighth back to the right for his feet. The follower turns a quarter right
+    /// on step 2, from backing LOD (225) to facing DC (90). In this figure's frame DW is 0 and LOD is 45, so the
+    /// leader's standing foot faces 22.5, 45, 45, then 0 to the end, and the follower's faces the leader until
+    /// promenade.
+    @Test func walksCurveAnEighthLeftAndTheLinkTurnsBackIntoPromenade() throws {
+        let step = try Self.bundled("ballroom.tango.walks")
+        let leader = step.movements.map { $0.leader.placement($0.leader.weight).angle }
+        let follower = step.movements.map { $0.follower.placement($0.follower.weight).angle }
+        #expect(leader == [22.5, 45, 45, 0, 0, 0, 0, 0], "the leader's standing foot faces \(leader)")
+        #expect(follower == [202.5, 225, 225, 90, 90, 90, 180, 180], "the follower's standing foot faces \(follower)")
+        // Each walk travels along the facing it turns to: mostly forward, at least a walk's length less the close.
+        for (i, foot) in [(0, Foot.left), (1, Foot.right)] {
+            let before = i == 0 ? step.start.leader : step.movements[i - 1].leader
+            let to = step.movements[i].leader.placement(foot)
+            let d = to.pos - before.placement(foot).pos, a = to.angle * .pi / 180
+            let ahead = -d.x * sin(a) + d.y * cos(a), side = d.x * cos(a) + d.y * sin(a)
+            #expect(ahead >= 0.15 && abs(side) < 0.1, "walk \(i + 1) travels \(ahead) ahead, \(side) to the side")
+        }
+    }
+
     /// Rock turn: a quarter turn right through the rock (S Q Q), back to facing the start through the
     /// closed finish (S Q Q S). Feet turn with the leader, and the follower stays facing them.
     @Test func rockTurnGoesAQuarterRightAndBack() throws {

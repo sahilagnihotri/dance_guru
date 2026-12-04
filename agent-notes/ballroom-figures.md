@@ -37,3 +37,24 @@ With them, the whole kit suite gives 192 cases, 189 passed, 3 failed, 0 skipped:
 - CouplePoseSolverTests.collectsAtFortyPercent and movingFootPassesTheCollectPointAtSpeed (their own new tests).
 My content on the committed engine (git archive HEAD of the package plus my JSON and test, in
 DerivedData/iso-ballroom): 191 cases, 191 passed, 0 failed, 0 skipped.
+
+## 2026-12-04 DG-97 walks curve an eighth left, link turns back into promenade
+
+- Sources fetched today: de Boer LF walk (http://dance.djurredeboer.nl/standard/tango/walk_LF.html) "Facing LOD",
+  "1/8 to L before step 1", "Over consecutive LF and RF Walks, more or less gradual turn may be made". Dance
+  Central progressive link (https://www.dancecentral.info/ballroom/international-style/tango/progressive-link/):
+  step 1 "DW", "No Turn"; step 2 "Facing DW", "1/4 to R"; "Walks naturally curve to left", so a link after two
+  walks begun DW starts with the man's feet along LOD. Dance Central's "1/4 to R" on step 2 reads as body turn
+  into PP; his feet go from LOD to DW, an eighth. I did not find a source that states the feet turn as a number.
+- Authored: the walks face 22.5 then 45 (half the eighth on each), link 1 keeps 45, link 2 faces 0 in PP. The
+  closed promenade figure stays byte identical (link now authored in the couple's frame, checked with diff -r).
+- The curve pivots about the couple's centre, not the leader: pivoting about his foot threw the follower's first
+  back walk 0.20 m to her side for 0.18 m back (travelCuesMoveTheFootThatWay caught it).
+- Travel per step, walks figure, old to new (m): walk 1 leader 0.235 to 0.18, follower 0.235 to 0.226; walk 2
+  0.60 to 0.546 and 0.60 to 0.694; link 2 follower 0.199 to 0.392; promenade step 1 follower 0.222 to 0.358.
+- New test walksCurveAnEighthLeftAndTheLinkTurnsBackIntoPromenade. Falsified: on the old JSON it failed with
+  leader [0,0,0,0,0,0,0,0] and follower [180,180,180,90,...]; passes after.
+- Kit suite on the committed engine plus my content: 192 cases, 192 passed, 0 failed, 0 skipped. In the shared
+  tree the sibling's uncommitted CouplePoseSolver work gives 194 cases, 189 passed, 5 failed (leg clearance across
+  ballroom and Argentine figures, their own collect tests, and my two before the pivot fix). Walks leg clearance
+  on the committed engine: 0.062 m (was 0.061 m).

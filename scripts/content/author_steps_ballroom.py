@@ -205,27 +205,71 @@ WALK = 0.30
 LOD = fw(45)                       # line of dance from a DW facing: diagonally forward to the leader's left
 
 
+def side_of(p, a):
+    """How far p lies to the right, for a dancer facing a (from the origin)."""
+    v = rt(a)
+    return p[0] * v[0] + p[1] * v[1]
+
+
+def ahead_of(p, a):
+    """How far p lies ahead, for a dancer facing a (from the origin)."""
+    v = fw(a)
+    return p[0] * v[0] + p[1] * v[1]
+
+
+def frame_point(a, side, ahead):
+    """The point with these frame coordinates, facing a."""
+    return add((0.0, 0.0), (side, rt(a)), (ahead, fw(a)))
+
+
+def walk_to(c, foot, a):
+    """Where the leader's `foot` lands for a tango walk that curves to facing a. It goes WALK ahead of the other
+    foot along the new facing, on its own track, and the couple turns about its centre rather than about the
+    leader: turning the hold from the old facing to a swings the follower's paired foot by the change in the
+    (OX, D) offset, so the leader's foot takes half of that change the other way and the follower the other
+    half. Pivoting about the leader alone threw the follower's first backward walk 0.20 m to her side for 0.18 m
+    back."""
+    other = c.m["right" if foot == "left" else "left"]
+    p = frame_point(a, side_of(c.m[foot], a), ahead_of(other, a) + WALK)
+    was, now = local((0.0, 0.0), c.ma[c.mw], OX, D), local((0.0, 0.0), a, OX, D)
+    return add(p, (0.5, (was[0] - now[0], was[1] - now[1])))
+
+
+# Walks curve left (DG-97): de Boer's LF walk faces LOD after "1/8 to L before step 1", and "Over consecutive LF
+# and RF Walks, more or less gradual turn may be made" (http://dance.djurredeboer.nl/standard/tango/walk_LF.html).
+# Dance Central's progressive link: "Walks naturally curve to left", so after two walks begun facing DW the man's
+# feet point along LOD (https://www.dancecentral.info/ballroom/international-style/tango/progressive-link/).
+# The eighth is spread over the two walks, half on each.
+WALK_CURVE = (22.5, 45.0)
+
+
 def walks(c):
-    """LF walk and RF walk, slow slow."""
-    l, r = c.m["left"], c.m["right"]
-    c.move(S, (l[0], r[1] + WALK), cue=("Walk forward with your left, heel first",
-                                        "Walk back with your right, ball then heel"))
-    l, r = c.m["left"], c.m["right"]
-    c.move(S, (r[0], l[1] + WALK), cue=("Walk forward with your right, right side leading",
-                                        "Walk back with your left, left side leading"))
+    """LF walk and RF walk, slow slow, curving an eighth to the left from DW to LOD."""
+    a = WALK_CURVE[0]
+    c.move(S, walk_to(c, "left", a), a=a, cue=("Walk forward with your left, heel first, curving left",
+                                               "Walk back with your right, ball then heel, curving left"))
+    a = WALK_CURVE[1]
+    c.move(S, walk_to(c, "right", a), a=a, cue=("Walk forward with your right, right side leading, now facing the line of dance",
+                                                "Walk back with your left, left side leading"))
 
 
 def link_and_promenade(c):
     """Progressive link (QQ) into promenade position, then the closed promenade (SQQS) back to closed."""
-    # Measured from the leading foot: with the feet closed the right is CLOSE_BACK behind the left.
-    y0 = max(c.m["left"][1], c.m["right"][1])
-    c.move(Q, (-0.04, y0 + 0.10), cue=("Small step forward with your left across your body",
-                                      "Small step back with your right across your body"))
+    # Link 1 keeps the facing the couple has (no turn, de Boer and Dance Central), LOD after the curving walks.
+    # Measured in that frame: 0.10 m to the left of the standing right foot's track, 0.10 m ahead of the leading
+    # foot (with the feet closed the right is CLOSE_BACK behind the left).
+    a1 = c.ma[c.mw]
+    l1 = frame_point(a1, side_of(c.m["right"], a1) - 0.10,
+                     max(ahead_of(c.m["left"], a1), ahead_of(c.m["right"], a1)) + 0.10)
+    c.move(Q, l1, a=a1, cue=("Small step forward with your left across your body",
+                             "Small step back with your right across your body"))
     # Link 2: the leader's right goes to the side and a little back; the follower's left goes to the side and a
     # little back, so the couple opens into promenade position. The follower's quarter turn right is complete on
     # this step (de Boer, http://dance.djurredeboer.nl/standard/tango/progressive_link.html: a quarter turn
     # between 1 and 2), so their feet face 90 here, not the 135 of a turn still in progress.
-    c.move(Q, (0.14, y0 + 0.02), torso=-15, follower_angle=90, follower_torso=110, pp=True,
+    # Facing DW (angle 0) on link 2, so after the walks the leader's feet turn the eighth back to the right here
+    # (Dance Central: step 2 "Facing DW"). The right lands 0.18 m to the right of the left and 0.08 m behind it.
+    c.move(Q, local(l1, 0, 0.18, -0.08), torso=-15, follower_angle=90, follower_torso=110, pp=True,
            cue=("Right foot to the side and a little back, turn your body right to open",
                 "Start turning right into promenade, left foot to the side and a little back"))
     l, r = c.m["left"], c.m["right"]
@@ -415,6 +459,7 @@ def walks_link():
     link_and_promenade(c)
     notes = [
         "Two tango walks, a left and a right, then the progressive link, which opens the couple into promenade position. Slow, slow, quick, quick.",
+        "The walks curve an eighth to the left, from diagonal to wall to facing the line of dance. The link's second step turns the leader's feet the eighth back to the right as the follower turns a quarter into promenade.",
         "A figure here has to end in the closed hold, so the closed promenade (slow, quick, quick, slow) follows the link, as it usually does on the floor.",
     ] + WALK_NOTES
     return step("ballroom.tango.walks", "beginner", "Walks and progressive link", notes, c)
