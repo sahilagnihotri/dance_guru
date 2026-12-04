@@ -5,7 +5,7 @@ Live version: none (nothing built yet)
 
 ## 2026-12-04 (afternoon): movement round 3
 
-Limits renewed. Round 3 is running as a small workflow (four agents): DG-117 and DG-122 (motion), room for DG-118 and DG-115 (content), then DG-118 itself, then an independent check. Rows R3-1 to R3-3 in `tasks.md`.
+Limits renewed. Round 3 is running as a small workflow (four agents): DG-117 and DG-122 (motion), room for DG-118 and DG-115 (content), then DG-118 itself, then an independent check. Rows R3-1 to R3-3 in `tasks.md`. Sahil asked for more agents (weekly limits renewed), so a second workflow runs beside it on items in other files: B-1 audio (DG-124, DG-110), B-2 validator (DG-114), B-3 app data (DG-75, DG-54, DG-57), B-4 scripts (DG-56, DG-39, DG-76).
 
 ## 2026-12-04 (early morning): movement round 2 closed
 
