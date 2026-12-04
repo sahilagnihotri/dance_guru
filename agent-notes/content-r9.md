@@ -66,3 +66,18 @@ Low confidence ruling, so notes only: the "Choice made: the close at the end is 
 milonga.traspie.back now cites Tanguito's "After the rebound, collect and change your weight immediately" for the
 close and says no source shows this back version closing, so a teacher should check it. No pose or timing changed
 (JSON diff is that one note). No test added: a note text pin would only restate the string.
+
+## DG-43 walk lesson (one commit, notes only)
+
+The ruling is medium for the order (chest first, leg extends with the weight back, then the weight crosses) and low
+for the timings and footwork. The order was already in the lesson's cues and poses (extend with the weight still
+back, then the weight arrives). The timings (chest 0 to 0.25 beat, extension by beat 1, weight 1 to 1.8, follower
+0.1 beat behind) and the feet (his weight on the balls, her back heel slightly up) have no field in a step: the chest
+lead, a partial weight and a follower delay need pose fields and solver support, outside content. So the lesson
+notes now cite the sources (Tanguito ?p=12717, Tango-L 2007-04/003548) for the order, give the timings as estimates
+and the footwork, and say no source gives the 0.35 m length. Poses and cues unchanged.
+
+The tango lessons were first written as JSON with no script, so a new `scripts/content/author_lesson_notes.py`
+sets their notes (load, replace teaching_notes, dump with indent 2, which round trips these files byte for byte:
+checked on tango.lesson.walk and tango.lesson.embrace.open before editing). StepTechniqueTests 30 of 30 with the
+other suites in that filter.
