@@ -77,4 +77,39 @@ final class PracticeUITests: XCTestCase {
         app.buttons["practice.stop"].tap()
         XCTAssertTrue(level.waitForExistence(timeout: 5), "the level menu is back after Stop")
     }
+
+    /// DG-90 and DG-105: the built-in rhythm of Ballroom tango shows its competition tempo range, and the
+    /// Argentine tango one shows no hint, as no range is sourced for it. To falsify: make the Practice
+    /// controls skip the `practice.tempoHint` text, and the ballroom hint is missing.
+    @MainActor
+    func testBuiltInRhythmShowsTheCompetitionTempoOnlyForBallroomTango() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"]
+        app.launch()
+        app.buttons["role.leader"].tap()
+        app.tabBars.buttons["Practice"].tap()
+        let hint = app.staticTexts["practice.tempoHint"]
+
+        let builtIn = app.buttons["practice.useBuiltIn"]
+        XCTAssertTrue(builtIn.waitForExistence(timeout: 5))
+        builtIn.tap()
+        XCTAssertTrue(app.staticTexts["practice.tempo"].waitForExistence(timeout: 5))
+        XCTAssertFalse(hint.exists, "Argentine tango has no sourced tempo range")
+        app.buttons["practice.stop"].tap()
+
+        // Two dances offer a "Tango", and the menu lists Argentine tango first, so the last one is Ballroom.
+        let style = app.buttons["practice.style"]
+        XCTAssertTrue(style.waitForExistence(timeout: 5))
+        style.tap()
+        let tangos = app.buttons.matching(NSPredicate(format: "label == 'Tango'"))
+        XCTAssertTrue(tangos.firstMatch.waitForExistence(timeout: 5), "Tango is offered")
+        tangos.element(boundBy: tangos.count - 1).tap()
+        XCTAssertEqual(style.value as? String, "Ballroom: Tango")
+
+        XCTAssertTrue(builtIn.waitForExistence(timeout: 5))
+        builtIn.tap()
+        XCTAssertTrue(hint.waitForExistence(timeout: 5), "Ballroom tango shows its tempo range")
+        XCTAssertEqual(hint.label, "Competition tempo, 124 to 132 BPM", "the opening tempo is inside the range")
+        XCTAssertEqual(app.staticTexts["practice.tempo"].label.hasSuffix("BPM"), true)
+    }
 }

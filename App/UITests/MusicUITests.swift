@@ -346,4 +346,75 @@ final class MusicUITests: XCTestCase {
         let listening = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Listening for the beat'"), object: status)
         XCTAssertEqual(XCTWaiter.wait(for: [listening], timeout: 10), .completed, "listening started without another tap: \(status.label)")
     }
+
+    /// Opens the record sheet from the Songs list, allows the microphone and waits until it records.
+    @MainActor
+    private func startRecording(_ app: XCUIApplication) {
+        app.buttons["music.record"].firstMatch.tap()
+        answerMicAlert(allow: true)
+        XCTAssertTrue(app.staticTexts["music.hint"].waitForExistence(timeout: 15), "recording started")
+    }
+
+    /// Picks Ballroom tango in the record sheet's style menu. SwiftUI does not pass a menu item's
+    /// accessibility id on to the system menu on iOS 26, so the item is picked by label: both dances offer
+    /// a "Tango" and Argentine tango is listed first, so the last one is Ballroom (DG-89, DG-105).
+    @MainActor
+    private func pickBallroomTango(_ app: XCUIApplication) {
+        let menu = app.buttons["music.recordStyle"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), "the record sheet has a style menu")
+        XCTAssertEqual(menu.value as? String, "Tango", "a recording starts as Argentine tango")
+        menu.tap()
+        let tangos = app.buttons.matching(NSPredicate(format: "label == 'Tango'"))
+        XCTAssertTrue(tangos.firstMatch.waitForExistence(timeout: 5), "Tango is offered")
+        tangos.element(boundBy: tangos.count - 1).tap()
+        XCTAssertEqual(menu.value as? String, "Ballroom tango", "the menu shows the choice")
+    }
+
+    /// To falsify: make the menu's items ignore a tap (`SongStyleItems(current: style) { _ in }` in
+    /// SongStyleMenu), and the menu still reads "Tango".
+    @MainActor
+    func testRecordSheetOffersBallroomTango() throws {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .microphone)
+        openSongs(app)
+        startRecording(app)
+        pickBallroomTango(app)
+        app.buttons["music.cancel"].tap()
+    }
+
+    /// DG-91 and DG-105: a song saved as Ballroom tango is hidden from Argentine tango's saved songs until
+    /// "Show songs of every style" is on. To falsify: make `PracticeView.songs` ignore `showAll`, and the
+    /// toggle no longer brings the song in.
+    @MainActor
+    func testAllSongsToggleShowsASongOfAnotherStyle() throws {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .microphone)
+        openSongs(app)
+        startRecording(app)
+        pickBallroomTango(app)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label MATCHES '.*0:(1[2-9]|[2-5][0-9]).*'"),
+                                             object: app.staticTexts["music.timer"])
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed, "the timer runs")
+        app.buttons["music.stop"].tap()
+        XCTAssertTrue(app.buttons["music.row"].firstMatch.waitForExistence(timeout: 60), "the saved song is listed")
+
+        // Practice starts on Argentine tango, so the Ballroom song is not in its list.
+        app.tabBars.buttons["Practice"].tap()
+        let useSong = app.buttons["practice.useSong"]
+        XCTAssertTrue(useSong.waitForExistence(timeout: 5), "a saved song with a beat is offered")
+        useSong.tap()
+        let footer = app.staticTexts["practice.noStyleSongs"]
+        XCTAssertTrue(footer.waitForExistence(timeout: 5), "no Argentine tango song is saved")
+        XCTAssertFalse(app.buttons["practice.songRow"].exists, "the Ballroom song is hidden")
+
+        let all = app.switches["practice.allSongs"]
+        XCTAssertTrue(all.waitForExistence(timeout: 5), "the sheet has the every style toggle")
+        all.tap()
+        let row = app.buttons["practice.songRow"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "the toggle brings the Ballroom song in")
+        XCTAssertTrue(row.label.contains("Ballroom tango"), "the row names its style: \(row.label)")
+        all.tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: row)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed, "turning it off hides the song again")
+    }
 }
