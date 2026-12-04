@@ -95,7 +95,11 @@ struct SequenceGeneratorTests {
                         let end = beat + p.step.durationBeats
                         let phraseOfStart = (beat / perPhrase + 1e-9).rounded(.down)
                         let phraseOfLastBeat = ((end - 1e-9) / perPhrase).rounded(.down)
-                        #expect(phraseOfStart == phraseOfLastBeat, "\(p.step.id) crosses a phrase boundary at seed \(seed)")
+                        // Ballroom figures do not add up to a phrase (DG-112, BallroomChaining), so only the
+                        // sequence as a whole fills whole phrases there.
+                        if style.dance != .ballroom {
+                            #expect(phraseOfStart == phraseOfLastBeat, "\(p.step.id) crosses a phrase boundary at seed \(seed)")
+                        }
                         beat = end
                     }
                     #expect(abs(beat - s.durationBeats) < 1e-9)

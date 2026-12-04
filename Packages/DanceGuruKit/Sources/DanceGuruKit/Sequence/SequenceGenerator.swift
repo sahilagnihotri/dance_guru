@@ -135,13 +135,27 @@ public enum SequenceGenerator {
 
         var steps: [Step] = []
         var weights: Weights?
-        for _ in 0..<max(0, request.phrases) {
-            guard let phrase = fill(counts: countsPerPhrase, from: weights, candidates: candidates,
-                                    focus: focus, rng: &rng) else {
-                throw SequenceError.cannotFillPhrase(request.style)
+        if request.style.dance == .ballroom {
+            // Syllabus figures do not add up to a phrase (walks and link 6 counts, closed promenade 4, rock
+            // turn 6, side step 7), so a figure may run across a phrase boundary; the sequence as a whole still
+            // fills whole phrases. See `BallroomChaining`.
+            let total = countsPerPhrase * max(0, request.phrases)
+            let top = candidates.map(\.level).max() ?? request.level
+            let chosen = fill(counts: total, from: nil, candidates: candidates, focus: focus, rng: &rng,
+                              chaining: BallroomChaining(level: top, avoidRepeats: true))
+                ?? fill(counts: total, from: nil, candidates: candidates, focus: focus, rng: &rng,
+                        chaining: BallroomChaining(level: top, avoidRepeats: false))
+            guard let chosen else { throw SequenceError.cannotFillPhrase(request.style) }
+            steps = chosen
+        } else {
+            for _ in 0..<max(0, request.phrases) {
+                guard let phrase = fill(counts: countsPerPhrase, from: weights, candidates: candidates,
+                                        focus: focus, rng: &rng, chaining: nil) else {
+                    throw SequenceError.cannotFillPhrase(request.style)
+                }
+                steps += phrase
+                weights = phrase.last.map { Weights($0.end) }
             }
-            steps += phrase
-            weights = phrase.last.map { Weights($0.end) }
         }
 
         let placed = chain(steps)
@@ -166,18 +180,19 @@ public enum SequenceGenerator {
 
     /// Depth first search for steps that add up to exactly `counts`, trying choices in a random order.
     private static func fill(counts: Int, from weights: Weights?, candidates: [Step], focus: String?,
-                             rng: inout SplitMix64) -> [Step]? {
+                             rng: inout SplitMix64, chaining: BallroomChaining?, previous: Step? = nil) -> [Step]? {
         if counts == 0 { return [] }
         let fitting = candidates.filter { step in
             let c = step.durationCounts
             let whole = Int(c.rounded())
             return abs(c - Double(whole)) < StepValidator.tolerance && whole >= 1 && whole <= counts
                 && (weights == nil || Weights(step.start) == weights)
+                && !(chaining?.excludes(step, after: previous) ?? false)
         }
-        for step in order(fitting, focus: focus, rng: &rng) {
+        for step in order(fitting, focus: focus, rng: &rng, preference: { chaining?.preference(for: $0, after: previous) ?? 1 }) {
             let used = Int(step.durationCounts.rounded())
             if let rest = fill(counts: counts - used, from: Weights(step.end), candidates: candidates,
-                               focus: focus, rng: &rng) {
+                               focus: focus, rng: &rng, chaining: chaining, previous: step) {
                 return [step] + rest
             }
         }
@@ -186,13 +201,43 @@ public enum SequenceGenerator {
 
     /// Weighted shuffle (Efraimidis and Spirakis): longer steps tend to come first, so a phrase is not
     /// mostly pauses. With a focus step, it goes first half the time.
-    private static func order(_ steps: [Step], focus: String?, rng: inout SplitMix64) -> [Step] {
-        var keyed = steps.map { step in (step, -log(rng.unit()) / step.durationCounts) }
+    private static func order(_ steps: [Step], focus: String?, rng: inout SplitMix64,
+                              preference: (Step) -> Double) -> [Step] {
+        var keyed = steps.map { step in (step, -log(rng.unit()) / (step.durationCounts * preference(step))) }
         keyed.sort { $0.1 < $1.1 }
         var ordered = keyed.map(\.0)
         if let focus, let i = ordered.firstIndex(where: { $0.id == focus }), rng.unit() <= 0.5 {
             ordered.insert(ordered.remove(at: i), at: 0)
         }
         return ordered
+    }
+}
+
+/// How ballroom figures are chained (DG-112). Sources: de Boer, dance.djurredeboer.nl/standard/tango.html, and
+/// the ISTD Bronze tango technique as quoted in agent-notes/ballroom-research.md: two walks and the
+/// progressive link are "usually followed by closed promenade". Nothing sourced says more about order, so the
+/// rest is a preference chosen for the dancer, not a syllabus rule: a pause is a filler of last resort, a
+/// figure does not repeat itself straight away (a pause is stillness, not a figure), and at a level above
+/// beginner the figures of the highest level the library has up to it are favoured so the level shows.
+struct BallroomChaining {
+    var level: Level
+    var avoidRepeats: Bool
+
+    static let pauseSuffix = ".pause"
+    static let walksSuffix = ".walks"
+    static let promenadeSuffix = ".promenade"
+
+    func isPause(_ step: Step) -> Bool { step.id.hasSuffix(Self.pauseSuffix) }
+
+    func excludes(_ step: Step, after previous: Step?) -> Bool {
+        avoidRepeats && previous?.id == step.id && !isPause(step)
+    }
+
+    func preference(for step: Step, after previous: Step?) -> Double {
+        var weight = 1.0
+        if isPause(step) { weight *= 0.03 }
+        if level > .beginner && step.level == level { weight *= 4 }
+        if let previous, previous.id.hasSuffix(Self.walksSuffix), step.id.hasSuffix(Self.promenadeSuffix) { weight *= 12 }
+        return weight
     }
 }
