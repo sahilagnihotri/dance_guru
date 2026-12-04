@@ -11,6 +11,7 @@
   "teaching_notes": [
     "The open reverse turn turns three quarters to the left: quick, quick, slow, then the closed finish, quick, quick, slow.",
     "On the floor it starts facing diagonally to the centre and ends facing diagonally to the wall. Here the start is the figure's own forward.",
+    "In a practice sequence the figure starts wherever the one before it ended, so follow the turn rather than the room.",
     "On the slow the leader steps back and the follower steps forward in line in front of them, the lady in line version of the figure.",
     "The leader turns a quarter on step 2 and an eighth on step 3; the follower turns three eighths on step 2. Both turn three eighths more into the closed finish."
   ],
@@ -38,7 +39,7 @@
     {"start_beat": 5, "beats": 1,
      "leader":   {"left": {"pos": [0.244, 0.58], "angle": 270}, "right": {"pos": [0.424, 0.656], "angle": 270}, "weight": "left", "torso": 260, "pivot": 135},
      "follower": {"left": {"pos": [0.231, 0.3], "angle": 450}, "right": {"pos": [0.564, 0.52], "angle": 450}, "weight": "right", "torso": 440, "pivot": 90},
-     "cue": {"leader": "Left foot to the side and a little forward, now facing diagonally to the wall", "follower": "Right foot to the side and a little back"}},
+     "cue": {"leader": "Left foot to the side and a little forward, completing three quarters of a turn to the left", "follower": "Right foot to the side and a little back"}},
     {"start_beat": 6, "beats": 2,
      "leader":   {"left": {"pos": [0.244, 0.58], "angle": 270}, "right": {"pos": [0.179, 0.46], "angle": 270}, "weight": "right", "torso": 270, "pivot": 0.0},
      "follower": {"left": {"pos": [0.499, 0.4], "angle": 450}, "right": {"pos": [0.564, 0.52], "angle": 450}, "weight": "left", "torso": 450, "pivot": 0.0},

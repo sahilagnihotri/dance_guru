@@ -11,6 +11,7 @@
   "teaching_notes": [
     "The back corte travels backward for the leader: left back with the shoulders winding right, right back across the body, then the closed finish. Slow, quick, quick, slow.",
     "It turns three eighths to the left: an eighth on the second step, then a quarter into the closed finish. On the floor it starts backing the line of dance and ends facing diagonally to the wall.",
+    "In a practice sequence the figure starts wherever the one before it ended, so follow the turn rather than the room.",
     "The follower walks forward: right, left across the body, right to the side, left closes."
   ],
   "start": {
@@ -29,7 +30,7 @@
     {"start_beat": 3, "beats": 1,
      "leader":   {"left": {"pos": [0.153, -0.333], "angle": 135}, "right": {"pos": [0.117, -0.477], "angle": 135}, "weight": "left", "torso": 125, "pivot": 90},
      "follower": {"left": {"pos": [-0.067, -0.208], "angle": 315}, "right": {"pos": [-0.116, -0.516], "angle": 315}, "weight": "right", "torso": 305, "pivot": 90},
-     "cue": {"leader": "Left foot to the side and a little forward, now facing diagonally to the wall", "follower": "Right foot to the side and a little back"}},
+     "cue": {"leader": "Left foot to the side and a little forward, completing three eighths of a turn to the left", "follower": "Right foot to the side and a little back"}},
     {"start_beat": 4, "beats": 2,
      "leader":   {"left": {"pos": [0.153, -0.333], "angle": 135}, "right": {"pos": [0.114, -0.202], "angle": 135}, "weight": "right", "torso": 135, "pivot": 0.0},
      "follower": {"left": {"pos": [-0.155, -0.386], "angle": 315}, "right": {"pos": [-0.116, -0.516], "angle": 315}, "weight": "left", "torso": 315, "pivot": 0.0},

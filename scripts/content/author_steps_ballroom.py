@@ -266,7 +266,7 @@ def walks(c):
     # follower's feet go to their promenade places in any case. Turning it the whole eighth here swung her left
     # 0.65 m on this walk and 0.52 m on the link's small step; link step 1 is in CBMP, so it keeps the frame.
     a = WALK_CURVE[1]
-    c.move(S, walk_to(c, "right", a, pair=WALK_CURVE[0]), a=a, pair_a=WALK_CURVE[0], cue=("Walk forward with your right, right side leading, now facing the line of dance",
+    c.move(S, walk_to(c, "right", a, pair=WALK_CURVE[0]), a=a, pair_a=WALK_CURVE[0], cue=("Walk forward with your right, right side leading, finishing the curve to the left",
                                                 "Walk back with your left, left side leading"))
 
 
@@ -294,7 +294,7 @@ def link_and_promenade(c):
                 "Start turning right into promenade, left foot to the side and a little back"))
     l, r = c.m["left"], c.m["right"]
     c.move(S, add(l, (0.30, LOD)), torso=-20, follower_angle=90, follower_torso=110, pp=True,
-           cue=("Left foot to the side in promenade, travelling along the line of dance",
+           cue=("Left foot to the side in promenade, travelling forward and to your left",
                 "Right foot to the side in promenade, travelling with your partner"))
     l = c.m["left"]
     c.move(Q, add(l, (0.25, LOD)), torso=-20, follower_angle=90, follower_torso=110, pp=True,
@@ -435,7 +435,7 @@ def open_reverse_turn(c, centres, frames):
     # side and slightly back, backing DW. From here the feet are in the closed hold, so the figure ends in it.
     c.move(Q, held(finish, 270, "leader left"), a=270, torso=260, follower_angle=450, follower_torso=440,
            follower_to=held(finish, 270, "follower right"),
-           cue=("Left foot to the side and a little forward, now facing diagonally to the wall", "Right foot to the side and a little back"))
+           cue=("Left foot to the side and a little forward, completing three quarters of a turn to the left", "Right foot to the side and a little back"))
     # 6 S: RF closes to LF slightly behind, facing DW. Lady LF closes slightly in front.
     c.move(S, held(finish, 270, "leader right"), a=270, torso=270, follower_angle=450, follower_torso=450,
            follower_to=held(finish, 270, "follower left"),
@@ -467,12 +467,20 @@ def ort_centres():
     return cs
 
 
+# A practice sequence chains any figure after any other and turns it by what came before (DG-103), so a figure
+# does not start in the room alignment it is charted from. Cues therefore name turns and directions relative to
+# the dancer, never the room, and the turned figures say so.
+SEQUENCE_NOTE = ("In a practice sequence the figure starts wherever the one before it ended, so follow the turn "
+                 "rather than the room.")
+
+
 def open_reverse():
     c = Couple()
     open_reverse_turn(c, ort_centres(), ORT_FRAMES)
     notes = [
         "The open reverse turn turns three quarters to the left: quick, quick, slow, then the closed finish, quick, quick, slow.",
         "On the floor it starts facing diagonally to the centre and ends facing diagonally to the wall. Here the start is the figure's own forward.",
+        SEQUENCE_NOTE,
         "On the slow the leader steps back and the follower steps forward in line in front of them, the lady in line version of the figure.",
         "The leader turns a quarter on step 2 and an eighth on step 3; the follower turns three eighths on step 2. Both turn three eighths more into the closed finish.",
     ]
@@ -589,7 +597,7 @@ def back_corte():
     finish = add(on_r2, (BC_MIX, between), (-BC_MIX, on_r2))
     c.move(Q, held(finish, 135, "leader left"), a=135, torso=125, follower_angle=315, follower_torso=305,
            follower_to=held(finish, 135, "follower right"),
-           cue=("Left foot to the side and a little forward, now facing diagonally to the wall",
+           cue=("Left foot to the side and a little forward, completing three eighths of a turn to the left",
                 "Right foot to the side and a little back"))
     # 4 S: RF closes to LF slightly back, facing DW. Lady LF closes slightly forward.
     c.move(S, held(finish, 135, "leader right"), a=135, follower_angle=315,
@@ -598,6 +606,7 @@ def back_corte():
     notes = [
         "The back corte travels backward for the leader: left back with the shoulders winding right, right back across the body, then the closed finish. Slow, quick, quick, slow.",
         "It turns three eighths to the left: an eighth on the second step, then a quarter into the closed finish. On the floor it starts backing the line of dance and ends facing diagonally to the wall.",
+        SEQUENCE_NOTE,
         "The follower walks forward: right, left across the body, right to the side, left closes.",
     ]
     return step("ballroom.tango.back.corte", "intermediate", "Back corte", notes, c, turned=135)

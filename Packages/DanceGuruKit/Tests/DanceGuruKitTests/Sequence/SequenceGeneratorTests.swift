@@ -186,6 +186,34 @@ struct SequenceGeneratorTests {
         #expect(turned > 0, "no sequence placed a figure after a turn, so the check above proved nothing")
     }
 
+    /// Words that name a place in the room. The generator chains any ballroom figure after any other and
+    /// turns each one by what the figures before it turned (DG-103), so a figure does not start in the room
+    /// alignment it was charted from: the back corte, charted backing the line of dance, can follow a figure
+    /// that ends facing diagonally to the wall. A cue that names the room is then false, so cues say where to
+    /// go relative to the dancer instead.
+    static let roomWords = ["line of dance", "wall", "centre", "center", "diagonal"]
+
+    @Test func ballroomCuesHoldAfterAnyPredecessor() throws {
+        var chainedAfter: Set<String> = [], naming: Set<String> = []
+        for seed in UInt64(0)..<200 {
+            let s = try SequenceGenerator.generate(request(.ballroomTango, .advanced, seed: seed), library: Self.library)
+            for (i, placed) in s.placed.enumerated() {
+                if i > 0 { chainedAfter.insert(placed.step.id) }
+                for m in placed.step.movements {
+                    for text in [m.cue.leader, m.cue.follower]
+                    where Self.roomWords.contains(where: text.lowercased().contains) {
+                        naming.insert("\(placed.step.id): \(text)")
+                    }
+                }
+            }
+        }
+        #expect(naming.isEmpty, "cues that name the room: \(naming.sorted())")
+        // Every ballroom figure was placed after another figure at least once, so the check above saw each
+        // one in a position where its charted room alignment does not hold.
+        let figures = Set(Self.library.filter { !$0.isLesson && $0.style == .ballroomTango }.map(\.id))
+        #expect(figures.subtracting(chainedAfter).isEmpty, "never chained after another: \(figures.subtracting(chainedAfter).sorted())")
+    }
+
     @Test func fillsPhraseWithPausesWhenFewSteps() throws {
         let pausesOnly = Self.library.filter { $0.id == "milonga.pause" }
         let s = try SequenceGenerator.generate(request(.milonga, .beginner, phrases: 2, seed: 7), library: pausesOnly)
