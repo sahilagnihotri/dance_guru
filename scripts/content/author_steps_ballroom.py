@@ -232,15 +232,11 @@ def frame_point(a, side, ahead):
     return add((0.0, 0.0), (side, rt(a)), (ahead, fw(a)))
 
 
-def walk_to(c, foot, a, pair=None):
-    """Where the leader's `foot` lands for a tango walk that curves to facing a. It goes WALK ahead of the other
-    foot along the new facing, on its own track, and the couple turns about its centre rather than about the
-    leader: turning the hold from the old facing to a swings the follower's paired foot by the change in the
-    (OX, D) offset, so the leader's foot takes half of that change the other way and the follower the other
-    half. Pivoting about the leader alone threw the follower's first backward walk 0.20 m to her side for 0.18 m
-    back."""
-    other = c.m["right" if foot == "left" else "left"]
-    return about_centre(c, frame_point(a, side_of(c.m[foot], a), ahead_of(other, a) + WALK), a if pair is None else pair)
+def stride_to(stand, track, a, sign):
+    """Where a walk lands that goes WALK from the standing foot, ankle to ankle, on the moving foot's own track
+    (its distance to the side, facing a): sign 1 for a forward walk, -1 for a backward one (DG-117)."""
+    s = side_of(track, a) - side_of(stand, a)
+    return frame_point(a, side_of(track, a), ahead_of(stand, a) + sign * math.sqrt(WALK * WALK - s * s))
 
 
 def about_centre(c, p, a):
@@ -265,17 +261,25 @@ def walks(c):
     The LF walk is "LF fwd in CBMP", lady "RF back in CBMP" (de Boer, walk_LF.html above, DG-99): his left lands
     on his right foot's line in the new facing, and the hold is not turned on this step (pair_a stays the start's
     frame), so her right lands on her left foot's line the same way. Turning the hold here as well swung her right
-    0.145 m to her right of that line. The RF walk then turns the hold about the couple's centre."""
+    0.145 m to her right of that line. On the RF walk each partner steps WALK on their own track (below)."""
     a = WALK_CURVE[0]
     r = c.m["right"]
     c.move(S, frame_point(a, side_of(r, a), ahead_of(r, a) + WALK), a=a, pair_a=c.pa, cue=("Walk forward with your left, heel first, curving left",
                                                "Walk back with your right, ball then heel, curving left"))
-    # The hold turns only half the eighth on the RF walk (to 22.5) and the rest on link step 2, where the
-    # follower's feet go to their promenade places in any case. Turning it the whole eighth here swung her left
-    # 0.65 m on this walk and 0.52 m on the link's small step; link step 1 is in CBMP, so it keeps the frame.
+    # The RF walk: his right goes WALK forward from his left and her left WALK back from her right, ankle to
+    # ankle, each on its own track in the new facing. "The backward stride of the follower will perfectly match
+    # the forward stride of partner" (Fisher, https://www.rounddancing.net/dance/articles/guest/fisher/anintroductionleadandfollow.html,
+    # ruling in agent-notes/research-ballroom.md, DG-117). Turning the hold about the couple's centre here, as
+    # before, gave him 0.265 m and her 0.38 m, and her pelvis rose and fell about twice as much as his. Placed
+    # this way her left lands exactly where the start's (OX, D) offset puts it from his right, so the hold has not
+    # turned (pair_a stays the start's frame) and the paired feet stay 0.326 m apart, as before. The hold's eighth
+    # is taken on link step 2, where the follower's feet go to their promenade places in any case; link step 1 is
+    # in CBMP and keeps the frame, so her right lands on her left's line as his left lands on his right's.
     a = WALK_CURVE[1]
-    c.move(S, walk_to(c, "right", a, pair=WALK_CURVE[0]), a=a, pair_a=WALK_CURVE[0], cue=("Walk forward with your right, right side leading, finishing the curve to the left",
-                                                "Walk back with your left, left side leading"))
+    c.move(S, stride_to(c.m["left"], c.m["right"], a, 1), a=a, pair_a=c.pa,
+           follower_to=stride_to(c.f["right"], c.f["left"], a + 180, -1),
+           cue=("Walk forward with your right, right side leading, finishing the curve to the left",
+                "Walk back with your left, left side leading"))
 
 
 def link_and_promenade(c):

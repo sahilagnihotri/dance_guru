@@ -97,6 +97,24 @@ struct BallroomFigureTests {
         }
     }
 
+    /// DG-117: "the backward stride of the follower will perfectly match the forward stride of partner" (Fisher,
+    /// https://www.rounddancing.net/dance/articles/guest/fisher/anintroductionleadandfollow.html, ruling in
+    /// agent-notes/research-ballroom.md). On both tango walks the follower's feet end as far apart, ankle to ankle,
+    /// as the leader's, within 0.02 m, and each is the 0.30 m walk (WALK in author_steps_ballroom.py, unsourced as
+    /// a number, DG-87) within 0.02 m. Before DG-117 the RF walk split her feet 0.380 m against his 0.265 m.
+    @Test func backwardWalkStrideMatchesTheForwardWalk() throws {
+        let step = try Self.bundled("ballroom.tango.walks")
+        for i in 0..<2 {
+            let m = step.movements[i]
+            let split = Role.allCases.map { role -> Double in
+                let p = m.end.pose(for: role)
+                return StepValidator.distance(p.left.pos, p.right.pos)
+            }
+            #expect(abs(split[0] - split[1]) <= 0.02, "walk \(i + 1): leader split \(split[0]) m, follower \(split[1]) m")
+            for s in split { #expect(abs(s - 0.30) <= 0.02, "walk \(i + 1): split \(s) m, not a 0.30 m walk") }
+        }
+    }
+
     /// Rock turn: a quarter turn right through the rock (S Q Q), back to facing the rock turn's own start through
     /// the closed finish (S Q Q S). Feet turn with the leader, and the follower stays facing them. The angles are
     /// measured from the facing the rock turn begins in, `rockTurnBase`.

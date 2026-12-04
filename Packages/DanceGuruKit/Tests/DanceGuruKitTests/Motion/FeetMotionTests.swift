@@ -567,9 +567,11 @@ struct FeetMotionTests {
     /// lost its room (agent-notes/motion-r5.md): every row the same to 0.1 mm. Repinned 2026-12-04 after
     /// the toe releasing foot got toe room and the moving foot waits for `footStarts` before turning to its
     /// lead (agent-notes/motion-r6.md): walks follower 0.091 to 0.085, promenade follower 0.059 to 0.038,
-    /// side step leader 0.058 to 0.037, rock turn leader 0.045 to 0.038, no row higher.
+    /// side step leader 0.058 to 0.037, rock turn leader 0.045 to 0.038, no row higher. Repinned again after her
+    /// RF walk stride was matched to his (DG-117, agent-notes/content-r9.md): walks follower 0.085 to 0.041, the
+    /// leader's own 0.042, no row higher.
     static let pinnedLevel: [String: Double] = [
-        "ballroom.tango.walks follower": 0.085, "ballroom.tango.side.step follower": 0.060,
+        "ballroom.tango.walks follower": 0.041, "ballroom.tango.side.step follower": 0.060,
         "ballroom.tango.rock.turn follower": 0.059, "ballroom.tango.promenade follower": 0.038,
         "ballroom.tango.side.step leader": 0.037, "ballroom.tango.rock.turn leader": 0.038,
         "ballroom.tango.promenade leader": 0.042, "ballroom.tango.walks leader": 0.042,

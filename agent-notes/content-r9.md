@@ -1,0 +1,25 @@
+# content-r9: content rulings (2026-12-04)
+
+---- 2026-12-04 ----
+
+## DG-117 walks follower stride (one commit)
+
+Probe (scratch, not committed: max ankle to ankle split per movement, solver poses, 101 samples) on HEAD 9ed2f84:
+walks movement 1 (the RF walk) leader 0.300 m (0.265 at landing), follower 0.380 m. The RF walk turned the hold
+about the couple's centre (`walk_to`/`about_centre`), which took 0.035 m off his stride and put 0.08 m on hers.
+
+Fix in `scripts/content/author_steps_ballroom.py`: the RF walk places each partner's moving foot WALK (0.30 m) ankle
+to ankle from their standing foot on their own track in the new facing (`stride_to`). Her left then lands exactly at
+the start's (OX, D) offset from his right, so the hold has not turned (pair_a stays the start frame) and the paired
+feet stay 0.326 m apart as before. The hold's eighth is taken on link step 2 as before. A first try kept pair_a 22.5
+and failed `cbmpStepsLandOnOrAcrossTheStandingFootsLine` (her link 1 right 0.091 m short of her left's line); with
+pair_a 0 it passes.
+
+After: RF walk split leader 0.300, follower 0.300. Drawn pelvis range (`ballroomTangoHoldsItsLevel`, larger of
+mannequin and human): walks follower 0.085 to 0.041 m (mannequin 0.035, human 0.041), the leader's own 0.042. No
+other row changed. Pin repinned 0.085 to 0.041 (lower only).
+
+New test `BallroomFigureTests.backwardWalkStrideMatchesTheForwardWalk`. Falsified in DerivedData/content-r9-probe:
+with HEAD's walks JSON it fails (walk 2 leader 0.265, follower 0.380) and the level pin fails at 0.085 against
+0.041; restored, both pass. Full kit suite on the probe tree: 258 tests (257 plus the scratch probe), 0 failed,
+0 skipped.
