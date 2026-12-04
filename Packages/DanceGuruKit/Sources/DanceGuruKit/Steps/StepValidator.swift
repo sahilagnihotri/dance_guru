@@ -18,6 +18,10 @@ public enum StepIssue: Equatable, Sendable {
     /// The declared `endsTurnedBy` differs from the turn the leader's facing accumulates across the
     /// movements (counterclockwise positive), so a wrong sign or a missing or extra full turn is caught.
     case turnDiffersFromDanced(declared: Double, danced: Double)
+    /// The leader's torso turns half a turn in this one movement with no `pivot` on his standing foot, so
+    /// nothing in the content says which way round he went and a wrong declared direction could not be
+    /// caught (DG-137). Authoring sets the pivot to the turn, signed counterclockwise positive.
+    case halfTurnWithoutPivot(index: Int)
 }
 
 /// Checks that authored step content is physically and musically possible.
@@ -76,6 +80,13 @@ public enum StepValidator {
         for role in rolesWithDifferentShape(step.start, step.end, turnedBy: step.netTurn) {
             found.append(.endShapeDiffers(role: role))
         }
+        var facing = step.start.leader.torso
+        for (i, m) in step.movements.enumerated() {
+            if abs(abs(wrapped(m.leader.torso - facing)) - 180) <= shapeDegrees, abs(m.leader.pivot) <= shapeDegrees {
+                found.append(.halfTurnWithoutPivot(index: i))
+            }
+            facing = m.leader.torso
+        }
         let declared = step.netTurn
         if !isMultiple(declared, of: 45) {
             found.append(.turnNotMultipleOf45(declared: declared))
@@ -96,14 +107,16 @@ public enum StepValidator {
     /// shows: the candidate turn, differing from the wrapped one by a multiple of 360, nearest the pivot
     /// wins, so a 270 degree movement reads as 270 and not as minus 90. A movement of exactly half a turn
     /// takes its direction from the pivot's sign. With no pivot it has no direction of its own, so it takes
-    /// whichever of the two gives the total nearest `declared`.
+    /// whichever of the two gives the total nearest `declared`; `issues` reports that movement as
+    /// `halfTurnWithoutPivot`, so a wrong declared direction cannot pass unseen. A movement past half a turn
+    /// with no pivot reads as its wrapped turn the short way round, since the content holds nothing else
+    /// about it; a declared turn the long way round then differs from the danced one and is reported.
     static func dancedTurn(_ step: Step, declared: Double? = nil) -> Double {
         let want = declared ?? step.netTurn
         var totals = [0.0]
         var facing = step.start.leader.torso
         for m in step.movements {
-            let d = (m.leader.torso - facing).truncatingRemainder(dividingBy: 360)
-            let shortest = d > 180 ? d - 360 : (d <= -180 ? d + 360 : d)
+            let shortest = wrapped(m.leader.torso - facing)
             let pivot = m.leader.pivot
             var options: [Double]
             if abs(abs(shortest) - 180) <= shapeDegrees {
@@ -135,6 +148,12 @@ public enum StepValidator {
                 return distance(fa.pos - ca, fb.pos - cb) > shapeMetres || !sameAngle(fa.angle, fb.angle)
             }
         }
+    }
+
+    /// `degrees` brought into (-180, 180].
+    static func wrapped(_ degrees: Double) -> Double {
+        let d = degrees.truncatingRemainder(dividingBy: 360)
+        return d > 180 ? d - 360 : (d <= -180 ? d + 360 : d)
     }
 
     static func sameAngle(_ a: Double, _ b: Double) -> Bool {

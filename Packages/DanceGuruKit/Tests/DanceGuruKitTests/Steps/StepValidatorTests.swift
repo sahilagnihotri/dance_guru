@@ -297,12 +297,39 @@ struct StepValidatorTests {
         #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 180, declared: -180))
                 == [.turnDiffersFromDanced(declared: -180, danced: 180)])
         #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: -180, declared: -180)) == [])
-        // With no pivot either direction is accepted when declared, but a turn that is not a half fails.
+        // With no pivot the turn alone matches either half turn, but a turn that is not a half fails.
         #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 0, declared: 180)) == [])
         #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 0, declared: -180)) == [])
         #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 0, declared: 0))
                 == [.turnDiffersFromDanced(declared: 0, danced: 180)])
         #expect(Self.turnIssues(Self.oneMovementTurn(180, pivot: 0, declared: 90)).count == 1)
+    }
+
+    /// A half turn with no pivot says nothing about its direction, so a wrong declared direction would
+    /// pass the turn check; the movement itself is reported instead, in either declared direction (DG-137).
+    /// With the pivot set it is not. The fixture turns the whole couple about the leader's centre, so its
+    /// standing feet move too (`weightedFootMoved`); only the pivot issue is read here.
+    @Test func halfTurnWithoutPivotIsReported() {
+        func pivotIssues(_ s: Step) -> [StepIssue] {
+            StepValidator.issues(in: s).filter {
+                if case .halfTurnWithoutPivot = $0 { return true }
+                return false
+            }
+        }
+        for declared in [180.0, -180] {
+            #expect(pivotIssues(Self.oneMovementTurn(180, pivot: 0, declared: declared)) == [.halfTurnWithoutPivot(index: 0)])
+        }
+        #expect(pivotIssues(Self.oneMovementTurn(180, pivot: 180, declared: 180)) == [])
+        #expect(pivotIssues(Self.oneMovementTurn(-180, pivot: -180, declared: -180)) == [])
+        #expect(pivotIssues(Self.oneMovementTurn(90, pivot: 0, declared: 90)) == [])
+    }
+
+    /// Past half a turn with no pivot the content holds only where the torso ends, so the movement reads
+    /// the short way round, and a declared turn the long way round is reported against it (DG-137).
+    @Test func turnPastHalfWithoutPivotReadsTheShortWay() {
+        #expect(StepValidator.dancedTurn(Self.oneMovementTurn(270, pivot: 0, declared: 270)) == -90)
+        #expect(Self.turnIssues(Self.oneMovementTurn(270, pivot: 0, declared: 270))
+                == [.turnDiffersFromDanced(declared: 270, danced: -90)])
     }
 
     @Test func wholeTurnsDeclaredAsNoTurnAreAccepted() {
