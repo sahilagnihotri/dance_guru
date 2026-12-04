@@ -38,3 +38,15 @@ every bundled figure, so baldosa, basic8 and salida.cruzada are held to the marg
 
 Falsified in the probe tree: exempt list cut to rock.turn pinned at 0.070, both new tests fail (rock.turn 0.0649
 against 0.070; "tango.ocho.cortado 0.0612" under the margin with no ruling); restored, 4 of 4 pass.
+
+## DG-83 tango traspie re-timed (one commit)
+
+Per the ruling (agent-notes/research-argentine.md): 1 walk R (2 beats), 2 Q L (1), & Q R (1), 3 S L (2), 4 walk R
+(2), 5 close L with weight (2), 6 hold (2). Six counts, ends on the leader's left. Before: 2, 0.5, 0.5, 1, 2, 2
+(four counts, the triple inside count 2). Positions unchanged; the hold repeats the close's poses. Cues renumbered,
+notes rewritten ("Choice made" now names double time across two counts and the hold that could be a walk).
+
+Test `TangoFigureTests.tangoTraspieChangesWeightThreeTimesInTwoCounts` (renamed from ...InOneCount): beats, triple
+on counts 2, and, 3, hold on 6, ends on his left, six counts. Falsified: with HEAD's JSON it fails (beats [2, 0.5,
+0.5, 1, 2, 2]; the first run crashed on m[6], so the beats check is now a #require); restored, 6 of 6 pass. Full kit
+suite on the probe tree: 259 tests, 0 failed, 0 skipped.

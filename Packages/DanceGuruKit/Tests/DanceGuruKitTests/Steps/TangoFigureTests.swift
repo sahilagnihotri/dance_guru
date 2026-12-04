@@ -119,29 +119,32 @@ struct TangoFigureTests {
         #expect(step.durationCounts == 6)
     }
 
-    /// Traspie in the walk: a triple step, three weight changes in one count (quick, quick, slow) between two
-    /// slow walking steps. Only the first step of the triple travels; the other two change weight on the spot,
-    /// for both dancers at the same moment, and both stay in parallel system with every movement a weight change.
-    @Test func tangoTraspieChangesWeightThreeTimesInOneCount() throws {
+    /// Traspie in the walk: a triple step, three weight changes in double time across two counts (quick on 2,
+    /// quick on the and, slow on 3; DG-83 ruling, agent-notes/research-argentine.md) between slow walking steps,
+    /// then a close with weight and a hold, six counts in all. Only the first step of the triple travels; the
+    /// other two change weight on the spot, for both dancers at the same moment, and both stay in parallel
+    /// system. The hold on count 6 keeps every foot and the weight where the close left them.
+    @Test func tangoTraspieChangesWeightThreeTimesInTwoCounts() throws {
         let step = try Self.bundled("tango.traspie")
         let m = step.movements
-        #expect(m.map(\.beats) == [2, 0.5, 0.5, 1, 2, 2], "beats \(m.map(\.beats))")
+        try #require(m.map(\.beats) == [2, 1, 1, 2, 2, 2, 2], "beats \(m.map(\.beats))")
         var lead = step.start.leader.weight, follow = step.start.follower.weight
-        for (i, mv) in m.enumerated() {
+        for (i, mv) in m.dropLast().enumerated() {
             #expect(mv.leader.weight != lead && mv.follower.weight != follow, "movement \(i): not a weight change")
             #expect(mv.leader.weight != mv.follower.weight, "movement \(i): out of parallel system")
             lead = mv.leader.weight; follow = mv.follower.weight
         }
-        let triple = Array(m[1...3])
-        #expect(triple.map { $0.startBeat / step.style.meter.beatsPerCount }.allSatisfy { $0 >= 1 && $0 < 2 },
-                "the triple is not inside count 2")
+        let counts = m[1...3].map { $0.startBeat / step.style.meter.beatsPerCount }
+        #expect(counts == [1, 1.5, 2], "the triple starts on counts \(counts), not 2, and, 3")
         for i in 2...3 {
             #expect(m[i].leader.left == m[i - 1].leader.left && m[i].leader.right == m[i - 1].leader.right
                     && m[i].follower.left == m[i - 1].follower.left && m[i].follower.right == m[i - 1].follower.right,
                     "movement \(i): a foot travelled in the triple")
         }
         #expect(m[1].leader.left.pos.y - m[0].leader.left.pos.y > 0.1, "the triple's first step does not travel")
-        #expect(step.durationCounts == 4)
+        #expect(m[6].leader == m[5].leader && m[6].follower == m[5].follower, "count 6 is not a hold")
+        #expect(m[6].leader.weight == .left, "the figure does not end on the leader's left")
+        #expect(step.durationCounts == 6)
     }
 
     /// The milonga traspies (research 3a and 3b): a quick step and a quick rebound that sends the weight back to

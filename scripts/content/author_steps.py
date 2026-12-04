@@ -391,32 +391,40 @@ def baldosa():
 def tango_traspie(stride=0.25):
     """The walk with a traspie, a triple step (Tejas Tango glossary: 'Cross foot; triple step', a syncopated walking
     step; Mucho Mas Que Baile's traspies en linea: the foot steps, the back foot marks in place, the front foot
-    marks in place). Three weight changes in one count, quick, quick, slow, with only the first one travelling.
+    marks in place). Three weight changes in two counts, quick, quick, slow, with only the first one travelling.
     The research file has no tango traspie (it covers the milonga ones, ochos-traspie-etc 3a to 3c), so this is
-    the milonga traspie en linea danced in the tango walk, with the 'three steps in two beats' timing."""
+    the milonga traspie en linea danced in the tango walk.
+
+    Timing (DG-83, ruling in agent-notes/research-argentine.md): double time across two counts, quick on count 2
+    (1 beat), quick on the and of 2 (1 beat), slow on count 3 (2 beats). It was 0.5, 0.5 and 1 beat inside one
+    count, which is twice double time. Then a walk on count 4, the close with weight on count 5 and a hold on
+    count 6, so the figure is six counts and ends with the leader's weight on his left. No source gives a count
+    sheet for a traspie in the tango walk; the ruling applies the general definition of double time."""
     s = stride
     moves = [
         (2, lead(-0.06, 0, 0.06, s, "right"), foll(0.06, 0.35 + s, -0.06, 0.35, "left"),
          "Count 1, slow: walk forward with your right, a short step", "Count 1, slow: walk back with your left"),
-        (0.5, lead(-0.06, 2 * s, 0.06, s, "left"), foll(0.06, 0.35 + s, -0.06, 0.35 + 2 * s, "right"),
-         "Count 2, quick: forward with your left, a short step", "Count 2, quick: back with your right, a short step"),
-        (0.5, lead(-0.06, 2 * s, 0.06, s, "right"), foll(0.06, 0.35 + s, -0.06, 0.35 + 2 * s, "left"),
-         "And, quick: weight back onto your right behind, in place", "And, quick: weight forward onto your left in front, in place"),
         (1, lead(-0.06, 2 * s, 0.06, s, "left"), foll(0.06, 0.35 + s, -0.06, 0.35 + 2 * s, "right"),
-         "Slow: weight forward onto your left again, in place", "Slow: weight back onto your right again, in place"),
+         "Count 2, quick: forward with your left, a short step", "Count 2, quick: back with your right, a short step"),
+        (1, lead(-0.06, 2 * s, 0.06, s, "right"), foll(0.06, 0.35 + s, -0.06, 0.35 + 2 * s, "left"),
+         "And, quick: weight back onto your right behind, in place", "And, quick: weight forward onto your left in front, in place"),
+        (2, lead(-0.06, 2 * s, 0.06, s, "left"), foll(0.06, 0.35 + s, -0.06, 0.35 + 2 * s, "right"),
+         "Count 3, slow: weight forward onto your left again, in place", "Count 3, slow: weight back onto your right again, in place"),
         (2, lead(-0.06, 2 * s, 0.06, 3 * s, "right"), foll(0.06, 0.35 + 3 * s, -0.06, 0.35 + 2 * s, "left"),
-         "Count 3, slow: walk forward with your right", "Count 3, slow: walk back with your left"),
+         "Count 4, slow: walk forward with your right", "Count 4, slow: walk back with your left"),
         (2, lead(-0.06, 3 * s, 0.06, 3 * s, "left"), foll(0.06, 0.35 + 3 * s, -0.06, 0.35 + 3 * s, "right"),
-         "Count 4: close your left foot to your right and change weight", "Count 4: close your right foot to your left and change weight"),
+         "Count 5: close your left foot to your right and change weight", "Count 5: close your right foot to your left and change weight"),
+        (2, lead(-0.06, 3 * s, 0.06, 3 * s, "left"), foll(0.06, 0.35 + 3 * s, -0.06, 0.35 + 3 * s, "right"),
+         "Count 6: hold on your left", "Count 6: hold on your right"),
     ]
     notes = [
-        "A traspie is a triple step: three changes of weight in the time of two steps. Here it sits in the walk on count 2, between two slow walking steps.",
-        "Leader: walk forward with the right on count 1. On count 2 step forward with the left (quick), rock back onto the right behind without moving it (quick), and rock forward onto the left again (slow). Walk forward with the right on count 3 and close the left with weight on count 4.",
-        "Follower: walk back with the left on count 1. On count 2 step back with the right (quick), rock forward onto the left in front (quick), and back onto the right again (slow). Walk back with the left on count 3 and close the right with weight on count 4.",
-        "Only the first step of the triple travels. The other two are weight changes on the spot, so the feet stay apart for the whole of count 2.",
+        "A traspie is a triple step: three changes of weight in the time of two steps. Here it sits in the walk on counts 2 and 3, between slow walking steps.",
+        "Leader: walk forward with the right on count 1. Step forward with the left on count 2 (quick), rock back onto the right behind without moving it on the and (quick), and rock forward onto the left again on count 3 (slow). Walk forward with the right on count 4, close the left with weight on count 5 and hold on count 6.",
+        "Follower: walk back with the left on count 1. Step back with the right on count 2 (quick), rock forward onto the left in front on the and (quick), and back onto the right again on count 3 (slow). Walk back with the left on count 4, close the right with weight on count 5 and hold on count 6.",
+        "Only the first step of the triple travels. The other two are weight changes on the spot, so the feet stay apart from count 2 to count 3.",
         "The leader leads it with his chest: a small forward pulse, back, and forward again. Both dance the same rhythm at the same moment, so keep the embrace close and the steps short.",
-        "Choice made: the timing is quick, quick, slow inside one count (half a beat, half a beat, one beat), from 'three steps in two beats'. Some teachers dance the triple evenly, or on the and before the count. Steps are 0.25 m, shorter than the plain walk, because traspies are danced compact.",
-        "Sources found describe the traspie mainly in milonga; no source gave a count sheet for the tango walk, so this figure applies the milonga traspie en linea to the tango walk. Ask a teacher to check it.",
+        "Choice made: the triple is in double time across two counts, quick on 2, quick on the and, slow on 3: three steps in the time of two walking steps. Some teachers dance the triple evenly, or on the and before the count. The hold on count 6 could as well be a walk. Steps are 0.25 m, shorter than the plain walk, because traspies are danced compact.",
+        "Sources found describe the traspie mainly in milonga; no source gave a count sheet for the tango walk, so this figure applies the milonga traspie en linea to the tango walk with the general double time rhythm. Ask a teacher to check it.",
     ]
     return step("tango.traspie", "tango", "intermediate", "Traspie in the walk", "close", notes, moves)
 
