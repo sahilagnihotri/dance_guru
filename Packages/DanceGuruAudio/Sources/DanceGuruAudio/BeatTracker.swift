@@ -40,6 +40,10 @@ public final class BeatTracker {
     private var frozenIdx: [Int] = []
     private var accentSum: [Double]
     private var accentCount: [Double]
+    private var lowSum: [Double]
+    /// Low band energy per hop (samples hop*j ..< hop*(j+1)), after a one pole low pass, aligned with `env`.
+    private var low = LowBand()
+    private var lowEnv: [Float] = []
     private var cached: BeatEstimate?
     /// Set by `correct(withTaps:)`: the user's tempo and one beat time.
     private var hint: (bpm: Double, anchor: Double)?
@@ -62,9 +66,12 @@ public final class BeatTracker {
         self.onset = OnsetStrength(sampleRate: sampleRate)
         self.accentSum = [Double](repeating: 0, count: pattern.beatsPerBar)
         self.accentCount = [Double](repeating: 0, count: pattern.beatsPerBar)
+        self.lowSum = [Double](repeating: 0, count: pattern.beatsPerBar)
+        self.low = LowBand(sampleRate: sampleRate, hop: onset.hop)
     }
 
     public func process(_ samples: [Float]) {
+        lowEnv.append(contentsOf: low.process(samples))
         let new = onset.process(samples)
         guard !new.isEmpty else { return }
         env.append(contentsOf: new)
@@ -73,6 +80,7 @@ public final class BeatTracker {
         if env.count > maxKeep {
             let drop = env.count - maxKeep
             env.removeFirst(drop)
+            lowEnv.removeFirst(min(drop, lowEnv.count))
             envOffset += drop
         }
         if Double(sinceUpdate) >= Self.updateSeconds * onset.frameRate {
@@ -146,6 +154,20 @@ public final class BeatTracker {
             for i in max(0, f - 3)...min(n - 1, f + 3) { m = max(m, o[i]) }
             return Double(m)
         }
+        // Low band level at each beat (root of the mean square over the 0.11 s from just before the onset),
+        // relative to the window's mean level.
+        var lowRoot = [Double](repeating: 0, count: n)
+        var lowMean = 0.0
+        for i in 0..<n {
+            let j = base + i
+            lowRoot[i] = j < lowEnv.count ? Double(lowEnv[j]).squareRoot() : 0
+            lowMean += lowRoot[i]
+        }
+        lowMean = max(lowMean / Double(n), 1e-9)
+        let lows: [Double] = beatFrames.map { f in
+            let a = max(0, f - 1), b = min(n - 1, f + 9)
+            return (a...b).map { lowRoot[$0] }.reduce(0, +) / Double(b - a + 1) / lowMean
+        }
         let bar = pattern.beatsPerBar
         let now = frameTime(env.count - 1)
         let cutoff = now - Self.freezeAge
@@ -156,26 +178,28 @@ public final class BeatTracker {
         }
 
         if cutoff > frozenUntil {
-            for (t, st) in zip(times, strengths) where t >= max(frozenUntil, 0) && t < cutoff {
+            for (k, (t, st)) in zip(times, strengths).enumerated() where t >= max(frozenUntil, 0) && t < cutoff {
                 if let last = frozen.last, t - last < 0.4 * beatLen { continue }
                 let idx = nextIndex(afterTime: frozen.last, index: frozenIdx.last, time: t)
                 frozen.append(t)
                 frozenIdx.append(idx)
                 accentSum[idx % bar] += st
+                lowSum[idx % bar] += lows[k]
                 accentCount[idx % bar] += 1
             }
             frozenUntil = cutoff
         }
         var tentative: [Double] = []
         var tentativeIdx: [Int] = []
-        var tSum = accentSum, tCount = accentCount
+        var tSum = accentSum, tCount = accentCount, tLow = lowSum
         var lastT = frozen.last, lastI = frozenIdx.last
-        for (t, st) in zip(times, strengths) where t >= frozenUntil {
+        for (k, (t, st)) in zip(times, strengths).enumerated() where t >= frozenUntil {
             if let lt = lastT, t - lt < 0.4 * beatLen { continue }
             let idx = nextIndex(afterTime: lastT, index: lastI, time: t)
             tentative.append(t)
             tentativeIdx.append(idx)
             tSum[idx % bar] += st
+            tLow[idx % bar] += lows[k]
             tCount[idx % bar] += 1
             lastT = t
             lastI = idx
@@ -183,7 +207,9 @@ public final class BeatTracker {
 
         // Downbeat phase: the bar position whose accents best match the pattern's template.
         let means = (0..<bar).map { tCount[$0] > 0 ? tSum[$0] / tCount[$0] : 0 }
-        let phase = Self.barPhase(means: means, template: Self.centred(rawAccents))
+        let lowMeans = (0..<bar).map { tCount[$0] > 0 ? tLow[$0] / tCount[$0] : 0 }
+        let phase = Self.barPhase(means: Self.unitMean(means), template: Self.centred(rawAccents),
+                                  lowMeans: Self.unitMean(lowMeans), lowWeight: Self.lowWeight)
         let allTimes = frozen + tentative
         let allIdx = frozenIdx + tentativeIdx
         let downbeats = zip(allTimes, allIdx).filter { $0.1 % bar == phase }.map(\.0)
@@ -200,6 +226,26 @@ public final class BeatTracker {
         let confidence = periodicity * activity * (plausible ? 1 : 0.5)
 
         cached = BeatEstimate(bpm: bpm, beatTimes: allTimes, downbeatTimes: downbeats, confidence: confidence)
+    }
+
+    /// Weight of the low band means against the broadband ones in the phase decision.
+    static let lowWeight = 2.0
+
+    static func unitMean(_ a: [Double]) -> [Double] {
+        let m = a.reduce(0, +) / Double(max(1, a.count))
+        return m > 0 ? a.map { $0 / m } : a
+    }
+
+    static func barPhase(means: [Double], template: [Double], lowMeans: [Double], lowWeight: Double) -> Int {
+        let bar = template.count
+        var phase = 0
+        var bestScore = -Double.infinity
+        for ph in 0..<bar {
+            var sc = 0.0
+            for j in 0..<bar { sc += (means[j] + lowWeight * lowMeans[j]) * template[(j - ph + bar) % bar] }
+            if sc > bestScore + 1e-9 { bestScore = sc; phase = ph }
+        }
+        return phase
     }
 
     /// The bar position (index into `means`) that is beat 1: the rotation of the centred template that
