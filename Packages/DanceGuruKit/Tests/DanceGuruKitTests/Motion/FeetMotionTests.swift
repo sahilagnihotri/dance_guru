@@ -74,6 +74,109 @@ struct FeetMotionTests {
 
     static func f3(_ x: Double) -> String { String(format: "%.3f", x) }
 
+    /// Which poses a pelvis is measured on: the solver's own, the mannequin's (the solver's poses grounded
+    /// with their foot pitches), or the human figures' (fitted to each model's rig, then grounded), as
+    /// `CoupleScene.update` draws them.
+    enum Drawn: String, CaseIterable { case solver, mannequin, human }
+
+    /// The pelvis range, highest minus lowest, per bundled figure and role ("id role"), sampled every
+    /// hundredth of every movement.
+    func pelvisRanges(_ drawn: Drawn, styles: Set<Style> = Set(Style.allCases)) -> [String: Double] {
+        var range: [String: (Double, Double)] = [:]
+        let d = solver.dimensions
+        func legs(_ role: Role) -> PoseDetail.Legs {
+            guard drawn == .human else {
+                return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
+            }
+            let rig = HumanRig.for(role)
+            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+        }
+        for step in CouplePoseSolverTests.library where styles.contains(step.style) {
+            let seq = CouplePoseSolverTests.single(step)
+            for m in step.movements {
+                for k in 0...Self.samples {
+                    let t = min(Double(k) / Double(Self.samples), 1 - 1e-6)
+                    let beat = m.startBeat + t * m.beats
+                    var pose: [Role: BodyPose] = [:]
+                    for role in Role.allCases {
+                        let b = solver.pose(sequence: seq, atBeat: beat, role: role)
+                        pose[role] = drawn == .human
+                            ? HumanRetarget.refit(b, to: HumanRig.for(role), solverAnkleHeight: d.ankleHeight) : b
+                    }
+                    if drawn != .solver {
+                        let g = PoseDetail.grounded(
+                            leader: pose[.leader]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
+                            legs: legs(.leader),
+                            follower: pose[.follower]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .follower),
+                            legs: legs(.follower))
+                        pose = [.leader: g.leader.pose, .follower: g.follower.pose]
+                    }
+                    for role in Role.allCases {
+                        let key = "\(step.id) \(role)", y = pose[role]!.pelvis.y
+                        let (lo, hi) = range[key] ?? (.infinity, -.infinity)
+                        range[key] = (min(lo, y), max(hi, y))
+                    }
+                }
+            }
+        }
+        return range.mapValues { $0.1 - $0.0 }
+    }
+
+    /// Prints every figure's pelvis range on each kind of drawn pose, for the agent notes.
+    @Test func pelvisRangesMeasured() {
+        let all = Drawn.allCases.map { pelvisRanges($0) }
+        for key in all[0].keys.sorted() {
+            print("PELVIS-RANGE \(key) " + zip(Drawn.allCases, all).map { "\($0.rawValue) \(Self.f3($1[key] ?? -1))" }
+                .joined(separator: " "))
+        }
+    }
+
+    /// The heel room grounding (DG-117) moves smoothly: across a generated ballroom sequence, step
+    /// boundaries included, on the human figures, no grounded foot pitch changes by more than 4 degrees in
+    /// 0.01 beat and no pelvis by more than 1.5 cm. Measured 2026-12-04: 3.87 degrees and 1.28 cm, at beat
+    /// 32.3 where the follower's landing foot leaves its toe lead and the release fades in over 5 degrees
+    /// while her hips sit 8 cm under standing; without the heel room 1.95 degrees and 0.7 cm. The asked
+    /// pitches keep the 3 degree bound of `pitchNeverJumps`; the release adds a little to it.
+    @Test func ballroomGroundingNeverJumps() throws {
+        let seq = try SequenceGenerator.generate(
+            SequenceRequest(style: .ballroomTango, level: .advanced, phrases: 4, seed: 7),
+            library: CouplePoseSolverTests.library)
+        let d = solver.dimensions
+        func legs(_ rig: HumanRig) -> PoseDetail.Legs {
+            PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+        }
+        func drawn(_ beat: Double) -> [(BodyPose, PoseDetail, Double)] {
+            let l = HumanRetarget.refit(solver.pose(sequence: seq, atBeat: beat, role: .leader), to: .leader,
+                                        solverAnkleHeight: d.ankleHeight)
+            let f = HumanRetarget.refit(solver.pose(sequence: seq, atBeat: beat, role: .follower), to: .follower,
+                                        solverAnkleHeight: d.ankleHeight)
+            let g = PoseDetail.grounded(
+                leader: l, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader), legs: legs(.leader),
+                follower: f, PoseDetail.at(sequence: seq, atBeat: beat, role: .follower), legs: legs(.follower))
+            return [(g.leader.pose, g.leader.detail, g.leader.pose.pelvis.y - l.pelvis.y),
+                    (g.follower.pose, g.follower.detail, g.follower.pose.pelvis.y - f.pelvis.y)]
+        }
+        var pitch = (0.0, 0.0), pelvis = (0.0, 0.0), raised = 0
+        var last = drawn(0), beat = 0.01
+        while beat <= seq.durationBeats {
+            let now = drawn(beat)
+            for (a, b) in zip(last, now) {
+                for foot in Foot.allCases where abs(b.1.pitch(foot) - a.1.pitch(foot)) > pitch.0 {
+                    pitch = (abs(b.1.pitch(foot) - a.1.pitch(foot)), beat)
+                }
+                if abs(b.0.pelvis.y - a.0.pelvis.y) > pelvis.0 { pelvis = (abs(b.0.pelvis.y - a.0.pelvis.y), beat) }
+                if b.2 > 0.005 { raised += 1 }
+            }
+            last = now
+            beat += 0.01
+        }
+        print("FEET-GROUND-JUMP pitch \(Self.f3(pitch.0)) deg at beat \(Self.f3(pitch.1)), pelvis "
+              + "\(Self.f3(pelvis.0)) m at beat \(Self.f3(pelvis.1)), frames raised over 5 mm \(raised)")
+        #expect(raised > 100)
+        #expect(pitch.0 <= 4, "grounded pitch jumps \(pitch.0) degrees at beat \(pitch.1)")
+        #expect(pelvis.0 <= 0.015, "grounded pelvis jumps \(pelvis.0) m at beat \(pelvis.1)")
+    }
+
     // MARK: rank 9, ballroom tango staccato
 
     /// Ballroom tango is staccato: "Take the step sharply and hold it", "step, delay the movement of the
@@ -223,47 +326,44 @@ struct FeetMotionTests {
     /// knees flexed" (https://rounddancing.net/dance/articles/guest/finch/tangointro.html). So in every
     /// ballroom tango figure each dancer's pelvis stays within 2 cm of one height; the audit measured 5 to 9
     /// cm. The 2 cm bound is not from a source. The Argentine walk keeps its softer action and is only
-    /// printed.
+    /// printed (`pelvisRangesMeasured`).
     ///
-    /// Known issue, not fixed: a constant lowered level needs about 9 cm of knee flex, and at that depth the
-    /// partners' shins meet (0.001 m in the walks, ORT, side step; agent-notes/feet.md). It waits on a heel
-    /// release in the foot pose. A heel release tried inside the solver moves the solver's ankles off their
-    /// marks, which the solver's own tests forbid (agent-notes/motion-r3.md,
-    /// DG-117). If the level ever holds, the known issue goes unrecorded and this fails.
-    /// Pelvis range per ballroom figure and role with the staccato foot clock, measured 2026-12-04. The
-    /// staccato wait lets the body travel on while the trailing foot is held back, so the walks and
-    /// promenade dip 3 cm lower than on the neutral clock (0.078 m); DG-117 keeps that open.
+    /// Measured on the poses the app draws: the mannequin's and the human figures' (`Drawn`), after
+    /// `PoseDetail.grounded`. The solver alone still dips, because the staccato clock holds the trailing foot
+    /// back while the body travels and the solver keeps every ankle flat on its mark (DG-117); grounding then
+    /// lets that foot onto its ball, at most `heelRoom` (25 degrees), and lifts the hips back toward their
+    /// standing height. The back heel lifting in a tango stride is not from a source.
+    ///
+    /// Known issue, not fixed: the release fades in with the shortfall and stays off a foot on a toe lead,
+    /// so the drawn pelvis still moves 1 to 9 cm (agent-notes/motion-r4.md); the walks follower and side
+    /// step leader stay a few millimetres above their neutral clock range. If the
+    /// level ever holds, the known issue goes unrecorded and this fails.
+    /// Pelvis range per ballroom figure and role, the larger of mannequin and human, measured 2026-12-04
+    /// with the heel room, against 0.017 to 0.109 before it.
     static let pinnedLevel: [String: Double] = [
-        "ballroom.tango.promenade leader": 0.108, "ballroom.tango.walks leader": 0.108,
-        "ballroom.tango.side.step follower": 0.098, "ballroom.tango.rock.turn follower": 0.098,
-        "ballroom.tango.walks follower": 0.097, "ballroom.tango.promenade follower": 0.094,
-        "ballroom.tango.open.reverse.turn follower": 0.068, "ballroom.tango.side.step leader": 0.062,
-        "ballroom.tango.back.corte follower": 0.059, "ballroom.tango.rock.turn leader": 0.059,
-        "ballroom.tango.open.reverse.turn leader": 0.019, "ballroom.tango.back.corte leader": 0.017,
+        "ballroom.tango.walks follower": 0.091, "ballroom.tango.side.step follower": 0.060,
+        "ballroom.tango.rock.turn follower": 0.059, "ballroom.tango.promenade follower": 0.059,
+        "ballroom.tango.side.step leader": 0.058, "ballroom.tango.rock.turn leader": 0.045,
+        "ballroom.tango.promenade leader": 0.042, "ballroom.tango.walks leader": 0.042,
+        "ballroom.tango.open.reverse.turn follower": 0.042, "ballroom.tango.back.corte follower": 0.017,
+        "ballroom.tango.open.reverse.turn leader": 0.016, "ballroom.tango.back.corte leader": 0.011,
         "ballroom.tango.pause leader": 0, "ballroom.tango.pause follower": 0,
     ]
 
     @Test func ballroomTangoHoldsItsLevel() {
-        var range: [String: (Double, Double)] = [:]
-        for track in tracks() {
-            let key = "\(track.stepID) \(track.role)"
-            let (lo, hi) = range[key] ?? (.infinity, -.infinity)
-            range[key] = (min(lo, track.pelvisHeight.min()!), max(hi, track.pelvisHeight.max()!))
-        }
-        let rows = range.map { ($0.key, $0.value.1 - $0.value.0, $0.value.0) }.sorted { $0.1 > $1.1 }
-        let ballroom = rows.filter { $0.0.hasPrefix("ballroom.") }
-        print("FEET-LEVEL ballroom " + ballroom.map { "\($0.0) \(Self.f3($0.1)) low \(Self.f3($0.2))" }.joined(separator: ", "))
-        print("FEET-LEVEL argentine worst " + rows.filter { !$0.0.hasPrefix("ballroom.") }.prefix(4)
-            .map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
+        let drawn = [Drawn.mannequin, .human].map { pelvisRanges($0, styles: [.ballroomTango]) }
+        let ballroom = drawn[0].keys.map { key in (key, drawn.map { $0[key] ?? .infinity }.max()!) }
+            .sorted { $0.1 > $1.1 }
+        print("FEET-LEVEL ballroom " + ballroom.map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
         #expect(ballroom.count >= 10)
         // The bob must not grow while the 2 cm target waits: each figure keeps within 3 mm of the range
-        // measured on 2026-12-04 (agent-notes/motion-r3.md), and a new figure needs its own row here.
+        // measured on 2026-12-04 (agent-notes/motion-r4.md), and a new figure needs its own row here.
         for row in ballroom {
             guard let pinned = Self.pinnedLevel[row.0] else {
                 Issue.record("\(row.0) has no pinned pelvis range")
                 continue
             }
-            #expect(row.1 <= pinned + 0.003, "\(row.0): pelvis moves \(Self.f3(row.1)) m, pinned at \(Self.f3(pinned))")
+            #expect(row.1 <= pinned + 0.003, "\(row.0): drawn pelvis moves \(Self.f3(row.1)) m, pinned at \(Self.f3(pinned))")
         }
         withKnownIssue("ballroom tango still rises and falls, DG-108 rank 2") {
             for row in ballroom {

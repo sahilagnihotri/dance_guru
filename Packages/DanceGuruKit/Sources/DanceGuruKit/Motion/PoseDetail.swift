@@ -41,11 +41,15 @@ public struct PoseDetail: Equatable, Sendable {
     /// Degrees the head is turned from the chest, about the chest's up axis: positive to the dancer's
     /// left, as a positive yaw turns.
     public var headYaw: Double
+    /// The steepest heel release, in degrees (negative), that grounding may give a standing foot whose leg
+    /// cannot otherwise reach the hip at its standing height (DG-117); 0 gives none. See `grounded`.
+    public var heelRoom: Double
 
-    public init(leftFootPitch: Double = 0, rightFootPitch: Double = 0, headYaw: Double = 0) {
+    public init(leftFootPitch: Double = 0, rightFootPitch: Double = 0, headYaw: Double = 0, heelRoom: Double = 0) {
         self.leftFootPitch = leftFootPitch
         self.rightFootPitch = rightFootPitch
         self.headYaw = headYaw
+        self.heelRoom = heelRoom
     }
 
     public static let neutral = PoseDetail()
@@ -54,19 +58,20 @@ public struct PoseDetail: Equatable, Sendable {
 
     /// For `HumanRetarget.mirrored`, which swaps left and right. A mirror turns every yaw the other way.
     public var mirroredAnatomically: PoseDetail {
-        PoseDetail(leftFootPitch: rightFootPitch, rightFootPitch: leftFootPitch, headYaw: -headYaw)
+        PoseDetail(leftFootPitch: rightFootPitch, rightFootPitch: leftFootPitch, headYaw: -headYaw, heelRoom: heelRoom)
     }
 
     /// For the mannequin's mirror, which keeps each foot's name and turns every yaw the other way.
     public var mirroredKeepingNames: PoseDetail {
-        PoseDetail(leftFootPitch: leftFootPitch, rightFootPitch: rightFootPitch, headYaw: -headYaw)
+        PoseDetail(leftFootPitch: leftFootPitch, rightFootPitch: rightFootPitch, headYaw: -headYaw, heelRoom: heelRoom)
     }
 
-    /// Both feet pitched `fraction` as far; the head is left as it is.
+    /// Both feet pitched `fraction` as far, and `fraction` as much heel room; the head is left as it is.
     public func scaled(_ fraction: Double) -> PoseDetail {
         var out = self
         out.leftFootPitch *= fraction
         out.rightFootPitch *= fraction
+        out.heelRoom *= fraction
         return out
     }
 
@@ -81,11 +86,20 @@ public struct PoseDetail: Equatable, Sendable {
         var heelRelease: Double
         /// The front foot as the body moves back off it: toes up.
         var toeRelease: Double
+        /// How far a standing foot may lift its heel so its leg reaches without the body sinking
+        /// (`PoseDetail.heelRoom`, DG-117).
+        var heelRoom: Double
 
+        /// Ballroom tango keeps its level ("The body level should remain constant throughout",
+        /// https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA), so a stretched leg rises onto
+        /// the ball of its foot, as far as its own heel release, instead of the body dipping. That the back
+        /// heel lifts in a stride is not from a source (see the type's note). The Argentine walk keeps its
+        /// softer level and gets none, so it is drawn as before.
         static func of(_ style: Style) -> Footwork {
             switch style {
-            case .ballroomTango: Footwork(forwardLead: 15, backLead: -15, heelRelease: -25, toeRelease: 15)
-            case .tango, .milonga, .vals: Footwork(forwardLead: 0, backLead: -15, heelRelease: -20, toeRelease: 10)
+            case .ballroomTango: Footwork(forwardLead: 15, backLead: -15, heelRelease: -25, toeRelease: 15, heelRoom: -25)
+            case .tango, .milonga, .vals: Footwork(forwardLead: 0, backLead: -15, heelRelease: -20, toeRelease: 10,
+                                                   heelRoom: 0)
             }
         }
     }
@@ -232,7 +246,8 @@ public struct PoseDetail: Equatable, Sendable {
             let release = s.release * CouplePoseSolver.smoothstep((now.t - releaseFrom) / (1 - releaseFrom))
             return flatten + release
         }
-        return PoseDetail(leftFootPitch: pitch(.left), rightFootPitch: pitch(.right), headYaw: headYaw(now, role: role))
+        return PoseDetail(leftFootPitch: pitch(.left), rightFootPitch: pitch(.right), headYaw: headYaw(now, role: role),
+                          heelRoom: Footwork.of(now.step.style).heelRoom)
     }
 }
 
@@ -260,20 +275,62 @@ extension PoseDetail {
     /// turns about its ankle instead, lifted only as far as keeps its heel and ball above the floor. Where a
     /// leg cannot reach the rolled ankle the pitch is reduced until it can; the pitches actually shown come
     /// back with the pose.
+    ///
+    /// With `detail.heelRoom` (ballroom tango, DG-117) the body keeps its level instead: where the solver
+    /// had to lower a hip because its leg could not reach the flat foot, that foot rises further onto its
+    /// ball, at most to `heelRoom`, and the hips rise back toward `standing` (the hip height of the
+    /// solver's standing tall, fitted to these legs when nil) as far as the rolled feet let both legs
+    /// reach, kept within the solver's hip drop of each other. The feet's contact points stay where the
+    /// solver put them; only the hips, the pelvis and the knees move up.
     public static func grounded(_ pose: BodyPose, detail: PoseDetail, foot: FootShape, thigh: Double,
-                                shin: Double) -> (pose: BodyPose, detail: PoseDetail) {
+                                shin: Double, standing: Double? = nil) -> (pose: BodyPose, detail: PoseDetail) {
         var out = pose, shown = detail
-        let reach = 0.999 * (thigh + shin)
-        for side in Foot.allCases {
-            let hip = side == .left ? pose.leftHip : pose.rightHip
-            let knee = side == .left ? pose.leftKnee : pose.rightKnee
-            let ankle = side == .left ? pose.leftFoot : pose.rightFoot
-            let yaw = side == .left ? pose.leftFootYaw : pose.rightFootYaw
-            func rolled(_ pitch: Double) -> SIMD3<Double> {
-                roll(ankle: ankle, yaw: yaw, pitch: pitch, foot: foot)
+        let leg = thigh + shin, reach = 0.999 * leg
+        func ankle(_ side: Foot) -> SIMD3<Double> { side == .left ? pose.leftFoot : pose.rightFoot }
+        func yaw(_ side: Foot) -> Double { side == .left ? pose.leftFootYaw : pose.rightFootYaw }
+        func rolled(_ side: Foot, _ pitch: Double) -> SIMD3<Double> {
+            roll(ankle: ankle(side), yaw: yaw(side), pitch: pitch, foot: foot)
+        }
+        // The pitch each foot shows: its own, eased further onto its ball (toward `heelRoom`) the more its
+        // leg falls short of the standing height, and only for a foot not on a toe lead; at most to the
+        // release that lifts the hip highest. Both factors are continuous, so the release grows and fades
+        // with the shortfall. The 6 cm and 5 degree scales are chosen to fade it in, not taken from a source.
+        var pitches = [Foot.left: detail.leftFootPitch, .right: detail.rightFootPitch]
+        if detail.heelRoom < 0 {
+            let top = standing ?? standingHeight(foot: foot, thigh: thigh, shin: shin)
+            func clamped(_ x: Double) -> Double { min(max(x, 0), 1) }
+            for side in Foot.allCases {
+                let own = detail.pitch(side), room = min(detail.heelRoom, own)
+                let hip = side == .left ? pose.leftHip : pose.rightHip
+                func height(_ pitch: Double) -> Double {
+                    max(hip.y - 1, tallest(hip: hip, ankle: rolled(side, pitch), reach: reach))
+                }
+                // The release that lifts this hip most, searched by the degree between its own and the room.
+                var best = own
+                for pitch in Swift.stride(from: own, through: room, by: -1) + [room] where height(pitch) > height(best) {
+                    best = pitch
+                }
+                let weight = clamped((top - height(own)) / 0.06) * clamped(1 - own / 5)
+                pitches[side] = own + (best - own) * weight
             }
-            func fits(_ pitch: Double) -> Bool { CouplePoseSolver.length(rolled(pitch) - hip) <= reach }
-            var pitch = detail.pitch(side)
+            let dims = BodyDimensions.default
+            let drop = dims.hipDrop * leg / (dims.thigh + dims.shin)
+            // The highest this hip can sit with its foot so pitched, kept under `top` and never below where
+            // it is. A micrometre short of the reach, so the leg still fits after rounding.
+            func wanted(_ side: Foot) -> Double {
+                let hip = side == .left ? pose.leftHip : pose.rightHip, ankle = rolled(side, pitches[side]!)
+                return max(hip.y, min(top, tallest(hip: hip, ankle: ankle, reach: reach - 1e-6)))
+            }
+            let (left, right) = CouplePoseSolver.levelled(wanted(.left), wanted(.right), drop: drop)
+            out.leftHip.y = max(pose.leftHip.y, left)
+            out.rightHip.y = max(pose.rightHip.y, right)
+            out.pelvis.y += (out.leftHip.y - pose.leftHip.y + out.rightHip.y - pose.rightHip.y) / 2
+        }
+        for side in Foot.allCases {
+            let hip = side == .left ? out.leftHip : out.rightHip
+            let knee = side == .left ? pose.leftKnee : pose.rightKnee
+            func fits(_ pitch: Double) -> Bool { CouplePoseSolver.length(rolled(side, pitch) - hip) <= reach }
+            var pitch = pitches[side]!
             if !fits(pitch) {
                 var lo = 0.0, hi = 1.0
                 for _ in 0..<24 {
@@ -282,8 +339,8 @@ extension PoseDetail {
                 }
                 pitch *= lo
             }
-            let newAnkle = rolled(pitch)
-            let newKnee = Self.knee(hip: hip, ankle: newAnkle, oldKnee: knee, yaw: yaw, thigh: thigh, shin: shin)
+            let newAnkle = rolled(side, pitch)
+            let newKnee = Self.knee(hip: hip, ankle: newAnkle, oldKnee: knee, yaw: yaw(side), thigh: thigh, shin: shin)
             if side == .left {
                 out.leftFoot = newAnkle; out.leftKnee = newKnee; shown.leftFootPitch = pitch
             } else {
@@ -291,6 +348,20 @@ extension PoseDetail {
             }
         }
         return (out, shown)
+    }
+
+    /// The hip height of the solver's standing tall (`BodyDimensions.pelvisHeight`), fitted to legs of
+    /// `thigh` and `shin` above an ankle at `foot.ankleHeight`, as `HumanRetarget.refit` scales it.
+    public static func standingHeight(foot: FootShape, thigh: Double, shin: Double) -> Double {
+        let d = BodyDimensions.default
+        return foot.ankleHeight + (d.pelvisHeight - d.ankleHeight) * (thigh + shin) / (d.thigh + d.shin)
+    }
+
+    /// The highest a hip above the floor point of `hip` can sit while a leg of `reach` gets to `ankle`.
+    static func tallest(hip: SIMD3<Double>, ankle: SIMD3<Double>, reach: Double) -> Double {
+        let flat = CouplePoseSolver.length(SIMD3(hip.x - ankle.x, 0, hip.z - ankle.z))
+        guard flat < reach else { return -.infinity }
+        return ankle.y + (reach * reach - flat * flat).squareRoot()
     }
 
     /// A dancer's legs as the grounding sees them.
