@@ -259,6 +259,58 @@ struct CouplePoseSolverTests {
                 "the move aside \(worstOnset.at) at \(String(format: "%.3f", worstOnset.share)) of its fastest speed")
     }
 
+    /// DG-153: the solver keeps each movement's move aside plan (DG-146), keyed by what the plan reads. A
+    /// movement solved right after another that differs from it in one of those inputs alone must get its own
+    /// plan, the same move aside as when it is solved with nothing kept. Each pair starts from the
+    /// `freeFootMovesAsideOnlyBetweenItsMarks` swing and changes one input; the pair is only a check if the two
+    /// plans differ when worked out fresh, which the test also asks.
+    @Test func keptMoveAsidePlanBelongsToItsOwnMovement() {
+        struct Movement {
+            var standFrom = FootPlacement(pos: SIMD2(0, 0), angle: 0), standTo = FootPlacement(pos: SIMD2(0, 0), angle: 0)
+            var moveFrom = FootPlacement(pos: SIMD2(0.03, -0.3), angle: 0), moveTo = FootPlacement(pos: SIMD2(0.03, 0.3), angle: 0)
+            var via: [SIMD2<Double>] = [], collect = false, style: Style? = nil, collectGap = BodyDimensions.default.collectGap
+            func aside(_ t: Double) -> SIMD2<Double> {
+                let from = DancerPose(left: standFrom, right: moveFrom, weight: .left, torso: 0, pivot: 0)
+                let to = DancerPose(left: standTo, right: moveTo, weight: .right, torso: 0, pivot: 0)
+                return CouplePoseSolver(dimensions: BodyDimensions(collectGap: collectGap))
+                    .solved(from: from, to: to, t: t, offset: .zero, via: via, collect: collect, style: style).aside
+            }
+        }
+        let base = Movement()
+        var turning = base
+        turning.standTo.angle = 20
+        func with(_ m: Movement, _ change: (inout Movement) -> Void) -> Movement { var m = m; change(&m); return m }
+        let pairs: [(String, Movement, Movement)] = [
+            ("via", base, with(base) { $0.via = [SIMD2(0.05, 0)] }),
+            ("collect", base, with(base) { $0.collect = true }),
+            ("collect gap", with(base) { $0.collect = true }, with(base) { $0.collect = true; $0.collectGap = 0.04 }),
+            ("start mark", base, with(base) { $0.moveFrom.pos.x = 0.02 }),
+            ("start turn", base, with(base) { $0.moveFrom.angle = 10 }),
+            ("end mark", base, with(base) { $0.moveTo.pos.x = 0.02 }),
+            ("end turn", base, with(base) { $0.moveTo.angle = -10 }),
+            ("standing foot's place", base, with(base) { $0.standFrom.pos.x = -0.01; $0.standTo.pos.x = -0.01 }),
+            ("standing foot's start turn", turning, with(turning) { $0.standFrom.angle = 10 }),
+            ("standing foot's end turn", base, turning),
+            ("pivot timing", turning, with(turning) { $0.style = .tango }),
+            ("foot clock", turning, with(turning) { $0.style = .ballroomTango }),
+        ]
+        let ts = (1..<40).map { Double($0) / 40 }
+        func forget() { CouplePoseSolver.besidePlans.withLock { $0.removeAll() } }
+        for (name, a, b) in pairs {
+            for (first, second) in [(a, b), (b, a)] {
+                forget()
+                let fresh = ts.map { second.aside($0) }
+                forget()
+                let freshFirst = ts.map { first.aside($0) }
+                #expect(fresh != freshFirst, "\(name): the pair gives the same move aside, so it checks nothing")
+                // Solved straight after the other movement, at each moment, so that movement's plan is kept.
+                let after = ts.map { t -> SIMD2<Double> in _ = first.aside(t); return second.aside(t) }
+                let off = zip(fresh, after).map { StepValidator.distance($0, $1) }.max()!
+                #expect(off < 1e-12, "\(name): solved after a movement that differs only there, the move aside is \(off) m off")
+            }
+        }
+    }
+
     @Test func kneeLengthsPreserved() throws {
         for seq in try Self.sequences().prefix(12) {
             var beat = 0.0

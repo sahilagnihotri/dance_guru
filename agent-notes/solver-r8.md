@@ -20,3 +20,27 @@ Measured with CouplePoseSolverTests on exports of HEAD 3965dfc (DerivedData/solv
 | 06da62d profile (verify-r7 mutA2 solver file) | 5.972 mm (fails) | 1.8728, side.step follower 0 comes back | FAILS on both checks |
 
 Falsified: both mutants fail (ramp on the new check alone); HEAD passes, 20 of 20 in the suite.
+
+## DG-153: a test for the kept move aside plan
+
+`CouplePoseSolverTests.keptMoveAsidePlanBelongsToItsOwnMovement`: twelve pairs of two pose movements built
+from the DG-145 swing (her left standing at the origin, her right from 0.3 m behind to 0.3 m ahead, 3 cm to
+the side), each pair differing in one input the plan reads: via, collect flag, collect gap, start mark, start
+turn, end mark, end turn, standing foot's place, standing foot's start turn, its end turn, pivot timing
+(style tango, `pivotEnds`), foot clock (ballroom tango, `footStarts` and `footArrives`). For each pair, both
+ways round, it empties `besidePlans`, solves the second movement at 39 moments for the fresh move aside, then
+at each moment solves the first and straight after it the second, and asks that the move aside is the same.
+It also asks that the two movements' fresh moves differ, so no pair checks nothing (all twelve do differ).
+The side (which foot moves) is not varied on its own: it cannot change without every mark changing too.
+
+Falsified, each in its own export of 2791c83 with only the cache key changed (DerivedData/solver-r8-mutC*):
+
+| Key mutation | Result |
+|---|---|
+| via left out (verify-r7 mutC) | FAILS: via pair, 3.65 mm off, both orders |
+| start turn (`moveFrom.angle`) left out | FAILS: start turn pair, 16.0 mm off, both orders |
+| `pivotEnds` and its nil flag left out | FAILS: pivot timing pair, 18.3 mm off, both orders |
+| none (HEAD) | passes, 0.32 s |
+
+The test empties the shared cache, and other tests running in parallel can empty it too (at 4096 entries).
+Either can only make a stale entry disappear, so it can only hide a bad key in one run, never fail a good one.
