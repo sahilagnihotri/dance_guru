@@ -163,9 +163,15 @@ public struct CouplePoseSolver: Sendable {
                              torso: 180, pivot: 0))
 
     public func pose(sequence: PracticeSequence, atBeat beat: Double, role: Role) -> BodyPose {
+        posed(sequence: sequence, atBeat: beat, role: role).pose
+    }
+
+    /// `pose(sequence:atBeat:role:)` with the floor plan move the free foot takes aside to pass its standing
+    /// foot (`besidePlan`), zero when it takes none, so a test can measure that move on its own.
+    func posed(sequence: PracticeSequence, atBeat beat: Double, role: Role) -> (pose: BodyPose, aside: SIMD2<Double>) {
         guard let (from, to, t, offset, route) = locate(sequence, beat: beat) else {
             let p = Self.neutral.pose(for: role)
-            return solve(from: p, to: p, t: 0, offset: .zero, style: sequence.style)
+            return solved(from: p, to: p, t: 0, offset: .zero, style: sequence.style)
         }
         let body = bodyPath(sequence, beat: beat, role: role)
         // The embrace's lean, as far as the space between the partners' bodies allows (DG-44).
@@ -173,9 +179,9 @@ public struct CouplePoseSolver: Sendable {
         if lean != 0, let me = body, let partner = bodyPath(sequence, beat: beat, role: role == .leader ? .follower : .leader) {
             lean *= Embrace.leanRoom(apart: StepValidator.distance(me.floor, partner.floor))
         }
-        return solve(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body, lean: lean,
-                     via: route?.via?.value(for: role) ?? [], collect: route?.collect?.value(for: role) ?? true,
-                     style: sequence.style)
+        return solved(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body, lean: lean,
+                      via: route?.via?.value(for: role) ?? [], collect: route?.collect?.value(for: role) ?? true,
+                      style: sequence.style)
     }
 
     /// The movement under `beat`: the pose it starts from, the pose it ends in (both turned by the step's
@@ -214,6 +220,14 @@ public struct CouplePoseSolver: Sendable {
     func solve(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
                body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0,
                via: [SIMD2<Double>] = [], collect: Bool = true, style: Style? = nil) -> BodyPose {
+        solved(from: from, to: to, t: t, offset: offset, body: body, lean: lean, via: via, collect: collect, style: style).pose
+    }
+
+    /// `solve` with the free foot's move aside (`posed`).
+    func solved(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
+                body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0,
+                via: [SIMD2<Double>] = [], collect: Bool = true, style: Style? = nil)
+        -> (pose: BodyPose, aside: SIMD2<Double>) {
         let d = dimensions
         let action = StyleAction.of(style)
         // The moving foot's own clock: a staccato style holds it before and after its quick travel.
@@ -233,6 +247,7 @@ public struct CouplePoseSolver: Sendable {
         let moveFrom = from.placement(moving), moveTo = to.placement(moving)
         var movePos = moveTo.pos
         var lift = 0.0
+        var asideMove = SIMD2<Double>.zero
         if StepValidator.distance(moveFrom.pos, moveTo.pos) > Self.stillMetres || !via.isEmpty {
             let side: Double = moving == .right ? 1 : -1
             let collectPoint = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
@@ -250,8 +265,8 @@ public struct CouplePoseSolver: Sendable {
             let freeAt = { (u: Double) -> (pos: SIMD2<Double>, yaw: Double) in
                 (passing(u), Self.lerp(moveFrom.angle, moveTo.angle, Self.smoothstep(u)))
             }
-            let aside = Self.beside(at: footT, natural: side, stand: standAt, free: freeAt)
-            movePos = passing(footT) + Self.right(standAt(footT).yaw) * aside
+            asideMove = Self.right(standAt(footT).yaw) * Self.besidePlan(natural: side, stand: standAt, free: freeAt).at(footT, free: freeAt(footT).pos)
+            movePos = passing(footT) + asideMove
             lift = (action.footLift ?? d.footLift) * sin(.pi * footT)
         } else {
             movePos = Self.lerp(moveFrom.pos, moveTo.pos, footT)
@@ -300,10 +315,11 @@ public struct CouplePoseSolver: Sendable {
         let (rightKnee, rightFoot) = knee(hip: rightHip, ankle: rightAnkle,
                                           yaw: Self.meanAngle(rightYaw, hipYaw) ?? hipYaw, reach: reach)
 
-        return BodyPose(pelvis: Self.world(pelvisFloor, height: height), torsoYaw: Self.wrap(torso),
-                        leftHip: leftHip, rightHip: rightHip, leftKnee: leftKnee, rightKnee: rightKnee,
-                        leftFoot: leftFoot, rightFoot: rightFoot,
-                        leftFootYaw: Self.wrap(leftYaw), rightFootYaw: Self.wrap(rightYaw), torsoLean: lean)
+        let pose = BodyPose(pelvis: Self.world(pelvisFloor, height: height), torsoYaw: Self.wrap(torso),
+                            leftHip: leftHip, rightHip: rightHip, leftKnee: leftKnee, rightKnee: rightKnee,
+                            leftFoot: leftFoot, rightFoot: rightFoot,
+                            leftFootYaw: Self.wrap(leftYaw), rightFootYaw: Self.wrap(rightYaw), torsoLean: lean)
+        return (pose, asideMove)
     }
 
     /// Two hip heights brought within `drop` of each other by lowering the higher one.
@@ -409,9 +425,10 @@ public struct CouplePoseSolver: Sendable {
     /// pass that needs more is left as it is: a cross the marks chart through the standing foot, or a pivot
     /// turning across it.
     static let besideMost = 0.02
-    /// How fast the free foot eases aside and back, metres per whole movement of its progress. Unsourced
-    /// tuning: a 2 cm move takes a thirtieth of the foot's travel to come and go.
-    static let besideRate = 0.6
+    /// The longest the free foot takes to ease aside before the pass, and back after it, as a share of its
+    /// travel. Unsourced tuning: long enough that the ease adds little to the foot's own acceleration, short
+    /// enough that a step which passes late does not bow aside from its first mark.
+    static let besideEase = 0.25
     /// The slowest the moved foot may go through the middle of its travel, as a share of its fastest, so it
     /// keeps its speed through the collect point (FeetMotionTests). Unsourced: at 0.3 six movements still
     /// slowed below that test's bound, at 0.4 none do.
@@ -453,67 +470,147 @@ public struct CouplePoseSolver: Sendable {
         return hi
     }
 
-    /// How far to the standing foot's side (along its right, metres, signed) the free foot moves at its
-    /// progress `t` so that it passes beside the standing foot instead of through it (DG-138): a straight swing
-    /// on one track, or a foot turned across the other, would run its toe or heel through the standing foot.
-    ///
-    /// The foot moves straight sideways, toward the side it starts on (or ends on, when it starts in line),
-    /// by the least that keeps its centreline `footGap` from the standing foot's (`besideNeeded`), `stand`
-    /// and `free` giving both feet's place and turn over the foot's progress. It moves only when both its
-    /// marks are clear of the standing foot, and is back to nothing at both ends, so no mark moves, and only when that sideways move grows and shrinks smoothly
-    /// over the pass and stays within `besideMost`. A cross charted through the standing foot (the foot
-    /// ending on the far side within a foot's length) cannot pass beside it by moving sideways, and is left
-    /// as it is.
+    /// How far the free foot is moved aside, along the standing foot's right times `sign`, over its progress
+    /// (DG-138, DG-144): nothing up to `start`, then easing out with a quintic smootherstep, so position,
+    /// speed and acceleration are all continuous, to `height` by `full`, held to `back`, and easing in again
+    /// to nothing by `end`. `start` is never before 0 and `end` never after 1, so the ankles stay on their
+    /// marks and leave and land with the speed the path alone gives them.
+    struct Beside: Equatable, Sendable {
+        var sign = 0.0, height = 0.0, start = 0.0, full = 0.0, back = 1.0, end = 1.0
+        /// The free foot's start mark, and its travel to the end mark divided by that travel's squared length,
+        /// so the foot's progress along its travel is `((pos - origin) * along).sum()`: 0 on the start mark,
+        /// 1 on the end mark. Zero when the foot travels too little to measure progress by, and then its
+        /// own clock stands in.
+        var origin = SIMD2<Double>.zero, along = SIMD2<Double>.zero
+        static let none = Beside()
+
+        func progress(_ t: Double, _ pos: SIMD2<Double>) -> Double {
+            along == .zero ? t : ((pos - origin) * along).sum()
+        }
+
+        /// The move aside where the free foot, by its own clock `t`, is at `pos` on its way without it. None on
+        /// either mark, where rounding could put the progress a hair inside the ease.
+        func at(_ t: Double, free pos: SIMD2<Double>) -> Double { t <= 0 || t >= 1 ? 0 : at(progress(t, pos)) }
+
+        /// The move aside at a progress `u` along the foot's travel.
+        func at(_ u: Double) -> Double {
+            guard height > 0, u > start, u < end else { return 0 }
+            if u < full { return sign * height * CouplePoseSolver.smootherstep((u - start) / (full - start)) }
+            if u > back { return sign * height * CouplePoseSolver.smootherstep((end - u) / (end - back)) }
+            return sign * height
+        }
+    }
+
+    /// `besidePlan(natural:stand:free:)` at one progress `t`.
     static func beside(at t: Double, natural: Double, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double),
                        free: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> Double {
+        besidePlan(natural: natural, stand: stand, free: free).at(t, free: free(t).pos)
+    }
+
+    /// How far to the standing foot's side (along its right, metres, signed) the free foot moves over its
+    /// progress so that it passes beside the standing foot instead of through it (DG-138): a straight swing
+    /// on one track, or a foot turned across the other, would run its toe or heel through the standing foot.
+    ///
+    /// The foot moves straight sideways, toward the side it starts on (or ends on, when it starts in line).
+    /// Over the stretch of its travel where it needs any move to keep its centreline `footGap` from the
+    /// standing foot's (`besideNeeded`, sampled `besideSamples` times), it is held aside by the most it needs
+    /// there, and it eases out before that stretch and back after it over at most `besideEase` of its travel
+    /// (DG-144: a profile that followed the need at a capped rate, with the need itself as a floor, stepped
+    /// the foot's speed at both ends). The ease is quintic, so the move's speed and acceleration are
+    /// continuous, and it runs on the foot's progress along its travel, so the foot moves aside only while it
+    /// travels. `stand` and `free` give both feet's place and turn over the foot's progress. It
+    /// moves only when both its marks are clear of the standing foot, and is back to nothing at both ends, so
+    /// no mark moves, and only when the move stays within `besideMost`. A cross charted through the standing
+    /// foot (the foot ending on the far side within a foot's length) cannot pass beside it by moving
+    /// sideways, and is left as it is.
+    static func besidePlan(natural: Double, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double),
+                           free: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> Beside {
         func gapAt(_ s: Double) -> Double {
             let a = stand(s), b = free(s)
             return footGapBetween(b.pos, b.yaw, a.pos, a.yaw)
         }
-        guard gapAt(0) >= footGap, gapAt(1) >= footGap else { return 0 }
+        guard gapAt(0) >= footGap, gapAt(1) >= footGap else { return .none }
         func sideAt(_ s: Double) -> Double { let a = stand(s); return ((free(s).pos - a.pos) * right(a.yaw)).sum() }
         let side0 = sideAt(0), side1 = sideAt(1)
         let sign: Double = abs(side0) > 0.02 ? (side0 > 0 ? 1 : -1) : (abs(side1) > 0.02 ? (side1 > 0 ? 1 : -1) : natural)
-        // The least move at each sample, then the smallest profile over it that changes no faster than
-        // `besideRate`, so the foot eases aside and back instead of jumping where a heel clears a toe.
-        let n = 48
-        var most = [Double](repeating: 0, count: n + 1)
+        // The least move at each sample, and the stretch of samples that need any.
+        let n = besideSamples
+        var need = [Double](repeating: 0, count: n + 1)
+        var height = 0.0, first: Int?, last = 0
         for k in 1..<n {
             let s = Double(k) / Double(n), a = stand(s), b = free(s)
-            guard let m = besideNeeded(a.pos, yaw: a.yaw, toward: sign, point: b.pos, freeYaw: b.yaw) else { return 0 }
-            most[k] = m
+            guard let m = besideNeeded(a.pos, yaw: a.yaw, toward: sign, point: b.pos, freeYaw: b.yaw) else { return .none }
+            guard m > 0 else { continue }
+            need[k] = m
+            if first == nil { first = k }
+            last = k
+            height = max(height, m)
         }
-        func envelope(_ u: Double) -> Double {
-            var e = 0.0
-            for k in 1..<n where most[k] > 0 { e = max(e, most[k] - besideRate * abs(u - Double(k) / Double(n))) }
-            return e
+        guard let first else { return .none }
+        // The ease runs on the foot's progress along its travel, not on its clock, so the foot moves aside
+        // only as fast as it travels: a staccato foot that sets off sharply would otherwise be pushed aside
+        // before it moves, and move for longer (FeetMotionTests, staccato).
+        let origin = free(0).pos, travel = free(1).pos - origin, length2 = (travel * travel).sum()
+        var plan = Beside(sign: sign, height: height, origin: origin,
+                          along: length2 > besideTravelLeast * besideTravelLeast ? travel / length2 : .zero)
+        let u = (0...n).map { k in plan.progress(Double(k) / Double(n), free(Double(k) / Double(n)).pos) }
+        // Held over the progress from the last sample before the stretch to the first after it, so the foot is
+        // fully aside wherever between samples it might need to be.
+        let held = u[(first - 1)...(last + 1)]
+        plan.full = held.min()!
+        plan.back = held.max()!
+        func covers(_ p: Beside) -> Bool { (first...last).allSatisfy { k in abs(p.at(u[k])) >= need[k] - 1e-12 } }
+        func eased(full: Double, back: Double) -> Beside {
+            var p = plan
+            p.full = full; p.back = back
+            p.start = max(0, full - besideEase); p.end = min(1, back + besideEase)
+            return p
         }
+        // Where a mark is too near the stretch to ease out over `besideEase` before it, the ease runs on into
+        // the stretch, as long as it still covers what each sample there needs.
+        var full = plan.full, back = plan.back
+        if full < besideEase {
+            var k = Int((min(back, besideEase) * Double(n)).rounded(.down))
+            while Double(k) / Double(n) > full, !covers(eased(full: Double(k) / Double(n), back: back)) { k -= 1 }
+            full = max(full, Double(k) / Double(n))
+        }
+        if 1 - back < besideEase {
+            var k = Int((max(full, 1 - besideEase) * Double(n)).rounded(.up))
+            while Double(k) / Double(n) < back, !covers(eased(full: full, back: Double(k) / Double(n))) { k += 1 }
+            back = min(back, Double(k) / Double(n))
+        }
+        plan = eased(full: full, back: back)
+        // A pass that begins or ends at a mark leaves no room to ease.
+        guard plan.full > plan.start, plan.end > plan.back, plan.back >= plan.full else { return .none }
         // The move aside never brings the ankles closer than `ankleGap` where they were not already.
-        for k in 1..<n {
-            let s = Double(k) / Double(n), a = stand(s), b = free(s).pos
-            let moved = b + right(a.yaw) * (sign * envelope(s))
-            if StepValidator.distance(moved, a.pos) < min(ankleGap, StepValidator.distance(b, a.pos)) - 1e-9 { return 0 }
+        let g = besideCheckSamples
+        for k in 1..<g {
+            let s = Double(k) / Double(g), a = stand(s), b = free(s).pos
+            let moved = b + right(a.yaw) * plan.at(s, free: b)
+            if StepValidator.distance(moved, a.pos) < min(ankleGap, StepValidator.distance(b, a.pos)) - 1e-9 { return .none }
         }
-        guard most.contains(where: { $0 > 0 }) else { return 0 }
-        // It has to be back to nothing at both marks.
-        guard envelope(0) <= 0, envelope(1) <= 0 else { return 0 }
         // Nor may it stop the foot where it passes the collect point (FeetMotionTests, at speed), or keep a
         // long step from coming in near the standing foot (CouplePoseSolverTests, comes in beside).
-        let moved = (0...n).map { k -> SIMD2<Double> in
-            let s = Double(k) / Double(n)
-            return free(s).pos + right(stand(s).yaw) * (sign * envelope(s))
+        let moved = (0...g).map { k -> SIMD2<Double> in
+            let s = Double(k) / Double(g)
+            let b = free(s).pos
+            return b + right(stand(s).yaw) * plan.at(s, free: b)
         }
         let speeds = zip(moved, moved.dropFirst()).map { StepValidator.distance($0, $1) }
         if let peak = speeds.max(), peak > 0,
-           (speeds[(n / 5)..<(4 * n / 5)].min() ?? 0) / peak < besideSlowest { return 0 }
-        let closestBefore = (0...n).map { StepValidator.distance(free(Double($0) / Double(n)).pos, stand(Double($0) / Double(n)).pos) }.min() ?? 0
-        let closestAfter = (0...n).map { StepValidator.distance(moved[$0], stand(Double($0) / Double(n)).pos) }.min() ?? 0
-        if closestBefore < besideComesIn, closestAfter >= besideComesIn { return 0 }
-        // Between samples the profile alone can fall short, so the foot also takes the least move it needs here.
-        let a = stand(t), b = free(t)
-        let here = t > 0 && t < 1 ? besideNeeded(a.pos, yaw: a.yaw, toward: sign, point: b.pos, freeYaw: b.yaw) ?? 0 : 0
-        return sign * max(envelope(t), here)
+           (speeds[(g / 5)..<(4 * g / 5)].min() ?? 0) / peak < besideSlowest { return .none }
+        let closestBefore = (0...g).map { StepValidator.distance(free(Double($0) / Double(g)).pos, stand(Double($0) / Double(g)).pos) }.min() ?? 0
+        let closestAfter = (0...g).map { StepValidator.distance(moved[$0], stand(Double($0) / Double(g)).pos) }.min() ?? 0
+        if closestBefore < besideComesIn, closestAfter >= besideComesIn { return .none }
+        return plan
     }
+    /// How finely `besidePlan` looks for the stretch that needs a move aside, and how finely it checks the
+    /// moved path against its guards, in samples of the foot's progress. Unsourced: fine enough that the
+    /// stretch found matches the 0.01 beat sampling of OwnFeetClearanceTests.
+    static let besideSamples = 192, besideCheckSamples = 48
+    /// The least travel, metres, by which the move aside follows the foot's progress along its travel rather
+    /// than its clock. Unsourced: a foot that travels less than this barely passes anything.
+    static let besideTravelLeast = 0.02
 
     /// Floor plan unit vector to the right of a dancer facing `degrees`.
     static func right(_ degrees: Double) -> SIMD2<Double> {
@@ -531,6 +628,12 @@ public struct CouplePoseSolver: Sendable {
     static func wrap(_ degrees: Double) -> Double {
         let r = (degrees + 180).truncatingRemainder(dividingBy: 360)
         return (r < 0 ? r + 360 : r) - 180
+    }
+
+    /// Quintic ease from 0 to 1 with zero speed and zero acceleration at both ends.
+    static func smootherstep(_ x: Double) -> Double {
+        let c = min(max(x, 0), 1)
+        return c * c * c * (c * (6 * c - 15) + 10)
     }
 
     static func smoothstep(_ x: Double) -> Double {

@@ -173,6 +173,46 @@ struct CouplePoseSolverTests {
         #expect(checked > 20)
     }
 
+    /// The most the move aside may add to the free foot's floor plane acceleration, metres per (0.01 beat)^2.
+    /// Measured on 2026-12-04 (agent-notes/solver-r7.md): the eased profile peaks at 3.96 mm (rock turn
+    /// leader, movement 1, whose foot must be 3 cm aside within its first 5 cm of travel), and under 2.3 mm in
+    /// every other movement; the 06da62d profile, a rate limited tent over an unlimited floor, reached 5.97 mm
+    /// with a 0 to 6 mm sideways jump in one 0.01 beat. 4.5 mm is unsourced: above the eased peak, under the
+    /// old profile's.
+    static let asideAccelerationMost = 0.0045
+
+    /// DG-144: the free foot eases aside and back while it passes its standing foot, with no jump in its
+    /// speed. Over every movement of every bundled step, both roles, every 0.01 beat, the move aside is
+    /// nothing on both marks and its second difference stays under `asideAccelerationMost`.
+    @Test func moveAsideEasesInAndOut() {
+        var moved = Set<String>(), worst = (acc: 0.0, at: "")
+        for step in Self.library.sorted(by: { $0.id < $1.id }) {
+            let seq = Self.single(step)
+            for role in Role.allCases {
+                for (i, m) in step.movements.enumerated() {
+                    let n = Int((m.beats / 0.01).rounded())
+                    guard n >= 2 else { continue }
+                    let aside = (0...n).map { k in
+                        solver.posed(sequence: seq, atBeat: m.startBeat + min(Double(k) * 0.01, m.beats * (1 - 1e-9)),
+                                     role: role).aside
+                    }
+                    let key = "\(step.id) \(role) \(i)"
+                    if aside.contains(where: { $0 != .zero }) { moved.insert(key) }
+                    #expect(aside[0] == .zero && aside[n] == .zero, "\(key) is moved aside on a mark")
+                    for k in 1..<n {
+                        let a = aside[k + 1] - 2 * aside[k] + aside[k - 1]
+                        let acc = (a * a).sum().squareRoot()
+                        if acc > worst.acc { worst = (acc, "\(key) beat \(String(format: "%.2f", m.startBeat + Double(k) * 0.01))") }
+                    }
+                }
+            }
+        }
+        print("ASIDE-ACCELERATION \(moved.count) movements moved aside, worst \(String(format: "%.3f", worst.acc * 1000)) mm at \(worst.at)")
+        #expect(moved.count >= 19, "the 19 movements DG-138 cleared are all moved aside")
+        #expect(worst.acc <= Self.asideAccelerationMost,
+                "the move aside adds \(String(format: "%.2f", worst.acc * 1000)) mm per (0.01 beat)^2 at \(worst.at)")
+    }
+
     @Test func kneeLengthsPreserved() throws {
         for seq in try Self.sequences().prefix(12) {
             var beat = 0.0
