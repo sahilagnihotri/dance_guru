@@ -81,3 +81,12 @@ The tango lessons were first written as JSON with no script, so a new `scripts/c
 sets their notes (load, replace teaching_notes, dump with indent 2, which round trips these files byte for byte:
 checked on tango.lesson.walk and tango.lesson.embrace.open before editing). StepTechniqueTests 30 of 30 with the
 other suites in that filter.
+
+## DG-44 open embrace note (one commit, notes only)
+
+Low confidence ruling, so notes only. The open embrace lesson gets a fifth note: one teacher keeps one to two inches
+between the chests and calls a 6 inch space not tango (Tango-L 2007-07/004443), so aim for a few centimetres and
+never 15 cm; no source gives a lean angle. The 0.52 m spacing and the 10 degree lean are unchanged. Not done: the
+ruling's condition (keep the spacing only if the drawn chest surface gap is 0.03 to 0.10 m) needs a chest surface
+measurement on the rig, which no test has; and the torso arrow change is app code. Both reported as deferrals.
+The first four notes are unchanged (checked equal before writing), so openLessonNoteNamesTheReachLimit still holds.
