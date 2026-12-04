@@ -127,3 +127,26 @@ more, 130 to 133. REPORTED.
 
 Test `TangoFigureTests.valsBackOchosStepOnBeatOneOfEachBar`: fails with the JSON absent ("missing step
 vals.ochos.back"), passes with it. Full kit suite on the probe tree: 262, 0 failed, 0 skipped.
+
+## DG-123 advanced ballroom figures: not done, measured and deferred
+
+Charts fetched from de Boer (2026-12-04):
+- Five Step (Gold), http://dance.djurredeboer.nl/standard/tango/five_step.html. Man: 1 LF fwd in CBMP, commence to
+  turn L, facing DW, Q, HF; 2 RF to side and slightly back, 1/4 between 1 and 2, backing DW against LOD, Q, BH;
+  3 LF back in CBMP, OP, Q, BH; 4 RF back and slightly rightward, Q, BH; 5 place LF to side in PP without weight,
+  body turn to R, facing DW of new LOD, S (count 56). Lady mirrors: 1 RF back in CBMP; 2 LF side and slightly fwd;
+  3 RF fwd in CBMP (OP); 4 LF fwd and slightly leftward; 5 RF to side in PP without weight, 1/4 R, body turns less.
+- Outside Swivel (Silver), http://dance.djurredeboer.nl/standard/tango/outside_swivel.html. Starts in outside
+  partner position backing DC against LOD (after a rock turn or open reverse turn); man 1 LF back in CBMP, RF held
+  in front (S), 2 RF fwd and across in CBMP into PP (Q), 3 LF to side without weight (Q); lady swivels 3/8 R on her
+  RF between 1 and 2 and 3/8 L between 2 and 3. Steps 2 and 3 are the promenade link's.
+
+Why not one commit: neither figure starts and ends in the library's closed hold shape with a weight change on every
+step. The five step ends in PP with the leader's left placed without weight, so as a bundled figure it needs the
+closed promenade appended (as walks plus link does) and the open reverse turn's steps 1 and 2 (`_ort_steps_1_2`)
+for its start; the outside swivel needs an outside partner start (it follows the rock turn or open reverse turn) and
+a 3/8 follower swivel with the free foot held, which the Couple class has no move for. Each needs new geometry in
+author_steps_ballroom.py checked against the 0.06 m rule, the 0.072 m margin, hand reach and own feet, plus
+chaining rules in BallroomChaining (Sequence, outside my paths) and an advanced level row in levelsMatchTheSyllabus.
+Deferred: recommend the five step plus closed promenade first, since every step of it reuses placements the library
+already has (ORT 1 and 2, link step 2 into PP, closed promenade).
