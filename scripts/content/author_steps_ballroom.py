@@ -314,7 +314,7 @@ def link_and_promenade(c):
     c.move(S, (l[0] + 0.12, l[1] - CLOSE_BACK), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
 
-def rock_turn(c, base=0.0, track=None):
+def rock_turn(c, base=0.0, track=None, via6_from_right=None):
     """Rock turn from weight on the left: S QQ S QQ S, a quarter turn right then a quarter turn left.
 
     Shape from de Boer's chart (http://dance.djurredeboer.nl/standard/tango/rock_turn.html). The follower's
@@ -378,7 +378,8 @@ def rock_turn(c, base=0.0, track=None):
     # hold carries it 0.56 m on this quick, with steps 4 and 5 above set to keep it under 0.6 m.
     c.move(Q, add(r, (-0.28, rt(base)), (0.03, fw(base))), a=base, torso=base - 20,
            cue=("Left foot to the side and a little forward, now facing your start",
-                "Right foot to the side and a little back"))
+                "Right foot to the side and a little back"), via=None if via6_from_right is None
+           else {"leader": [add(c.m["right"], (1.0, via6_from_right))]})
     l = c.m["left"]
     c.move(S, local(l, base, 0.12, -CLOSE_BACK), a=base, cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
@@ -676,6 +677,17 @@ SIDE_STEP_CROSS = 0.04
 # the side than forward (travelCuesMoveTheFootThatWay). Stride and track sizes are unsourced (WALK).
 SIDE_STEP_EASE = (0.04, 0.04)
 ROCK1_TRACK = 0.16
+# Room for the DG-118 foot curve (6d8318d), a clearance adjustment and not a sourced route. After the curve the
+# progressive side step's closest approach was 0.0721 m (beat 11.55, his left thigh to her right thigh, during the
+# rock turn's step 6, "LF to side & slightly fwd"), 0.0001 m over the 0.072 m content margin (ClearanceMarginTests);
+# it was 0.093 m before the curve. One via point for his left on that step, ROCK6_VIA_FROM_RIGHT from his standing
+# right foot (world axes, x then y, metres), brings the left foot in beside the standing foot before it goes out
+# to its mark. The mark is not touched: the chart's landing square (de Boer rock_turn.html) is as before.
+# Measured with the solver at 6d8318d, closest approach of the whole figure (the new minimum is at beat 6.30,
+# right shin to right shin): no via 0.0721; x 0.03, 0.05, 0.07, 0.10 all 0.0922 (the floor is the 6.30 beat); y 0.03
+# 0.0903, y 0.10 0.0793; x -0.10 0.0691, x -0.20 0.0391. 0.05 sits mid plateau. The via only applies to this
+# figure: the rock turn after a left walk (walk_rock) keeps its straight route.
+ROCK6_VIA_FROM_RIGHT = (0.05, 0.0)
 
 
 def side_step_rock():
@@ -705,7 +717,7 @@ def side_step_rock():
             c.move(beats, to, a=a, cue=cue)
     # Her right stands SIDE_STEP_EASE[1] further right of his left than the pairing puts it, so his right keeps the
     # same track from her right.
-    rock_turn(c, base=45.0, track=ROCK1_TRACK + SIDE_STEP_EASE[1])
+    rock_turn(c, base=45.0, track=ROCK1_TRACK + SIDE_STEP_EASE[1], via6_from_right=ROCK6_VIA_FROM_RIGHT)
     notes = [
         "The progressive side step is quick, quick, slow: the leader goes forward with the left, side with the right, forward with the left; the follower mirrors it backward.",
         "The follower's second step is a rocking side action rather than a travelling one; the third step is a full tango walk.",
