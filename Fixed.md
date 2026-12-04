@@ -12,7 +12,7 @@
 - Learn and floor mode clocks run from a display link, one time per frame, instead of onChange of the timeline date 926e2d3 (frameStepAdvancesOncePerFrame falsified twice). Device check DG-104.
 - AVAudioSession activation off the main thread: starters e118ae6, Practice and song recording 88fb8fe, 6d79dba, tap the beat sheet 3e9e0a5. 12 tests, each seen failing with the main thread start put back. Device check DG-104.
 - Ballroom back corte turns 3/8 left with RF back in CBMP dfdf532 (part of DG-85). Closes follow de Boer and Finch a1419d6 (part of DG-87).
-- EndToEndUITests picks style menu items by label 3dc3003, since the system menu hides item ids. Needs a real run (DG-74).
+- EndToEndUITests picks style menu items by label 3dc3003, since the system menu hides item ids. Sahil's full UI run at 82ac915: 23 of 23, 0 skipped, end to end passed (falsification still DG-74).
 - Gates for all of the above, run by the independent checkers at HEAD 64aa074: DanceGuruKit 184 of 184, DanceGuruAudio 60 of 60, DanceGuruTests 249 of 249, 0 skipped.
 
 ## 2026-12-03
