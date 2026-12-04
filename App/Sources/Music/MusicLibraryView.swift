@@ -40,6 +40,13 @@ struct MusicLibraryView: View {
                             SongRow(song: song, here: model.files.exists(song.audioFileName))
                         }
                         .accessibilityIdentifier("music.row")
+                        // Change a song's style without opening it, so an old tag can be corrected (DG-106).
+                        .contextMenu {
+                            Menu("Change style", systemImage: "music.note") {
+                                SongStyleItems(current: song.style) { changeStyle(of: song, to: $0) }
+                            }
+                            .accessibilityIdentifier("music.rowStyle")
+                        }
                         // Only the device holding the recording deletes it (see MusicLibrary.canDelete).
                         .deleteDisabled(!MusicLibrary.canDelete(song, files: model.files))
                     }
@@ -83,6 +90,18 @@ struct MusicLibraryView: View {
         }
         .disabled(model.isBusy)
         .accessibilityIdentifier("music.import")
+    }
+
+    private func changeStyle(of song: SavedSong, to style: Style) {
+        guard style != song.style else { return }
+        error = nil
+        Task {
+            do {
+                try await MusicLibrary.setStyle(style, of: song, files: model.files, context: context)
+            } catch {
+                self.error = "The beat could not be found again: \(error.localizedDescription)"
+            }
+        }
     }
 
     private func delete(_ song: SavedSong) {

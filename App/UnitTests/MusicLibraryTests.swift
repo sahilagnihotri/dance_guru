@@ -225,4 +225,17 @@ struct MusicLibraryTests {
         #expect(PracticeView.songs(all, style: .vals, showAll: false).isEmpty)
         #expect(PracticeView.songs(all, style: .vals, showAll: true).map(\.title) == ["A", "B", "C", "D"])
     }
+
+    /// DG-106: an old tango-tagged song is retagged ballroom tango, persists, and moves lists in Practice.
+    @Test func retaggingASongMovesItIntoThatStylesPracticeList() async throws {
+        let s = try MusicLibrary.save(try tempSong(), origin: .imported, style: .tango, duration: 20, at: Self.date,
+                                      files: files, context: context)
+        #expect(PracticeView.songs([s], style: .ballroomTango, showAll: false).isEmpty)
+        try await MusicLibrary.setStyle(.ballroomTango, of: s, files: files, context: context)
+        let fresh = ModelContext(container)
+        let stored = try fresh.fetch(FetchDescriptor<SavedSong>())
+        #expect(stored.map(\.style) == [.ballroomTango], "saved, visible from another context")
+        #expect(PracticeView.songs(stored, style: .ballroomTango, showAll: false).map(\.id) == [s.id])
+        #expect(PracticeView.songs(stored, style: .tango, showAll: false).isEmpty)
+    }
 }

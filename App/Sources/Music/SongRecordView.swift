@@ -138,28 +138,15 @@ struct SongRecordView: View {
 /// A segmented control truncated four styles on a phone and showed two "Tango" segments (DG-89).
 struct SongStyleMenu: View {
     @Binding var style: Style
+    /// Recording uses "music.recordStyle"; a saved song's own menu passes its own id (DG-106).
+    var identifier = "music.recordStyle"
 
     /// The menu's own label: the style's song tag, "Milonga" or "Ballroom tango", never a bare "Tango" twice.
     static func label(_ style: Style) -> String { DanceChoice.name(style) }
 
     var body: some View {
         Menu {
-            ForEach(DanceChoice.sections(), id: \.dance) { section in
-                Section(section.dance.displayName) {
-                    ForEach(section.styles, id: \.self) { item in
-                        Button {
-                            style = item
-                        } label: {
-                            if item == style {
-                                Label(item.displayName, systemImage: "checkmark")
-                            } else {
-                                Text(item.displayName)
-                            }
-                        }
-                        .accessibilityIdentifier(DanceChoice.itemID(item))
-                    }
-                }
-            }
+            SongStyleItems(current: style) { style = $0 }
         } label: {
             HStack(spacing: 4) {
                 Text("Style: \(Self.label(style))").lineLimit(1)
@@ -168,6 +155,32 @@ struct SongStyleMenu: View {
         }
         .accessibilityLabel("Style")
         .accessibilityValue(Self.label(style))
-        .accessibilityIdentifier("music.recordStyle")
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+/// Every style grouped by dance, the current one ticked. Menu content shared by the recording menu, a saved
+/// song's detail and the row's context menu.
+struct SongStyleItems: View {
+    let current: Style
+    let pick: (Style) -> Void
+
+    var body: some View {
+        ForEach(DanceChoice.sections(), id: \.dance) { section in
+            Section(section.dance.displayName) {
+                ForEach(section.styles, id: \.self) { item in
+                    Button {
+                        pick(item)
+                    } label: {
+                        if item == current {
+                            Label(item.displayName, systemImage: "checkmark")
+                        } else {
+                            Text(item.displayName)
+                        }
+                    }
+                    .accessibilityIdentifier(DanceChoice.itemID(item))
+                }
+            }
+        }
     }
 }

@@ -45,11 +45,8 @@ struct SongDetailView: View {
                 }
             }
             Section {
-                Picker("Style", selection: Binding(get: { song.style }, set: { setStyle($0) })) {
-                    ForEach(Style.allCases, id: \.self) { Text(DanceChoice.name($0)).tag($0) }
-                }
-                .disabled(working)
-                .accessibilityIdentifier("music.style")
+                SongStyleMenu(style: Binding(get: { song.style }, set: { setStyle($0) }), identifier: "music.style")
+                    .disabled(working)
                 if working || model.isBusy { MusicProgress(state: model.isBusy ? model.state : .analysing) }
                 if let message { Text(message).font(.callout).accessibilityIdentifier("music.message") }
             }
