@@ -150,3 +150,9 @@ author_steps_ballroom.py checked against the 0.06 m rule, the 0.072 m margin, ha
 chaining rules in BallroomChaining (Sequence, outside my paths) and an advanced level row in levelsMatchTheSyllabus.
 Deferred: recommend the five step plus closed promenade first, since every step of it reuses placements the library
 already has (ORT 1 and 2, link step 2 into PP, closed promenade).
+
+## Final suite
+
+Clean export of HEAD 66b1c06 (git archive): DanceGuruKit 262 tests in 34 suites, 0 failed, 0 skipped, 143 known
+issues. Up from 137 by exactly the six own feet crosses added to throughToday (milonga.baldosa leader 2 to 4,
+vals.ochos.back follower 0 to 2).
