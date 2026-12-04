@@ -100,4 +100,26 @@ struct FeetMotionTests {
         // Argentine keeps its continuous walk: the moving foot is in motion for most of the movement.
         #expect(mean(argentine) > 0.6)
     }
+
+    // MARK: rank 7, lift per style
+
+    /// Argentine feet brush the floor ("Brush through on every step",
+    /// https://web.mit.edu/al24406/www/dance/7june.html); ballroom tango feet "pick up and place onto the
+    /// floor" (https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA) but skim low. So the
+    /// Argentine moving ankle rises at most 1.5 cm, and the ballroom one clearly higher than that but at
+    /// most 3 cm. The audit measured 4 cm for every style. The centimetre bounds are not from a source.
+    @Test func feetLiftPerStyle() {
+        var ballroom: [Double] = [], argentine: [Double] = []
+        for track in tracks() where track.travel > 0.001 {
+            let peak = track.lift.max() ?? 0
+            if track.style == .ballroomTango { ballroom.append(peak) } else { argentine.append(peak) }
+        }
+        let argentineTop = argentine.max() ?? 0, ballroomLow = ballroom.min() ?? 0, ballroomTop = ballroom.max() ?? 0
+        print("FEET-LIFT argentine n \(argentine.count) max \(Self.f3(argentineTop))"
+              + " | ballroom n \(ballroom.count) min \(Self.f3(ballroomLow)) max \(Self.f3(ballroomTop))")
+        #expect(argentine.count > 300 && ballroom.count > 30)
+        #expect(argentineTop <= 0.015, "Argentine feet brush the floor: \(Self.f3(argentineTop)) m")
+        #expect(ballroomLow > argentineTop + 0.005, "ballroom feet pick up: \(Self.f3(ballroomLow)) m")
+        #expect(ballroomTop <= 0.03, "ballroom feet skim low: \(Self.f3(ballroomTop)) m")
+    }
 }

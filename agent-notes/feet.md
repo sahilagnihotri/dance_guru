@@ -35,3 +35,27 @@ m0 leader 0.840). Restored, it passes.
 
 Whole kit suite on a clean export of HEAD plus these files: 204 passed, 0 failed, 0 skipped. The shared
 tree carries siblings' uncommitted work, so I validate in the clean export.
+
+## 2026-12-04 b) rank 7: lift per style
+
+Measure: FeetMotionTests.feetLiftPerStyle, the peak height of the moving ankle above its resting height
+per travelling movement.
+
+Sources: Argentine "Brush through on every step" (https://web.mit.edu/al24406/www/dance/7june.html);
+ballroom tango feet "pick up and place onto the floor"
+(https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA). The heights themselves (1 cm and
+2.5 cm) and the test bounds (Argentine at most 1.5 cm, ballroom above Argentine plus 0.5 cm and at most
+3 cm) are NOT from a source.
+
+Before: every style 0.040 m (Argentine n 358 max 0.040, ballroom n 82 min 0.040 max 0.040).
+After: Argentine max 0.010, ballroom 0.025.
+
+Side effect, measured: leg clearance rises a lot because the lifted feet were what came closest, e.g.
+tango.side 0.060 to 0.167, tango.rock 0.060 to 0.157, ballroom promenade 0.062 to 0.110, ORT 0.072 to
+0.086. Unchanged floors: rock.turn 0.063, side.step 0.062, ocho.cortado 0.061, ochos.forward 0.061,
+sanguchito 0.063.
+
+Falsified: with the lift back to BodyDimensions.footLift for every style the test fails with 3 issues
+(Argentine 0.040, ballroom 0.040). Restored, it passes.
+
+Whole kit suite (clean export of HEAD plus these files): 205 passed, 0 failed, 0 skipped.

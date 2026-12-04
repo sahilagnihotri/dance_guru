@@ -46,11 +46,16 @@ public struct StyleAction: Equatable, Sendable {
     public var footArrives: Double
     /// How far through its own travel the foot is beside the standing foot (`FootPath.collectAt`).
     public var footCollects: Double
+    /// How high the moving ankle rises at the middle of its travel, metres; nil keeps
+    /// `BodyDimensions.footLift`.
+    public var footLift: Double?
 
-    public init(footStarts: Double = 0, footArrives: Double = 1, footCollects: Double = 0.4) {
+    public init(footStarts: Double = 0, footArrives: Double = 1, footCollects: Double = 0.4,
+                footLift: Double? = nil) {
         self.footStarts = footStarts
         self.footArrives = footArrives
         self.footCollects = footCollects
+        self.footLift = footLift
     }
 
     public static let neutral = StyleAction()
@@ -65,10 +70,16 @@ public struct StyleAction: Equatable, Sendable {
     /// the foot passes under the hip.
     /// The Argentine styles walk continuously ("Brush through on every step",
     /// https://web.mit.edu/al24406/www/dance/7june.html) and keep the whole movement.
+    ///
+    /// Lift (DG-108 rank 7): Argentine feet brush the floor (same page), so the ankle rises only 1 cm,
+    /// about what lets the sole skim. Ballroom tango feet "pick up and place onto the floor"
+    /// (https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA), so they leave it, but stay low:
+    /// 2.5 cm. Both heights are not from a source; only that Argentine brushes and ballroom picks up is.
     public static func of(_ style: Style?) -> StyleAction {
         switch style {
-        case .ballroomTango: StyleAction(footStarts: 0.2, footArrives: 0.75, footCollects: 0.5)
-        case .tango, .milonga, .vals, nil: .neutral
+        case .ballroomTango: StyleAction(footStarts: 0.2, footArrives: 0.75, footCollects: 0.5, footLift: 0.025)
+        case .tango, .milonga, .vals: StyleAction(footLift: 0.01)
+        case nil: .neutral
         }
     }
 
@@ -216,7 +227,7 @@ public struct CouplePoseSolver: Sendable {
             let collectPoint = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
             movePos = FootPath(start: moveFrom.pos, collect: collect ? collectPoint : nil, via: via, end: moveTo.pos)
                 .position(footT, collectAt: action.footCollects)
-            lift = d.footLift * sin(.pi * footT)
+            lift = (action.footLift ?? d.footLift) * sin(.pi * footT)
         } else {
             movePos = Self.lerp(moveFrom.pos, moveTo.pos, footT)
         }

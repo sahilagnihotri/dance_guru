@@ -120,12 +120,14 @@ struct CouplePoseSolverTests {
 
     @Test func movingFootLiftsMidway() {
         // Fixture: in the first beat the leader steps the right foot forward and the follower the left back.
-        let seq = Self.single(Fixture.step())
+        let step = Fixture.step()
+        let seq = Self.single(step)
+        let lift = StyleAction.of(step.style).footLift ?? dims.footLift
         let leader = solver.pose(sequence: seq, atBeat: 0.5, role: .leader)
-        #expect(abs(leader.rightFoot.y - (dims.ankleHeight + dims.footLift)) < 1e-9)
+        #expect(abs(leader.rightFoot.y - (dims.ankleHeight + lift)) < 1e-9)
         #expect(abs(leader.leftFoot.y - dims.ankleHeight) < 1e-9)
         let follower = solver.pose(sequence: seq, atBeat: 0.5, role: .follower)
-        #expect(abs(follower.leftFoot.y - (dims.ankleHeight + dims.footLift)) < 1e-9)
+        #expect(abs(follower.leftFoot.y - (dims.ankleHeight + lift)) < 1e-9)
         #expect(abs(follower.rightFoot.y - dims.ankleHeight) < 1e-9)
     }
 
