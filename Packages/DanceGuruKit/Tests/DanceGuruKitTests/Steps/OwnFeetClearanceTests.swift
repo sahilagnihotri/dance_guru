@@ -22,7 +22,8 @@ import Testing
 ///
 /// The check is per movement, so one bad step cannot hide behind another in the same figure. Movements that already
 /// pass through the standing foot from their marks and the solver's straight swing are held as known issues
-/// (`throughToday`), each with the gap measured at da02c23 on 2026-12-04 (agent-notes/content-r5.md). A held
+/// (`throughToday`), each with the gap measured on 2026-12-04 after the solver's move aside (DG-138,
+/// agent-notes/solver-r6.md; the list was made at da02c23, agent-notes/content-r5.md). A held
 /// movement that comes clear fails as an unrecorded known issue, so the list has to shrink with the fixes.
 @Suite("Own feet clearance")
 struct OwnFeetClearanceTests {
@@ -73,7 +74,7 @@ struct OwnFeetClearanceTests {
     static func key(_ id: String, _ role: Role, _ movement: Int) -> String { "\(id) \(role) \(movement)" }
 
     /// Movements whose free foot passes through the standing foot today, by figure, role and movement index, with
-    /// the centreline gap measured when the list was made (da02c23, 2026-12-04). They come from the solver's swing
+    /// the centreline gap measured after the solver's move aside (DG-138, 2026-12-04). They come from the solver's swing
     /// path and from charted crosses, pivots and closes, not from an authored via: see agent-notes/content-r5.md.
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 1": 0.008, // beat 2.73 free right lift 0.003
@@ -98,34 +99,22 @@ struct OwnFeetClearanceTests {
         "ballroom.tango.promenade leader 4": 0.001, // beat 5.47 free left lift 0.025
         "ballroom.tango.promenade follower 0": 0.000, // beat 0.73 free right lift 0.003
         "ballroom.tango.promenade follower 1": 0.000, // beat 1.43 free left lift 0.024
-        "ballroom.tango.promenade follower 2": 0.044, // beat 2.56 free right lift 0.011
         "ballroom.tango.promenade follower 3": 0.005, // beat 4.52 free left lift 0.024
         "ballroom.tango.promenade follower 4": 0.000, // beat 5.47 free right lift 0.025
         "ballroom.tango.rock.turn leader 0": 0.012, // beat 1.26 free left lift 0.016
-        "ballroom.tango.rock.turn leader 1": 0.019, // beat 2.58 free right lift 0.012
-        "ballroom.tango.rock.turn leader 2": 0.017, // beat 4.42 free left lift 0.024
         "ballroom.tango.rock.turn follower 0": 0.012, // beat 1.26 free right lift 0.016
         "ballroom.tango.rock.turn follower 1": 0.013, // beat 2.59 free left lift 0.013
-        "ballroom.tango.rock.turn follower 3": 0.039, // beat 5.38 free left lift 0.021
-        "ballroom.tango.rock.turn follower 6": 0.043, // beat 9.34 free right lift 0.018
         "ballroom.tango.side.step leader 0": 0.005, // beat 0.62 free left lift 0.017
         "ballroom.tango.side.step leader 1": 0.000, // beat 1.43 free right lift 0.024
         "ballroom.tango.side.step leader 2": 0.000, // beat 3.27 free left lift 0.015
         "ballroom.tango.side.step leader 3": 0.000, // beat 4.65 free right lift 0.016
-        "ballroom.tango.side.step leader 4": 0.027, // beat 6.45 free left lift 0.025
-        "ballroom.tango.side.step follower 0": 0.033, // beat 0.60 free right lift 0.019
         "ballroom.tango.side.step follower 1": 0.012, // beat 1.37 free left lift 0.021
-        "ballroom.tango.side.step follower 2": 0.029, // beat 3.23 free right lift 0.017
         "ballroom.tango.side.step follower 3": 0.016, // beat 4.61 free left lift 0.014
-        "ballroom.tango.side.step follower 5": 0.038, // beat 7.38 free left lift 0.021
-        "ballroom.tango.side.step follower 8": 0.043, // beat 11.34 free right lift 0.018
-        "ballroom.tango.walks leader 0": 0.045, // beat 1.31 free left lift 0.013
         "ballroom.tango.walks leader 1": 0.000, // beat 3.13 free right lift 0.022
         "ballroom.tango.walks leader 2": 0.001, // beat 4.73 free left lift 0.003
         "ballroom.tango.walks leader 3": 0.001, // beat 5.22 free right lift 0.003
         "ballroom.tango.walks leader 5": 0.006, // beat 8.56 free right lift 0.022
         "ballroom.tango.walks leader 6": 0.000, // beat 9.47 free left lift 0.025
-        "ballroom.tango.walks follower 0": 0.029, // beat 1.28 free right lift 0.015
         "ballroom.tango.walks follower 1": 0.000, // beat 3.03 free left lift 0.024
         "ballroom.tango.walks follower 2": 0.001, // beat 4.73 free right lift 0.003
         "ballroom.tango.walks follower 3": 0.000, // beat 5.29 free left lift 0.012
@@ -166,9 +155,6 @@ struct OwnFeetClearanceTests {
         "tango.giro.right follower 6": 0.000, // beat 12.42 free left lift 0.006
         "tango.giro.right follower 7": 0.000, // beat 14.59 free right lift 0.010
         "tango.giro.right follower 8": 0.003, // beat 15.54 free left lift 0.010
-        "tango.media.luna leader 0": 0.041, // beat 0.39 free right lift 0.009
-        "tango.media.luna leader 1": 0.041, // beat 1.39 free right lift 0.009
-        "tango.media.luna leader 2": 0.041, // beat 2.78 free right lift 0.009
         "tango.media.luna leader 3": 0.000, // beat 4.49 free right lift 0.010
         "tango.media.luna leader 4": 0.000, // beat 5.20 free right lift 0.006
         "tango.media.luna leader 5": 0.000, // beat 6.18 free right lift 0.005
@@ -178,7 +164,6 @@ struct OwnFeetClearanceTests {
         "tango.media.luna follower 4": 0.000, // beat 5.24 free left lift 0.007
         "tango.media.luna follower 5": 0.000, // beat 6.54 free right lift 0.010
         "tango.media.luna follower 6": 0.003, // beat 7.61 free left lift 0.009
-        "tango.ocho.cortado follower 0": 0.034, // beat 0.59 free left lift 0.008
         "tango.ocho.cortado follower 2": 0.000, // beat 4.51 free left lift 0.007
         "tango.ocho.milonguero follower 2": 0.000, // beat 3.24 free right lift 0.009
         "tango.ocho.milonguero follower 3": 0.001, // beat 4.67 free left lift 0.009
@@ -188,8 +173,6 @@ struct OwnFeetClearanceTests {
         "tango.ochos.back follower 0": 0.000, // beat 0.45 free left lift 0.006
         "tango.ochos.back follower 1": 0.000, // beat 2.80 free right lift 0.010
         "tango.ochos.back follower 2": 0.000, // beat 4.66 free left lift 0.009
-        "tango.ochos.back follower 3": 0.028, // beat 7.32 free right lift 0.009
-        "tango.ochos.forward follower 0": 0.034, // beat 0.61 free left lift 0.008
         "tango.ochos.forward follower 1": 0.012, // beat 3.06 free right lift 0.010
         "tango.ochos.forward follower 2": 0.000, // beat 4.84 free left lift 0.010
         "tango.parada follower 0": 0.000, // beat 0.97 free left lift 0.010
@@ -208,7 +191,6 @@ struct OwnFeetClearanceTests {
         "tango.sanguchito leader 3": 0.000, // beat 5.87 free left lift 0.004
         "tango.sanguchito leader 4": 0.000, // beat 6.24 free right lift 0.004
         "tango.sanguchito leader 7": 0.000, // beat 11.03 free left lift 0.010
-        "tango.sanguchito leader 8": 0.031, // beat 13.08 free right lift 0.010
         "tango.sanguchito follower 0": 0.000, // beat 1.51 free left lift 0.007
         "tango.sanguchito follower 1": 0.000, // beat 2.13 free right lift 0.002
         "tango.sanguchito follower 5": 0.026, // beat 8.07 free right lift 0.002
@@ -237,7 +219,7 @@ struct OwnFeetClearanceTests {
                     seen.insert(k)
                     let message: Comment = "\(k): free \(w.free) foot \(Self.f(w.gap)) m from the standing foot at beat \(Self.f(w.beat, 2)), sole \(Self.f(w.lift)) m up"
                     if Self.throughToday[k] != nil {
-                        // DEFER(DG-138): the 146 movements held here, one TODO item for the whole table.
+                        // DEFER(DG-138): the 127 movements held here, one TODO item for the whole table.
                         withKnownIssue("\(k) passes through the standing foot from its marks") {
                             #expect(w.gap >= Self.minimumGap, message)
                         }

@@ -133,6 +133,21 @@ struct CouplePoseSolverTests {
 
     /// The free foot comes in beside the standing foot on its way: somewhere in the movement the two feet
     /// are closer than 0.15 m, however far the foot travels.
+    /// A free foot swinging straight past its standing foot 3 cm to the side would pass its middle line inside
+    /// the standing foot; the solver moves it aside just enough while it passes and puts it back by both marks,
+    /// so no mark moves (DG-138).
+    @Test func freeFootMovesAsideOnlyBetweenItsMarks() {
+        let stand = { (_: Double) -> (pos: SIMD2<Double>, yaw: Double) in (SIMD2(0, 0), 0) }
+        let free = { (u: Double) -> (pos: SIMD2<Double>, yaw: Double) in (SIMD2(0.03, -0.3 + 0.6 * u), 0) }
+        func aside(_ u: Double) -> Double { CouplePoseSolver.beside(at: u, natural: 1, stand: stand, free: free) }
+        #expect(aside(0) == 0)
+        #expect(aside(1) == 0)
+        let mid = aside(0.5)
+        #expect(mid > 0.01, "moved \(mid) m aside where it passes")
+        let moved = free(0.5).pos + CouplePoseSolver.right(0) * mid
+        #expect(CouplePoseSolver.footGapBetween(moved, 0, SIMD2(0, 0), 0) >= 0.045)
+    }
+
     @Test func freeFootComesInBesideTheStandingFoot() {
         var checked = 0
         for step in Self.library {
