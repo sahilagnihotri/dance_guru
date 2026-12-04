@@ -3,7 +3,9 @@ import DanceGuruKit
 import DanceGuruStore
 import Foundation
 import SwiftData
+import SwiftUI
 import Testing
+import UIKit
 @testable import DanceGuru
 
 /// Recordings with no library record: listed, added back, or deleted, one at a time and only by the dancer.
@@ -57,6 +59,60 @@ struct MusicUnlistedTests {
         try MusicTestAudio.writeSynth(to: temp, seconds: 20)
         try MusicLibrary.save(temp, origin: .recorded, style: .tango, duration: 20, files: files, context: context)
         #expect(try listed().isEmpty)
+    }
+
+    /// The record iCloud delivers late for a file that was added back: same file name, older, named by
+    /// Shazam on the device that first recorded it.
+    func deliverOldRecord(for name: String) throws -> SavedSong {
+        let old = SavedSong(createdAt: Date(timeIntervalSince1970: 1_000))
+        old.audioFileName = name
+        old.title = "La Cumparsita"
+        old.shazamID = "999"
+        context.insert(old)
+        try context.save()
+        return old
+    }
+
+    /// DG-54: a recording added back, then CloudKit delivers the old record for the same file. The merge
+    /// leaves one record for the file, the old one, with its name.
+    @Test func addBackThenTheOldRecordArrivesLeavesOneRecord() throws {
+        try drop("lost.m4a")
+        let item = try #require(try listed().first)
+        try UnlistedRecordings.addBack(item, style: .tango, files: files, context: context)
+        let old = try deliverOldRecord(for: "lost.m4a")
+        #expect(try context.fetchCount(FetchDescriptor<SavedSong>()) == 2, "the duplicate the merge is for")
+
+        #expect(try SongStore.mergeDuplicates(in: context) == 1)
+        let all = try context.fetch(FetchDescriptor<SavedSong>())
+        #expect(all.count == 1)
+        #expect(all.first?.id == old.id && all.first?.title == "La Cumparsita")
+        #expect(try listed().isEmpty, "the file is still in the library")
+    }
+
+    /// DG-54 call site: Settings, where add back lives, merges when the library changes under it, so the old
+    /// record arriving while Settings is open leaves one record without anything else being done.
+    @Test func settingsMergesTheOldRecordWhenItArrives() async throws {
+        let name = "OutfitLegacy.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let settings = try SettingsStore.current(in: context)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = UIHostingController(rootView: SettingsView(settings: settings, legacyDefaults: defaults)
+            .modelContainer(container))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; window.rootViewController = nil }
+        try await Task.sleep(for: .seconds(1))
+
+        try drop("lost.m4a")
+        let item = try #require(try listed().first)
+        try UnlistedRecordings.addBack(item, style: .tango, files: files, context: context)
+        _ = try deliverOldRecord(for: "lost.m4a")
+        var count = 2
+        for _ in 0..<30 where count > 1 {
+            try await Task.sleep(for: .milliseconds(100))
+            count = try context.fetchCount(FetchDescriptor<SavedSong>())
+        }
+        #expect(count == 1, "Settings left \(count) records for one file")
     }
 
     @Test func addingBackMakesARecordForTheFileInPlaceThenAnalysesAndNamesIt() async throws {

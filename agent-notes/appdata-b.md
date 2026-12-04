@@ -9,3 +9,11 @@
 - Measured: DanceGuruStore 15 of 15 (then 18 with DG-54), app unit target 272 of 272, 0 skipped, new tests seen in the result bundle.
 - Falsified: save(to:) and the migration copy disabled: settingsRoundTrip and migratesTheOldDefaultsChoiceOnce failed. The "already set" guard and key removal disabled: migratesTheOldDefaultsChoiceOnce and migrationKeepsASyncedChoiceAndDropsUnknownValues failed. Restored: OutfitTests passed.
 - Not done here: App/UITests/OutfitSettingUITests.swift line 24 still says the choice is kept in user defaults (outside my paths). New CloudKit fields need the production schema deployed before a release build syncs them (development creates them on first write); not verified on a device here.
+
+## 2026-12-04: DG-54 one record per recording file
+
+- `SongStore.mergeDuplicates(in:)` in DanceGuruStore/SavedSong.swift folds records with the same `audioFileName`. Kept record: oldest `createdAt`, then lowest `id`, both immutable and synced, so two devices keep the same record and cannot each delete the other's. A typed name beats a Shazam name beats a placeholder; empty artist, artwork, links, bpm, duration are filled from the removed record. Empty file names are never merged.
+- Call site: SettingsView `.task(id: songs.map(\.audioFileName))`, where add back lives. It only runs while Settings is in the hierarchy; a root level call (RootView, or on a CloudKit import event) is outside this worker's paths and is reported as a deferral.
+- SettingsView gained `legacyDefaults` (default `.standard`) so the hosted test runs the DG-75 migration against a throwaway defaults suite, never the app's own.
+- Measured: DanceGuruStore 18 of 18, app unit target 274 of 274, 0 skipped.
+- Falsified: merge loop disabled in the store: three store merge tests and both app tests failed. Settings `.task` removed: settingsMergesTheOldRecordWhenItArrives failed alone. Deterministic order removed and field adoption removed: all three store tests failed. Name rank ignored: all three failed. Restored: green.

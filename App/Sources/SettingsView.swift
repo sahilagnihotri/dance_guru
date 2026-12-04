@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 import DanceGuruKit
 import DanceGuruStore
@@ -6,6 +7,10 @@ struct SettingsView: View {
     @Bindable var settings: UserSettings
     @State private var versionTaps = 0
     @State private var showAnnotate = false
+    @Query private var songs: [SavedSong]
+    @Environment(\.modelContext) private var context
+    /// Where an outfit chosen before DG-75 was kept. Tests pass a defaults suite of their own.
+    var legacyDefaults: UserDefaults = .standard
 
     /// Tapping the version this many times opens the hidden annotate tool.
     static let annotateTaps = 7
@@ -74,7 +79,9 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             // A choice made before the outfit moved into the synced settings is carried over once.
-            .onAppear { Outfit.migrate(from: .standard, into: settings) }
+            .onAppear { Outfit.migrate(from: legacyDefaults, into: settings) }
+            // A recording added back here can later meet its old record from iCloud: one record per file (DG-54).
+            .task(id: songs.map(\.audioFileName)) { _ = try? SongStore.mergeDuplicates(in: context) }
             .navigationDestination(isPresented: $showAnnotate) { AnnotateView() }
         }
     }
