@@ -685,6 +685,9 @@ def five_step(c):
     - Step 2 pairs her left with his right in a frame FIVE_PAIR2 turned only part way, not the full quarter: in the
       turned closed hold her left had to pass between his left foot and her own right (own feet 0.000, legs 0.050).
       So after step 2 she stands a little round to his right, which step 3 takes on into outside partner.
+    - On step 2 both torsos turn only FIVE_TORSO2 of the feet's quarter, the body turning less than the feet:
+      with her round to his right, torsos at the full 90 put his right forearm through her chest and kept the
+      joined hands from crossing (HumanRigTests, measured 2026-12-05, agent-notes/content-r11.md).
     - Step 3 her right lands outside him but to her right of her left foot's line, so it is not in CBMP.
     - The closed promenade's forward and across step lands FIVE_ACROSS from his left (ahead 0.32 m, 0.06 m across)
       rather than 0.25 m along the line of dance, so his right heel is past his left toe as it crosses.
@@ -699,7 +702,8 @@ def five_step(c):
     # 2 Q: RF to side and slightly back, a quarter turn between 1 and 2; she places LF to the side, paired with his
     # right in the FIVE_PAIR2 frame.
     r2 = local(l1, FIVE_PAIR2, FIVE_SIDE2[0], -FIVE_SIDE2[1])
-    c.move(Q, r2, a=90, torso=90, follower_angle=270, follower_torso=270, follower_to=local(r2, FIVE_PAIR2, OX, D),
+    c.move(Q, r2, a=90, torso=FIVE_TORSO2, follower_angle=270, follower_torso=FIVE_TORSO2 + 180,
+           follower_to=local(r2, FIVE_PAIR2, OX, D),
            via=five_via(c, 1), collect=FIVE_COLLECT.get(1),
            cue=("Right foot to the side and a little back, turning a quarter left", "Left foot to the side, turning a quarter left"))
     # 3 Q: LF back in CBMP, on his right foot's line. She steps RF forward outside him, FIVE_OP further to his
@@ -748,6 +752,9 @@ def five_step(c):
 # clearance adjustment measured against the rules above, not a sourced route.
 FIVE_STEP1 = (0.21, -0.05)
 FIVE_PAIR2, FIVE_SIDE2 = 30, (0.25, 0.05)
+# FIVE_TORSO2: both torsos on step 2 (his; hers is opposite), see the docstring. 75 passed the hands checks by 0.009,
+# 60 by 0.13 (lean) and 0.06 (forearm), on 2026-12-05.
+FIVE_TORSO2 = 60
 FIVE_BACK = (0.30, 0.30, 0.08)
 FIVE_OP = 0.10
 FIVE_TORSO3 = -20
@@ -761,12 +768,12 @@ _NO_COLLECT = {"leader": False, "follower": False}
 FIVE_VIA = {
     1: {"leader": [(0.14, -0.08)], "follower": [(-0.14, 0.12)]},
     2: {"leader": [(-0.08, -0.27)]},
-    3: {"leader": [(0.08, 0.27), (0.08, -0.27)], "follower": [(-0.10, -0.32), (-0.13, 0.0)]},
-    6: {"leader": [(0.10, 0.0), (0.08, 0.32)], "follower": [(-0.12, 0.0), (-0.08, 0.32)]},
-    7: {"leader": [(0.08, -0.30), (-0.10, -0.30), (-0.10, -0.10)],
-        "follower": [(-0.35, -0.40), (0.20, -0.40), (0.28, -0.05)]},
+    3: {"leader": [(0.08, 0.27), (0.08, -0.27)]},
+    6: {"leader": [(0.10, 0.0), (0.08, 0.32)], "follower": [(-0.05, 0.30)]},
+    7: {"leader": [(0.06, -0.32), (-0.12, -0.25), (-0.14, -0.05)],
+        "follower": [(-0.25, -0.30), (0.20, -0.30), (0.28, -0.05)]},
 }
-FIVE_COLLECT = {1: _NO_COLLECT, 2: _NO_COLLECT, 3: _NO_COLLECT, 6: _NO_COLLECT, 7: _NO_COLLECT}
+FIVE_COLLECT = {1: _NO_COLLECT, 2: _NO_COLLECT, 3: {"leader": False, "follower": True}, 6: _NO_COLLECT, 7: _NO_COLLECT}
 
 
 def five_via(c, i):
