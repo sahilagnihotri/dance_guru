@@ -50,3 +50,14 @@ pelvis jump pass. Every bundled JSON regenerates identical; the five step is sti
 Follower m7 is the promenade's follower 4 (same geometry, held as a DG-138 own feet row): no content route found
 clears own feet without a pelvis kink. Asked solver-r11 whether the collect, pivot, then step out timing will drive
 movements carrying a via; until then it stays DEFER(DG-123).
+
+Waiting on solver-r11 (main, 2026-12-05: nothing landed yet). Measured on the figure alone for the hand over:
+- follower m7 with no via (collect on or off): pelvis rate 0.110, level follower 0.062 (human; mannequin 0.050),
+  own feet 0.000 (crosses, as the promenade's follower 4). With the current route: rate 0.467, level 0.101.
+- leader m1 with no via and collect on: own feet 0.000; one point (0.12, -0.06): 0.006. Current route: 0.046,
+  collect 0.178.
+- leader level 0.045 in every variant.
+Plan once the timing lands: strip follower m7's route (and try leader m1 without one), pin the level rows as
+measured, make main() write the five step by default, register it in BallroomFigureTests from
+DerivedData/content-r10-test-registration.diff (its BundledStepsTests half is no longer needed), bundle only on a
+fully green kit suite. DEFER(DG-123)
