@@ -166,3 +166,15 @@ standing foot (no detour, no collect), ankle height over the movement at 1e-3 an
 tango 0.1974 both, neutral 0.7896 both. Falsified: with the plain sine lift ballroom reads 142.80 at 1e-3 and
 1428.00 at 1e-4 (FAILS, ratio 10.0; 142.8 is path-r10's figure); the Argentine and neutral styles start their foot
 at t 0 so they show no step there. Restored: passes.
+
+### DG-157: path-r10's lift points rechecked on the solver (export of HEAD 092c0cd's solver)
+
+Largest scaled vertical acceleration of either ankle within 0.02 beat of the beat path-r10 named, m per beat
+squared, at h 0.001 and 0.0001 beat (temporary probe, not committed):
+- ballroom.tango.rock.turn beat 4.2, leader and follower: 1.63 and 1.63 (path-r10 read 142.8 before sin squared).
+- ballroom.tango.side.step beat 4.2, both roles: 0.00 and 0.00 (both feet level there now; was 142.8).
+- ballroom.tango.walks beat 1.5, both roles: 0.41 and 0.41 (was 71.4).
+All settle as sampling gets finer, so no vertical speed step is left at those points.
+
+The tango pelvis pin did not drop with the C1 join (0.233 against 0.205 for the corner, see above), so it stays a
+one sided pin at 0.245 with the DG-41 known issue rather than becoming a plain bound.
