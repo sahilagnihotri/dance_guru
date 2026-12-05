@@ -62,3 +62,30 @@ Falsified (export, --filter SolverPelvisRateTests):
 Full kit suite on the export with the change: 263 tests, 0 failed, 0 skipped, 144 known issues (one new, the
 tango corner). OwnFeetClearanceTests, LegClearanceTests, ClearanceMarginTests (basic8 and salida cruzada over the
 margin, exempt rock.turn 0.0649 unchanged, ocho.cortado 0.0609 against its 0.0612 pin, within the 3 mm it allows), feet on marks, HumanRigTests all pass.
+
+### DG-159: a round the ankle test through the solver
+
+First checked whether the skip can change a pose at all: a probe (temporary, not committed) replicating the
+solver's per moment `aroundUsingSide` and `besidePlan` over 3000 random movements with the standing foot turning up
+to 150 degrees and sliding up to 3 cm, neutral, tango and ballroom actions, with and without the collect: 15260
+solves go round by the side, 0 get a plan. So reverting the skip changes no pose, and no test of poses can fail
+on it. What the skip does change: the solver neither works out nor keeps a plan for such a solve, which is what
+lets the kept plan's key leave out the standing foot's turn at the moment (DG-156).
+
+Change: the key is built by `CouplePoseSolver.besideKey` (moved out of `solved`, same contents), so a test can
+look a movement's plan up.
+
+Test SolverRoundTheAnkleTests.solverSkipsTheMoveAsideGoingRoundTheAnkle: the goingRoundTheAnkle swings (seed
+159, 800 draws), each solved through `solved` at 23 moments. For the 137 that go round by the side: no moment
+moves aside and no plan is kept under the movement's key. Control: the other 663 are solved once and their plan
+must be found under the test's key (more than half; another test empties the shared store now and then, seen
+once: 662 of 663), so the key is the solver's own.
+
+Falsified (export of 41db2fe plus my files):
+- skip reverted (`if usesSide && false`): new test FAILS, 137 of 137 kept; goingRoundTheAnkleTakesNoMoveAside
+  still passes (723, 0), which is DG-159's point.
+- skip reverted and besideMost 0.05: new test FAILS (137 kept, 161 moments moved aside); the old test fails too
+  (26 of 723).
+- restored: passes, 137 round, 0 kept, 0 moved, control 662 to 663 of 663.
+
+Full kit suite (export of 53022a1 plus my files): 264 tests, 0 failed, 0 skipped, 144 known issues.

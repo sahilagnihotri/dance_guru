@@ -285,17 +285,15 @@ public struct CouplePoseSolver: Sendable {
             // standing foot, not a proof: the plan samples the path, and the standing foot may slide and turn while
             // the free one passes. So the plan is skipped outright here, and the claim is measured: on 2026-12-04
             // (agent-notes/solver-r9.md): 3601 such solves in the bundled steps and 99710 in 20000 random
-            // movements, none with a plan. CouplePoseSolverTests.goingRoundTheAnkleTakesNoMoveAside holds it.
+            // movements, none with a plan. CouplePoseSolverTests.goingRoundTheAnkleTakesNoMoveAside holds the claim, and
+            // SolverRoundTheAnkleTests.solverSkipsTheMoveAsideGoingRoundTheAnkle the skip itself (DG-159).
             let plan: Beside
             if usesSide {
                 plan = .none
             } else {
-                var key: [Double] = [side, d.collectGap, collect ? 1 : 0, action.footStarts, action.footArrives,
-                                     action.pivotEnds ?? -1, action.pivotEnds == nil ? 1 : 0,
-                                     moveFrom.pos.x, moveFrom.pos.y, moveFrom.angle, moveTo.pos.x, moveTo.pos.y, moveTo.angle,
-                                     standFrom.pos.x, standFrom.pos.y, standFrom.angle,
-                                     standTo.pos.x, standTo.pos.y, standTo.angle, standPos.x, standPos.y]
-                for v in via { key += [v.x, v.y] }
+                let key = Self.besideKey(side: side, collectGap: d.collectGap, collect: collect, action: action,
+                                         moveFrom: moveFrom, moveTo: moveTo, standFrom: standFrom, standTo: standTo,
+                                         standPos: standPos, via: via)
                 plan = Self.besidePlans.withLock { $0[key] } ?? {
                     let made = Self.besidePlan(natural: side, stand: standAt, free: freeAt)
                     Self.besidePlans.withLock { plans in
@@ -723,6 +721,18 @@ public struct CouplePoseSolver: Sendable {
     /// moved path against its guards, in samples of the foot's progress. Unsourced: fine enough that the
     /// stretch found matches the 0.01 beat sampling of OwnFeetClearanceTests.
     static let besideSamples = 192, besideCheckSamples = 48
+    /// The key a movement's move aside plan is kept under in `besidePlans`: everything `besidePlan` reads.
+    static func besideKey(side: Double, collectGap: Double, collect: Bool, action: StyleAction,
+                          moveFrom: FootPlacement, moveTo: FootPlacement, standFrom: FootPlacement, standTo: FootPlacement,
+                          standPos: SIMD2<Double>, via: [SIMD2<Double>]) -> [Double] {
+        var key: [Double] = [side, collectGap, collect ? 1 : 0, action.footStarts, action.footArrives,
+                             action.pivotEnds ?? -1, action.pivotEnds == nil ? 1 : 0,
+                             moveFrom.pos.x, moveFrom.pos.y, moveFrom.angle, moveTo.pos.x, moveTo.pos.y, moveTo.angle,
+                             standFrom.pos.x, standFrom.pos.y, standFrom.angle,
+                             standTo.pos.x, standTo.pos.y, standTo.angle, standPos.x, standPos.y]
+        for v in via { key += [v.x, v.y] }
+        return key
+    }
     /// Plans already worked out, keyed by everything `besidePlan` reads (DG-146). Emptied when it holds
     /// `besidePlansKept`, well over the 540 movements of the bundled steps. Unsourced size.
     static let besidePlans = Mutex<[[Double]: Beside]>([:])
