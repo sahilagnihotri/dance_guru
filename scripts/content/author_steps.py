@@ -2,6 +2,8 @@
 The JSON files are the source of truth; rerun this only when changing these figures, then run the DanceGuruKit tests."""
 import json, math, os, sys
 
+import foot_routes
+
 def r3(v):
     v = round(v, 3)
     return 0.0 if v == 0 else v
@@ -631,6 +633,7 @@ def main(out):
         d = os.path.join(out, style)
         os.makedirs(d, exist_ok=True)
         path = os.path.join(d, s["id"] + ".json")
+        foot_routes.apply(s)
         json.loads(dump(s))
         with open(path, "w") as fh:
             fh.write(dump(s))

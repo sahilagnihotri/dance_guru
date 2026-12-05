@@ -219,3 +219,8 @@ Left out, DEFER(DG-138):
 To commit once the file is handed over: regenerate with the three scripts, run
 `python3 DerivedData/content-r10-throughtoday.py Packages/DanceGuruKit/Tests/DanceGuruKitTests/Steps/OwnFeetClearanceTests.swift`,
 rerun the kit suite, commit scripts, JSON and the table together.
+
+DG-138 routes committed after the own feet table was handed over: regenerated, the nine rows dropped, full kit
+suite on a clean export of ed7edad plus these files 267 tests, 0 failed, 0 skipped. Still DEFER(DG-138):
+tango.sacada follower 5 (legs 0.027 to 0.054 m on every route tried, margin 0.072) and tango.ocho.cortado
+follower 2 (hand written JSON, the figure needs moving into an authoring script before it can be routed).

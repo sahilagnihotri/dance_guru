@@ -90,32 +90,24 @@ struct OwnFeetClearanceTests {
         "ballroom.tango.open.reverse.turn leader 5": 0.000, // beat 6.85 free right lift 0.024
         "ballroom.tango.open.reverse.turn follower 0": 0.011, // beat 0.63 free right lift 0.016
         "ballroom.tango.open.reverse.turn follower 1": 0.000, // beat 1.47 free left lift 0.025
-        "ballroom.tango.open.reverse.turn follower 2": 0.011, // beat 2.73 free right lift 0.020
         "ballroom.tango.open.reverse.turn follower 3": 0.000, // beat 4.57 free left lift 0.021
         "ballroom.tango.open.reverse.turn follower 4": 0.000, // beat 5.37 free right lift 0.021
         "ballroom.tango.promenade leader 0": 0.000, // beat 0.73 free left lift 0.003
         "ballroom.tango.promenade leader 1": 0.000, // beat 1.22 free right lift 0.003
-        "ballroom.tango.promenade leader 3": 0.007, // beat 4.56 free right lift 0.022
         "ballroom.tango.promenade leader 4": 0.001, // beat 5.47 free left lift 0.025
         "ballroom.tango.promenade follower 0": 0.000, // beat 0.73 free right lift 0.003
         "ballroom.tango.promenade follower 1": 0.000, // beat 1.43 free left lift 0.024
         "ballroom.tango.promenade follower 3": 0.005, // beat 4.52 free left lift 0.024
         "ballroom.tango.promenade follower 4": 0.000, // beat 5.47 free right lift 0.025
-        "ballroom.tango.rock.turn leader 0": 0.012, // beat 1.26 free left lift 0.016
-        "ballroom.tango.rock.turn follower 0": 0.012, // beat 1.26 free right lift 0.016
-        "ballroom.tango.rock.turn follower 1": 0.013, // beat 2.59 free left lift 0.013
         "ballroom.tango.side.step leader 0": 0.005, // beat 0.62 free left lift 0.017
         "ballroom.tango.side.step leader 1": 0.000, // beat 1.43 free right lift 0.024
         "ballroom.tango.side.step leader 2": 0.000, // beat 3.27 free left lift 0.015
         "ballroom.tango.side.step leader 3": 0.000, // beat 4.65 free right lift 0.016
         "ballroom.tango.side.step follower 1": 0.012, // beat 1.37 free left lift 0.021
         "ballroom.tango.side.step follower 3": 0.016, // beat 4.61 free left lift 0.014
-        "ballroom.tango.walks leader 1": 0.000, // beat 3.13 free right lift 0.022
         "ballroom.tango.walks leader 2": 0.001, // beat 4.73 free left lift 0.003
         "ballroom.tango.walks leader 3": 0.001, // beat 5.22 free right lift 0.003
-        "ballroom.tango.walks leader 5": 0.006, // beat 8.56 free right lift 0.022
         "ballroom.tango.walks leader 6": 0.000, // beat 9.47 free left lift 0.025
-        "ballroom.tango.walks follower 1": 0.000, // beat 3.03 free left lift 0.024
         "ballroom.tango.walks follower 2": 0.001, // beat 4.73 free right lift 0.003
         "ballroom.tango.walks follower 3": 0.000, // beat 5.29 free left lift 0.012
         "ballroom.tango.walks follower 5": 0.005, // beat 8.52 free left lift 0.024
@@ -185,7 +177,6 @@ struct OwnFeetClearanceTests {
         "tango.parada follower 2": 0.000, // beat 4.43 free left lift 0.010
         "tango.parada follower 4": 0.000, // beat 6.92 free left lift 0.010
         "tango.parada follower 5": 0.000, // beat 8.94 free right lift 0.010
-        "tango.sacada follower 1": 0.000, // beat 2.92 free right lift 0.010
         "tango.sacada follower 2": 0.000, // beat 4.61 free left lift 0.008
         "tango.sacada follower 5": 0.001, // beat 8.77 free left lift 0.009
         "tango.sacada follower 6": 0.000, // beat 11.06 free right lift 0.010

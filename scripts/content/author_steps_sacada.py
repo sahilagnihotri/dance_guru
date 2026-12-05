@@ -7,6 +7,8 @@ Frame: the leader faces +y at angle 0, the follower faces him at 180, +x is the 
 counterclockwise. A foot facing angle a points along (-sin a, cos a); the dancer's right is (cos a, sin a)."""
 import json, math, os, sys
 
+import foot_routes
+
 
 def r3(v):
     v = round(v, 3)
@@ -327,6 +329,7 @@ def main(out, only=None):
         if only and s["id"] not in only:
             continue
         path = os.path.join(d, s["id"] + ".json")
+        foot_routes.apply(s)
         json.loads(dump(s))
         with open(path, "w") as fh:
             fh.write(dump(s))

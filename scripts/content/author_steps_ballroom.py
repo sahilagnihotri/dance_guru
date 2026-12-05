@@ -19,6 +19,8 @@ facing), so the two always step together and the shape follows the leader throug
 the follower faces a quarter turn to the leader's left and the pair offsets change."""
 import json, math, os, sys
 
+import foot_routes
+
 
 def r3(v):
     v = round(v, 3)
@@ -984,6 +986,7 @@ def main():
     if "--advanced" in sys.argv[2:]:
         figures.append(five_step_figure())
     for s in figures:
+        foot_routes.apply(s)
         with open(os.path.join(out, s["id"] + ".json"), "w") as fh:
             fh.write(dump(s))
         print(s["id"], sum(m["beats"] for m in s["movements"]), "beats")
