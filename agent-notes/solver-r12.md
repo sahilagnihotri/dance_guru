@@ -340,3 +340,18 @@ its first slice and read `slices[-1]`. Fixed: the per movement check is `asidePr
 needs no change; its plan really is zero on the mark. Regression test moveAsideEndingOnItsMarkIsNotACrash feeds the
 probe's first two movements. Restoring the exact zero and the unguarded index crashes it with signal 5; restored, it
 passes. Gate on adbde33: 301 pass, 0 fail, 0 skip, 93 known.
+
+## Outside swivel pelvis rate (DG-163, 2026-12-05)
+
+Measured in an export of adbde33 plus content-r12's ballroom.tango.outside.swivel.json, nothing else changed.
+- Seed 5 places it at beat 38 after a rock turn. The jump is at local beat 15.40, the middle of movement 11
+  ("point your left foot to the side in promenade"), not at a step boundary, so the chaining does not cause it.
+- Leader: movement 10 ends with his feet 0.535 m apart, the widest leader stance of any ballroom figure (next:
+  walks 0.490, promenade 0.489; the follower's 0.599 there is also the widest). His pelvis is down to 0.772. In
+  movement 11 his left foot is drawn from 0.5 m behind through via (-0.877, 0.622) then (-0.877, 1.122), in a one beat
+  quick, and his pelvis rises 0.18 m in 0.3 beat, at up to 1.5 m per beat.
+- Worst second difference, seed 5 leader: 0.333 as charted; 0.138 with movement 11's leader via removed (a straight
+  draw); 0.259 with the via kept and the promenade stride cut to 0.45 m. So the via, drawing the trailing foot
+  sideways first, is most of it, and the long stride the rest.
+Not a solver fix: the pelvis following the leg's reach is the DG-41 machinery. The numbers went to main for
+content-r12.
