@@ -557,6 +557,13 @@ public struct CouplePoseSolver: Sendable {
     /// keeps its speed through the collect point (FeetMotionTests). Unsourced: at 0.3 six movements still
     /// slowed below that test's bound, at 0.4 none do.
     static let besideSlowest = 0.4
+    /// DG-161: the moved foot need be no faster through the middle than this share of the free foot's own slowest
+    /// there without the move aside, where that is the lower bound: a foot that already slows round a sharp bend
+    /// (`FootPath.restFloor`) keeps its move aside. Unsourced: with `restFloor` 0.35 and `besideSlowest` alone,
+    /// ballroom.tango.side.step follower 2 and tango.sanguchito leader 8 lose their plans and their own feet gap
+    /// (0.029 m each, OwnFeetClearanceTests); at this share both keep it and FeetMotionTests still finds every
+    /// brushing foot at speed (agent-notes/path-r10.md).
+    static let besideSlowestShare = 0.4
     /// How close a step that already came in near the standing foot must still come with the move aside:
     /// under the 0.15 m CouplePoseSolverTests holds long steps to, with 1 cm to spare. Unsourced.
     static let besideComesIn = 0.14
@@ -672,6 +679,15 @@ public struct CouplePoseSolver: Sendable {
         }
         guard let first else { return .none }
         let origin = free(0).pos, travel = free(1).pos - origin, length2 = (travel * travel).sum()
+        // The free foot's own slowest through the middle of its travel, as a share of its fastest, without a move
+        // aside: a foot that slows round a sharp bend on its own (`FootPath.restFloor`) is not held to more.
+        let ownSlowest: Double = {
+            let g = besideCheckSamples
+            let own = (0...g).map { free(Double($0) / Double(g)).pos }
+            let speeds = zip(own, own.dropFirst()).map { StepValidator.distance($0, $1) }
+            guard let peak = speeds.max(), peak > 0 else { return 1 }
+            return (speeds[(g / 5)..<(4 * g / 5)].min() ?? 0) / peak
+        }()
         /// The plan eased on the foot's progress along its travel (`clock` false) or on its own clock.
         func shaped(clock: Bool) -> Beside? {
             var plan = Beside(sign: sign, height: height, origin: origin,
@@ -721,7 +737,9 @@ public struct CouplePoseSolver: Sendable {
             }
             let speeds = zip(moved, moved.dropFirst()).map { StepValidator.distance($0, $1) }
             if let peak = speeds.max(), peak > 0,
-               (speeds[(g / 5)..<(4 * g / 5)].min() ?? 0) / peak < besideSlowest { return nil }
+               (speeds[(g / 5)..<(4 * g / 5)].min() ?? 0) / peak < min(besideSlowest, besideSlowestShare * ownSlowest) {
+                return nil
+            }
             let closestBefore = (0...g).map { StepValidator.distance(free(Double($0) / Double(g)).pos, stand(Double($0) / Double(g)).pos) }.min() ?? 0
             let closestAfter = (0...g).map { StepValidator.distance(moved[$0], stand(Double($0) / Double(g)).pos) }.min() ?? 0
             if closestBefore < besideComesIn, closestAfter >= besideComesIn { return nil }
@@ -730,7 +748,11 @@ public struct CouplePoseSolver: Sendable {
         // The ease runs on the foot's progress along its travel, not on its clock, so the foot moves aside
         // only as fast as it travels: a staccato foot that sets off sharply would otherwise be pushed aside
         // before it moves, and move for longer (FeetMotionTests, staccato).
-        guard let onTravel = shaped(clock: false) else { return .none }
+        // DG-161: where the travel ease cannot be had (its guards above refuse it), the clock ease is tried before
+        // the foot goes without a move aside: a foot that slows round a bend reaches the stretch later on its
+        // clock than along its travel, and only the clock ease then keeps the own feet gap (tango.sanguchito
+        // leader 8 with `FootPath.restFloor` 0.35).
+        guard let onTravel = shaped(clock: false) else { return shaped(clock: true) ?? .none }
         // DG-149: where the foot needs its move aside within its first few millimetres of travel, the travel ease
         // has almost no travel to run over and jerks the foot sideways (ballroom.tango.rock.turn leader movement
         // 1: 3.90 mm per (0.01 beat)^2 against 0.94 on the clock). There the clock ease is taken, at the cost of

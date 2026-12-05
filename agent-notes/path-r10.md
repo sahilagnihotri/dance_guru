@@ -206,3 +206,59 @@ worst acceleration 1.59). What breaks:
 Most of the own feet rows lose their move aside plan: `besidePlan` rejects a plan whose moved foot is slower than
 `besideSlowest` (0.4) of its fastest through the middle of its travel, and a foot paced this way is already that
 slow on its own.
+
+### Step 2: the move aside no longer gives way to a slower foot; restFloor 0.35
+
+Cause, traced with probes in `besidePlan` (`DerivedData/path-r10-d161`, scratch only): a higher floor does not
+move the plan so much as make the plan's own guards refuse it. `besideSlowest` (0.4) rejects any plan whose
+moved foot goes slower than 0.4 of its fastest through the middle of its travel, and a foot that slows round a
+sharp bend is already that slow without any move aside. With the travel ease refused, the clock ease was never
+tried and the foot got no plan at all. Keying the plan to the arc share of the curve (tried, `FootPath.arcShare`
+in the scratch copy) does not help on its own: at 0.35 the suite passes the same with or without it, and at 0.5
+tango.sanguchito leader 8 fails either way, so it was left out.
+
+The change (CouplePoseSolver.besidePlan):
+
+- `besideSlowestShare` 0.4: the moved foot need be no faster through the middle than 0.4 of the free foot's own
+  slowest without the move aside, where that is the lower bound.
+- Where the travel ease is refused, the clock ease is tried before the foot goes without a plan.
+
+Measured at restFloor 0.35, feet suites (FootPath, CouplePoseSolver, FeetMotion, OwnFeetClearance):
+
+| variant | failures |
+|---|---|
+| neither change (head solver) | side.step follower 2 0.029 m, sanguchito leader 8 0.029 m (own feet) |
+| without the share | the same two rows |
+| without the clock fallback | sanguchito leader 8 0.029 m |
+| both | none |
+
+Ceiling, with both changes, full suite: 0.35 passes; 0.38 and 0.42 fail `freeFootPassesTheCollectPointAtSpeed`
+on tango.sanguchito m8 leader (0.236 and 0.218 of its fastest, against 0.25) and `footPathBrushesThroughTheCollectPoint`
+seeds 6 and 12 (turns of 138.7 and 145.2 degrees under 0.4); 0.5 the same (sanguchito 0.182). At 0.5 with the old
+absolute guard and no fallback sanguchito leader 8 loses its gap (0.026 m) instead. That movement is the limit:
+above 0.35 it can keep its own feet gap or its speed through the collect point, not both, and a share below 0.4
+would only trade one for the other. Going further is a redesign of the hairpin pace (a floor that falls only
+where the curve turns straight back, not at every sharp bend), not a tuning; recorded under DG-161.
+
+Measures at 0.35 (against 0.25):
+
+| measure | 0.25 | 0.35 |
+|---|---|---|
+| FootPathTests hairpins, slowest share | 0.054 | 0.019 |
+| FootPathTests hairpins, worst mm per (0.01 beat)^2 | 16.20 (milonga.traspie.side leader m1) | 9.55 (leader m0) |
+| footPathBrushesThroughTheCollectPoint slowest brush / fastest hairpin | 0.481 / 0.289 | 0.408 / 0.172 |
+| FeetMotion resting worst | 0.258 | 0.158 |
+| footVelocityNeverSteps fine / coarse | 293.41 / 310.62 | 169.33 / 165.56 |
+| media luna fine / coarse | 467.85 / 476.57 | 471.22 / 463.38 |
+
+Tightened: `footRestsWhereItTurnsBack` slowest < 0.03 (was 0.1) and worst < 11 (was 20);
+`footPathBrushesThroughTheCollectPoint` hairpins < 0.2 (was 0.35). FeetMotionTests' 0.35 rest bound was left
+as it is (Sahil's approval covered the one edit; 0.158 measured now).
+
+Falsified on clean exports of e77d09f:
+
+- Head sources with the tightened tests: FAIL, 46 records (37 hairpins at 0.236 to 0.281 against 0.2; slowest
+  0.054 against 0.03 on milonga.baldosa and traspie.side; worst 16.20 against 11).
+- restFloor 0.35 with the head solver: FAIL, own feet side.step follower 2 and sanguchito leader 8 (0.029 m).
+- Both: full suite 270 tests, 0 failed, 0 skipped, 129 known issues, the same 129 as head alone, so no
+  OwnFeetClearanceTests row moved.

@@ -115,9 +115,10 @@ struct FootPathTests {
     /// rest at the collect point before it sets off again, as a real foot does, instead of reversing at speed.
     /// Measured on the ankle the solver draws, every 0.001 beat: before, the floor point reversed at full speed
     /// with a second difference of 70.57 mm per (0.01 beat)^2 at that sampling (milonga.traspie.side, 907.96 at
-    /// 0.0001 beat) and never went below 0.16 of its fastest; now the slowest it goes is 0.054 of its
-    /// fastest and the worst is 16.20, 17.20 at 0.0001 beat, so it converges (agent-notes/path-r10.md). Bounds
-    /// are those measures with room, not a source.
+    /// 0.0001 beat) and never went below 0.16 of its fastest; with `FootPath.restFloor` 0.25 the slowest it
+    /// went was 0.054 of its fastest and the worst 16.20, 17.20 at 0.0001 beat, so it converges; with 0.35
+    /// (DG-161) the slowest is 0.019 and the worst 9.55 (agent-notes/path-r10.md). Bounds are those measures
+    /// with room, tight enough that 0.25 fails them, not a source.
     @Test func footRestsWhereItTurnsBack() {
         var checked = 0, worstSlowest = 0.0, worstAccel = 0.0, worstAt = ""
         for step in CouplePoseSolverTests.library {
@@ -148,12 +149,12 @@ struct FootPathTests {
                     checked += 1
                     worstSlowest = max(worstSlowest, slowest)
                     if accel > worstAccel { worstAccel = accel; worstAt = "\(step.id) \(role) m\(i)" }
-                    #expect(slowest < 0.1, "\(step.id) \(role) m\(i) turns back at the collect point without resting: slowest \(Self.f(slowest, 3)) of its fastest")
+                    #expect(slowest < 0.03, "\(step.id) \(role) m\(i) turns back at the collect point without resting: slowest \(Self.f(slowest, 3)) of its fastest")
                 }
             }
         }
         print("FOOT-HAIRPIN \(checked) movements, slowest at most \(Self.f(worstSlowest, 3)) of the fastest, worst acceleration \(Self.f(worstAccel)) mm per (0.01 beat)^2 at \(worstAt)")
         #expect(checked >= 50)
-        #expect(worstAccel < 20, "the foot kinks where it turns back: \(Self.f(worstAccel)) at \(worstAt)")
+        #expect(worstAccel < 11, "the foot kinks where it turns back: \(Self.f(worstAccel)) at \(worstAt)")
     }
 }

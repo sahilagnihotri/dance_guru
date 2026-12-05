@@ -52,11 +52,11 @@ struct FootPath: Sendable {
     static let perSegment = 24
     /// The floor under the curve's own speed in the pace, as a share of its mean speed: the pace density is
     /// the square root of the sum of the two squared. Below it the foot slows with the curve, so at a turn
-    /// straight back it rests. Unsourced tuning (agent-notes/path-r10.md): smaller makes the stop at a hairpin
-    /// sharper; larger slows the foot through every sharp bend, and at 0.35 and 0.5 that moved where the free
-    /// foot is when the standing foot turns enough that the move aside no longer kept the own feet gap in
-    /// ballroom.tango.side.step follower 2 and tango.sanguchito leader 8 (OwnFeetClearanceTests).
-    static let restFloor = 0.25
+    /// straight back it rests. Unsourced tuning (agent-notes/path-r10.md, DG-161): smaller makes the stop at a
+    /// hairpin sharper (at 0.25 the worst hairpin reads 16.20 mm per (0.01 beat)^2 in FootPathTests, at 0.35 9.55);
+    /// larger slows the foot through every sharp bend, and at 0.38 tango.sanguchito leader 8 can no longer both
+    /// keep its own feet gap and pass the collect point at speed (FeetMotionTests, 0.236 of its fastest).
+    static let restFloor = 0.35
 
     init(start: SIMD2<Double>, collect: SIMD2<Double>?, via: [SIMD2<Double>], end: SIMD2<Double>) {
         var knots = [start]
