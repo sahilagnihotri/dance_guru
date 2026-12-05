@@ -158,3 +158,26 @@ Commit gate, clean export of aad7e32 plus FootPath, FootPathTests, the CouplePos
 FeetMotionTests function as committed: 269 tests, 269 passed, 0 failed, 0 skipped, 144 known issues (88.2 s).
 Pushed as 569c516, on top of content-r10's 8433f6e, which landed after the gate above. Clean export of 569c516
 itself: 269 tests, 269 passed, 0 failed, 0 skipped, 135 known issues (8433f6e cleared nine own feet entries).
+
+### DG-157 residue: tango.media.luna follower 4 (main, 2026-12-05)
+
+solver-r10 measured a spike at t 0.4697 (a speed step of about 0.09 m per beat, scaled 1068 at 0.0001 beat) after
+a93f790. Traced on an export of 8c6d4c2 (`DerivedData/path-r10-trace`, `ProbeLunaTests`, window t 0.44 to 0.52,
+drawn left ankle, floor, m per beat^2):
+
+| h (beat) | old FootPath (8433f6e) | FootPath of 569c516 |
+|---|---|---|
+| 0.0001 | 1126.32 at t 0.469700 | 467.85 at t 0.489 |
+| 0.00001 | 6146.34 at t 0.469710 | 476.57 at t 0.48911 |
+| 0.000001 | 90026.56 at t 0.469706 | 477.37 at t 0.48912 |
+
+With the old FootPath it grows about tenfold per tenfold finer step: a velocity step of 90026.56 x 1e-6 = 0.09 m
+per beat, a vertex of the straight chords. 569c516 already removed it; what is left converges (477 m per beat^2
+where the foot rounds the standing ankle, a finite acceleration, not a step). Over the whole movement with
+`around` switched off the foot reads 8.15 at 0.0001 beat; the move aside plays no part (modes 2 and 3 equal 0 and 1).
+Height is no part either: 3D equals floor here.
+
+Test `FootPathTests.mediaLunaFootHasNoSpeedStep` (fine < 600 and fine < 1.2 x coarse, at 0.00001 and 0.0001
+beat). Falsified: with the old FootPath swapped in it FAILS (6146.34; 1126.32 to 6146.34); restored it passes
+(467.85, 476.57). Clean export of 8c6d4c2 plus the test: 270 tests, 270 passed, 0 failed, 0 skipped, 135 known
+issues.

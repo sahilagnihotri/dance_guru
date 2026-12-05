@@ -84,6 +84,32 @@ struct FootPathTests {
         #expect(fine < 1.2 * coarse, "acceleration grows with finer sampling: \(Self.f(coarse)) to \(Self.f(fine))")
     }
 
+    /// DG-157: the spike solver-r10 measured in tango.media.luna follower movement 4 (a speed step of about
+    /// 0.09 m per beat at t 0.4697, scaled 1068 at 0.0001 beat) was a vertex of the straight chords the old
+    /// FootPath moved along: on the drawn ankle, round there, the scaled acceleration grew 1126, 6146, 90027 m
+    /// per beat^2 at 0.0001, 0.00001, 0.000001 beat. Following the curve it settles: 467.85, 476.57, 477.37, the
+    /// peak now at t 0.4891, where the foot rounds the standing ankle (agent-notes/path-r10.md). Bounds are those
+    /// measures with room, not a source.
+    @Test func mediaLunaFootHasNoSpeedStep() throws {
+        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.media.luna" })
+        let seq = CouplePoseSolverTests.single(step), m = step.movements[4]
+        func worst(_ h: Double) -> Double {
+            let lo = 0.44, n = Int((0.08 * m.beats / h).rounded())
+            let points = (0...n).map { k -> SIMD2<Double> in
+                let b = solver.pose(sequence: seq, atBeat: m.startBeat + lo * m.beats + Double(k) * h, role: .follower)
+                return SIMD2(b.leftFoot.x, -b.leftFoot.z)
+            }
+            return (1..<n).map { k in
+                let d = points[k + 1] - 2 * points[k] + points[k - 1]
+                return (d * d).sum().squareRoot() / (h * h)
+            }.max() ?? 0
+        }
+        let coarse = worst(0.0001), fine = worst(0.00001)
+        print("MEDIA-LUNA follower 4 left foot, m per beat^2: \(Self.f(coarse)) at 0.0001 beat, \(Self.f(fine)) at 0.00001")
+        #expect(fine < 600, "the foot's speed steps: \(Self.f(fine)) at 0.00001 beat")
+        #expect(fine < 1.2 * coarse, "acceleration grows with finer sampling: \(Self.f(coarse)) to \(Self.f(fine))")
+    }
+
     /// DG-139: where the free foot's way out of the collect point runs straight back along its way in (the
     /// side and box steps: it starts 4 cm outside the collect point, comes in and goes back out), it comes to
     /// rest at the collect point before it sets off again, as a real foot does, instead of reversing at speed.
