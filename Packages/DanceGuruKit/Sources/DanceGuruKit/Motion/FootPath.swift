@@ -12,10 +12,12 @@ import Foundation
 /// Where the curve turns straight back on itself (a hairpin: the mark lies back along the way the foot came in,
 /// as in the side and box steps), the foot comes to rest at the turn before it sets off again, as a real foot
 /// does, instead of reversing at speed (DG-139). The pace is the arc length with a floor under the curve's
-/// own speed (`restFloor`): where the curve moves well above the floor the two agree to within a few percent,
-/// at a sharp bend the foot slows, and at a turn straight back, where the centripetal curve's own speed falls
-/// to zero, the foot's does too, smoothly. The foot follows the curve itself, not straight chords between
-/// samples of it, and its pace is a smooth function of the clock, so its velocity never steps (DG-157).
+/// own speed: where the curve moves well above the floor the two agree to within a few percent, and at a turn
+/// straight back, where the centripetal curve's own speed falls to zero, the foot's does too, smoothly. The
+/// floor is low (`restFloor`) through every bend that does not turn back, so the foot keeps its speed there,
+/// and rises (`turnBackFloor`) only round a knot where the curve turns back on itself, so the foot comes to
+/// that rest gently (DG-161). The foot follows the curve itself, not straight chords between samples of it,
+/// and its pace is a smooth function of the clock, so its velocity never steps (DG-157).
 struct FootPath: Sendable {
     /// One knot to knot piece of the curve: its four control points and their centripetal parameters
     /// (Barry and Goldman: each step is the square root of the chord), the end ones mirrored from their
@@ -50,13 +52,24 @@ struct FootPath: Sendable {
     /// Table entries per knot to knot segment: 16, 24 and 48 give the same paths to within 0.1 percent of the
     /// worst acceleration (agent-notes/path-r10.md).
     static let perSegment = 24
-    /// The floor under the curve's own speed in the pace, as a share of its mean speed: the pace density is
-    /// the square root of the sum of the two squared. Below it the foot slows with the curve, so at a turn
-    /// straight back it rests. Unsourced tuning (agent-notes/path-r10.md, DG-161): smaller makes the stop at a
-    /// hairpin sharper (at 0.25 the worst hairpin reads 16.20 mm per (0.01 beat)^2 in FootPathTests, at 0.35 9.55);
-    /// larger slows the foot through every sharp bend, and at 0.38 tango.sanguchito leader 8 can no longer both
-    /// keep its own feet gap and pass the collect point at speed (FeetMotionTests, 0.236 of its fastest).
+    /// The floor under the curve's own speed in the pace, as a share of its mean speed, away from any turn
+    /// back: the pace density is the square root of the sum of the two squared, so below it the foot slows with
+    /// the curve. Unsourced tuning (agent-notes/path-r10.md, agent-notes/path-r12.md): larger slows the foot
+    /// through every sharp bend (at 0.38 tango.sanguchito leader 8 can no longer both keep its own feet gap and
+    /// pass the collect point at speed); smaller speeds the bends (0.15: the slowest brush in
+    /// footPathBrushesThroughTheCollectPoint 0.593 against 0.408) but changes which movements the move aside
+    /// planner moves (0.25: 18 against the 19 moveAsideEasesInAndOut expects), so it stays at 0.35.
     static let restFloor = 0.35
+    /// The floor at a knot where the curve turns straight back, as a share of the mean speed. It eases in over
+    /// the two segments either side of the knot, so the foot slows into the turn and away from it over the
+    /// whole of both and rests at the knot gently. Unsourced tuning (agent-notes/path-r12.md): with the floor
+    /// at 0.35 everywhere the worst hairpin in FootPathTests read 9.55 mm per (0.01 beat)^2; with 1.0 here
+    /// 2.01, with 2.0 1.23. Doubling it gains little more, so the smaller is kept.
+    static let turnBackFloor = 1.0
+    /// The turn at a knot, in degrees, from which the floor starts to rise toward `turnBackFloor`, and the turn
+    /// at which it gets there: the bands the tests already use (a brush below 150, a hairpin from 179,
+    /// FeetMotionTests and CouplePoseSolverTests), smoothstepped between. Not from a source.
+    static let turnBackFrom = 150.0, turnBackAt = 179.0
 
     init(start: SIMD2<Double>, collect: SIMD2<Double>?, via: [SIMD2<Double>], end: SIMD2<Double>) {
         var knots = [start]
@@ -97,8 +110,27 @@ struct FootPath: Sendable {
         }
         var arc = 0.0
         for k in 1..<tau.count { arc += (tau[k] - tau[k - 1]) * (speed[k] + speed[k - 1]) / 2 }
-        let floor = Self.restFloor * arc / max(t1, 1e-12)
-        let density = speed.map { ($0 * $0 + floor * floor).squareRoot() }
+        // The floor share at each knot from the turn there (the ends turn nowhere), eased along each segment
+        // from one knot's share to the next with a smoothstep, so the floor, the pace density and with them
+        // the foot's velocity stay smooth across knots.
+        var share = [Double](repeating: Self.restFloor, count: n)
+        for j in 1..<(n - 1) {
+            let a = knots[j] - knots[j - 1], b = knots[j + 1] - knots[j]
+            let cosine = (a * b).sum() / max(((a * a).sum() * (b * b).sum()).squareRoot(), 1e-12)
+            let turn = acos(min(max(cosine, -1), 1)) * 180 / .pi
+            let rise = CouplePoseSolver.smoothstep((turn - Self.turnBackFrom) / (Self.turnBackAt - Self.turnBackFrom))
+            share[j] = Self.restFloor + (Self.turnBackFloor - Self.restFloor) * rise
+        }
+        let mean = arc / max(t1, 1e-12)
+        var density: [Double] = []
+        for i in segments.indices {
+            for k in (i == 0 ? 0 : 1)...Self.perSegment {
+                let e = CouplePoseSolver.smoothstep(Double(k) / Double(Self.perSegment))
+                let floor = (share[i] + (share[i + 1] - share[i]) * e) * mean
+                let v = speed[density.count]
+                density.append((v * v + floor * floor).squareRoot())
+            }
+        }
         var sigma = [0.0]
         for k in 1..<tau.count { sigma.append(sigma[k - 1] + (tau[k] - tau[k - 1]) * (density[k] + density[k - 1]) / 2) }
         self.segments = segments
