@@ -7,6 +7,8 @@ Live version: none (nothing built yet)
 
 Sahil (2026-12-05) answered DG-160: yes, advanced content may ship in release 1. Recorded in the design doc's Release 1 scope: advanced figures ship once they pass every suite; Argentine advanced figures that need the leg path still wait. So BundledStepsTests.noAdvancedContentInReleaseOne is to be replaced, and the five step (DG-123) is to be bundled once its remaining failures are fixed. The app already offers a level only when it has figures, so Advanced will appear in Practice for ballroom once bundled; PracticeUITests and DancePickerTests assert it is not offered and must change with it.
 
+Round 11 dispatched (tasks.md R11-1 to R11-3): solver-r11 (collect, pivot, then step out timing for DG-138, then the five step's pivot conflict), content-r11 (bundle the five step, DG-123), app-r11 (DG-162 app rerun, then the Advanced level tests).
+
 ## 2026-12-05: round 10 closed
 
 Four Opus workers (solver-r10, path-r10, motion-r10, content-r10), all finished. Main gate on a clean export of 8c91fbc: DanceGuruKit 270 of 270, 0 skipped, 128 known issues (143 at round 9: 15 own feet rows cleared, DG-119 known issue gone; one new DG-41 tango pin). Main falsified one item per worker: the lift as plain sine (142.8 to 1428), restFloor 0 (both FootPath tests fail), the ocho.cortado route removed (0.000 m, real failure), the ballroom torso follow off (28 of 78 apart, 0.266). App, Store and Audio suites not rerun: round 10 changed only DanceGuruKit motion code, its tests, the step content scripts and bundled step JSON (DEFER(DG-162): rerun the app suite on My Mac before the next build).
