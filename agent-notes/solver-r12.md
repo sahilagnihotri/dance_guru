@@ -180,3 +180,42 @@ So a cross found from the marks does not find the moments the feet go through, a
 pitch smoothness rules. To work it would need the solver's own path (when the free foot is actually over the
 standing foot) handed to PoseDetail, and even the ideal roll (the measure only override) clears 12 of 77. Not
 worth landing as is; DG-166 stays a measure. The rows need routes or marks.
+
+### DG-166 round 2: the solver's crossing flag plus PoseDetail's roll (export only, not landed)
+
+Built as main asked: `BodyPose.crossing` (0 to 1), set in `solved` from the free foot's own solved path where its
+centreline comes within `footGap` of the standing foot's (first to last such sample, kept per movement like the
+plan), eased over `crossEase` of the foot's travel and back to 0 at lift off and landing; PoseDetail.at reads it
+and pitches the moving foot toward `crossPitch`. The flag finds the right moments (vals.turn follower 3 reads 1.00
+from 0.2 to 0.45 of the movement, open reverse turn leader 0 and side step leader 2 likewise at the deepest beat).
+Results, full kit suite in the export:
+
+| variant | own feet rows cleared | what else broke |
+|---|---|---|
+| -30, ease 0.2, no taper, all styles | 1 (parada follower 4) | ballroom grounding pitch 45 deg, toe rise 15, pause snaps 30, pitchNeverJumps 30 and 45, roomFades 15, ballroom heel lead lands at -30 |
+| -30, ease 0.2, flat at lift off and landing, all styles | 1 | ballroom grounding pitch 20 deg and pelvis 0.018 to 0.022, toe rise 15, pause snaps 3.6 to 3.8, pitchNeverJumps 7.7 (ballroom) and 3.7 (vals), roomFades 5.4, ORT leader level 0.019 against 0.014 |
+| -40, ease 0.3, Argentine only | 0 | pause snaps tango 5.3 |
+
+Why it clears so few where the measure only roll cleared 12: grounding turns a foot in the air about its ankle and
+lifts it only until the ball is off the floor, so the ball drops to the floor and the arch sits about 1 cm lower
+than the measure's roll about the ball kept at its own lift. Rows come within 0.002 to 0.014 m of clear and stay
+held. Getting the measure's 12 would need the solver to raise the free ankle as well (the ball held at its lift),
+which moves leg reach and the pelvis. Not landed: one row at best, and the pitch smoothness tests break.
+
+### The 77 rows by figure and where they go through (3D probe, standing foot "along" range, extra lift needed)
+
+Almost every row's contact runs along most of the standing foot (heel to toe), so the free foot is sliding past
+lengthwise through it, not stepping over its toes or round its heel. By figure:
+- ballroom.tango (32 rows: back corte, five step, ORT, promenade, side step, walks): feet nearly parallel in line
+  (CBMP and promenade closes); a dancer passes beside, so these want the marks a foot's width apart or a route
+  aside, ruled cases aside (promenade follower 3, walks follower 5, five step follower 7).
+- tango.giro.left/right, media.luna, vals.turn (22 rows): molinete side and back steps round a pivoting standing
+  foot; the free foot sweeps along the standing foot while it turns. A dancer keeps the free foot collected at the
+  standing ankle until the pivot is done (the latePivot idea extended to side steps) or steps round the heel.
+- tango.parada, sacada, salida.cruzada, basic8 follower 4 and 6, cruzada (13 rows): crosses and sacada contacts;
+  the cross rows want the crossing foot in front of the standing toes (a toe route) and the sacada rows are ruled
+  contact (TODO DG-138: unless a source says the feet touch).
+- tango.sanguchito (8 rows), ocho.milonguero (2): close passes in a tight figure; marks or a heel route.
+Not yet tried: the front of toes route with the free foot lifted over the standing toes at their height plus
+clearance (toe top 0.02 m, so a sole near 0.04 m) measured in 3D; my earlier floor routes (item 2) went round the
+toes in plan, not over them.
