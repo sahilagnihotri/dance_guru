@@ -61,4 +61,31 @@ struct SolverBesideRouteTests {
         #expect(m.ankles >= CouplePoseSolver.ankleGap - 1e-9, "ankles \(m.ankles) m apart")
         #expect(StepValidator.distance(m.start, SIMD2(-0.12, 0)) < 1e-9 && StepValidator.distance(m.end, b) < 1e-9)
     }
+
+    /// DG-123: a staccato (ballroom) foot on the route keeps its delay and hold. The five step's leader movement 1:
+    /// his right, 0.21 m behind his left and 0.05 m to its right, comes in beside it while his left turns 90 degrees,
+    /// and steps out to his right. On the route as the Argentine feet take it his right moved for 0.520 of the
+    /// movement, over FeetMotionTests' staccato 0.5; on the partly eased clock (`besideRouteEase`) it moves for
+    /// less, keeps its own feet gap, and still comes in within 0.15 m of his left ankle.
+    @Test func staccatoFootKeepsItsHoldOnTheRoute() {
+        let from = DancerPose(left: FootPlacement(pos: SIMD2(0.01, 0.145), angle: 0),
+                              right: FootPlacement(pos: SIMD2(0.06, -0.065), angle: 0), weight: .left, torso: 20, pivot: 0)
+        let to = DancerPose(left: FootPlacement(pos: SIMD2(0.01, 0.145), angle: 90),
+                            right: FootPlacement(pos: SIMD2(0.252, 0.227), angle: 90), weight: .right, torso: 60, pivot: 90)
+        let poses = (0...100).map { k in
+            solver.solve(from: from, to: to, t: min(Double(k) / 100, 1 - 1e-6), offset: .zero, style: .ballroomTango)
+        }
+        let right = poses.map { Self.floor($0.rightFoot) }, left = poses.map { Self.floor($0.leftFoot) }
+        let speeds = zip(right, right.dropFirst()).map { StepValidator.distance($0, $1) }
+        let peak = speeds.max() ?? 0
+        let moving = Double(speeds.filter { $0 > 0.2 * peak }.count) / Double(speeds.count)
+        let gap = poses.indices.map { k in
+            CouplePoseSolver.footGapBetween(right[k], poses[k].rightFootYaw, left[k], poses[k].leftFootYaw)
+        }.min() ?? 0
+        let closest = poses.indices.map { StepValidator.distance(right[$0], left[$0]) }.min() ?? 0
+        print("BESIDE-ROUTE staccato: moving \(moving), centreline gap \(gap) m, closest \(closest) m")
+        #expect(moving <= 0.5, "moving for \(moving) of the movement")
+        #expect(gap >= 0.045, "free foot \(gap) m from the standing foot")
+        #expect(closest < 0.15, "comes no nearer than \(closest) m")
+    }
 }

@@ -82,3 +82,42 @@ Full kit suite on the export with the change: 272 tests, 0 failed, 0 skipped, 11
   to it, 0.095 m behind the heel, then turned back, which means toeing in or a 270 degree swivel. Neither reads as
   the charted step. These are the giros, media luna, vals.turn, basic8 and cruzada crosses, back corte, ORT, side step
   and walks crosses. DEFER(DG-138).
+
+### Item 2: the five step (DG-123), leader movement 1 and follower movement 7
+
+Generated with `--advanced` into a clean export of 0397e60 (DerivedData/solver-r11-export2; content-r11's script at
+9bfeed3; the seven bundled ballroom JSON regenerate identical). Five step probe (own feet, closest the free ankle
+comes to the standing ankle, marks read in the standing foot's frames):
+
+| Movement | as authored | via dropped, collect on | via dropped, collect off |
+|---|---|---|---|
+| leader m1 (his right round his left, left turns 90) | own 0.046, closest 0.178 | own 0.049, closest 0.078 (route taken) | own 0.046, closest 0.175 |
+| follower m7 (her right across behind her left, left turns 90) | own 0.096, closest 0.210 | own 0.000, closest 0.065 | own 0.000, closest 0.189 |
+
+Leader m1: both marks lie on his right side in the left foot's frames (start 0.05 right and 0.21 behind, end 0.08
+right and 0.24 behind the turned foot), so the beside route takes it once the via is dropped. But as the Argentine
+feet take it, it moved for 0.520 of the movement (FeetMotionTests staccato bound 0.5; 0.517 on the solver's own
+measure). So the route now runs a staccato foot on a clock eased `besideRouteEase` (0.6) of the way to smoothstep,
+and refuses a staccato route moving for more than `besideRouteMovingMost` (0.48) of its movement. Sweep of the ease
+(moving share, slowest through the middle, own feet gap on the solver's 100 samples): 0 gives 0.517, 0.457, 0.049;
+0.3 gives 0.495, 0.467, 0.048; 0.5 gives 0.479, 0.401, 0.047; 0.6 gives 0.468, 0.368, 0.047; 0.7 gives 0.462,
+0.336, 0.046; 1 gives 0.446, 0.251, 0.045 (refused: slowest under 0.27, gap under 0.046).
+
+Full kit suite with that five step bundled (leader m1 via dropped, collect on; no registration): 272 tests, 7 failed
+issues, every one content's or follower m7's: BallroomFigureTests registration, the two pelvis level rows (follower
+0.101, leader 0.045), freeFootComesInBesideTheStandingFoot follower m7 (0.210), pelvisHeightRateHasNoKink (follower
+m7, 0.467) and ballroomGroundingNeverJumps (4.54 degrees, seed 4 beat 59.55, follower m7, both drawn figures).
+Leader m1's collect miss (0.178) and the staccato row are gone. As authored (with its via) the same run has the
+leader m1 collect miss too (8 issues).
+
+Follower m7 is not helped: in her left foot's frames she starts 0.35 left and 0.15 behind it and ends 0.31 to its
+right, so it is a cross, outside the route. Measured in the start frame the end mark is 0.31 m straight ahead of
+the unturned left foot, so a way up her left side and across ahead of the left toe would clear if the left foot
+pivoted only after her right had landed; the ballroom pivot turns with the weight shift (t 0.3 to 0.9, ruled from
+research, DG-120), so the toe turns into that way while she travels. Not tried in code. DEFER(DG-123).
+
+Test SolverBesideRouteTests.staccatoFootKeepsItsHoldOnTheRoute (leader m1's marks through `solve`, ballroom): moving
+0.47, own feet gap 0.0467, closest 0.074. Falsified with the 0397e60 solver (route, no ease, no guard): FAILS,
+moving 0.52. Restored: passes.
+
+Full kit suite on the export without the five step: 273 tests, 0 failed, 0 skipped, 117 known issues.

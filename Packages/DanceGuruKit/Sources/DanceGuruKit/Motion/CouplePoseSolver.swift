@@ -316,7 +316,7 @@ public struct CouplePoseSolver: Sendable {
                                          standPos: standPos, via: via)
                 let route = Self.besideRoutes.withLock { $0[key] } ?? {
                     let made = Self.besideRoute(moveFrom: moveFrom, moveTo: moveTo, collectGap: d.collectGap,
-                                                stand: standAt, today: { u in
+                                                action: action, stand: standAt, today: { u in
                         let p = passing(u)
                         return (p + Self.right(standAt(u).yaw) * plan.at(u, free: p), freeAt(u).yaw)
                     })
@@ -848,12 +848,15 @@ public struct CouplePoseSolver: Sendable {
     struct BesideRoute: Sendable {
         let path: FootPath
         let startYaw: Double, endYaw: Double
+        /// True for a staccato foot: its path runs on a clock eased `besideRouteEase` of the way to `smoothstep`, so
+        /// it sets off and lands more sharply and moves for less of the movement (FeetMotionTests, staccato).
+        var eased = false
 
         /// The free foot's floor point and turn at its progress `u`, the standing foot being `stand(u)`.
         func at(_ u: Double, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> (pos: SIMD2<Double>, yaw: Double) {
-            let s = stand(u)
-            return (CouplePoseSolver.fromLocal(path.position(u), s),
-                    s.yaw + CouplePoseSolver.lerp(startYaw, endYaw, CouplePoseSolver.smoothstep(u)))
+            let s = stand(u), eases = CouplePoseSolver.smoothstep(u)
+            let clock = eased ? u + CouplePoseSolver.besideRouteEase * (eases - u) : u
+            return (CouplePoseSolver.fromLocal(path.position(clock), s), s.yaw + CouplePoseSolver.lerp(startYaw, endYaw, eases))
         }
     }
 
@@ -877,9 +880,11 @@ public struct CouplePoseSolver: Sendable {
     /// - the route keeps `footGap` everywhere, the ankles `ankleGap` apart (FeetMotionTests, round the foot);
     /// - the foot keeps moving through the middle of its travel, its slowest over the middle 60 percent at least
     ///   `besideRouteSlowest` of its fastest (FeetMotionTests, at speed). A foot that only turns with the pivot and
-    ///   then stands still beside the standing foot fails this, and keeps today's way.
+    ///   then stands still beside the standing foot fails this, and keeps today's way;
+    /// - a staccato (ballroom) foot, whose route runs on a partly eased clock (`besideRouteEase`), moves for at most
+    ///   `besideRouteMovingMost` of the movement (FeetMotionTests, staccato).
     static func besideRoute(moveFrom: FootPlacement, moveTo: FootPlacement, collectGap: Double,
-                            stand: (Double) -> (pos: SIMD2<Double>, yaw: Double),
+                            action: StyleAction, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double),
                             today: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> BesideRoute? {
         let n = besideRouteSamples
         let us = (0...n).map { Double($0) / Double(n) }
@@ -892,8 +897,10 @@ public struct CouplePoseSolver: Sendable {
         let start = toLocal(moveFrom.pos, s0), end = toLocal(moveTo.pos, s1)
         guard start.x * end.x > 0 else { return nil }
         let side: Double = start.x > 0 ? 1 : -1
+        let span = action.footArrives - action.footStarts
         let route = BesideRoute(path: FootPath(start: start, collect: SIMD2(side * collectGap, 0), via: [], end: end),
-                                startYaw: wrap(moveFrom.angle - s0.yaw), endYaw: wrap(moveTo.angle - s1.yaw))
+                                startYaw: wrap(moveFrom.angle - s0.yaw), endYaw: wrap(moveTo.angle - s1.yaw),
+                                eased: span < 1)
         let points = us.map { route.at($0, stand: stand) }
         for (k, u) in us.enumerated() {
             let a = stand(u)
@@ -903,6 +910,9 @@ public struct CouplePoseSolver: Sendable {
         let speeds = zip(points, points.dropFirst()).map { StepValidator.distance($0.pos, $1.pos) }
         guard let peak = speeds.max(), peak > 0,
               (speeds[(n / 5)..<(4 * n / 5)].min() ?? 0) / peak >= besideRouteSlowest else { return nil }
+        // A staccato foot moves faster than a fifth of its peak for at most `besideRouteMovingMost` of the movement.
+        let moving = Double(speeds.filter { $0 > 0.2 * peak }.count) / Double(speeds.count) * span
+        if span < 1, moving > besideRouteMovingMost { return nil }
         return route
     }
 
@@ -913,6 +923,14 @@ public struct CouplePoseSolver: Sendable {
     /// FeetMotionTests holds every brushing foot to, with a little room, since the poses it measures pass the leg's
     /// reach as well. Unsourced: at 0.3 tango.ochos.forward follower 1 (0.279) kept today's way.
     static let besideRouteSlowest = 0.27
+    /// The most of its movement a rerouted staccato (ballroom) foot may move for, faster than a fifth of its peak:
+    /// FeetMotionTests' 0.5 with a little room. Unsourced, like that bound.
+    static let besideRouteMovingMost = 0.48
+    /// How far a staccato foot's route clock is eased toward `smoothstep`. Unsourced, measured on 2026-12-05 on the
+    /// five step's leader movement 1 (agent-notes/solver-r11.md): moving share 0.517 at 0, 0.479 at 0.5, 0.468 at
+    /// 0.6, 0.446 at 1; its slowest through the middle 0.457, 0.401, 0.368, 0.251; own feet gap 0.049, 0.047,
+    /// 0.047, 0.045. 0.6 keeps all three inside their bounds with the most room.
+    static let besideRouteEase = 0.6
     /// Routes already worked out, nil where the movement keeps today's way, under the plan's key (`besideKey`).
     static let besideRoutes = Mutex<[[Double]: BesideRoute?]>([:])
 
