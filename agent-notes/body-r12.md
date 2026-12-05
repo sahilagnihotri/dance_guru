@@ -600,3 +600,17 @@ through (her left arm, the leader turned -50 to -70 in place: 8.6 to 9.6 cm roun
 ellipse), a known issue under DG-176. Ballroom hold knuckles at her spine 194 of 256; hands on the blade 3110
 of 3136, off the side 1. Falsified: slide switched off fails both tests (39 real frames, 25 fixture rows).
 Kit 306 of 306, 0 skipped; app 286.
+
+### DG-175 measured after b09e3fd: what changes with the skeleton's shoulders everywhere
+
+Export with HumanRetarget.shoulders returning skeletonShoulders (both rigs have a spine): kit 306, 5 fail
+(11 on 92b2237's base):
+- SacadaFamilyTests.holdStaysOutBeyondHisShoulder (content-r12's): joined hands 0.023 m out in tango.parada
+  beat 4.19 and 0.049 in tango.sacada beat 3.10, against 0.06.
+- joinedHandsMeetPalmToPalm: the same parada frame, 0.023 against 0.06. The joined hold is placed from the
+  estimated left shoulder; his real one sits further out, so "out beyond it" shrinks.
+- embraceReachesFromTheGivenShoulders: back hand 0.052 short against 0.05, tango.ochos.back beat 3.61.
+- backArmsWrapRoundThePartner: 1 frame, his right forearm 0.941 at tango.sacada beat 5.81.
+- leanCarriesTheShouldersForward: the real shoulders rise a little as she leans (the clavicle sits behind the
+  spine), where the estimate dropped them; the forward part passes.
+Not changed in the tree.
