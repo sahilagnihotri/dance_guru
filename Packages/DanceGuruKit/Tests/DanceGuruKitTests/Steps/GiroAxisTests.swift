@@ -74,23 +74,24 @@ struct GiroAxisTests {
         return zip(chests, chests.dropFirst()).map { $1 - $0 }
     }
 
-    /// One turn is two whole molinete cycles: eight travelling steps of 45 degrees each, cued forward, side,
-    /// back, side twice over. Turning left, her left foot takes the forward and back steps (it crosses in front
-    /// of her, then behind) and her right, the foot that leads round the circle, takes the side steps. Turning
-    /// right the feet swap: her left leads round and takes the side steps, her right crosses, and every step
-    /// turns the couple 45 degrees clockwise. A last movement
-    /// closes her left foot without weight and does not turn the couple. Eight and not the textbook four
-    /// because four steps of 90 degrees leave 0.054 m between the partners' legs in this app's figures, under
-    /// the 0.06 m of `LegClearanceTests` (agent-notes/giro.md round 5); seven, as before, matches no source.
-    /// The vals turn starts its cycle on the back step, which is where teachers put the quick step (DG-61).
-    @Test(arguments: [("tango.giro.left", ["Forward", "Side", "Back", "Side"], 1.0),
-                      ("vals.turn", ["Back", "Side", "Forward", "Side"], 1.0),
-                      ("tango.giro.right", ["Side", "Back", "Side", "Forward"], -1.0)])
-    func oneTurnIsTwoMolineteCycles(id: String, cycle: [String], turn: Double) throws {
+    /// One tango giro turn is one molinete cycle, the textbook giro: four travelling steps of 90 degrees each, cued forward,
+    /// side, back, side. Turning left, her left foot takes the forward and back steps (it crosses in front of her,
+    /// then behind) and her right, the foot that leads round the circle, takes the side steps. Turning right the
+    /// feet swap: her left leads round and takes the side steps, her right crosses, and every step turns the
+    /// couple 90 degrees clockwise. A last movement closes her left foot without weight and does not turn the
+    /// couple. The tango giros took eight steps of 45 degrees while four measured 0.054 m between the legs, under
+    /// the 0.06 m of `LegClearanceTests`; on the current rig four measure 0.067 to 0.073 m (DG-60,
+    /// agent-notes/content-r12.md). The vals turn keeps two cycles of eight 45 degree steps: four put a kink in her
+    /// pelvis height on the quick side step (SolverPelvisRateTests). It starts its cycle on the back step, which is
+    /// where teachers put the quick step (DG-61).
+    @Test(arguments: [("tango.giro.left", ["Forward", "Side", "Back", "Side"], 1.0, 4),
+                      ("vals.turn", ["Back", "Side", "Forward", "Side"], 1.0, 8),
+                      ("tango.giro.right", ["Side", "Back", "Side", "Forward"], -1.0, 4)])
+    func oneTurnIsWholeMolineteCycles(id: String, cycle: [String], turn: Double, count: Int) throws {
         let sideFoot: Foot = turn > 0 ? .right : .left, crossFoot: Foot = turn > 0 ? .left : .right
         let step = try Self.bundled(id)
         let steps = Self.travelling(step)
-        #expect(steps.count == 8, "\(id): \(steps.count) travelling steps in one turn")
+        #expect(steps.count == count, "\(id): \(steps.count) travelling steps in one turn")
         #expect(step.movements.count == steps.count + 1, "\(id): one closing movement after the turn")
         for (i, m) in steps.enumerated() {
             let word = cycle[i % 4]
@@ -99,7 +100,7 @@ struct GiroAxisTests {
         }
         let turns = Self.turns(step)
         for (i, t) in turns.dropLast().enumerated() {
-            #expect(abs(t - 45 * turn) < 0.01, "\(id) step \(i + 1) turns the couple \(t) degrees")
+            #expect(abs(t - 360 / Double(count) * turn) < 0.01, "\(id) step \(i + 1) turns the couple \(t) degrees")
         }
         #expect(abs(turns.last ?? 1) < 1e-9, "\(id): the close turns the couple")
         let close = try #require(step.movements.last)
@@ -107,16 +108,16 @@ struct GiroAxisTests {
         print("GIRO-AXIS \(id) \(steps.count) travelling steps, \(turns.dropLast().min()!) to \(turns.dropLast().max()!) degrees each")
     }
 
-    /// The tango giro steps on every count: her eight travelling steps start on counts 1 to 8, so the whole
-    /// turn is one phrase of eight counts and the sequence generator can place it. The close has no count of
-    /// its own; it takes the second half of count 8.
+    /// The tango giro steps on every count: her four travelling steps start on counts 1 to 4, so the whole turn
+    /// is half a phrase of eight counts and the sequence generator can place it. The close has no count of its
+    /// own; it takes the second half of count 4.
     @Test(arguments: ["tango.giro.left", "tango.giro.right"])
     func tangoGiroStepsOnEachCountOfOnePhrase(id: String) throws {
         let step = try Self.bundled(id)
         let meter = step.style.meter
         let counts = Self.travelling(step).map { $0.startBeat / meter.beatsPerCount + 1 }
-        #expect(counts == [1, 2, 3, 4, 5, 6, 7, 8], "her steps start on counts \(counts)")
-        #expect(step.durationCounts == Double(meter.countsPerPhrase), "\(step.durationCounts) counts")
+        #expect(counts == [1, 2, 3, 4], "her steps start on counts \(counts)")
+        #expect(step.durationCounts * 2 == Double(meter.countsPerPhrase), "\(step.durationCounts) counts")
     }
 
     /// The vals turn has one quick step in each cycle, on beat 2, and never steps on every beat (DG-61): back

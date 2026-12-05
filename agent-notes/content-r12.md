@@ -131,10 +131,14 @@ Measured four step giros on the current rig (ProbeR12, generated with giro(steps
 The old rig gave 0.054 m at best for four steps (agent-notes/giro.md). Now all three clear the 0.06 m rule at the
 hold radius; the left giro also clears the 0.072 m margin, the right and the vals turn do not. The sourced radius
 (0.15 to 0.30 m) still does not clear the rule.
-Decision (research ruling): four steps per turn, the textbook count, at the hold radius; the right giro and the
-vals turn are exempt from the render margin (not the rule) on Yang's "leg contact is not something to fear". Own
-feet: four step crosses are follower 0 to 3 (left, vals) and 1 to 4 (right), already throughToday rows; the rows
-for 4 to 7 (left, vals) and 5 to 8 (right) no longer exist and must leave OwnFeetClearanceTests (not my file).
+Decision (research ruling): the tango giros take four steps per turn, the textbook count, at the hold radius; the
+right giro is exempt from the render margin (not the rule) on Yang's "leg contact is not something to fear".
+The vals turn keeps eight steps: with four (beats 1 2 3 2 1) the full suite failed once, SolverPelvisRateTests
+.vals 0.0972 m per beat against its 0.03 bound, seed 7 follower beat 49.73 (vals.turn placed at 48, so 1.73 in:
+her quick side step on beat 2). DEFER(DG-60) for the vals turn.
+Own feet: the four step crosses are follower 0 to 3 (left) and 1 to 4 (right), already throughToday rows; rows
+tango.giro.left follower 4 to 7 and tango.giro.right follower 5 to 8 no longer exist and must leave
+OwnFeetClearanceTests (solver-r12's file; asked main). The gate ran with those 8 rows dropped in the export only.
 
 ### DG-111 rock turn step 5 CBMP: not attempted this round
 
@@ -147,3 +151,26 @@ touches the three bundled figures that share rock_turn plus the outside swivel d
 the round 2 grids (agent-notes/content.md) as the starting point. DEFER(DG-111)
 DG-62 gate: clean export of 73e337d plus basic8, tango.baldosa, milonga.baldosa JSON and Basic8ReboteTests: 276
 tests, 0 failed, 0 skipped, 105 known issues (0e43604 alone: 105 known).
+
+### DG-96 open reverse turn, lady outside: still not bundled
+
+Bundled on a clean export of b2154da with the current constants: 274 tests, 18 failures. Gone since round 4: the
+travel cue (travelCuesMoveTheFootThatWay passes) and the CouplePoseSolverTests continuity jump. Still failing:
+- OwnFeetClearanceTests, 9 movements: leader 0 to 4 (0.004, 0.000, 0.000, 0.001, 0.000), follower 0, 1, 2, 4
+  (0.011, 0.000, 0.003, 0.000). Steps 1 and 2 are the lady in line version's, whose identical movements are 10
+  throughToday rows (DG-138); asked main whether the outside version may hold the same rows. Not bundled meanwhile.
+- ClearanceMarginTests: 0.0700 at beat 5.85 (step 5). Grid on OUT_FINISH_SHIFT and OUT5_VIA: (0, -0.04) gives
+  0.0736 with either via (0.25 or 0.30 from her left); (0.04, 0) 0.0600; (-0.04, 0) 0.0658 to 0.0668. Not adopted
+  yet, as the hands are measured at the finish too.
+- HumanRigTests joinedHandsMeetPalmToPalm (cramped at his shoulder) and backArmsWrapRoundThePartner (forearm
+  through her).
+- SolverPelvisRateTests 0.252 m per beat and FeetMotionTests grounding pitch 5.43 degrees, both seed 2 follower beat
+  60.34, which is 4.34 into the figure: her step 4, the LF that crosses 0.31 m sideways back into line while her
+  feet turn from 315 to 360.
+- Level pins and the rhythm table (registration, not defects).
+DEFER(DG-96)
+DG-60 gate: clean export of 532c336 plus the two giro JSON, GiroAxisTests, ClearanceMarginTests, and
+OwnFeetClearanceTests with the 8 stale rows dropped (export only): 276 tests, 0 failed, 0 skipped, 97 known.
+Falsified in the export: old eight step giro JSON with the new GiroAxisTests: 22 issues (8 travelling steps, 45
+degree turns, counts 1 to 8, 16 counts); new JSON with the giro.right exemption removed: everyFigureClearsTheMargin
+fails "tango.giro.right 0.0662" (ClearanceMarginTests' own minimum, pinned at that).

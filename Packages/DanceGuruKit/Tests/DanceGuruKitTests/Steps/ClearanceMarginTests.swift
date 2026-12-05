@@ -71,7 +71,13 @@ struct ClearanceMarginTests {
     /// (agent-notes/content-r9.md); each may not fall more than 3 mm below it, nor below the rule. The ruling
     /// named five figures; baldosa (0.088), basic8 and salida cruzada (0.073) now clear the margin and are held
     /// to it by `everyFigureClearsTheMarginOrIsExempt`.
-    static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649, "tango.ocho.cortado": 0.0612]
+    ///
+    /// DG-60 adds the four step giro to the right (0.0662 m), measured 2026-12-05 (agent-notes/content-r12.md): in a
+    /// close embrace giro "leg contact is not something to fear" and stepping wide to avoid his leg is "a common
+    /// mistake" (Paul Yang, quoted in documentation/research/2026-12-03-tango-geometry-research.json), so the
+    /// margin gives way there while the 0.06 m rule still holds.
+    static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649, "tango.ocho.cortado": 0.0612,
+                                           "tango.giro.right": 0.0662]
 
     @Test func exemptFiguresHoldTheirMeasuredGap() throws {
         for (id, pinned) in Self.exempt.sorted(by: { $0.key < $1.key }) {

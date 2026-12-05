@@ -144,6 +144,18 @@ def ochos(back, style="tango", beats=2):
             cues[i][0], cues[i][1]))
     return step(idv, style, "intermediate", name, "open", notes, moves)
 
+# Steps per full giro and their lengths (DG-60). Four steps of 90 degrees is the textbook molinete (Fredosaurus,
+# Tango E14, Katrin and Jorge, Tanguito, Wartluft, in documentation/research/2026-12-03-tango-geometry-research.json).
+# Until round 12 four steps measured 0.054 m between the legs, under the 0.06 m rule, so the giros took eight; on
+# the rig at b2154da four steps at the hold radius measure 0.0734 m (left), 0.0662 to 0.0669 m (right) and 0.0692 m (vals
+# turn), all over the rule (agent-notes/content-r12.md). Under the 0.072 m margin the right giro is exempt by
+# research: in a giro "leg contact is not something to fear" (Paul Yang, close embrace giro, quoted in the research
+# file above), ClearanceMarginTests.exempt. Even timing, one step per count (ruling m,
+# agent-notes/research-argentine.md: "S S Q Q or even"). The vals turn keeps eight steps: four (beats 1 2 3 2 1)
+# put a 0.097 m per beat kink in her pelvis height on the quick side step (SolverPelvisRateTests bounds vals at
+# 0.03, seed 7 follower beat 49.73), DEFER(DG-60).
+GIRO_STEPS, GIRO_BEATS = 4, [2, 2, 2, 1, 1]
+
 HOLD_RADIUS = math.hypot(0.06, 0.35)  # his standing left foot to her centre in the hold, 0.355 m
 
 def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=None, far_side_room=0.0, direction="left"):
@@ -657,19 +669,19 @@ steps = [
     ("tango", giro("tango.giro.left", "tango", "Giro to the left",
                    ["The follower walks around the leader in the molinete cycle: forward, side, back, side. Her left foot crosses in front of her, her right opens to the side, her left crosses behind her, her right opens to the side again.",
                     "The leader turns in place on his left foot, his axis, and keeps the follower in front. She circles his standing foot, not the middle of the couple, and stays the same distance from it all the way round.",
-                    "Choice made: one turn is two cycles, eight steps of 45 degrees. The textbook giro is one cycle, four steps of 90 degrees. In this app's figures four steps leave at best 0.054 m between her arriving knee and his standing leg, at every radius tried from 0.30 to 0.42 m, and the app's own rule asks for 0.06 m between the partners' legs. Eight is the next count teachers name. This is the app's constraint, not a teaching source.",
-                    "Choice made: she circles at the distance of the hold, 0.355 m from his standing foot to the middle of her feet. The only figure a source gives is 0.15 to 0.30 m foot to foot in close embrace; at 0.30 m her legs pass 0.023 m from his right leg in this app's figures, and the smallest radius that clears is 0.345 m. The app's leg clearance rule and the hold set this radius, not a source.",
-                    "One step on each of the eight counts of a phrase. Her last step lands on count 8 and her left foot closes beside it, without weight, in the second half of that count.",
+                    "One turn is one cycle, four steps of a quarter turn each, as teachers describe the giro.",
+                    "Choice made: she circles at the distance of the hold, 0.355 m from his standing foot to the middle of her feet. The only figure a source gives is 0.15 to 0.30 m foot to foot in close embrace; at 0.30 m her legs pass 0.040 m from his right leg in this app's figures, under the app's 0.06 m rule. The app's leg clearance rule and the hold set this radius, not a source.",
+                    "One step on each of four counts. Her last step lands on count 4 and her left foot closes beside it, without weight, in the second half of that count.",
                     "No extra room on the far side of the turn. How much wider the far side is depends on the embrace, the leader, his footwork and the tempo."],
-                   steps_per_turn=8, beats=[2, 2, 2, 2, 2, 2, 2, 1, 1], radius=None)),
+                   steps_per_turn=GIRO_STEPS, beats=GIRO_BEATS, radius=None)),
     ("tango", giro("tango.giro.right", "tango", "Giro to the right",
                    ["The follower walks around the leader to his right, clockwise, toward the closed side of the embrace, in the molinete cycle: side, back, side, forward. Her left foot opens to the side, her right crosses behind her, her left opens to the side again, her right crosses in front of her.",
                     "The leader turns in place on his left foot, his axis, turning his chest to the right a little ahead of her, and keeps the follower in front. She circles his standing foot at the same distance all the way round. He finishes with his weight still on his left.",
                     "Choice made: the cycle starts with her side step because her left foot is free in the hold, and the back cross comes before the front cross, as in the clockwise molinete Tango Secrets describes. Teachers also start it from the cross with her right foot forward.",
-                    "Choice made: one turn is two cycles, eight steps of 45 degrees, as in the giro to the left. The textbook giro is one cycle of four steps of 90 degrees; in this app's figures four steps clockwise bring the legs together, under the app's 0.06 m rule. This is the app's constraint, not a teaching source.",
+                    "One turn is one cycle, four steps of a quarter turn each, as in the giro to the left.",
                     "Teacher question: sources differ on whether the leader turns on his left foot or his right, and on which foot he finishes. This figure keeps him on his left, so it starts and ends in the normal hold.",
-                    "One step on each of the eight counts of a phrase. Her last step lands her right foot on its starting mark on count 8, and her left foot closes beside it, without weight, in the second half of that count."],
-                   steps_per_turn=8, beats=[2, 2, 2, 2, 2, 2, 2, 1, 1], radius=None, direction="right")),
+                    "One step on each of four counts. Her last step lands her right foot on its starting mark on count 4, and her left foot closes beside it, without weight, in the second half of that count."],
+                   steps_per_turn=GIRO_STEPS, beats=GIRO_BEATS, radius=None, direction="right")),
     ("tango", media_luna()),
     ("tango", ocho_milonguero()),
     ("tango", salida_cruzada()),
