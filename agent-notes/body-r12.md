@@ -538,3 +538,24 @@ back.corte 3.5 to 0.869. backArmsWrapRoundThePartner never sees this, because it
 ballroom style. So the ballroom hold puts his forearm through her chest in the app on HEAD, by the ellipse.
 Open question for main: is the ellipse too big for her in the ballroom hold (rest 0.94), or must the hand
 slide off her spine in those frames? Bounding through by the hand's own depth still left the hold at 40.
+
+### DG-96 ORT lady outside: ballroomHoldIsTheBallroomFrame measured
+
+Export: HEAD plus content-r12's ballroom.tango.open.reverse.turn.outside.json. Probe (ProbeOrtTests in
+body-r12-export22): at beats 3.0 to 4.1 her pelvis is 0.17 to 0.34 m to his right and 0.30 to 0.38 ahead, her
+torso square to his (relative yaw -170 to -180), his torso held at 90. His right shoulder then sits 0.03 to
+0.14 m to HER right of her spine, so her left blade is out of reach (hand to shoulder 0.479 = 0.97 of reach).
+onBack searches blade+step and blade-step alternately, and the first reachable point is on her right side:
+the knuckles go 0.17 to 0.20 m past her spine (the 9 failures). The in-line ORT has his shoulder 0.13 to 0.30
+on her left of her spine, so it never crosses.
+Turning her torso alone (probe, -60 to +60 degrees): about 10 to 20 degrees one way flips the slide to her left
+side (-0.18 to -0.20), the other way needs 50 to 60 to come back under 0.06.
+Candidate fix in my files (DerivedData/body-r12-spine-HumanRig.swift): onBack slides only on the hand's own
+side of the spine. With it the ORT outside knuckles are -0.18 to -0.20 (none past), atSpine 75, and HEAD's kit
+is 305 of 305. Not landed: a fixture on HEAD (ballroom pause, her moved 0 to 0.4 m to his right, turned -20 to
+20) still finds knuckles 0.08 to 0.14 past her spine with it, by the DG-28 pull toward his shoulder once the
+slide reaches the seam, so I have no honest falsifying test on HEAD yet.
+Left with the rule, on the ORT outside export: his left hand 0.005 to 0.041 m below his shoulder at beats 3.6
+to 4.1 (all her torso turns), the joined hands cramped (-0.005 m out), her left hand up to 4.2 cm short of
+its target from the skeleton shoulders at beats 3.35 to 3.8. Those follow from her standing square 0.34 m to
+his right; a source for the ballroom outside partner frame (CBMP, torsos turned) would settle the content.
