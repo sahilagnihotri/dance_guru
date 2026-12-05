@@ -325,3 +325,20 @@ pitch jumps come from the lowered grounding target. No sink in 1 to 2 cm passes 
 ballroomGroundingNeverJumps, and none brings walks F within 2 cm of walks L's level gate. Reported to main;
 nothing applied to the tree. Change 3 (D 0.32 to 0.29) would bring the couple closer and make the clashes worse,
 so it waits on this.
+
+### DG-117 option (a), capping the grounding lift: diagnosed, no route inside my files
+
+Main ruled option (a). Probe on a fresh export of 304c5cf (mannequin, walks follower, every 1/16 beat):
+the low points are 0.911 m at beat 2.6 and 0.921 at 4.2 (standing 0.950). At both, she walks back, the body has
+travelled back over the new standing foot during the staccato wait (`footStarts` 0.2, sourced: "delay the movement
+of the non-supporting foot"), and the front foot is still on its mark 0.30 m ahead, on a toe release. Grounding
+cannot lift her: the front foot's toe room is the toe release itself (15, DG-150; 25 changed every range under
+1 mm, motion-r9) and her standing foot rightly gets no heel room. A faster heel release fade (0.06 to 0.02 m)
+changes no row and breaks the 4 degree jump gate (4.9, 5.0).
+
+So the level can only flatten by lowering the top, not raising the bottom. A cap on the grounding lift per stride
+is a sink applied where the figure dips: the walks need about 2.5 cm and rock turn and side step about 3.5, more
+than the 2 cm sink that already put their legs at 0.020 m. Option (a) as a cap therefore fails the same gates.
+Routes left, none mine: shorter strides (change 4: WALK 0.27 in an export makes author_steps_ballroom.py fail,
+"ballroom.tango.walks leader 1: no beside then across route", so content must adapt foot_routes), or more
+offset between the partners so flexed knees clear (content's OX), then a sink.
