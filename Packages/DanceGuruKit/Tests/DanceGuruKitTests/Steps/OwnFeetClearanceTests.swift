@@ -255,7 +255,6 @@ struct OwnFeetClearanceTests {
         "tango.sanguchito leader 4": 0.041, // beat 6.79 sole 0.009 up, free foot pitched -17.3, deepest 0.088 along it
         "tango.sanguchito follower 0": 0.033, // beat 1.32 sole 0.008 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.sanguchito follower 1": 0.032, // beat 2.31 sole 0.002 up, free foot pitched -1.7, deepest 0.056 along it
-        "tango.sanguchito follower 5": 0.017, // beat 8.15 sole 0.002 up, free foot pitched 0.0, deepest 0.200 along it
         "tango.sanguchito follower 6": 0.034, // beat 9.54 sole 0.010 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.sanguchito follower 7": 0.010, // beat 10.83 sole 0.009 up, free foot pitched -8.4, deepest 0.100 along it
         // vals.ochos.back (DG-40, content-r9) is tango.ochos.back's marks on the ones of each bar, so it holds the
@@ -283,7 +282,7 @@ struct OwnFeetClearanceTests {
                     seen.insert(k)
                     let message: Comment = "\(k): free \(w.free) foot \(Self.f(-w.gap)) m into the standing foot at beat \(Self.f(w.beat, 2)), sole \(Self.f(w.lift)) m up"
                     if Self.throughToday[k] != nil {
-                        // DEFER(DG-138): the 74 movements held here, one TODO item for the whole table.
+                        // DEFER(DG-138): the 73 movements held here, one TODO item for the whole table.
                         withKnownIssue("\(k) passes through the standing foot from its marks") {
                             #expect(w.gap >= 0, message)
                         }

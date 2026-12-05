@@ -85,11 +85,21 @@ def around(th, r, centre=(-0.06, 0.0)):
     return (centre[0] - r * math.sin(t), centre[1] + r * math.cos(t))
 
 
+# Her left's angle as it lands home on the pasada, and her ocho right's place round his standing left (degrees, metres).
+# DG-138: her left lands home 0.184 m ahead of her right and 0.046 m to its side, turned 90 degrees from it, across
+# its toe (0.000 m between centrelines). Measured with the solver 2026-12-05: no landing angle from 105 to 180 moves
+# it; moving her right out to (-55 to -60, 0.47) clears the mark, but the way home then crosses her right's toe, and
+# routed past the toe (foot_routes lane or points) her left walks into his parada foot, 0.003 to 0.026 m from his
+# legs. She steps over his foot there, which the floor plan cannot show. Unchanged. DEFER(DG-138)
+PASADA_LA = 180
+PARADA_R2 = (-45, 0.43)
+
+
 def parada():
     # The leader stays on his left the whole figure, so his right is free to stop her.
     # She ochos around him: left forward to his left side, then right forward across to his right side.
     L1 = around(25, 0.40)
-    R2 = around(-45, 0.43)
+    R2 = around(*PARADA_R2)
     park = (0.08, -0.2)                       # his free right waits back, out of her path
     # Her feet point along each step: left toward his left side, then a counterclockwise pivot so the
     # right steps forward across to his right side.
@@ -108,7 +118,7 @@ def parada():
     l1 = lead(-0.06, 0, park[0], park[1], "left", torso=12.5)
     l2 = lead(-0.06, 0, park[0], park[1], "left", torso=-18)
     l4 = lead(-0.06, 0, hr[0], hr[1], "left", torso=-18, la=0, ra=ha)
-    f5 = foll(0.06, 0.35, R2[0], R2[1], "left", torso=180, la=180, ra=a3)
+    f5 = foll(0.06, 0.35, R2[0], R2[1], "left", torso=180, la=PASADA_LA, ra=a3)
     notes = [
         "Parada means stop. From a forward ocho the leader stops the follower with his chest and rests his right foot against her right foot.",
         "The leader keeps his weight on his left the whole time and never steps onto the parada foot.",
@@ -238,14 +248,27 @@ SANDWICH_VIA = (0.06, -0.10)
 SANDWICH_OUT_VIA = (0.14, 0.18)
 
 
+# Her left after the back ocho and how far her right steps back from it (DG-138). Her right's 0.25 m back step
+# left its toe 0.025 m from her left heel as she comes forward on 5 (OwnFeetClearanceTests wants 0.045 between
+# centrelines); 0.30 m clears it, the legs stay 0.0757 m (solver, 2026-12-05). Unsourced sizes.
+# Still crossing, DEFER(DG-138): her left on 1 lands 0.078 m ahead of her pivoting right, in line with it, and
+# forward of where it started though the cue says back. Placed 0.10 m to the side of her right in its 225 facing,
+# (0.011, 0.421), it clears her steps 1 and 2 (legs 0.0754 m), but his right then travels 0.31 m to the outside
+# of her foot and passes 0.24 m from his standing ankle (CouplePoseSolverTests.freeFootComesInBesideTheStandingFoot
+# wants 0.15), her right is moved aside on its mark (moveAsideEasesInAndOut) and the kit test run crashed (index
+# out of range), so it stays. His sandwich (leader 3, his left closing against the inside of her foot with his
+# right turned in across it) puts his feet round one of hers by design.
+SAND_L1, SAND_BACK = (0.0, 0.30), 0.30
+
+
 def sanguchito():
     # Sanguchito from a back ocho (Fredosaurus, taste4tango, Wartluft, Tanguito): his feet close on both
     # sides of her extended left foot, he steps back with his right and leaves his left, she comes forward
     # onto her left and closes her right so her feet hold his left foot, then steps over it with her right.
     # The placements were searched for leg clearance: every one keeps the shins at least 0.06 m apart.
-    L1 = (0.0, 0.30)                          # her left after the back ocho, extended toward him
+    L1 = SAND_L1                              # her left after the back ocho, extended toward him
     a = 270                                   # her feet turn a quarter turn, toward his right
-    R2 = add(L1, fw(a), -0.25)                # her right steps back and takes the weight
+    R2 = add(L1, fw(a), -SAND_BACK)           # her right steps back and takes the weight
     O = add(L1, unit(45), SANDWICH_OUT)       # his right against the outside of her left foot
     I = add(L1, unit(255), 0.12)              # his left against the inside of it
     hr = 105                                  # his right toe turned in across her foot; his hips stay under his chest
