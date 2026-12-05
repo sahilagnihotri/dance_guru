@@ -355,3 +355,16 @@ Measured in an export of adbde33 plus content-r12's ballroom.tango.outside.swive
   sideways first, is most of it, and the long stride the rest.
 Not a solver fix: the pelvis following the leg's reach is the DG-41 machinery. The numbers went to main for
 content-r12.
+
+## DG-41 tango hook, the swing leg relieved of the pelvis (2026-12-05, export only, rejected)
+
+At seed 2 follower beat 21.48 (tango.media.luna) the tango jump is the free left leg: its hip to ankle floor distance
+goes 0.301, 0.227 (beat 21.42), 0.274 (21.47), 0.221 as it leaves the arc round the standing ankle. That leg is at
+full reach, so its hip is the lower one (0.926 against 0.943) and follows the wobble.
+Tried: the moving leg limits its hip only as the weight comes onto it, h + (pelvisHeight - h) (1 - shift) sin^4, for
+the Argentine styles (ballroom wants its level, DG-117). Pelvis rate: tango 0.209 to 0.062, but milonga 0.049
+(bound 0.042) and, unrestricted, ballroom 0.151. Full suite: the hip now sits above the swing leg's reach, so the
+two bone IK pulls the ankle up toward it: Argentine lift 0.043 m against 1.5 cm (feetLiftPerStyle), the lift's
+acceleration grows 7 to 10 times at fine sampling (liftLeavesAndMeetsTheFloorWithoutASpeedStep), 3 feet pass
+through. Not landed. A version that works needs the swing knee to bend to keep the ankle on its path (shorter
+leg, same hip), which is a knee change in the IK, not a height one.
