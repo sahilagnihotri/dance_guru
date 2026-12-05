@@ -21,21 +21,32 @@ import Foundation
 ///
 /// Head, ballroom tango: in the closed hold both partners look to their own left; in promenade the man's
 /// head stays to his left and the lady turns hers to the right, and her head goes back with the close.
-/// Sources, as read on 2026-12-04:
-/// - The Tango overview names "a sharp head snap to promenade position" and says nothing more about the
-///   head (https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA).
-/// - In semi-closed (promenade) "Both dancers look toward the direction they are moving"; the lead "looks
-///   to the LOD as he steps forward", and the follow "adds a maximum 1/8 of a rotation of the head to her
-///   right" (Kaye West and Larry Caves, Harmonious Movement, Semi-Closed / Promenade,
-///   https://home.csulb.edu/~kwest/wido/articles/harmony-semi.pdf).
-/// - Folding back to closed is "a sharp but slight rotation of the woman's head and upper body to the
-///   left" (https://www.rounddancing.net/dance/articles/tangogostop.html).
-/// - Closed hold: the follow's head is "to her left", but she "does not (1) rotate her head" against her
-///   body; the look comes from her body turning under it (West and Caves, Refining Closed Position,
-///   https://home.csulb.edu/~kwest/wido/articles/harmony-cp.pdf). That disagrees with turning her head 30
-///   degrees from her chest here (DG-122). The man's head to his left in the closed hold: no source found.
-/// Argentine tango: the head stays with the chest; no source was found for that, and it is the rest
-/// position, so nothing is drawn. The angles and the snap time are unsourced.
+/// Sources (DG-120, DG-125; Finch and tangogostop reread on 2026-12-05, West and Caves as read on 2026-12-04):
+/// - Closed hold, both partners: the "frame" for the smooth dances has men "keep their head to the left,
+///   looking out over joined lead hands", and ladies in closed position "heads are also turned to the
+///   left, looking out over the man's right shoulder" (Sandi and Dan Finch, What, Oh What, To Do With My
+///   Head?, https://www.rounddancing.net/dance/articles/guest/finch/head.html). The round dance tango
+///   sheet says the same for Closed Position, "HEAD: Both look to the left" (Together Touch, tg200,
+///   agent-notes/research-argentine.md [TT]). The man is told "don't look at her"
+///   (https://www.rounddancing.net/dance/articles/tangogostop.html).
+/// - Promenade: "In semi-closed position (SCP), ladies look to the right, over joined lead hands" (Finch,
+///   above); the man's frame rule is unchanged, so his head stays left. "Both dancers look toward the
+///   direction they are moving", and the follow "adds a maximum 1/8 of a rotation of the head to her right"
+///   (Kaye West and Larry Caves, Harmonious Movement, Semi-Closed / Promenade,
+///   https://home.csulb.edu/~kwest/wido/articles/harmony-semi.pdf): her 40 degrees stays inside that 45.
+/// - The change is sharp: "a sharp head snap to promenade position"
+///   (https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA), and folding back to closed is "a
+///   sharp but slight rotation of the woman's head and upper body to the left" (tangogostop, above).
+/// - Conflict, ruled: West and Caves (Refining Closed Position,
+///   https://home.csulb.edu/~kwest/wido/articles/harmony-cp.pdf) have the follow's head "to her left" but say
+///   she "does not (1) rotate her head" against her body. Finch, Together Touch and tangogostop all turn
+///   the head itself, and research-argentine.md (DG-125) rules for them, so the head turns from the chest.
+/// Not from a source, kept as the app's choice: the size of every angle (30 degrees closed for both, 30 for
+/// him in promenade, 40 for her), and the 0.25 beat snap (shorter than the "&" a tangogostop head flick
+/// takes, which is half a count, one beat here).
+/// Argentine tango: the head stays with the chest. For the close embrace the first choice in the one
+/// source found is that she "can look straight ahead, i.e facing or touching the right side of the man's
+/// head or face" (Jack Dylan, Tango-L 2008-12, agent-notes/research-argentine.md [JD]), so nothing is drawn.
 public struct PoseDetail: Equatable, Sendable {
     public var leftFootPitch: Double
     public var rightFootPitch: Double

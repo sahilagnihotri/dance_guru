@@ -93,6 +93,16 @@ struct PoseDetailHeadTests {
     }
 
     /// A mirror turns the head the other way, whichever way the feet are named.
+    /// The sides the sources give (PoseDetail header, DG-125): in the closed hold both heads to their own
+    /// left (Finch, Together Touch), in promenade his head stays left and hers goes right (Finch), by at
+    /// most 1/8 of a rotation (West and Caves). The angle sizes themselves are unsourced (DG-120).
+    @Test func ballroomHeadsTurnTheWayTheSourcesSay() throws {
+        let h = try #require(PoseDetail.Heads.of(.ballroomTango))
+        #expect(h.leaderClosed > 0 && h.followerClosed > 0, "closed hold: both heads to their own left")
+        #expect(h.leaderPromenade > 0, "promenade: his head stays to his left")
+        #expect(h.followerPromenade < 0 && h.followerPromenade >= -45, "promenade: hers right, at most 45 degrees")
+    }
+
     @Test func mirroringTurnsTheHeadTheOtherWay() {
         let d = PoseDetail(leftFootPitch: 10, rightFootPitch: -20, headYaw: -40)
         #expect(d.mirroredAnatomically == PoseDetail(leftFootPitch: -20, rightFootPitch: 10, headYaw: 40))

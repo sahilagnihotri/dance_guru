@@ -79,3 +79,22 @@ embraceReachesFromTheGivenShoulders FAILS (targets moved 0.0, sequence moved 0.0
 
 Gates on the clean export of b3f3232 plus these files: DanceGuruKit 274 of 274, 0 failed, 0 skipped, 109 known
 issues. DanceGuruTests on My Mac 280 of 280 in 40 suites (slot body-r12, DerivedData/body-r12-dd).
+
+### DG-120 and DG-125 head angles by source (done, comments and one test)
+
+Reread on 2026-12-05 with curl (the web fetch agent did not hand back): Finch head.html gives the smooth dance
+frame, men "keep their head to the left, looking out over joined lead hands", ladies in CP "heads are also
+turned to the left", in SCP "ladies look to the right, over joined lead hands". tangogostop: man "don't look at
+her"; the Double Closed Promenade fold is "a sharp but slight rotation of the woman's head and upper body to the
+left". The West and Caves PDFs still fail in the sandbox (curl TLS error 60), so their quotes stand as read on
+2026-12-04. PoseDetail's header now cites Finch for the leader's head (it said no source), records the West and
+Caves conflict and the research-argentine.md ruling, and lists the unsourced parts: every angle size (30, 30,
+30, 40) and the 0.25 beat snap (inside the half count "&" of a tangogostop head flick). No angle changed: every
+sourced side already matched, and her 40 degrees sits inside West and Caves' 1/8 turn.
+
+New `ballroomHeadsTurnTheWayTheSourcesSay` pins the sourced sides and the 45 degree limit. Falsified in the
+export: followerPromenade -50 fails it; restored, passes (6 of 6 head tests).
+
+Rank 3 comment (FeetMotionTests, path-r12's file, sent to main): the two quotes are from different figures on
+tangogostop. "bring the trail foot to the lead foot on the &-count" is the Walk (closed position); "the ball of
+the trail foot about even with the instep of the lead foot" is the Promenade close.
