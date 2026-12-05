@@ -118,18 +118,55 @@ extension CouplePoseSolver {
 
     /// The body's keys for one step: beat, weighted foot position and torso yaw, the torso unwrapped so
     /// each key turns the short way from the one before.
+    ///
+    /// A traspie touch (`isTraspieTouch`) is a partial weight change: its key sits `traspieShare` of the way
+    /// from the foot the dancer stood on to the foot that touches, not over it (DG-81).
     static func bodyKeys(_ step: Step, role: Role) -> [(beat: Double, floor: SIMD2<Double>, torso: Double)] {
         let start = step.start.pose(for: role)
         var keys = [(beat: 0.0, floor: start.placement(start.weight).pos, torso: start.torso)]
-        for m in step.movements {
+        var before = start
+        for (i, m) in step.movements.enumerated() {
             let last = keys[keys.count - 1]
             if m.startBeat > last.beat + 1e-9 { keys.append((m.startBeat, last.floor, last.torso)) }
             let end = m.end.pose(for: role)
             let torso = last.torso + wrap(end.torso - last.torso)
-            let key = (beat: m.endBeat, floor: end.placement(end.weight).pos, torso: torso)
+            var floor = end.placement(end.weight).pos
+            if isTraspieTouch(step, i, role: role) {
+                let stood = before.placement(before.weight).pos
+                floor = stood + (floor - stood) * traspieShare
+            }
+            before = end
+            let key = (beat: m.endBeat, floor: floor, torso: torso)
             if m.endBeat > keys[keys.count - 1].beat + 1e-9 { keys.append(key) } else { keys[keys.count - 1] = key }
         }
         return keys
+    }
+
+    /// How much of the weight a traspie touch takes (DG-81): "Traspie steps are done with quick partial weight
+    /// rebounds (rebotes)", "Give that touch maybe 50% weight, then a rebound (rebote)"
+    /// (https://fredosaurus.com/?p=53, read 2026-12-05); "When leading the rebound, you need to partially
+    /// transfer your weight onto the right leg", "Don't transfer your weight fully or your partner will complete
+    /// her step and collect", and for followers "avoid transferring your whole weight"
+    /// (https://www.tanguito.co.uk/blog/class-video-notes-8112014-milonga-class-all-levels). The 0.5 is that
+    /// one teacher's "maybe 50%", the only figure found; the follower takes the same share, unsourced.
+    static let traspieShare = 0.5
+
+    /// Movement `i` is a traspie touch for `role`: an Argentine quick (one beat or less) in which the free foot
+    /// steps away (at least `PoseDetail.strideMetres`) and takes the weight, and the next movement, as quick,
+    /// gives the weight straight back to the foot it came from, which has not moved: the rebound. Ballroom
+    /// tango has no traspie.
+    static func isTraspieTouch(_ step: Step, _ i: Int, role: Role) -> Bool {
+        guard step.style != .ballroomTango, i + 1 < step.movements.count else { return false }
+        let m = step.movements[i], next = step.movements[i + 1]
+        guard m.beats <= 1, next.beats <= m.beats + 1e-9, abs(m.endBeat - next.startBeat) < 1e-9 else { return false }
+        let from = i == 0 ? step.start.pose(for: role) : step.movements[i - 1].end.pose(for: role)
+        let touch = m.end.pose(for: role), back = next.end.pose(for: role)
+        let stood = from.weight, moving = stood.other
+        guard touch.weight == moving, back.weight == stood else { return false }
+        let stepped = StepValidator.distance(from.placement(moving).pos, touch.placement(moving).pos)
+        return stepped >= PoseDetail.strideMetres
+            && StepValidator.distance(touch.placement(stood).pos, back.placement(stood).pos) < 1e-6
+            && StepValidator.distance(touch.placement(moving).pos, back.placement(moving).pos) < 1e-6
     }
 
     /// The torso's slope at each key (degrees per beat), chosen so the torso turns with the body (DG-119).

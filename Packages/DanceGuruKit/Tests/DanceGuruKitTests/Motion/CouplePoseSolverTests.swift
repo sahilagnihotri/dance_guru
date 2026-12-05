@@ -52,8 +52,10 @@ struct CouplePoseSolverTests {
         var checked = 0
         for seq in try Self.sequences() {
             for placed in seq.placed {
-                for m in placed.step.movements {
+                for (i, m) in placed.step.movements.enumerated() {
                     for role in Role.allCases {
+                        // A traspie touch takes only part of the weight (DG-81, TraspieWeightTests).
+                        if CouplePoseSolver.isTraspieTouch(placed.step, i, role: role) { continue }
                         let end = m.end.pose(for: role)
                         let body = solver.pose(sequence: seq, atBeat: placed.startBeat + m.endBeat, role: role)
                         let foot = world(placed.world(end.placement(end.weight).pos), .zero)
