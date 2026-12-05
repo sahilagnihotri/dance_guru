@@ -419,3 +419,19 @@ promenade, ORT, 1084 frames): every vertex inside him is caught between the bodi
 Falsified: without his legs, a vertex 0.128 m inside his leg with room (giro.left 3.15); app sceneSkirtClearsTheLeader
 (24 frames, 466 inside, all caught) fails with the scene wiring removed. Gates on a fresh export of 6de7ee1: kit
 289 of 289, 0 skipped; app 283 passed. Look still Sahil's (DG-154): where his leg presses, the cloth dents in.
+
+### DG-170 back steps land on the ball, then lower the heel
+
+No code change needed. PoseDetail already leads a back step with backLead -15 in both styles, and Laguna 2020
+(ERAS 11(4) p. 9, doi 10.37334/eras.v11i4.249) gives "phalanges-metatarsal-plantar-heel" for the backward step.
+New PoseDetailFootTests.backStepsLandOnTheBallThenLowerTheHeel checks it as drawn (human rigs, grounded with the
+partner) on every bundled back step of 0.15 m or more that takes weight: 139 steps in all 4 styles. Each lands at
+least 5 degrees heel up (shallowest -6.7, tango.cruzada follower beat 4, where grounding eases it), PoseDetail.at
+asks for flat within the half beat after, and the drawn heel comes at least two thirds of the way down.
+Found: drawn, four ballroom back steps keep 1.3 to 4.6 degrees of heel up after landing (back.corte leader beat 2,
+ORT leader beat 4, ORT follower beats 0 and 2). That is ballroom heel room (DG-117) lifting a standing heel where
+the leg falls short of the level: with heelRoom set to 0 in the export all four come flat. Left as is, since
+heel room is the ruled fix for the level; the test allows it explicitly.
+Falsified in the export: backLead 0 fails (lands at 0.0 on ballroom back.corte, five.step, ORT and more);
+flattenBeats 5 fails (asked and drawn stay 14.6 off flat). Gate on a fresh export of 419f9da plus the test:
+kit 290 of 290, 0 skipped.

@@ -95,6 +95,73 @@ struct PoseDetailFootTests {
         #expect(checked >= 4)
     }
 
+    /// DG-170: a backward step lands on the ball of the foot and then lowers the heel, "phalanges-metatarsal-
+    /// plantar-heel" (Laguna 2020, "Biomechanical analysis and metric interpretation of 'walking' in tango
+    /// dance", European Review of Artistic Studies 11(4), p. 9, https://doi.org/10.37334/eras.v11i4.249: the
+    /// dancers found that in the backward step "foot supports are reversed"). Checked on the figure as drawn
+    /// (grounded with the partner, the human rigs), for every bundled back step in every style that travels at
+    /// least 0.15 m and takes the weight: just before it lands the foot is heel up by at least `ballFirst`, and
+    /// within the half beat after landing, before any next step, its heel comes down: to within 1 degree of flat
+    /// as the step asks (`PoseDetail.at`), and as drawn at least two thirds of the way from its landing pitch.
+    /// Drawn, ballroom tango's heel room (DG-117) may keep a standing heel a little up where the leg falls short
+    /// of the level: measured 2026-12-05, four ballroom back steps keep 1.3 to 4.6 degrees, and with the heel
+    /// room off every one comes flat.
+    static let ballFirst = 5.0
+
+    @Test func backStepsLandOnTheBallThenLowerTheHeel() throws {
+        var checked = 0, styles = Set<Style>(), failures: [String] = []
+        var shallowest = (pitch: -Double.infinity, at: "")
+        for step in CouplePoseSolverTests.library {
+            let seq = CouplePoseSolverTests.single(step)
+            for role in Role.allCases {
+                let moves = Self.travels(step, role: role)
+                for (i, m) in moves.enumerated() where m.takesWeight && m.along <= -0.15 && abs(m.along) > abs(m.across) {
+                    let landing = drawnPitch(seq, m.endBeat - 0.02, role, m.foot)
+                    let at = "\(step.id) \(role) \(m.foot) back step at beat \(m.startBeat)"
+                    if landing > shallowest.pitch { shallowest = (landing, at) }
+                    if landing > -Self.ballFirst { failures.append("\(at) lands at \(landing)") }
+                    // Down to flat within half a beat, or before the next movement sets this foot off again.
+                    let until = min(m.endBeat + 0.5, i + 1 < moves.count && moves[i + 1].foot == m.foot
+                                    ? moves[i + 1].startBeat : m.endBeat + 0.5, step.durationBeats)
+                    var flattest = Double.infinity, asked = Double.infinity, beat = m.endBeat
+                    while beat <= until + 1e-9 {
+                        flattest = min(flattest, abs(drawnPitch(seq, beat, role, m.foot)))
+                        asked = min(asked, abs(pitch(seq, beat, role, m.foot)))
+                        beat += 0.02
+                    }
+                    if until > m.endBeat + 0.2, asked > 1 { failures.append("\(at) is asked to stay \(asked) off flat") }
+                    if until > m.endBeat + 0.2, flattest > abs(landing) / 3 {
+                        failures.append("\(at) lands at \(landing) and is drawn \(flattest) off flat")
+                    }
+                    checked += 1
+                    styles.insert(step.style)
+                }
+            }
+        }
+        print("BACK-STEPS \(checked) checked in \(styles.count) styles, shallowest landing \(shallowest)")
+        #expect(checked > 50 && styles.count == Style.allCases.count)
+        #expect(failures.isEmpty, "\(failures.prefix(10))")
+    }
+
+    /// The moving foot's pitch as the app draws it: refitted to the human rigs and grounded with the partner.
+    func drawnPitch(_ seq: PracticeSequence, _ beat: Double, _ role: Role, _ foot: Foot) -> Double {
+        let d = solver.dimensions
+        var pose: [Role: BodyPose] = [:]
+        for r in Role.allCases {
+            pose[r] = HumanRetarget.refit(solver.pose(sequence: seq, atBeat: beat, role: r), to: HumanRig.for(r),
+                                          solverAnkleHeight: d.ankleHeight)
+        }
+        func legs(_ r: Role) -> PoseDetail.Legs {
+            let rig = HumanRig.for(r)
+            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+        }
+        let g = PoseDetail.grounded(leader: pose[.leader]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
+                                    legs: legs(.leader), follower: pose[.follower]!,
+                                    PoseDetail.at(sequence: seq, atBeat: beat, role: .follower), legs: legs(.follower),
+                                    style: seq.style)
+        return (role == .leader ? g.leader.detail : g.follower.detail).pitch(foot)
+    }
+
     /// Side steps use the whole foot: every bundled movement that travels mostly sideways lands flat.
     @Test func sideStepsLandFlat() {
         var checked = 0
