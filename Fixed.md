@@ -2,6 +2,7 @@
 
 ## 2026-12-05 (round 12)
 
+- DG-172 part (1c720ec, content-r12) five step lady step 3 lands forward of her LF (0.18 ahead, 0.08 aside) instead of 0.089 ahead and 0.147 aside; her step 4 LF 0.03 m further left, step 5 collect off; legs 0.081 m; landing test known issue removed; falsified with the old JSON. The CBMP line departure stays under DG-172.
 - DG-164 (adbde33, solver-r12) answered: restFloor stays 0.35. At 0.35, 0.25 and 0.15 the same 59 movements pass beside the standing foot (four swap between move aside and BesideRoute, none loses clearance); moveAsideEasesInAndOut now counts both and pins 59 (counting only move aside gives 26 and fails). At 0.15 three tests fail (collect speed 0.247, milonga and ballroom pelvis rate). Main gate 300 of 300, 0 skipped, 93 known.
 - Landing test (7521547, content-r12) BallroomFigureTests.forwardAndBackCuesLandThatWayOfTheStandingFoot: every forward or back cue lands at least 0.05 m that way of the standing foot, more along than aside, in the landing facing; across and in promenade cues excluded by chart; 7 known issues (DG-111, DG-172, DG-168); falsified with walks leader m1 0.12 m behind.
 - DG-70 (4edc263, solver-r12) free leg field: Movement.freeLeg PerRole<FreeLeg> {ankleHeight, kneeBend}, reached at mid travel eased with the lift; the solver bends the knee to the law of cosines distance from the hip. SolverFreeLegTests 5 tests, each falsified. Main gate 295 of 295, 0 skipped, 86 known. No bundled step uses it yet (DG-65, DG-79, DG-126).
