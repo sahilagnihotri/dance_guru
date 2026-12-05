@@ -284,17 +284,35 @@ def walks(c):
                 "Walk back with your left, left side leading"))
 
 
-def link_and_promenade(c):
+# Link step 1, (how far his left lands past his right foot's line, 0 being on it; how far ahead of his leading
+# foot), by where the link starts (DG-138). Neither size is sourced: de Boer gives "LF fwd in CBMP", and CBMP is
+# "on or across" the standing foot's line (de Boer side_step.html). Measured with the solver (OwnFeetClearanceTests,
+# 0.045 m between centrelines; ClearanceMarginTests, 0.072 m) on 2026-12-05:
+# - after the RF walk (the walks figure) his left comes from behind his right. On the line at 0.13 ahead it ended
+#   with its heel 0.12 m over his right toe (0.000 m). 0.06 m across clears it (and the follower's paired right);
+#   the legs stay 0.0886 m. 0.03 to 0.12 m ahead makes no difference there.
+# - from closed feet (the closed promenade figure) his left starts beside his right, so any crossing puts its path
+#   through his right toe (0.000 to 0.003 m at 0.03 and 0.06 across). On the line it has to land clear of the toe
+#   lengthwise: 0.30 m ahead gave 0.0714 m to her legs, 0.32 m 0.0807 m and cleared both partners' link steps 1
+#   and 2, 0.35 m 0.0599 m. But at 0.32 his pelvis moved 0.140 m over the figure (FeetMotionTests pins 0.042) and
+#   the move aside on link 2 jerked, so it stays 0.13 on the line, a held OwnFeetClearanceTests row. DEFER(DG-138)
+LINK1_AFTER_WALK = (0.06, 0.13)
+LINK1_FROM_CLOSED = (0.0, 0.13)
+# Link step 2 is placed from where step 1 would land this far ahead (the same 0.13 for both, so step 2 is where it
+# was before link1 had two sizes).
+LINK2_FROM = 0.13
+
+
+def link_and_promenade(c, link1):
     """Progressive link (QQ) into promenade position, then the closed promenade (SQQS) back to closed."""
     # Link 1 keeps the facing the couple has (no turn, de Boer and Dance Central), LOD after the curving walks.
     # "LF fwd in CBMP", lady "RF back in CBMP" (de Boer progressive_link.html, DG-99): measured in that frame the
-    # left lands on the standing right foot's line (it was 0.10 m to the left of it), 0.13 m ahead of the leading
-    # foot (with the feet closed the right is CLOSE_BACK behind the left). The hold keeps its frame, so the
-    # follower's right lands on her left foot's line too. 0.13 rather than 0.10: from closed feet the left moves
-    # 0.12 m across onto the line, and a forward step has to go further forward than across.
+    # left lands on or across the standing right foot's line (it was 0.10 m to the left of it), `link1` ahead of
+    # the leading foot (with the feet closed the right is CLOSE_BACK behind the left): see LINK1_AFTER_WALK. The
+    # hold keeps its frame, so the follower's right lands on or across her left foot's line too.
     a1 = c.ma[c.mw]
-    l1 = frame_point(a1, side_of(c.m["right"], a1),
-                     max(ahead_of(c.m["left"], a1), ahead_of(c.m["right"], a1)) + 0.13)
+    l1 = frame_point(a1, side_of(c.m["right"], a1) + link1[0],
+                     max(ahead_of(c.m["left"], a1), ahead_of(c.m["right"], a1)) + link1[1])
     c.move(Q, l1, a=a1, pair_a=c.pa, cue=("Small step forward with your left across your body",
                              "Small step back with your right across your body"))
     # Link 2: the leader's right goes to the side and a little back; the follower's left goes to the side and a
@@ -303,7 +321,8 @@ def link_and_promenade(c):
     # between 1 and 2), so their feet face 90 here, not the 135 of a turn still in progress.
     # Facing DW (angle 0) on link 2, so after the walks the leader's feet turn the eighth back to the right here
     # (Dance Central: step 2 "Facing DW"). The right lands 0.18 m to the right of the left and 0.08 m behind it.
-    c.move(Q, local(l1, 0, 0.18, -0.08), torso=-15, follower_angle=90, follower_torso=110, pp=True,
+    l1_link2 = frame_point(a1, side_of(c.m["right"], a1) + link1[0], ahead_of(l1, a1) - link1[1] + LINK2_FROM)
+    c.move(Q, local(l1_link2, 0, 0.18, -0.08), torso=-15, follower_angle=90, follower_torso=110, pp=True,
            cue=("Right foot to the side and a little back, turn your body right to open",
                 "Start turning right into promenade, left foot to the side and a little back"))
     closed_promenade_steps(c, 0, add(c.m["left"], (0.30, LOD)))
@@ -832,7 +851,7 @@ WALK_NOTES = [
 def walks_link():
     c = Couple()
     walks(c)
-    link_and_promenade(c)
+    link_and_promenade(c, LINK1_AFTER_WALK)
     notes = [
         "Two tango walks, a left and a right, then the progressive link, which opens the couple into promenade position. Slow, slow, quick, quick.",
         "The walks curve an eighth to the left, charted from diagonal to wall to facing the line of dance. The link's second step turns the leader's feet the eighth back to the right as the follower turns a quarter into promenade.",
@@ -844,7 +863,7 @@ def walks_link():
 
 def closed_promenade():
     c = Couple()
-    link_and_promenade(c)
+    link_and_promenade(c, LINK1_FROM_CLOSED)
     notes = [
         "The progressive link (quick, quick) opens the couple into promenade position: the leader's body turns right and the follower turns a quarter right, so they face the same way in a V.",
         "In promenade both step to the side on a slow, charted along the line of dance, then forward and across on a quick.",
@@ -1075,7 +1094,11 @@ def back_corte():
     # 4 S: RF closes to LF slightly back, facing DW. Lady LF closes slightly forward.
     c.move(S, held(finish, 135, "leader right"), a=135, follower_angle=315,
            follower_to=held(finish, 135, "follower left"),
-           cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+           cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"),
+           # Her left closes straight to its mark: since step 2 is 0.30 m (DG-138) the collect point beside her
+           # right lies past the mark, and the way through it turned back 164.7 degrees, a hairpin the foot path
+           # did not slow enough for (FeetMotionTests, 0.178 where a turn back over 160 degrees wants under 0.15).
+           collect={"follower": False})
     notes = [
         "The back corte travels backward for the leader: left back with the shoulders winding right, right back across the body, then the closed finish. Slow, quick, quick, slow.",
         "It turns three eighths to the left: an eighth on the second step, then a quarter into the closed finish. As charted it starts backing the line of dance and ends facing diagonally to the wall.",
@@ -1088,7 +1111,14 @@ def back_corte():
 # Back corte step 2: the right foot's back step from the left foot along the 45 facing, how far it lands to his
 # right of that line, and the couple frame the follower's left is paired in. BC_MIX places the closed finish
 # between the partners, as FINISH_MIX does for the open reverse turn.
-BC_BACK2, BC_SIDE2, BC_PAIR2, BC_MIX = 0.25, 0.0, 45, 0.7
+# DG-138: at 0.25 m back on the line his right toe stopped on his left heel (0.000 m between centrelines,
+# OwnFeetClearanceTests wants 0.045). A foot is 0.25 m from heel to toe in the solver, so on the line the step has
+# to be 0.30 m to clear (0.30 to 0.32 all clear). With the follower paired in the 45 frame his left shin came to
+# 0.0655 m (0.29 back) and 0.0605 m (0.31) of her legs (ClearanceMarginTests, 0.072); the 42 frame gives
+# 0.0787 m, 40 0.0890 and 38 0.0882, but at 40 and 38 her standing right's grounded pitch jumped 5.5 and 7.5
+# degrees in a practice sequence (FeetMotionTests.ballroomGroundingNeverJumps, at most 4; seed 5 beat 29.6) and at
+# 42 it does not. Measured with the solver 2026-12-05. Unsourced sizes, as before.
+BC_BACK2, BC_SIDE2, BC_PAIR2, BC_MIX = 0.30, 0.0, 42, 0.7
 
 
 def pause():

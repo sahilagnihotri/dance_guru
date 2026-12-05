@@ -192,7 +192,6 @@ struct OwnFeetClearanceTests {
     /// their rows 5 to 8 went with the movements, and tango.giro.left follower 4 now passes. Uncrossing the leader's
     /// feet on count 3 of the basic eight and the baldosas (DG-62, 3fc53b0) cleared their leader 2 rows.
     static let throughToday: [String: Double] = [
-        "ballroom.tango.back.corte leader 1": 0.014, // beat 2.65 sole 0.007 up, free foot pitched -12.4, deepest 0.181 along it
         "ballroom.tango.back.corte leader 2": 0.037, // beat 3.54 sole 0.022 up, free foot pitched 4.9, deepest -0.044 along it
         "ballroom.tango.back.corte leader 3": 0.033, // beat 4.86 sole 0.023 up, free foot pitched 0.0, deepest -0.050 along it
         "ballroom.tango.back.corte follower 1": 0.022, // beat 2.52 sole 0.023 up, free foot pitched -9.5, deepest -0.050 along it
@@ -217,10 +216,8 @@ struct OwnFeetClearanceTests {
         "ballroom.tango.promenade follower 4": 0.033, // beat 5.46 sole 0.025 up, free foot pitched -15.1, deepest 0.088 along it
         "ballroom.tango.side.step leader 2": 0.019, // beat 3.11 sole 0.020 up, free foot pitched 0.0, deepest -0.031 along it
         "ballroom.tango.side.step leader 3": 0.027, // beat 4.70 sole 0.014 up, free foot pitched -7.3, deepest 0.162 along it
-        "ballroom.tango.walks leader 2": 0.036, // beat 4.43 sole 0.023 up, free foot pitched -9.9, deepest 0.131 along it
         "ballroom.tango.walks leader 3": 0.036, // beat 5.26 sole 0.003 up, free foot pitched -24.2, deepest 0.094 along it
         "ballroom.tango.walks leader 6": 0.030, // beat 9.46 sole 0.025 up, free foot pitched -1.1, deepest 0.062 along it
-        "ballroom.tango.walks follower 2": 0.032, // beat 4.69 sole 0.003 up, free foot pitched -14.0, deepest 0.131 along it
         "ballroom.tango.walks follower 3": 0.026, // beat 5.42 sole 0.023 up, free foot pitched 4.4, deepest 0.088 along it
         "ballroom.tango.walks follower 5": 0.028, // beat 8.52 sole 0.023 up, free foot pitched 9.3, deepest -0.025 along it
         "ballroom.tango.walks follower 6": 0.033, // beat 9.46 sole 0.025 up, free foot pitched -15.1, deepest 0.088 along it
@@ -286,7 +283,7 @@ struct OwnFeetClearanceTests {
                     seen.insert(k)
                     let message: Comment = "\(k): free \(w.free) foot \(Self.f(-w.gap)) m into the standing foot at beat \(Self.f(w.beat, 2)), sole \(Self.f(w.lift)) m up"
                     if Self.throughToday[k] != nil {
-                        // DEFER(DG-138): the 77 movements held here, one TODO item for the whole table.
+                        // DEFER(DG-138): the 74 movements held here, one TODO item for the whole table.
                         withKnownIssue("\(k) passes through the standing foot from its marks") {
                             #expect(w.gap >= 0, message)
                         }

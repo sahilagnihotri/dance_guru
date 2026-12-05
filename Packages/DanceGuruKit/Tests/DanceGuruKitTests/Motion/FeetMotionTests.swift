@@ -653,7 +653,8 @@ struct FeetMotionTests {
         #expect(notResting.isEmpty, "\(notResting.count) collected pivots brush through or leave the ankle, \(notResting.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
         #expect(slow.count == 0, "\(slow.count) movements stop at the collect point, worst \(slow.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
         #expect(offCollect == 0, "\(offCollect) movements turning 150 degrees or more pass neither their collect point nor a route's, so they are not judged")
-        #expect(turning >= 15, "the movements turning 150 to 179 degrees are found, so their pace is checked")
+        // 14 since back.corte follower m3 goes straight to its mark (her collect is off after his longer RF back, DG-138).
+        #expect(turning >= 14, "the movements turning 150 to 179 degrees are found, so their pace is checked")
         #expect(turningWrong.isEmpty, "\(turningWrong.count) movements turning 150 to 179 degrees do not slow with the turn, \(turningWrong.map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))")
         #expect(moving.isEmpty, "\(moving.count) movements turn straight back at the collect point without resting, worst \(moving.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
     }
@@ -694,7 +695,7 @@ struct FeetMotionTests {
         "ballroom.tango.side.step leader": 0.037, "ballroom.tango.rock.turn leader": 0.038,
         "ballroom.tango.promenade leader": 0.042, "ballroom.tango.walks leader": 0.042,
         "ballroom.tango.open.reverse.turn follower": 0.042, "ballroom.tango.back.corte follower": 0.017,
-        "ballroom.tango.open.reverse.turn leader": 0.014, "ballroom.tango.back.corte leader": 0.009,
+        "ballroom.tango.open.reverse.turn leader": 0.014, "ballroom.tango.back.corte leader": 0.016,
         "ballroom.tango.pause leader": 0, "ballroom.tango.pause follower": 0,
         "ballroom.tango.five.step follower": 0.062, "ballroom.tango.five.step leader": 0.045,
     ]

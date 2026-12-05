@@ -24,16 +24,17 @@
      "follower": {"left": {"pos": [0.12, 0.255], "angle": 180.0}, "right": {"pos": [0.0, 0.02], "angle": 180.0}, "weight": "right", "torso": 155, "pivot": 0.0},
      "cue": {"leader": "Left foot back, left side leading, shoulders wind to the right", "follower": "Right foot forward, right side leading"}},
     {"start_beat": 2, "beats": 1,
-     "leader":   {"left": {"pos": [-0.06, -0.3], "angle": 45}, "right": {"pos": [0.117, -0.477], "angle": 45}, "weight": "right", "torso": 25, "pivot": 45.0},
-     "follower": {"left": {"pos": [-0.067, -0.208], "angle": 225}, "right": {"pos": [0.0, 0.02], "angle": 225}, "weight": "left", "torso": 205, "pivot": 45.0},
+     "leader":   {"left": {"pos": [-0.06, -0.3], "angle": 45}, "right": {"pos": [0.152, -0.512], "angle": 45}, "weight": "right", "torso": 25, "pivot": 45.0},
+     "follower": {"left": {"pos": [-0.017, -0.234], "angle": 225}, "right": {"pos": [0.0, 0.02], "angle": 225}, "weight": "left", "torso": 205, "pivot": 45.0},
      "cue": {"leader": "Right foot back across your body, unwind to the left", "follower": "Left foot forward across your body"}},
     {"start_beat": 3, "beats": 1,
-     "leader":   {"left": {"pos": [0.153, -0.333], "angle": 135}, "right": {"pos": [0.117, -0.477], "angle": 135}, "weight": "left", "torso": 125, "pivot": 90},
-     "follower": {"left": {"pos": [-0.067, -0.208], "angle": 315}, "right": {"pos": [-0.116, -0.516], "angle": 315}, "weight": "right", "torso": 305, "pivot": 90},
+     "leader":   {"left": {"pos": [0.178, -0.354], "angle": 135}, "right": {"pos": [0.152, -0.512], "angle": 135}, "weight": "left", "torso": 125, "pivot": 90},
+     "follower": {"left": {"pos": [-0.017, -0.234], "angle": 315}, "right": {"pos": [-0.091, -0.538], "angle": 315}, "weight": "right", "torso": 305, "pivot": 90},
      "cue": {"leader": "Left foot to the side and a little forward, completing three eighths of a turn to the left", "follower": "Right foot to the side and a little back"}},
     {"start_beat": 4, "beats": 2,
-     "leader":   {"left": {"pos": [0.153, -0.333], "angle": 135}, "right": {"pos": [0.114, -0.202], "angle": 135}, "weight": "right", "torso": 135, "pivot": 0.0},
-     "follower": {"left": {"pos": [-0.155, -0.386], "angle": 315}, "right": {"pos": [-0.116, -0.516], "angle": 315}, "weight": "left", "torso": 315, "pivot": 0.0},
-     "cue": {"leader": "Close your right foot to your left, flat", "follower": "Close your left foot to your right, flat"}}
+     "leader":   {"left": {"pos": [0.178, -0.354], "angle": 135}, "right": {"pos": [0.139, -0.223], "angle": 135}, "weight": "right", "torso": 135, "pivot": 0.0},
+     "follower": {"left": {"pos": [-0.13, -0.407], "angle": 315}, "right": {"pos": [-0.091, -0.538], "angle": 315}, "weight": "left", "torso": 315, "pivot": 0.0},
+     "cue": {"leader": "Close your right foot to your left, flat", "follower": "Close your left foot to your right, flat"},
+     "collect": {"follower": false}}
   ]
 }
