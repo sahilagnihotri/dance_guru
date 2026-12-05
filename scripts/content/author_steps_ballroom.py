@@ -717,14 +717,15 @@ def five_step(c):
     # places her RF to her side without weight, a little forward, in her new facing (180).
     fl = c.f["left"]
     c.move(S, local(r4, 90, -FIVE_POINT[0], FIVE_POINT[1]), a=90, weight=False, torso=75,
-           follower_angle=180, follower_torso=200, follower_to=local(fl, 180, FIVE_FPOINT[0], FIVE_FPOINT[1]),
+           follower_angle=180, follower_torso=200, pp=True,
+           follower_to=None if FIVE_FPOINT is None else local(fl, 180, FIVE_FPOINT[0], FIVE_FPOINT[1]),
            via=five_via(c, 4), collect=FIVE_COLLECT.get(4),
            cue=("Point your left foot to the side in promenade, no weight, turn your body right",
                 "Turn a quarter right into promenade, point your right foot to the side, no weight"))
     # The closed promenade: his left travels on from where it was placed and takes the weight; her right travels on
     # with it.
     closed_promenade_steps(c, 90, add(c.m["left"], (FIVE_PROM1, fw(135))),
-                           follower_to=add(c.f["right"], (FIVE_PROM1, fw(135))),
+                           follower_to=None if FIVE_FPAIRED else add(c.f["right"], (FIVE_PROM1, fw(135))),
                            route=lambda c, k: (five_via(c, 5 + k), FIVE_COLLECT.get(5 + k)), across=FIVE_ACROSS)
 
 
@@ -736,28 +737,32 @@ def five_step(c):
 # it goes to his right. A CBMP step on the standing foot's line has to be at least 0.295 m long ankle to ankle for
 # its heel to clear the standing toe by 0.045 m (a foot is 0.25 m heel to toe on this measure). FIVE_OP: how far
 # outside the closed hold her right lands on 3. FIVE_TORSO3: both torsos turned off the feet on 3 while she is
-# outside. FIVE_F4: see step 4. FIVE_POINT: his left on 5 from his right (to his left, ahead); FIVE_FPOINT: her right
+# outside. FIVE_F4: see step 4; 0 leaves her square to him in promenade position, and the 0.11 tried first left her
+# hands 8 to 13 cm out of the close hold's reach on 7 and 8. FIVE_POINT: his left on 5 from his right (to his left, ahead); FIVE_FPOINT: her right
 # from her left in her new facing (to her right, ahead). FIVE_PROM1: how far the pointed feet travel on along the
-# line of dance as they take the weight. FIVE_ACROSS: the closed promenade's step 2, see the docstring. FIVE_VIA
+# line of dance as they take the weight. FIVE_FPAIRED: her steps of the closed promenade are paired with his in
+# promenade position rather than travelled on from her pointed foot, which kept her too far round to reach. FIVE_ACROSS: the closed promenade's step 2, see the docstring. FIVE_VIA
 # and FIVE_COLLECT: foot routes by movement index (Movement.via and Movement.collect, see five_via), each a
 # clearance adjustment measured against the rules above, not a sourced route.
 FIVE_STEP1 = (0.21, -0.05)
 FIVE_PAIR2, FIVE_SIDE2 = 30, (0.25, 0.05)
 FIVE_BACK = (0.30, 0.30, 0.08)
-FIVE_OP = 0.15
+FIVE_OP = 0.10
 FIVE_TORSO3 = -20
-FIVE_F4 = 0.11
-FIVE_POINT = (0.25, 0.0)
+FIVE_F4 = 0.0
+FIVE_POINT = (0.18, 0.08)
 FIVE_FPOINT = (0.25, 0.05)
 FIVE_PROM1 = 0.12
+FIVE_FPAIRED = True
 FIVE_ACROSS = (-0.06, 0.32)
 _NO_COLLECT = {"leader": False, "follower": False}
 FIVE_VIA = {
-    1: {"follower": [(-0.14, 0.12)]},
+    1: {"leader": [(0.14, -0.08)], "follower": [(-0.14, 0.12)]},
     2: {"leader": [(-0.08, -0.27)]},
-    3: {"leader": [(0.08, 0.27), (0.08, -0.27)], "follower": [(-0.10, -0.32), (-0.15, 0.0)]},
-    6: {"leader": [(0.08, 0.32)], "follower": [(-0.12, 0.0), (-0.08, 0.32)]},
-    7: {"leader": [(0.08, -0.30), (-0.10, -0.30)], "follower": [(0.14, -0.24), (0.16, 0.15)]},
+    3: {"leader": [(0.08, 0.27), (0.08, -0.27)], "follower": [(-0.10, -0.32), (-0.13, 0.0)]},
+    6: {"leader": [(0.10, 0.0), (0.08, 0.32)], "follower": [(-0.12, 0.0), (-0.08, 0.32)]},
+    7: {"leader": [(0.08, -0.30), (-0.10, -0.30), (-0.10, -0.10)],
+        "follower": [(-0.35, -0.40), (0.20, -0.40), (0.28, -0.05)]},
 }
 FIVE_COLLECT = {1: _NO_COLLECT, 2: _NO_COLLECT, 3: _NO_COLLECT, 6: _NO_COLLECT, 7: _NO_COLLECT}
 

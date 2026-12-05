@@ -127,3 +127,50 @@ Test `BallroomChainingTests.fiveStepOnlyFollowsItsChartedPredecessors` stands th
 the five step's id and level (the figure is not bundled). Falsified on the probe: rule switched off (`if false`),
 the test fails with 2 placements after a pause (seeds 18 and 72); restored, 6 of 6 pass. Full kit suite on a clean
 export of HEAD plus the change: 265 tests, 0 failed, 0 skipped.
+
+### DG-123 (2) five step: hands and collect, swept 2026-12-05
+
+Probe: a clean export of HEAD b25c628, the five step generated with `--advanced`, and the registration diff
+`DerivedData/content-r10-test-registration.diff` applied to BallroomFigureTests only (the diff stays uncommitted, as
+the lead ruled; its BundledStepsTests half is not applied because noAdvancedContentInReleaseOne stays as is).
+
+Cause of the reach misses: she stood round to his right after step 4 (FIVE_F4 0.11) and her closed promenade steps
+travelled on from her pointed foot instead of pairing with his in promenade position, so on 7 and 8 her left hand
+and his right were 8 to 13.5 cm out of the close hold's reach (worst 0.135 m, follower left, beat 7.74).
+Changes in the script (not bundled, so the shipped JSON is byte identical; regenerated and checked):
+FIVE_F4 0.11 to 0, FIVE_OP 0.15 to 0.10, FIVE_POINT (0.25, 0) to (0.18, 0.08), FIVE_FPAIRED (her closed promenade
+paired in PP), new via routes on movements 1, 3, 6 and 7. A smaller step 2 turn (FIVE_SIDE2 0.20) brought own feet
+crosses back on 1 (leader 0.004, follower 0.020), so the turn stays.
+
+Measured on the probe (own feet, leg clearance, close hold reach on 32 frames, collect per movement over 0.2 m):
+
+| | before | after |
+|---|---|---|
+| own feet, lowest | 0.046 | 0.046, every movement passes |
+| legs | 0.1076 | 0.0783 (beat 2.65, right thighs), over 0.072 |
+| reach misses over 3 cm | 6, worst 0.135 | 0 |
+| collect: leader m1 | 0.175 | 0.177 |
+| collect: leader m6, m7 | 0.255, 0.186 | pass |
+| collect: follower m7 | 0.185 | 0.211 |
+
+What is left is a conflict between two rules on two movements, not a chart problem. Follower m7 (her step 3 of the
+closed promenade) brings her right foot from 0.35 m across behind her left round to her right while her left
+pivots 90 degrees. Every route that comes within 0.15 m of her left ankle (collect) crossed it: gaps 0.000 for
+routes passing 0.10 to 0.14 m behind or beside the ankle, 0.017 to 0.039 for routes 0.2 m out, 0.089 only for the
+wide route (0.40 behind, 0.28 beside) that misses collect at 0.211. A front route cleared her feet (0.132) but
+went into his right shin (0.018 m). Leader m1 (his right swinging round his left as he turns 90 on step 2): via
+(0.14, -0.08) gives own feet 0.046 and collect 0.177; (0.10, -0.12) gives collect 0.152 but own feet 0.017;
+(0.13, 0) crosses (0.000). The collect rule (closest under 0.15 m) and the own feet rule (0.045 m between
+centrelines) cannot both hold while the standing foot pivots under the moving one, with content routes alone.
+
+Full kit suite on that probe (265 tests, 15 issues in 8 failing tests, 0 skipped):
+- BundledStepsTests.noAdvancedContentInReleaseOne: expected, the ruled release 1 gate (DG-160).
+- CouplePoseSolverTests.freeFootComesInBesideTheStandingFoot: leader m1 0.177, follower m7 0.211 (above).
+- HumanRigTests.joinedHandsMeetPalmToPalm at beats 1.55 and 1.94 (step 2 turn), backArmsWrapRoundThePartner.
+  embraceHandsReachTheirTargets now passes.
+- FeetMotionTests.ballroomTangoHoldsItsLevel: no pinned row (path-r10's file, not edited).
+- FeetMotionTests.freeFootPassesTheCollectPointAtSpeed: m5 leader stops at the collect point, 0.162.
+- SolverPelvisRateTests.pelvisHeightRateHasNoKink (seed 7, follower beat 25.33, jump 1.748 m per beat) and
+  FeetMotionTests.ballroomGroundingNeverJumps (seed 4, follower right, 5.17 degrees): sequence tests whose seeds now
+  place the five step; not looked into yet.
+So the five step stays unbundled: DEFER(DG-123) for the collect and hands rows, DEFER(DG-160) for the bundle.
