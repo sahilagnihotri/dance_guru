@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- DG-160 ruled by Sahil: advanced content may ship in release 1 once it passes every suite (design doc Release 1 scope updated).
 - Round 10 (four Agent workers), main gate on a clean export of 8c91fbc: DanceGuruKit 270 of 270, 0 skipped, 128 known issues; one falsification per worker by main.
 - DG-119 (a2e09ff) ballroom torso takes the floor's share of each key span with a 0.25 span ease at the keys: 78 ruling checks, 0 over 0.10 (was 28, worst 0.266), worst anywhere 0.048, no overshoot. ballroomTorsoTurnsWithTheBody is two sided and plain; main falsified (follow off: 28 apart).
 - DG-158 (8c91fbc) FootAngleTests holds drawn ballroom toes to the 15 degree release plus 0.1 and toeRoom <= toeRelease; toe room 17 now fails where the old 20 bound passed.

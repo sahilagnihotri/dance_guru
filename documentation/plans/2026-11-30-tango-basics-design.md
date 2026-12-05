@@ -110,6 +110,7 @@ The schema has a version number. Moves where the free leg travels through the ai
 ### Release 1 scope (Claude's call, cheap to reverse)
 
 - Release 1 ships **Beginner and Intermediate** content. Advanced exists in the app as a level and its content follows in a later update, because it needs the leg path extension and the most teacher review.
+- Changed 2026-12-05 (Sahil, DG-160): advanced figures may ship in release 1 once they pass every suite. That covers ballroom figures such as the five step now; Argentine advanced figures that need the leg path (boleos, ganchos) still wait for that extension.
 - Release 1 goes to **TestFlight for Sahil only**, in English. App Store polish (privacy text, Norwegian, accessibility audit) comes before any public release.
 
 ### Curriculum for the first release
