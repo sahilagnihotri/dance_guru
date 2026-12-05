@@ -355,3 +355,27 @@ curvature of sqrt(reach^2 - d^2) near full reach as the foot closes in, not a co
 not involved (0.89 is far under 0.95). Smoothing it would need a slower foot in a sourced staccato window or a
 time filter the stateless solver does not have. Recommendation: leave it; the 0.12 bound already sits 2 percent
 over the measurement, so there is nothing to tighten.
+
+### DG-81 traspie partial weight (uncommitted until main lands the CouplePoseSolverTests edit)
+
+`CouplePoseSolver.bodyKeys` (BodyPath.swift) puts a traspie touch's key `traspieShare` 0.5 of the way from the
+standing foot to the touching foot. Source, curl read 2026-12-05: https://fredosaurus.com/?p=53 "Traspie steps
+are done with quick partial weight rebounds (rebotes)", "Give that touch maybe 50% weight, then a rebound
+(rebote)"; tanguito (research-argentine.md [TG1]) "partially transfer your weight", "Don't transfer your weight
+fully". Follower's equal share unsourced. `isTraspieTouch` finds milonga.traspie 0, milonga.traspie.back 0,
+milonga.traspie.box 1 and tango.traspie 1, both roles; no content change. TraspieWeightTests falsified twice in
+the export (share 1: 8 issues; detection off: 7 issues). Gate: fresh export of 304c5cf plus both files plus the
+CouplePoseSolverTests skip for touches (sent to main): 285 of 285, 0 skipped.
+
+### DG-140, DG-141: sources searched 2026-12-05, nothing sets a number
+
+Searched: tango walking biomechanics (PeerJ "Energetics and physiological aspects of Tango dance walking in the
+role of leader", https://peerj.com/reviewer-match/130281: 17 dancers, knee flexion greater through stance, cost
+about 50 percent higher, no ankle or heel angles in the abstract; the page body did not load by curl); Laguna
+2021 thesis "Biomechanical analysis and metric interpretation of walking in tango dance"
+(https://ria.ua.pt/handle/10773/36682, PDF fails TLS 60 in the sandbox, unread); Latin dancers' walking
+(https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10604096/, ankle rotation, not tango, unread in full); gait
+teaching material on terminal stance heel rise (no primary figure for the foot floor angle at contralateral
+contact). None gives a heel release, toe release, room fade timing or a per frame pitch bound. Nothing changed;
+-25 heel room, 15 toe room, roomFadeBeats 0.5 and the 4 degree jump bound stay unsourced. Worth reading if the
+sandbox ever reaches them: the Laguna thesis and Stepputat's 2025 tango book (knee angle and ankle distance).
