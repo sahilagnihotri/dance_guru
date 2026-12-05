@@ -117,7 +117,6 @@ struct OwnFeetClearanceTests {
         "milonga.baldosa leader 4": 0.000, // beat 4.45 free right lift 0.010
         "tango.baldosa leader 2": 0.001, // beat 5.25 free right lift 0.009
         "tango.baldosa leader 3": 0.000, // beat 6.59 free left lift 0.008
-        "tango.baldosa leader 4": 0.000, // beat 8.90 free right lift 0.010
         "tango.basic8 leader 2": 0.001, // beat 5.25 free right lift 0.009
         "tango.basic8 leader 3": 0.001, // beat 6.61 free left lift 0.008
         "tango.basic8 leader 4": 0.004, // beat 8.65 free right lift 0.009

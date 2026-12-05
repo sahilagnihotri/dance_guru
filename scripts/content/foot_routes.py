@@ -37,6 +37,8 @@ ROUTES = {
     # Side step 1 and 2 of the leader's side steps. On 2 both marks are ahead of his standing ankle, so the lane
     # alone stayed 0.212 m from it (freeFootComesInBesideTheStandingFoot); `beside` brings it in.
     "ballroom.tango.side.step": {("leader", 0): {}, ("leader", 1): {"beside": True}},
+    # His right closing forward to his left on 4 of the baldosa; `beside` for the same collect rule (0.223 m).
+    "tango.baldosa": {("leader", 4): {"beside": True}},
     "tango.sacada": {("follower", 1): {}},
     "tango.ocho.cortado": {("follower", 2): {}},
     # Not routed, DEFER(DG-138):
