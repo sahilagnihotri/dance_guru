@@ -240,3 +240,8 @@ then, and runs the usual collect route from it; `checked` judges the speed on th
   movements, the held feet). The waiting foot stays out where the leader's leg is.
 Next: draw the waiting foot in toward the standing ankle while it waits, so it leaves his leg's space, and ask
 main for a FeetMotionTests exemption for a foot that waits for the pivot (that file is body-r12's).
+- Drawing the waiting foot in to the end side collect point while it waits (straight on the floor plan): every
+  suite green (285 tests in the export) but no row clears; the drawn in routes are all refused by their own checks
+  (the straight draw passes the standing foot), so it is the same as no route.
+So the giro rows clear only with the foot held out while the standing foot pivots, and that puts the follower's
+waiting right leg 0.014 m from the leader's right shin in giro.left (beat 4.40). Not landed.
