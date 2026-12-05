@@ -297,3 +297,16 @@ DerivedData/solver-r12-passaside.swift.
   10 rows cleared. Their marks cross beside the standing foot, not behind its heel.
 So none of the 32 ballroom rows and none of the 10 sanguchito and ocho milonguero rows clears by a route that keeps
 the partner legs, the 1.5 cm Argentine brush and the pitch checks. They need marks (content-r12) or a ruling.
+
+## DG-70 engine: the free leg field (2026-12-05)
+
+`Movement.freeLeg: PerRole<FreeLeg>?`, `FreeLeg { ankleHeight: Double?, kneeBend: Double? }` (Step.swift). Both are
+what the free leg reaches at the middle of the foot's travel, eased in and out with the lift (sin squared of the
+foot's progress). The solver (CouplePoseSolver.solved) takes ankleHeight as the lift's peak in place of the style's,
+and for kneeBend moves the free ankle to the hip distance the law of cosines gives (`ankleFor`): kept at its height
+and brought in along its floor direction from the hip, raised only when the bend cannot reach down that far
+(90 degrees puts it 0.33 m up under a 0.93 m hip). No step uses it yet; the gancho is not authored.
+Tests: SolverFreeLegTests (format, ankle height, knee bend 45 and 90 within 0.5 degree, sequence threading per role,
+ankleFor's straight under case). Falsified in the export: ignoring ankleHeight fails 2 tests, skipping the knee bend
+and the sequence threading fail 3, the straight under branch fails ankleForABend. Gate: 295 pass, 0 fail, 0 skip,
+86 known on f19a56b plus these files.

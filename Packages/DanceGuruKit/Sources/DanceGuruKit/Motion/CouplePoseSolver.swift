@@ -185,7 +185,7 @@ public struct CouplePoseSolver: Sendable {
         }
         return solved(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body, lean: lean,
                       via: route?.via?.value(for: role) ?? [], collect: route?.collect?.value(for: role) ?? true,
-                      style: sequence.style)
+                      freeLeg: route?.freeLeg?.value(for: role), style: sequence.style)
     }
 
     /// The movement under `beat`: the pose it starts from, the pose it ends in (both turned by the step's
@@ -194,7 +194,7 @@ public struct CouplePoseSolver: Sendable {
     /// clamped to its ends.
     func locate(_ seq: PracticeSequence, beat: Double)
         -> (from: CouplePose, to: CouplePose, t: Double, offset: SIMD2<Double>,
-            route: (via: PerRole<[SIMD2<Double>]>?, collect: PerRole<Bool>?)?)? {
+            route: (via: PerRole<[SIMD2<Double>]>?, collect: PerRole<Bool>?, freeLeg: PerRole<FreeLeg>?)?)? {
         guard let first = seq.placed.first else { return nil }
         let b = min(max(beat, 0), seq.durationBeats)
         let placed = seq.placed.last { $0.startBeat <= b } ?? first
@@ -213,7 +213,7 @@ public struct CouplePoseSolver: Sendable {
             PerRole(leader: $0.leader?.map { FootPlacement.rotate($0, by: turn) },
                     follower: $0.follower?.map { FootPlacement.rotate($0, by: turn) })
         }
-        return (from.rotated(by: turn), m.end.rotated(by: turn), t, placed.offset, (via, m.collect))
+        return (from.rotated(by: turn), m.end.rotated(by: turn), t, placed.offset, (via, m.collect, m.freeLeg))
     }
 
     /// `body` is the floor position and torso yaw from `bodyPath`. Without it the body moves across
@@ -223,14 +223,15 @@ public struct CouplePoseSolver: Sendable {
     /// style's action (`StyleAction.of`); nil is the neutral action.
     func solve(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
                body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0,
-               via: [SIMD2<Double>] = [], collect: Bool = true, style: Style? = nil) -> BodyPose {
-        solved(from: from, to: to, t: t, offset: offset, body: body, lean: lean, via: via, collect: collect, style: style).pose
+               via: [SIMD2<Double>] = [], collect: Bool = true, freeLeg: FreeLeg? = nil, style: Style? = nil) -> BodyPose {
+        solved(from: from, to: to, t: t, offset: offset, body: body, lean: lean, via: via, collect: collect,
+               freeLeg: freeLeg, style: style).pose
     }
 
     /// `solve` with the free foot's move aside (`posed`).
     func solved(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
                 body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0,
-                via: [SIMD2<Double>] = [], collect: Bool = true, style: Style? = nil)
+                via: [SIMD2<Double>] = [], collect: Bool = true, freeLeg: FreeLeg? = nil, style: Style? = nil)
         -> (pose: BodyPose, aside: SIMD2<Double>) {
         let d = dimensions
         var action = StyleAction.of(style)
@@ -258,6 +259,8 @@ public struct CouplePoseSolver: Sendable {
         let moveFrom = from.placement(moving), moveTo = to.placement(moving)
         var movePos = moveTo.pos
         var lift = 0.0
+        // How far into its free leg shape (`FreeLeg`) the moving leg is: 0 on the floor, 1 at the middle.
+        var legShape = 0.0
         var asideMove = SIMD2<Double>.zero
         var routeYaw: Double?
         if StepValidator.distance(moveFrom.pos, moveTo.pos) > Self.stillMetres || !via.isEmpty {
@@ -343,7 +346,9 @@ public struct CouplePoseSolver: Sendable {
             // sin squared, not sin: the foot leaves and meets the floor with no upward speed, so the leg's reach
             // and with it the hip height do not change rate at a stroke when the foot sets out (DG-41).
             let rise = sin(.pi * footT)
-            lift = (action.footLift ?? d.footLift) * rise * rise
+            legShape = rise * rise
+            let peak = freeLeg?.ankleHeight.map { max(0, $0 - d.ankleHeight) } ?? action.footLift ?? d.footLift
+            lift = peak * legShape
         } else {
             movePos = Self.lerp(moveFrom.pos, moveTo.pos, footT)
         }
@@ -358,7 +363,7 @@ public struct CouplePoseSolver: Sendable {
 
         let standAnkle = Self.world(standPos + offset, height: d.ankleHeight)
         let moveAnkle = Self.world(movePos + offset, height: d.ankleHeight + lift)
-        let (leftAnkle, rightAnkle) = moving == .left ? (moveAnkle, standAnkle) : (standAnkle, moveAnkle)
+        var (leftAnkle, rightAnkle) = moving == .left ? (moveAnkle, standAnkle) : (standAnkle, moveAnkle)
         let (leftYaw, rightYaw) = moving == .left ? (moveYaw, standYaw) : (standYaw, moveYaw)
 
         // Hips sit across the direction the feet face on average, with the standing foot's share turning
@@ -387,6 +392,15 @@ public struct CouplePoseSolver: Sendable {
 
         let leftHip = Self.world(leftHipFloor, height: leftHeight)
         let rightHip = Self.world(rightHipFloor, height: rightHeight)
+        // DG-70: a free leg that bends its knee (`FreeLeg.kneeBend`) brings its ankle in toward the hip, and up as
+        // far as it must, eased in and out with the lift.
+        if let bend = freeLeg?.kneeBend, legShape > 0 {
+            let hip = moving == .left ? leftHip : rightHip
+            let ankle = moving == .left ? leftAnkle : rightAnkle
+            let bent = Self.ankleFor(kneeBend: bend, hip: hip, ankle: ankle, thigh: d.thigh, shin: d.shin)
+            let shaped = ankle + (bent - ankle) * legShape
+            if moving == .left { leftAnkle = shaped } else { rightAnkle = shaped }
+        }
         // A knee points halfway between its foot and the hips, so a foot turned out in a pivot does not
         // swing the knee sideways into the partner (DG-42).
         let (leftKnee, leftFoot) = knee(hip: leftHip, ankle: leftAnkle,
@@ -451,6 +465,23 @@ public struct CouplePoseSolver: Sendable {
         var bend = toes - axis * (toes * axis).sum()
         if Self.length(bend) < 1e-6 { bend = SIMD3(0, 0, -1) - axis * (-axis.z) }
         return (hip + axis * along + bend / Self.length(bend) * out, ankle)
+    }
+
+    /// Where an ankle must be for a knee between `hip` and it to bend `kneeBend` degrees from straight (DG-70):
+    /// at the hip to ankle distance the law of cosines gives for the bone lengths, kept no lower than `ankle`
+    /// and in the same direction from the hip on the floor plan, raised only when that distance is too short to
+    /// reach down to `ankle`'s height.
+    static func ankleFor(kneeBend: Double, hip: SIMD3<Double>, ankle: SIMD3<Double>, thigh: Double, shin: Double) -> SIMD3<Double> {
+        let k = min(max(kneeBend, 0), 170) * .pi / 180
+        let reach = (thigh * thigh + shin * shin + 2 * thigh * shin * cos(k)).squareRoot()
+        let drop = min(hip.y - ankle.y, reach)
+        let flat = max(0, reach * reach - drop * drop).squareRoot()
+        var way = SIMD2(ankle.x - hip.x, ankle.z - hip.z)
+        let wayLength = (way * way).sum().squareRoot()
+        // Straight under the hip there is no way to come in along: the ankle rises instead.
+        guard wayLength > 1e-9 else { return SIMD3(hip.x, hip.y - reach, hip.z) }
+        way /= wayLength
+        return SIMD3(hip.x + way.x * flat, hip.y - drop, hip.z + way.y * flat)
     }
 
     static func world(_ p: SIMD2<Double>, height: Double) -> SIMD3<Double> {

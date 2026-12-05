@@ -115,6 +115,22 @@ public struct PerRole<Value: Codable & Equatable & Sendable>: Codable, Equatable
     }
 }
 
+/// How a dancer's free leg is carried through a movement, where it leaves the floor more than a step does
+/// (DG-70): the gancho's hooked leg, a lifted leg. Both are what the leg reaches at the middle of the free foot's
+/// travel; the leg eases into them from the floor and back down as the foot lifts and lands.
+public struct FreeLeg: Codable, Equatable, Sendable {
+    /// The free ankle joint's height off the floor, metres. Absent keeps the style's lift.
+    public var ankleHeight: Double?
+    /// How far the free knee bends, degrees from a straight leg. The ankle comes in toward the hip, and up as
+    /// far as it must, for the knee to bend this much. Absent leaves the knee to the foot's position.
+    public var kneeBend: Double?
+
+    public init(ankleHeight: Double? = nil, kneeBend: Double? = nil) {
+        self.ankleHeight = ankleHeight
+        self.kneeBend = kneeBend
+    }
+}
+
 /// One weight change or held moment. The poses are where the dancers are at the END of it.
 public struct Movement: Codable, Equatable, Sendable {
     public var startBeat: Double
@@ -133,9 +149,12 @@ public struct Movement: Codable, Equatable, Sendable {
     /// from where it is. Absent (nil) or true means it draws in to the collect point first, at 40 percent
     /// of the movement.
     public var collect: PerRole<Bool>? = nil
+    /// The moving foot's leg, per role, where it lifts and bends more than a step (`FreeLeg`, DG-70). Absent
+    /// (nil, or no value for the role) is an ordinary step.
+    public var freeLeg: PerRole<FreeLeg>? = nil
 
     public init(startBeat: Double, beats: Double, leader: DancerPose, follower: DancerPose, cue: Cue,
-                via: PerRole<[SIMD2<Double>]>? = nil, collect: PerRole<Bool>? = nil) {
+                via: PerRole<[SIMD2<Double>]>? = nil, collect: PerRole<Bool>? = nil, freeLeg: PerRole<FreeLeg>? = nil) {
         self.startBeat = startBeat
         self.beats = beats
         self.leader = leader
@@ -143,6 +162,7 @@ public struct Movement: Codable, Equatable, Sendable {
         self.cue = cue
         self.via = via
         self.collect = collect
+        self.freeLeg = freeLeg
     }
 
     public var end: CouplePose { CouplePose(leader: leader, follower: follower) }
