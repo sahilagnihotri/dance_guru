@@ -729,7 +729,8 @@ def five_step(c):
       back at the collect point). Her left on step 4 goes FIVE_F4 further
       to her left so that it passes her right, not through it. Until DG-172 she was paired with him 0.10 m outside
       the closed hold, which put her right 0.089 m ahead and 0.147 m to the side of her left: a step to the side,
-      not forward (BallroomFigureTests.forwardAndBackCuesLandThatWayOfTheStandingFoot).
+      not forward (BallroomFigureTests.forwardAndBackCuesLandThatWayOfTheStandingFoot). The
+      departure from the CBMP line stays open: DEFER(DG-172).
     - The closed promenade's forward and across step lands FIVE_ACROSS from his left (ahead 0.32 m, 0.06 m across)
       rather than 0.25 m along the line of dance, so his right heel is past his left toe as it crosses.
     - Every via point in FIVE_VIA is a clearance route, not a sourced one."""
