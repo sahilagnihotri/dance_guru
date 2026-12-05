@@ -42,6 +42,19 @@ struct StepListTests {
         #expect(StepListView.sectionTitle(.intermediate) == "Intermediate steps")
     }
 
+    /// DG-160, DG-123: Learn lists ballroom's five step under its own Advanced section, after the others;
+    /// the Argentine styles have no advanced figure, so no such section.
+    @Test func ballroomListsAnAdvancedSection() throws {
+        let ballroom = StepCatalog.sections(style: .ballroomTango)
+        #expect(ballroom.map(\.level) == [.beginner, .intermediate, .advanced])
+        let advanced = try #require(ballroom.last)
+        #expect(advanced.steps.allSatisfy { $0.style == .ballroomTango && $0.level == .advanced })
+        #expect(StepListView.sectionTitle(.advanced) == "Advanced steps")
+        for style in Style.allCases where style.dance == .tango {
+            #expect(!StepCatalog.sections(style: style).contains { $0.level == .advanced }, "\(style)")
+        }
+    }
+
     /// Lessons have their own section, in teaching order, for every style and level; the figure list never
     /// shows one.
     @Test func lessonsAreListedSeparatelyForEveryStyle() {
