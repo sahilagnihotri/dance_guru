@@ -139,3 +139,28 @@ footPathBrushesThroughTheCollectPoint: hairpin bound 0.2 to 0.05 (measures 0.034
 1.0). Falsified in the export: turnBackFloor set to restFloor 0.35 gives 41 hairpins at 0.081 to 0.172, all fail.
 Doc comment now names turnBackFloor. The restFloor comments in CouplePoseSolver.swift (near 590, 711, 782) wait
 until body-r12 hands the solver back. path-r12's restFloor question (moved aside sets 21, 20, 18) is after DG-166.
+
+### DG-166: own feet in 3D (test committed; the lift itself is PoseDetail's, not done)
+
+OwnFeetClearanceTests.freeFootPassesBesideTheStandingFoot now measures the figure as drawn: solver pose refitted
+to the rig and grounded with its pitches (as CoupleView). Each foot is a volume: heel 0.05 behind the ankle to
+toe 0.20 ahead, half width 0.045 (mannequin box), sole to a top through heel 0.05, ankle joint, ball 0.035 and toe
+0.02 m (toe from FigureGeometry; the rest unsourced). The free foot's centreline, sole to top, must stay outside
+the standing foot. The old 0.05 m "low" band is gone: a lifted or rolled foot clear of the top passes.
+
+Results (clean export of 069866a plus the file):
+- All 77 rows the floor plan held are inside the standing foot in 3D, 0.010 to 0.042 m; none of the other 385
+  movements is (closest clear 0.001 m, tango.baldosa leader 2 beat 5.37). Gate 283 pass, 0 fail, 0 skip, 89 known.
+- Where they go through: mostly near the standing ankle and heel (standing foot along -0.05 to 0.05), not over the
+  toes. Raising the whole free foot clear needs 0.031 to 0.116 m (median 0.063): over the ankle, not a cross.
+- Crossing foot on its ball (free foot pitched heel up to at least 30, 40, 50 degrees, rolled about its ball, in
+  the measure only): clears 12, 14, 16 rows. 30 degrees plus up to 2 cm more lift: 22.
+- Falsified: the 30 degree roll put into the measure in the gate export leaves 12 rows unrecorded (open reverse
+  turn leader 0 and 3, follower 3; promenade leader 0, follower 3; side step leader 2; walks follower 5; media
+  luna follower 1; parada follower 4; vals.turn follower 3, 5, 7), no unheld movement fails; taken out, all 77
+  are held again.
+
+So a heel up crossing foot clears about one row in six. The rest pass through the standing ankle and need a route
+or the marks changed. Who would make the lift: pitch is PoseDetail's (body-r12), and PoseDetail.at does not know
+the feet cross; it needs the solver to say so (BodyPose has no such field). Not started: both files are
+body-r12's now.
