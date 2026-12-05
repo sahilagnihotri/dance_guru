@@ -229,8 +229,20 @@ struct BallroomChaining {
 
     func isPause(_ step: Step) -> Bool { step.id.hasSuffix(Self.pauseSuffix) }
 
+    /// The five step (advanced, DG-123; not bundled in release 1, DG-160) may only follow a figure that de Boer
+    /// lists before it, http://dance.djurredeboer.nl/standard/tango/five_step.html: "RF Walk, Closed Promenade,
+    /// Rock Turn, Open Reverse Turn, Back Corte" among those the library has. Each library figure here ends with
+    /// one of them: the walks figure and the closed promenade figure with the closed promenade, the side step
+    /// figure with the rock turn. Its listed followers start with the closed promenade, which the five step
+    /// figure already ends with, so nothing restricts what comes after it. At the start of a sequence it is free.
+    static let fiveStepSuffix = ".five.step"
+    static let fiveStepAfter = [".walks", ".promenade", ".rock.turn", ".side.step", ".open.reverse.turn", ".back.corte"]
+
     func excludes(_ step: Step, after previous: Step?) -> Bool {
-        avoidRepeats && previous?.id == step.id && !isPause(step)
+        if avoidRepeats && previous?.id == step.id && !isPause(step) { return true }
+        if step.id.hasSuffix(Self.fiveStepSuffix), let previous,
+           !Self.fiveStepAfter.contains(where: { previous.id.hasSuffix($0) }) { return true }
+        return false
     }
 
     func preference(for step: Step, after previous: Step?) -> Double {

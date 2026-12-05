@@ -113,3 +113,17 @@ suite results above are from the same probe with it bundled and registered.
   before it were not fetched verbatim. DEFER(DG-123)
 - solver-r10 confirmed no DG-138 solver change this round; the crosses are content via routes, which is how the
   five step clears own feet now.
+
+### DG-123 (1) five step chain rule
+
+`BallroomChaining.excludes` (Sources/DanceGuruKit/Sequence/SequenceGenerator.swift): the five step may only follow
+walks, promenade, rock.turn, side.step, open.reverse.turn or back.corte, the library figures that end with a
+figure de Boer lists before it (five_step.html: RF Walk, Closed Promenade, Rock Turn, Open Reverse Turn, Back
+Corte; the rest of the list is not in the library). No rule after it: its listed followers start with the closed
+promenade, which the figure already ends with. The rule only bites when the five step is in the library, so it
+takes effect when advanced content is bundled.
+
+Test `BallroomChainingTests.fiveStepOnlyFollowsItsChartedPredecessors` stands the bundled closed promenade in under
+the five step's id and level (the figure is not bundled). Falsified on the probe: rule switched off (`if false`),
+the test fails with 2 placements after a pause (seeds 18 and 72); restored, 6 of 6 pass. Full kit suite on a clean
+export of HEAD plus the change: 265 tests, 0 failed, 0 skipped.

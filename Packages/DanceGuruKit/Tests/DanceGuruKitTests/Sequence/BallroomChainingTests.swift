@@ -82,4 +82,28 @@ struct BallroomChainingTests {
         #expect(afterWalks > 50, "walks were hardly followed by a figure at all: \(afterWalks)")
         #expect(Double(promenade) / Double(max(afterWalks, 1)) >= 0.5, "\(promenade) of \(afterWalks)")
     }
+
+    /// DG-123: the five step (advanced, not bundled in release 1, DG-160) only follows a figure de Boer lists before
+    /// it. The figure itself is not in the bundle, so the test stands one in: the bundled closed promenade under the
+    /// five step's id and level, which has the same start and end weights and a whole number of counts.
+    @Test func fiveStepOnlyFollowsItsChartedPredecessors() throws {
+        var stand = try #require(Self.library.first { $0.id == "ballroom.tango.promenade" })
+        stand.id = "ballroom.tango.five.step"
+        stand.level = .advanced
+        let library = Self.library + [stand]
+        let allowed: Set = ["ballroom.tango.walks", "ballroom.tango.promenade", "ballroom.tango.rock.turn",
+                            "ballroom.tango.side.step", "ballroom.tango.open.reverse.turn", "ballroom.tango.back.corte"]
+        var placed = 0, wrong: [String] = []
+        for seed in UInt64(0)..<200 {
+            let ids = try SequenceGenerator.generate(SequenceRequest(style: .ballroomTango, level: .advanced, phrases: 3,
+                                                                     focusStepId: nil, seed: seed), library: library)
+                .placed.map(\.step.id)
+            for (i, id) in ids.enumerated() where id == stand.id {
+                placed += 1
+                if i > 0 && !allowed.contains(ids[i - 1]) { wrong.append("\(seed): after \(ids[i - 1])") }
+            }
+        }
+        #expect(placed > 50, "the five step was hardly used: \(placed)")
+        #expect(wrong.isEmpty, "\(wrong.count) after a figure the chart does not list, first \(wrong.prefix(3))")
+    }
 }
