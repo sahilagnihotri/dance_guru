@@ -15,20 +15,13 @@ struct TorsoTurnTimingTests {
     /// medium) drops the movement audit's 35 percent at t 0.25 target and asks for this instead: on every
     /// ballroom movement whose torso turns more than 20 degrees, the torso's share of its turn stays within
     /// 0.10 of the body's share of its floor travel at t 0.25 and t 0.5. The 0.10 is the research agent's
-    /// choice, unsourced.
+    /// choice, unsourced. Both sides count: a torso ahead of the body fails as a torso behind it does.
     ///
-    /// The ruling also says to keep the current body path (f91ef00), read from averages over 39 movements
-    /// (torso 0.18 / 0.47 against body 0.19 / 0.50). Per movement they do not agree: measured on the body
-    /// path itself on 2026-12-04 (agent-notes/motion-r9.md), 28 of the 78 checks are more than 0.10 apart,
-    /// worst 0.266 (side step leader movement 3 at t 0.5, torso 0.327, body 0.593). Torso and floor share one
-    /// Hermite basis per key span but take their monotone tangents per channel (`bodyPath`), which is the
-    /// likely cause; not traced key by key. Which one to change
-    /// is DG-119's open question, so the 0.10 target is a known issue, and the measured worst (0.266 plus
-    /// 0.03) and the count of checks over 0.10 (28 plus 3) are pinned so the gap cannot grow; both margins
-    /// unsourced. A torso run on the staccato foot clock instead keeps the worst (0.263) but puts 44 checks
-    /// over 0.10.
+    /// The ruling's two points alone could be met by a torso that only lines up there, so the same 0.10
+    /// also holds at every 0.02 of the movement, and the torso never turns past either end of its turn.
+    /// Before DG-119 was fixed (cab6430) 28 of the 78 ruling checks were over 0.10, worst 0.266.
     @Test func ballroomTorsoTurnsWithTheBody() {
-        var checked = 0, apart = 0, worst = (0.0, "")
+        var checked = 0, apart = 0, worst = (0.0, ""), worstAnywhere = (0.0, ""), overshoot = 0.0
         for step in CouplePoseSolverTests.library where step.style == .ballroomTango {
             let seq = CouplePoseSolverTests.single(step)
             for role in Role.allCases {
@@ -43,27 +36,37 @@ struct TorsoTurnTimingTests {
                     let length = (chord * chord).sum().squareRoot()
                     // A turn on the spot has no floor share to compare with.
                     guard abs(turn) > 20, length > 0.05 else { continue }
+                    func shares(_ t: Double) -> (torso: Double, body: Double) {
+                        let now = at(t)
+                        return (CouplePoseSolver.wrap(now.torso - start.torso) / turn,
+                                ((now.floor - start.floor) * chord).sum() / (length * length))
+                    }
+                    func describe(_ t: Double) -> String {
+                        let (torso, body) = shares(t)
+                        return "\(step.id) \(role) movement \(index) t \(t): torso \(FeetMotionTests.f3(torso)), "
+                            + "body \(FeetMotionTests.f3(body))"
+                    }
                     for t in [0.25, 0.5] {
                         checked += 1
-                        let now = at(t)
-                        let torso = CouplePoseSolver.wrap(now.torso - start.torso) / turn
-                        let body = ((now.floor - start.floor) * chord).sum() / (length * length)
+                        let (torso, body) = shares(t)
                         if abs(torso - body) > 0.10 { apart += 1 }
-                        if abs(torso - body) > worst.0 {
-                            worst = (abs(torso - body), "\(step.id) \(role) movement \(index) t \(t): torso "
-                                     + "\(FeetMotionTests.f3(torso)), body \(FeetMotionTests.f3(body))")
-                        }
+                        if abs(torso - body) > worst.0 { worst = (abs(torso - body), describe(t)) }
+                    }
+                    for k in 0...50 {
+                        let t = Double(k) / 50
+                        let (torso, body) = shares(t)
+                        if abs(torso - body) > worstAnywhere.0 { worstAnywhere = (abs(torso - body), describe(t)) }
+                        overshoot = max(overshoot, -torso, torso - 1)
                     }
                 }
             }
         }
         print("TORSO-TIMING \(checked) checks, \(apart) more than 0.10 apart, worst \(FeetMotionTests.f3(worst.0)) "
-              + worst.1)
+              + worst.1 + "; anywhere \(FeetMotionTests.f3(worstAnywhere.0)) " + worstAnywhere.1
+              + "; overshoot \(FeetMotionTests.f3(overshoot))")
         #expect(checked >= 40, "too few turning ballroom movements")
-        #expect(worst.0 <= 0.266 + 0.03, "torso and body apart by \(worst.0) of the turn, \(worst.1)")
-        #expect(apart <= 28 + 3, "\(apart) of \(checked) checks more than 0.10 apart, pinned at 28")
-        withKnownIssue("DG-119: the ballroom torso and body shares differ by up to 0.27 per movement") {
-            #expect(worst.0 <= 0.10, "torso and body apart by \(worst.0) of the turn, \(worst.1)")
-        }
+        #expect(apart == 0, "\(apart) of \(checked) checks more than 0.10 apart, worst \(worst.0): \(worst.1)")
+        #expect(worstAnywhere.0 <= 0.10, "torso and body apart by \(worstAnywhere.0) of the turn, \(worstAnywhere.1)")
+        #expect(overshoot <= 0.01, "the torso turns \(overshoot) of its turn past an end of it")
     }
 }

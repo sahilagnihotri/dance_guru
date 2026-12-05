@@ -29,7 +29,10 @@ extension CouplePoseSolver {
         let times = keys.map(\.beat)
         var xs = Self.monotoneTangents(times, keys.map(\.floor.x))
         var ys = Self.monotoneTangents(times, keys.map(\.floor.y))
-        var ts = Self.monotoneTangents(times, keys.map(\.torso))
+        // Ballroom tango's torso turns with the body (DG-119); other styles keep the monotone torso.
+        let follows = placed.step.style == .ballroomTango
+        var ts = follows ? Self.torsoTangents(keys, floor: zip(xs, ys).map { SIMD2($0, $1) })
+            : Self.monotoneTangents(times, keys.map(\.torso))
         // A carried boundary: the tangent both figures share, turned into this step's frame.
         if index > 0, let m = Self.boundaryTangent(seq.placed[index - 1], placed, role: role) {
             let v = FootPlacement.rotate(m.floor, by: -placed.rotation)
@@ -50,9 +53,23 @@ extension CouplePoseSolver {
         let k0 = keys[i], k1 = keys[i + 1]
         let floor = SIMD2(hermite(k0.floor.x, k1.floor.x, xs[i], xs[i + 1]),
                           hermite(k0.floor.y, k1.floor.y, ys[i], ys[i + 1]))
+        var torso = hermite(k0.torso, k1.torso, ts[i], ts[i + 1])
+        let chord = k1.floor - k0.floor, length2 = (chord * chord).sum()
+        if follows, length2 > Self.followTravel * Self.followTravel {
+            // The torso takes the floor's share of the span's chord, so it turns as the body travels. Near
+            // each key a short ease (`keyEase`) bends its turn rate from the floor's onto the key's own torso
+            // slope, which keeps the turn rate continuous across keys and zero where the turn reverses.
+            let turn = k1.torso - k0.torso
+            let share = (SIMD2(hermite(0, 0, xs[i], 0), hermite(0, 0, ys[i], 0)) * chord).sum() / length2
+                + (SIMD2(hermite(0, 0, 0, xs[i + 1]), hermite(0, 0, 0, ys[i + 1])) * chord).sum() / length2
+                + hermite(0, 1, 0, 0)
+            let r0 = (SIMD2(xs[i], ys[i]) * chord).sum() / length2 * turn
+            let r1 = (SIMD2(xs[i + 1], ys[i + 1]) * chord).sum() / length2 * turn
+            torso = k0.torso + turn * share
+                + span * ((ts[i] - r0) * Self.keyEase(u) - (ts[i + 1] - r1) * Self.keyEase(1 - u))
+        }
         // Curved in the step's own frame, then turned as the step is placed (the offset is added in `solve`).
-        return (FootPlacement.rotate(floor, by: placed.rotation),
-                hermite(k0.torso, k1.torso, ts[i], ts[i + 1]) + placed.rotation)
+        return (FootPlacement.rotate(floor, by: placed.rotation), torso + placed.rotation)
     }
 
     /// How closely two figures' travel must agree for the body to carry through the boundary between
@@ -114,6 +131,57 @@ extension CouplePoseSolver {
         }
         return keys
     }
+
+    /// The torso's slope at each key (degrees per beat), chosen so the torso turns with the body (DG-119).
+    /// Torso and floor run on the same Hermite basis per key span, so the torso's share of a span's turn
+    /// equals the floor's share of the span's chord exactly when the two tangents, each divided by its own
+    /// chord, agree at both ends. Each span that travels (`followTravel`) and turns asks for the torso
+    /// slope that matches the floor's velocity along its chord; at an inner key the two spans' asks are
+    /// averaged, weighted so that the share error left on each side is the same. The result is then held
+    /// monotone as `monotoneTangents` would hold it (zero where the turn reverses, same sign as both turns
+    /// and at most three times either chord's slope), so the torso still never turns past a key. A key
+    /// with no travelling span on either side keeps the monotone tangent.
+    static func torsoTangents(_ keys: [(beat: Double, floor: SIMD2<Double>, torso: Double)],
+                              floor: [SIMD2<Double>]) -> [Double] {
+        var m = monotoneTangents(keys.map(\.beat), keys.map(\.torso))
+        guard keys.count > 2 else { return m }
+        for i in 1..<(keys.count - 1) {
+            // (asked slope, weight) for the span before and the span after key i.
+            var asks: [(slope: Double, weight: Double)] = []
+            var bound = Double.infinity, sign = 0.0
+            for (a, b) in [(i - 1, i), (i, i + 1)] {
+                let h = keys[b].beat - keys[a].beat, turn = keys[b].torso - keys[a].torso
+                let chord = keys[b].floor - keys[a].floor, length2 = (chord * chord).sum()
+                guard h > 1e-9, abs(turn) > 1e-6 else { sign = .nan; continue }
+                if sign == 0 { sign = turn < 0 ? -1 : 1 } else if sign * turn <= 0 { sign = .nan }
+                bound = min(bound, 3 * abs(turn) / h)
+                guard length2 > followTravel * followTravel else { continue }
+                // The floor's share rate along this chord, as a torso slope; weighted by 1 / (turn rate).
+                asks.append(((floor[i] * chord).sum() / length2 * turn, h / abs(turn)))
+            }
+            guard !asks.isEmpty else { continue }
+            guard !sign.isNaN else { m[i] = 0; continue }
+            let wanted = asks.map { $0.slope * $0.weight }.reduce(0, +) / asks.map(\.weight).reduce(0, +)
+            m[i] = sign * min(max(sign * wanted, 0), bound)
+        }
+        return m
+    }
+
+    /// The share of a key span over which the torso eases from the floor's turn rate onto the key's
+    /// own (DG-119). Chosen, unsourced: short enough that the torso still follows the body's share to
+    /// within 4/27 of this times the rate gap (`keyEase` peaks at 4/27 of it), long enough to stay smooth.
+    static let keyEaseSpan = 0.25
+
+    /// A bump with slope 1 at u = 0 that is gone, with zero slope, by `keyEaseSpan`: u (1 - u / w)^2.
+    static func keyEase(_ u: Double) -> Double {
+        guard u > 0, u < keyEaseSpan else { return 0 }
+        let r = 1 - u / keyEaseSpan
+        return u * r * r
+    }
+
+    /// The least floor chord (metres) over which the torso is timed by the body's travel (DG-119); a
+    /// shorter span turns on the spot, timed by its own monotone curve.
+    static let followTravel = 0.05
 
     /// Per key slopes for a monotone piecewise cubic through `(t, v)`: zero at both ends and where the
     /// neighbouring chords disagree in sign, otherwise the weighted harmonic mean of the two chords.
