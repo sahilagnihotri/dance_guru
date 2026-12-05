@@ -301,3 +301,27 @@ Gates (fresh export of 7ee6440 plus my files): DanceGuruKit 282 of 283, 1 failed
 OwnFeetClearanceTests.freeFootPassesBesideTheStandingFoot, "Known issue was not recorded: milonga.baldosa leader
 2", from 3fc53b0's baldosa fix (that test does not touch grounding; someone holds an uncommitted edit to it).
 DanceGuruTests passed (xcodebuild exit 0, slot body-r12).
+
+### DG-117 change 1 (standing sink): measured in the export, NOT shippable as designed
+
+Export only (DerivedData/body-r12-export2, solver not handed over). `StyleAction.standingSink` lowers `tallest()`;
+on its own it changes nothing, because `PoseDetail.grounded` raises the hips back to `standingHeight`. So the
+grounding's `standing:` target also drops by the sink (scaled to each dancer's legs) for ballroom tango.
+
+Measured with both edits (ballroom.tango.pause, both partners; Argentine pause unchanged at pelvis 0.9477 m, knees
+15.8 to 18.2 degrees from straight, so the brief's "10 to 25 degrees" cannot separate the styles):
+
+| sink | pause pelvis | pause knees | worst pelvis travel (walks F, walks L, five.step F) | legs under floor | grounding pitch jump |
+|---|---|---|---|---|---|
+| 0 (HEAD) | 0.948 | 16 to 18 | 0.043, 0.034, 0.062 | none | 3.2 deg (gate 4) |
+| 0.010 | 0.940 | 21.7 to 22.7 | 0.033, 0.025, 0.052 | ORT 0.056, rock.turn 0.049, side.step 0.057 | 7.5 to 10.8 |
+| 0.015 | 0.935 | 24.7 to 25.7 | 0.028, 0.022, 0.047 | five.step 0.053, ORT 0.050, rock.turn 0.038, side.step 0.038 | 10.9 to 12.8 |
+| 0.020 | 0.930 | 27.5 to 28.5 | 0.024, 0.020, 0.042 | five.step 0.037, ORT 0.046, rock.turn 0.020, side.step 0.021 | 13.6 to 15.6 |
+
+The clashes are thigh to thigh across sides (leader left to follower right, leader right to follower left) and
+shin to thigh: bent knees come forward into the partner, so the right thigh allowance does not cover them
+(checked: widening it to every thigh pair leaves the same three steps failing on shin to thigh pairs). The
+pitch jumps come from the lowered grounding target. No sink in 1 to 2 cm passes partnersLegsNeverMeet or
+ballroomGroundingNeverJumps, and none brings walks F within 2 cm of walks L's level gate. Reported to main;
+nothing applied to the tree. Change 3 (D 0.32 to 0.29) would bring the couple closer and make the clashes worse,
+so it waits on this.
