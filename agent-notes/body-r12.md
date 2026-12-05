@@ -435,3 +435,13 @@ heel room is the ruled fix for the level; the test allows it explicitly.
 Falsified in the export: backLead 0 fails (lands at 0.0 on ballroom back.corte, five.step, ORT and more);
 flattenBeats 5 fails (asked and drawn stay 14.6 off flat). Gate on a fresh export of 419f9da plus the test:
 kit 290 of 290, 0 skipped.
+
+### DG-69 raised heel: design sent to main, waiting for approval
+
+Heights: sandal 7.5 cm (Tango-L 2007 thread, 7.5 to 8.5 cm, "most wear an 8cm heel",
+https://mailman.mit.edu/pipermail/tango-l/2007-October/005372.html; tangonaut 7 to 8 cm), court 6.4 cm (2.5 inch,
+https://www.capezio.com/pages/shop-ballroom-shoe-heel-height-guide). With FootShape defaults (0.19 m heel to
+ball, 1 cm sole, both to be measured on her mesh first) the shod rest pitch is 20 and 16.5 degrees heel up, ankle
+0.125 and 0.118 m. Plan: FootShape heel and sole, grounded rolls from the shod rest, refit by shod ankle height,
+ball joint bend for flat toes, procedural heel block per foot. Risks: ballroom heel room has about 8 degrees left
+(DG-117 level), OwnFeetClearance margin 0.001 m.
