@@ -1,5 +1,17 @@
 # Fixed
 
+## 2026-12-05
+
+- Round 10 (four Agent workers), main gate on a clean export of 8c91fbc: DanceGuruKit 270 of 270, 0 skipped, 128 known issues; one falsification per worker by main.
+- DG-119 (a2e09ff) ballroom torso takes the floor's share of each key span with a 0.25 span ease at the keys: 78 ruling checks, 0 over 0.10 (was 28, worst 0.266), worst anywhere 0.048, no overshoot. ballroomTorsoTurnsWithTheBody is two sided and plain; main falsified (follow off: 28 apart).
+- DG-158 (8c91fbc) FootAngleTests holds drawn ballroom toes to the 15 degree release plus 0.1 and toeRoom <= toeRelease; toe room 17 now fails where the old 20 bound passed.
+- DG-139 (569c516, 6a7c7eb) the foot comes to rest where its path turns straight back at the collect point: worst hairpin 12.47 to 9.55 mm per (0.01 beat) squared, converging instead of growing. footRestsWhereItTurnsBack, two sided footPathBrushesThroughTheCollectPoint, FeetMotionTests.freeFootPassesTheCollectPointAtSpeed (391 brush, 53 rest; edit approved by Sahil). Gentler stop is DG-161.
+- DG-157 (569c516, a93f790, 092c0cd, c902acd) foot speed jumps: FootPath follows its curve with a smooth pace (rock.turn 151 to 2.3, walks 214 to 4.0), around joins its arc C1 (ratio 19.15 to 1.25), the lift is sin squared (142.8 to 1.63), the media.luna spike pinned. Main falsified the lift and restFloor 0.
+- DG-159 (37a83fd) solverSkipsTheMoveAsideGoingRoundTheAnkle goes through the solver and the plan cache key (besideKey); reverting the skip stores 137 of 137 plans and fails.
+- DG-41 partly (53022a1): soft hip limits and sin squared lift, ballroom pelvis rate 0.268 to 0.106; tango case stays open.
+- DG-138 partly (8433f6e, beb4628, 6869892, eef8b61, f9bf245, 5fd29ea, 34fb614, 0234dac): 15 movements cleared by authored via point routes; main falsified ocho.cortado follower 2.
+- DG-123 partly (e8bc324, b25c628, 58ad24d): five step authored behind --advanced, chain rule test falsified; unbundled per DG-160.
+
 ## 2026-12-04
 
 - Round 9 (wf_ce591e83-d74), rulings by web research at Sahil's word, checked by verify-r9 (aeed519) and main (clean export, 262 of 262, 0 skipped; DG-121 falsified).
