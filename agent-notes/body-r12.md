@@ -578,3 +578,12 @@ frames inside, worst 0.753 walks). On the measured one: 39 of his right arm and 
 under 0.910; those are a known issue for DG-176, and anything deeper than 0.9 fails. Ballroom hold: knuckles
 at her spine in 196 of 256 (was 70). Fixture no-pole rows 27 (were 22), retagged DG-176.
 Kit 305 of 305, 0 skipped; app 286.
+
+### DG-96 spine rule with the frozen outside ORT
+
+onBack slides his hand round only on its own side of her spine. Falsifier: OutsideReverseTurnHoldTests holds
+content-r12's handoff ballroom.tango.open.reverse.turn.outside.json as a string fixture (not bundled). Without
+the rule, on the measured chests (f20a76d), his knuckles are 0.112 to 0.167 m past her spine at beats 3.35 to
+4.13, 4 of 32 frames (the 9 main counted were across several checks on the old ellipse); with it, 0. Kit 306
+of 306, 0 skipped; app 286. Left under DG-96: his left hand below his shoulder, the cramped joined hands, her
+4.2 cm reach miss, for a sourced outside partner frame.

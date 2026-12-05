@@ -734,7 +734,10 @@ extension HumanRetarget {
         var best = rest(blade), bestMiss = simd_distance(shoulder, best.wrist) - limit
         guard bestMiss > 0 else { return (best.wrist, best.fingers, best.palm, bestMiss) }
         for step in 1...120 {
-            for degrees in [blade + Double(step), blade - Double(step)] where abs(degrees) <= 90 {
+            // Round toward the side seam on the hand's own side, never across the spine to the far one
+            // (DG-96: with her outside his right side, square to him, the nearer reachable point lay past
+            // her spine, and his knuckles came round up to 17 cm onto her right side).
+            for degrees in [blade + Double(step), blade - Double(step)] where abs(degrees) <= 90 && degrees * blade >= 0 {
                 let p = rest(degrees), miss = simd_distance(shoulder, p.wrist) - limit
                 if miss <= 0 { return (p.wrist, p.fingers, p.palm, miss) }
                 if miss < bestMiss { best = p; bestMiss = miss }
