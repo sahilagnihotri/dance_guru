@@ -219,3 +219,24 @@ lengthwise through it, not stepping over its toes or round its heel. By figure:
 Not yet tried: the front of toes route with the free foot lifted over the standing toes at their height plus
 clearance (toe top 0.02 m, so a sole near 0.04 m) measured in 3D; my earlier floor routes (item 2) went round the
 toes in plan, not over them.
+
+### Round 12 queue item 1: the giro rows, pivot first (export only, not landed yet)
+
+Probe (every held row, standing foot frame): all 77 have their marks on two sides of the standing foot, start read
+in the start frame and end in the end frame, so `besideRoute` refuses them all (`start.x * end.x > 0`) whatever the
+pivot's timing (late pivot 0.01 to 1.0: none taken). For 24 rows the start mark is on the end's side once read in the
+frame after the pivot: the giros, media luna follower 1 and 2, and some ballroom turns. A dancer pivots first and
+then steps (molinete).
+
+Prototype (diff kept at DerivedData/solver-r12-pivotfirst.diff): `BesideRoute.holdUntil` and `held`; for marks on
+two sides, `besideRoute` finds the first progress at which the start mark lies on the end's side at least
+`collectGap` out in the turning standing foot's frame (under 0.6), holds the free foot there on the floor plan until
+then, and runs the usual collect route from it; `checked` judges the speed on the travel after the hold.
+- Hold until the pivot is done: clears 7 (giro.left follower 1 to 3, giro.right follower 1 to 3, media luna
+  follower 2); breaks LegClearance giro.left 0.003 m (leader right thigh to follower right thigh), giro.right's
+  exempt pin (0.058 against its pin), FeetMotionTests collect speed (7 movements rest at the collect point).
+- Hold only until the start mark is on the end's side: clears the 6 giro rows; still breaks LegClearance
+  giro.left 0.014 m at beat 4.40 (leader right shin to follower right thigh) and the collect speed test (3
+  movements, the held feet). The waiting foot stays out where the leader's leg is.
+Next: draw the waiting foot in toward the standing ankle while it waits, so it leaves his leg's space, and ask
+main for a FeetMotionTests exemption for a foot that waits for the pivot (that file is body-r12's).
