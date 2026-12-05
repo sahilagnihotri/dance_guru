@@ -273,3 +273,44 @@ feet crossed; StepValidator requires every figure to start with the leader on hi
 (ruling f), so it cannot be written without a validator change (main's). Proposed to main: a declared start
 shape, placed by the chaining only after a figure that ends in it. Until then it is tango.basic8 counts 6 to 8.
 DEFER(DG-40)
+
+Main's ruling (2026-12-05): DG-40 is closed, ruling (a). No standalone resolucion figure and no validator change;
+the resolucion is tango.basic8 counts 6 to 8. The DEFER above is void.
+
+### DG-168 travel cue test widened; in-line ORT cannot be reshaped by tuning
+
+BallroomFigureTests.travelCuesMoveTheFootThatWay checks every "Left/Right foot forward/back" cue whatever follows
+(the old pattern stopped at ",", " across" or the end). Three cue forms read as the syllabus gives them, approved
+by main: "a little to the side" measured from the standing foot in the facing the foot lands in (rock turn lady
+step 2, "RF fwd and slightly to side", lands 0.088 m forward and 0.067 m to the side of her LF); "with the turn"
+in the facing after the step (ORT leader step 3 "backing LOD", 0.399 m straight back); "in promenade" along the
+couple's line of travel, the centre of the four feet (walks 5, promenade 3, five step 6 run exactly along it).
+Measuring every cue in the halfway facing instead failed side.step leader 2 and ORT follower 3. On HEAD content
+the widened test fails only open.reverse.turn follower movement 2, her RF cued forward and travelling 0.255 m back.
+
+Why the in-line ORT will not tune: her step 1 RF back goes along DC, which carries the RF 0.16 m along LOD (DC
+turned 45 right); the couple then turns 3/8 about its centre, leaving her body about 0.31 m further back along LOD
+than her RF. For step 3 "RF fwd" to travel 0.08 m forward the couple centre must move about 0.4 m along LOD over
+steps 2 and 3 (0.7 times step 2's travel plus step 3's); HEAD moves 0.2 m. Python grids (DerivedData/
+content-r12-ortin.py, about 300k layouts of STEP1_BACK, F2_OFFSET, L2_OFFSET, IN_LINE_AHEAD/FRAME, L4_FRAME/AHEAD,
+BACK4 and the couple travel on 1 to 3) found about 1100 that pass every travel cue, the chart's step 2 (her LF to
+her side and slightly forward in the LOD facing), reach under 0.6 m and centres 0.2 to 0.45 m. 124 probed with the
+solver all bring the legs together on movements 1 to 4 (best 0.0075 m; HEAD 0.0788 m): her rounding in front of
+him puts her legs through his. A redesign (more couple travel on 2 and 3, a routed step 2, steps 4 to 6 re-placed,
+new own feet rows and level pins) is with main as option (a); option (b) holds the row as a known issue. DEFER(DG-168)
+
+### DG-138 marks, round 12
+
+Cleared (34f4be9, committed by main): walks link step 1 lands 0.06 m across his RF line (leader 2, follower 2);
+back corte step 2 0.30 m back on the line with her paired in the 42 frame, and her close on 4 without the collect
+point (leader 1). Sanguchito: her back step on 2 is 0.30 m, was 0.25 (follower 5).
+Not cleared, measured on 2026-12-05 with ProbeR12, each a DEFER(DG-138) in the script:
+- promenade 0 (link from closed feet): any crossing drags his LF through his RF toe; 0.32 m ahead on the line
+  clears it but his pelvis moved 0.140 m (pin 0.042) and the link 2 move aside jerked.
+- sanguchito follower 0: her LF 0.10 m beside her RF clears 1 and 2 but his RF goes 0.24 m wide of his ankle,
+  her RF is moved aside on its mark, and the kit test process crashed (Index out of range, signal 5; JSON kept in
+  DerivedData/content-r12-probe-crash). Reported to main.
+- sanguchito leader 3: the sandwich puts his feet round hers by design.
+- parada follower 4: her LF lands home across her RF toe; no angle helps; moving her ocho RF out and routing the
+  way home brings her LF 0.003 to 0.026 m from his parada foot.
+- ORT leader 0: waits for the DG-168 redesign.
