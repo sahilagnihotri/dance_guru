@@ -1,6 +1,6 @@
 ---
 name: followups-workflow-2026-12-04
-description: "2026-12-04 movement rounds 1 to 9 all closed and pushed (1978a8b), nothing dispatched, next free ID DG-160, round 10 queue listed"
+description: "2026-12-04 movement rounds 1 to 9 all closed and pushed (1978a8b), nothing dispatched, next free ID DG-161, round 10 running"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,7 @@ metadata:
   modified: 2026-12-04T23:30:00.000Z
 ---
 
-State at session close on 2026-12-04: master clean and pushed at 1978a8b. Nothing is dispatched, and tasks.md has no active rows. The next free TODO ID is DG-160.
+State at session close on 2026-12-04: master clean and pushed at 1978a8b. Nothing is dispatched, and tasks.md has no active rows. The next free TODO ID is DG-161 (DG-160 is the advanced release scope question).
 
 Last gates (round 9): kit 262 of 262 with 0 skipped and 143 known issues, Store 18, Audio 69, app 278 on My Mac, ui-test.sh 30. Main falsified DG-121. Earlier closes: rounds 1 to 3 80aa4b7, 4 and 5 f1d1719, 6 9c7760d, 7 3965dfc, 8 298d411, DG-155 16cbf0d.
 
