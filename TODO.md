@@ -1,7 +1,11 @@
 # TODO
 
-Last Updated: 2026-12-04
+Last Updated: 2026-12-05
 Live version: none (nothing built yet)
+
+## 2026-12-05: round 10 running
+
+Sahil said "continue" after round 9. Four Opus workers in parallel (tasks.md R10-1 to R10-4): solver-r10 (DG-41, DG-159, then DG-138 crosses), path-r10 (DG-139, DG-157), motion-r10 (DG-119, DG-158), content-r10 (DG-123 five step and closed promenade). Main session runs the gates on a clean export and falsifies one item per worker when they return.
 
 ## 2026-12-04 (afternoon): movement round 3 closed
 
