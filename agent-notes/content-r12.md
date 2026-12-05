@@ -499,8 +499,15 @@ Content side is done until body-r12's arms land (DG-96 / DG-163 arms). To bundle
      foot (m9 he holds, she closes LF without weight):
      `let placed = m.leader.placement(before.leader.weight.other).pos != before.leader.placement(before.leader.weight.other).pos || m.follower.placement(before.follower.weight.other).pos != before.follower.placement(before.follower.weight.other).pos`
    - landing known issues: `"ballroom.tango.outside.swivel 5 leader": "DG-111", "ballroom.tango.outside.swivel 5 follower": "DG-111"`
-3. travelCues m7 and m8 (both roles): the standing-foot reading for "across your body" cues, gate awaiting main's
-   ruling (start side over 0.25 or moved under 0.15; side.step m2 leader starts 0.220 to the side), or known issues.
+3. travelCues m7 and m8, both roles: known issues under DEFER(DG-163) (main's ruling: no fitted gate, a reading
+   chosen to pass four rows with 1 to 3 cm margins is not one the chart gives). Row keys and where each lands from
+   the standing foot, in the facing before the step, which is how the chart places a CBMP step:
+   - `ballroom.tango.outside.swivel movement 7 leader right`: net 0.33 ahead, 0.46 side; from his LF 0.30 ahead, 0.18 across
+   - `ballroom.tango.outside.swivel movement 7 follower left`: net 0.49 back, 0.50 side; from her RF 0.30 behind, 0.00 across
+   - `ballroom.tango.outside.swivel movement 8 leader left`: net 0.00 back, 0.14 side; from his RF 0.30 behind, 0.04 across
+   - `ballroom.tango.outside.swivel movement 8 follower right`: net 0.01 ahead, 0.06 side; from her LF 0.29 ahead, 0.06 to the side
+   m7's side is where rock turn step 6 left the free foot (DG-111); m8 is a replace. Content fixes all add bob (above).
+   withoutWeight is a set since the commit after 7ede139: add `[9, 11]` and the either-role placed check.
 4. Pins to add: FeetMotionTests.pinnedLevel rows (alone: leader 0.035, follower 0.084, the follower over the 0.060
    of the other figures, DG-117), FeetMotionTests exemption 0.0649 and the swivel's 150 to 179 turn band rows
    (m8 and m10 leader collect off already), LegClearance and OwnFeet rows (alone: legs 0.0649; own feet held=false
