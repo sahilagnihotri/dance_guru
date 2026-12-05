@@ -388,3 +388,17 @@ the step toward him lowers it (0.65 to 0.84) but puts her right through her left
 0.058 m. Her chest at 215 with no foot moved: 0.844 at beat 4, 0.849 at most from step 2 on. SAND_FT = 215.
 App HumanFigureTests 15 of 15 with it; with HEAD's JSON skeletonLandsOnThePose fails in both mirror modes. Kit
 302 of 302, 0 skipped.
+
+### DG-163 pelvis rate (solver-r12 notes 7022301), fixed in the script, still unbundled
+
+Single figure probe (worst second difference of pelvis height, 0.01 beat, both roles) by OS2 ahead and m11
+leader route: 0.20 lane 0.333, none 0.201, forward first points 0.212; 0.14: 0.246 / 0.158 / 0.163; 0.12: 0.217 /
+0.144 / 0.151; 0.10: 0.152 / 0.127 / 0.131; 0.08: 0.116 with every route. OS2 = (-0.15, 0.08), lane kept: the
+forward first points [(-0.32, 0.10), (-0.30, -0.10)] brought his left 0.167 m from his ankle
+(CouplePoseSolverTests.freeFootComesInBesideTheStandingFoot wants 0.15). m10 leader collect off (with the
+shorter step it turned back 162.6 degrees at 0.321). Bundled in an export of a7c909b with the timing row and
+exemption: SolverPelvisRateTests passes; 19 failures, all others than before plus BallroomFigureTests checks the
+timing mismatch had hidden: levelsMatchTheSyllabus and everyFigureDeclaresTheTurnItMakes (table rows),
+everyStepChangesWeight (m9 and m11, no weight steps by design), the landing test step 5 (DG-111, as rock.turn),
+travelCues m7 leader 0.33 ahead 0.46 side, m7 follower, m8 leader LF back 0.0 ahead 0.14 side, m8 follower RF fwd
+-0.01 ahead. Level: follower 0.084 m, leader 0.035. DEFER(DG-163)

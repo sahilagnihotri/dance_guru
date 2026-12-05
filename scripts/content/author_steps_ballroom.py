@@ -1008,7 +1008,10 @@ def outside_swivel(c, base=0.0):
     r2 = local(c.m["right"], base, OS2[0], OS2[1])
     c.move(Q, r2, a=base, torso=base - 20, follower_angle=base + 45, follower_torso=base + 45 + OS_FBODY,
            follower_to=local(r2, base, OS2_F[0], OS2_F[1]),
-           cue=("Right foot forward and across in promenade", "Left foot forward and across in promenade"))
+           cue=("Right foot forward and across in promenade", "Left foot forward and across in promenade"),
+           # Straight to its mark: with OS2's shorter step the collect point turned it back 162.6 degrees without
+           # slowing (FeetMotionTests, 0.321; agent-notes/content-r12.md, DG-163).
+           collect={"leader": False})
     # Swivel 3, all turn omitted: both place the free foot to the side in PP without weight (as five step step 5).
     fl = c.f["left"]
     c.move(Q, local(r2, base, -OS3[0], OS3[1]), a=base, weight=False, torso=base - 15,
@@ -1041,7 +1044,12 @@ OS1_F = None
 OS1_FPP = PP_R
 OS1_CLOSE = (0.06, -0.08)
 OS_FBODY = -20
-OS2 = (-0.15, 0.20)
+# OS2 ahead was 0.20: his stance after it was 0.535 m, the widest of any ballroom figure, and drawing his left up
+# from 0.5 m behind on the point (m11) bent the pelvis height's rate 0.333 m per beat (SolverPelvisRateTests
+# bounds ballroom at 0.12; agent-notes/solver-r12.md). Measured alone (agent-notes/content-r12.md, 2026-12-05):
+# 0.20 gives 0.201 to 0.333 by route, 0.12 gives 0.144 to 0.217, 0.10 gives 0.127 to 0.152, 0.08 gives 0.116 with
+# any route, the lane kept (a route forward first came 0.167 m from his ankle, CouplePoseSolverTests wants 0.15). The chart gives "fwd and across" without a size.
+OS2 = (-0.15, 0.08)
 OS2_F = PP_L
 OS3 = (0.18, 0.08)
 OS3_F = (0.25, 0.05)
