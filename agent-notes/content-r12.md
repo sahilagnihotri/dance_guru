@@ -472,3 +472,17 @@ Level (max of mannequin and human, leader), mix has no effect:
 The step 5 depth that the landing test needs (0.10 m or more for her, with his side 0.06) either lifts his
 pelvis over the pin or brings his left leg under 0.06 m of hers at beat 9.5 (11.5 in the side step). No row
 meets every gate. A forward shift of the finish centre (RT_FINISH_AHEAD) was not needed for the side gate.
+
+### DG-163 later pass: m7, m8 travel, m9 and m11 weight (2026-12-05, nothing changed in the script)
+
+Bundled in an export of 54d421a with the timing row, BallroomFigureTests: m7 leader RF 0.33 ahead 0.46 side, m7
+follower LF 0.49 back 0.50 side, m8 leader LF 0.0 back 0.14 side, m8 follower RF 0.01 0.06 (net travel). From the
+standing foot in the facing before, all four land as the chart says (m7 0.30 ahead / behind, cross 0.18 and 0;
+m8 0.30 back cross 0.04, 0.29 ahead). m7's side is where rock turn step 6 left the free foot (his 0.28, hers about
+0.5, DG-111); m8 is a replace (his LF already 0.30 behind his RF). Content grid (level = ballroomTangoHoldsItsLevel's
+measure alone; HEAD leader 0.035 follower 0.084, pelvis rate 0.116): OS1_L back 0.42 / 0.46 / 0.50 gives leader
+0.127 / 0.156 / 0.189, follower 0.153 / 0.192 / 0.251, m8 passes from 0.46 (needs her m8 route dropped, no cross);
+OS7 ahead 0.14 to 0.22 with OS1_L 0.30 gives leader 0.058 (m8 passes at 0.14 only); with OS1_L 0.36 leader 0.089,
+follower 0.103, pelvis rate 0.246. Every content fix adds bob (DG-117), so none taken. m9 (he holds, she closes
+without weight) and m11 (both point) need withoutWeight as a set and a free foot placed by either role. Turn row 0,
+level advanced. Rows and the proposed travel reading sent to main. DEFER(DG-163)
