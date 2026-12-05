@@ -360,9 +360,15 @@ final class MusicUITests: XCTestCase {
     /// the switch, where the knob sits when on, and the wait makes a missed tap fail here (DG-130).
     @MainActor
     private func flip(_ toggle: XCUIElement, to value: String) {
-        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)).tap()
-        let flipped = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: toggle)
-        XCTAssertEqual(XCTWaiter.wait(for: [flipped], timeout: 5), .completed, "the toggle reads \(value)")
+        // The element can span the whole row, so try the right hand end, where the knob is, then a point
+        // nearer the middle, and fail only when neither flips it.
+        var reads = false
+        for dx in [0.9, 0.7] where !reads {
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.5)).tap()
+            let flipped = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: toggle)
+            reads = XCTWaiter.wait(for: [flipped], timeout: 3) == .completed
+        }
+        XCTAssertTrue(reads, "the toggle reads \(value)")
     }
 
     /// Picks Ballroom tango in the record sheet's style menu. SwiftUI does not pass a menu item's
@@ -432,5 +438,27 @@ final class MusicUITests: XCTestCase {
         flip(all, to: "0")
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: row)
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed, "turning it off hides the song again")
+    }
+
+    /// DG-50: the import button opens the system document picker (out of process, but its Cancel button is
+    /// in the app's accessibility tree) and cancelling returns to the song list with nothing added. The app
+    /// has no seam to hand the picker a file, so picking a file is not covered here (DG-50 stays open for
+    /// that part). To falsify: remove `.fileImporter` from MusicLibraryView, or the import button's action,
+    /// and no picker appears.
+    @MainActor
+    func testImportButtonShowsTheFilesPickerAndCancelReturns() throws {
+        let app = XCUIApplication()
+        openSongs(app)
+        let rowsBefore = app.buttons.matching(identifier: "music.row").count
+        let importButton = app.buttons["music.import"].firstMatch
+        XCTAssertTrue(importButton.waitForExistence(timeout: 5), "the Music area offers an import button")
+        importButton.tap()
+        let cancel = app.buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15), "the Files picker is shown")
+        cancel.tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: cancel)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed, "cancelling closes the picker")
+        XCTAssertTrue(app.buttons["music.import"].firstMatch.waitForExistence(timeout: 5), "back on the Music list")
+        XCTAssertEqual(app.buttons.matching(identifier: "music.row").count, rowsBefore, "cancelling adds no song")
     }
 }
