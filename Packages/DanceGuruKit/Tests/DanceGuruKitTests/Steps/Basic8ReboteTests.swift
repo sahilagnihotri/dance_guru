@@ -49,12 +49,13 @@ struct Basic8ReboteTests {
         #expect(two.leader.left.pos.x <= two.follower.right.pos.x)
         #expect(two.follower.right.pos.x - two.leader.left.pos.x < 0.12)
         // Count 3: his right walks forward and lands outside her right foot: beyond both her feet on the
-        // negative x side (his left, her right), about one track from her right foot.
+        // negative x side (his left, her right), one track (0.12 m) from her right foot. It was 0.14 m while
+        // one track brought the legs under the 0.06 m rule; it measures 0.074 m now (DG-62).
         let three = m[2]
         #expect(three.leader.right.pos.y - two.leader.right.pos.y > 0.3)
         #expect(three.leader.right.pos.x < min(three.follower.left.pos.x, three.follower.right.pos.x))
         let outside = three.follower.right.pos.x - three.leader.right.pos.x
-        #expect(outside > 0.10 && outside < 0.16)
+        #expect(abs(outside - 0.12) < 0.005, "count 3 lands \(outside) m outside her right foot, not one track")
         // Count 4: his left walks forward and goes no further out than his right did.
         let four = m[3]
         #expect(four.leader.left.pos.y - three.leader.left.pos.y > 0.3)

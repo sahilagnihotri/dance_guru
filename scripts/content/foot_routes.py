@@ -44,8 +44,10 @@ ROUTES = {
     # His right closing forward to his left on 4 of the baldosa; `beside` for the same collect rule (0.223 m).
     "tango.baldosa": {("leader", 4): {"beside": True}},
     "milonga.baldosa": {("leader", 4): {"beside": True}},
-    # Count 5: his right closes from behind his left to beside it, on the inside (movement 4).
-    "tango.basic8": {("leader", 4): {}},
+    # Count 5: his right closes from behind his left to beside it, on the inside (movement 4). Count 4 (movement
+    # 3): with his count 3 right one track out (DG-62) his left lands on the right's line, so it passes on the
+    # inside lane (0.001 m centreline to centreline straight, clear with the lane; legs 0.0736 m either way).
+    "tango.basic8": {("leader", 3): {}, ("leader", 4): {}},
     "tango.sacada": {("follower", 1): {}},
     "tango.ocho.cortado": {("follower", 2): {}},
     # Not routed, DEFER(DG-138):

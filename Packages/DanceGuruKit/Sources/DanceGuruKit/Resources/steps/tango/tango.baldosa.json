@@ -13,7 +13,7 @@
     "One step per count, so the box takes six counts. The couple ends one step further down the line of dance than it started, which is how the box travels.",
     "Both stay in parallel system: he always stands on the opposite foot to hers.",
     "Many teachers leave out the back step on count 1, or start the box with the side step, because stepping back into the line of dance is risky on a crowded floor; it is kept here as Dance Central and Fredosaurus teach it.",
-    "Choice made: his right on count 3 goes 0.14 m outside her right, as in the basic eight, and his left on count 4 lands on the line her right foot travels back on. Sources say only small steps; the side steps are 0.36 m for him and 0.42 m for her as in the basic eight.",
+    "Choice made: his right on count 3 goes one track (0.12 m) outside her right, as in the basic eight, and his left on count 4 lands on the line her right foot travels back on. Sources say only small steps; the side steps are 0.36 m for him and 0.42 m for her as in the basic eight.",
     "In milonga lisa the same box is danced one step per beat."
   ],
   "start": {
@@ -30,11 +30,11 @@
      "follower": {"left": {"pos": [0.06, 0.0], "angle": 180}, "right": {"pos": [-0.36, 0.0], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
      "cue": {"leader": "Count 2: side step to your left", "follower": "Count 2: side step to your right"}},
     {"start_beat": 4, "beats": 2,
-     "leader":   {"left": {"pos": [-0.42, -0.35], "angle": 0.0}, "right": {"pos": [-0.5, 0.0], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
+     "leader":   {"left": {"pos": [-0.42, -0.35], "angle": 0.0}, "right": {"pos": [-0.48, 0.0], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": 0.0},
      "follower": {"left": {"pos": [-0.24, 0.35], "angle": 180}, "right": {"pos": [-0.36, 0.0], "angle": 180}, "weight": "left", "torso": 180, "pivot": 0.0},
      "cue": {"leader": "Count 3: forward with your right, outside her right foot", "follower": "Count 3: back with your left"}},
     {"start_beat": 6, "beats": 2,
-     "leader":   {"left": {"pos": [-0.42, 0.35], "angle": 0.0}, "right": {"pos": [-0.5, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
+     "leader":   {"left": {"pos": [-0.42, 0.35], "angle": 0.0}, "right": {"pos": [-0.48, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
      "follower": {"left": {"pos": [-0.24, 0.35], "angle": 180}, "right": {"pos": [-0.42, 0.7], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
      "cue": {"leader": "Count 4: forward with your left, into her track", "follower": "Count 4: back with your right"}},
     {"start_beat": 8, "beats": 2,

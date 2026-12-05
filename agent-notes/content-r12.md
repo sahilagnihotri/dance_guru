@@ -81,3 +81,69 @@ for ballroom.tango.rock.turn in staccatoAllowed), level pins missing, rhythm and
 Needs from others before it can ship: rows or a ruling for own feet (DG-138), staccatoAllowed and the DG-143
 exemption extended to the same walk and rock step (FeetMotionTests and ClearanceMarginTests), then the hands and
 pelvis rate work on the swivel itself. DEFER(DG-163)
+
+### DG-62 basic eight count 3, count 6, crosswalk
+
+Measured (ProbeR12 on generated variants, export of b2154da, B8_OUT3 and B8_STRIDE6 new constants in
+author_steps.py, defaults regenerate every JSON byte identical):
+| count 3 outside | count 6 stride | basic8 legs (per movement 1 to 8) |
+| 0.14 | 0.30 | 0.0736 (0.120 0.120 0.095 0.093 0.156 0.074 0.074 0.165) bundled |
+| 0.14 | 0.35 | 0.0297 at beat 12.00 (count 6 and 7 0.031 0.030) |
+| 0.12 | 0.30 | 0.0736 (count 3 and 4 0.080 0.077) |
+| 0.12 | 0.35 | 0.0297 |
+| 0.10 | 0.30 | 0.0646 |
+tango.baldosa and milonga.baldosa share count 3 (TangoFigureTests pins counts 1 to 3 to the basic eight):
+0.0767 and 0.0769 at 0.12 (0.0925, 0.0928 at 0.14; 0.0639 at 0.10). salida.cruzada is not affected (0.0736).
+Chosen: count 3 one track (0.12 m), the sourced "one foot width" (ruling k in research-argentine.md). Count 6 stays
+0.30 m: a full stride still brings the legs to 0.030 m. Count 4's left stays at -0.48 (the salida cruzada's count 5
+mark, which TangoFigureTests matches to the basic eight), now on the line of his count 3 right instead of 0.02 inside;
+straight it passes his right at 0.001 m (OwnFeetClearanceTests, failed on the full suite at 0e43604), so it takes
+foot_routes' lane (inside, 0.08 m from his right ankle): own feet clear, legs unchanged 0.0736.
+Test: Basic8ReboteTests count 3 now asks for one track within 5 mm (was 0.10 to 0.16). Falsified on a clean export
+of 0e43604 with the new test and the old JSON: fails "count 3 lands 0.14 m outside her right foot, not one track"
+(1 issue); passes with the new JSON.
+Not changed: the end 0.24 m to the leader's left of the start. No source found that the basic eight returns to its
+start line sideways, so there is nothing sourced to test; left open under DG-62.
+Crosswalk: kept at two cross system steps. Source for the count: on the closed side "I usually only take a couple
+steps when on outside closed" (Tango-L, David, 4 Mar 2008, quoted in
+documentation/research/2026-12-03-tango-geometry-research.json); three would put his closing left on her left
+foot mark (geometry, agent-notes/crosswalk.md). Recommend closing the crosswalk part of DG-62 on that source.
+
+### DG-60 giro and vals turn, four steps
+
+Research already in the repo: Paul Yang (close embrace, leaning posture): her steps trace "a circle around his foot,
+with a radius of six inches to one foot", the molinete is "four steps: forward, side, backward, side", and "A common
+mistake is stepping too far from the man's foot to avoid contact with his leg. Yet leg contact is not something to
+fear" (documentation/research/2026-12-03-tango-geometry-research.json, giro radius). The textbook giro is 4 steps a
+turn (Tango E14, Katrin and Jorge, Tanguito, Stepputat, Wartluft, tangobreath, same file).
+
+Measured four step giros on the current rig (ProbeR12, generated with giro(steps_per_turn=4), export of b2154da):
+| figure | radius | timing | legs |
+| giro left | hold 0.355 | 4 4 4 2 2 | 0.0749 at 4.50 |
+| giro left | 0.33 / 0.30 / 0.27 | 4 4 4 2 2 | 0.0600 / 0.0402 / 0.0197 |
+| giro left | hold | 2 2 1 1 2 | 0.0734 at 5.15 |
+| giro left | 0.37 | 2 2 1 1 2 | 0.0692 |
+| giro right | hold | 4 4 4 2 2 / 2 2 1 1 2 | 0.0662 / 0.0669 at 5.75 |
+| giro right | 0.33 / 0.34 / 0.37 | | 0.0703 / 0.0696 / 0.0647 |
+| giro right | 0.30 / 0.27 | 4 4 4 2 2 | 0.0532 / 0.0395 |
+| giro right | hold, far side room 0.03 | 2 2 1 1 2 | 0.0649 |
+| vals turn | hold / 0.37 | 1 2 3 2 1 | 0.0692 / 0.0692 |
+The old rig gave 0.054 m at best for four steps (agent-notes/giro.md). Now all three clear the 0.06 m rule at the
+hold radius; the left giro also clears the 0.072 m margin, the right and the vals turn do not. The sourced radius
+(0.15 to 0.30 m) still does not clear the rule.
+Decision (research ruling): four steps per turn, the textbook count, at the hold radius; the right giro and the
+vals turn are exempt from the render margin (not the rule) on Yang's "leg contact is not something to fear". Own
+feet: four step crosses are follower 0 to 3 (left, vals) and 1 to 4 (right), already throughToday rows; the rows
+for 4 to 7 (left, vals) and 5 to 8 (right) no longer exist and must leave OwnFeetClearanceTests (not my file).
+
+### DG-111 rock turn step 5 CBMP: not attempted this round
+
+Chart re-read (de Boer rock_turn.html, fetched 2026-12-05): man 3 "Transfer weight to RF, R side leading", 4 "LF
+back, small step, turning shoulders strongly to R" (S, backing DC), 5 "RF back" (Q, commence to turn L); lady 3 "LF
+back & slightly leftward, L side leading", 4 "RF fwd, small step, R side leading", 5 "LF fwd". de Boer gives no CBMP
+on 5; only Dance Central does. Nothing in the chart fixes where step 4 lands relative to the right foot, so the
+reshape (step 4 shorter, measured from his right rather than from where the rock leaves his left) is open and
+touches the three bundled figures that share rock_turn plus the outside swivel draft. Left for a later round with
+the round 2 grids (agent-notes/content.md) as the starting point. DEFER(DG-111)
+DG-62 gate: clean export of 73e337d plus basic8, tango.baldosa, milonga.baldosa JSON and Basic8ReboteTests: 276
+tests, 0 failed, 0 skipped, 105 known issues (0e43604 alone: 105 known).

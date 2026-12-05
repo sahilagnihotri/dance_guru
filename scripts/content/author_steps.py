@@ -388,9 +388,9 @@ def baldosa(style="tango", beats=2):
          "Count 1: step back with your right foot, a small step", "Count 1: step forward with your left foot"),
         (2, lead(-0.42, -0.35, 0.06, -0.35, "left"), foll(0.06, 0, -0.36, 0, "right"),
          "Count 2: side step to your left", "Count 2: side step to your right"),
-        (2, lead(-0.42, -0.35, -0.50, 0, "right"), foll(-0.24, 0.35, -0.36, 0, "left"),
+        (2, lead(-0.42, -0.35, round(-0.36 - B8_OUT3, 3), 0, "right"), foll(-0.24, 0.35, -0.36, 0, "left"),
          "Count 3: forward with your right, outside her right foot", "Count 3: back with your left"),
-        (2, lead(-0.42, 0.35, -0.50, 0, "left"), foll(-0.24, 0.35, -0.42, 0.7, "right"),
+        (2, lead(-0.42, 0.35, round(-0.36 - B8_OUT3, 3), 0, "left"), foll(-0.24, 0.35, -0.42, 0.7, "right"),
          "Count 4: forward with your left, into her track", "Count 4: back with your right"),
         (2, lead(-0.42, 0.35, -0.18, 0.35, "right"), foll(-0.18, 0.7, -0.42, 0.7, "left"),
          "Count 5: side step to your right", "Count 5: side step to your left"),
@@ -403,7 +403,7 @@ def baldosa(style="tango", beats=2):
         "One step per count, so the box takes six counts. The couple ends one step further down the line of dance than it started, which is how the box travels.",
         "Both stay in parallel system: he always stands on the opposite foot to hers.",
         "Many teachers leave out the back step on count 1, or start the box with the side step, because stepping back into the line of dance is risky on a crowded floor; it is kept here as Dance Central and Fredosaurus teach it.",
-        "Choice made: his right on count 3 goes 0.14 m outside her right, as in the basic eight, and his left on count 4 lands on the line her right foot travels back on. Sources say only small steps; the side steps are 0.36 m for him and 0.42 m for her as in the basic eight.",
+        "Choice made: his right on count 3 goes one track (0.12 m) outside her right, as in the basic eight, and his left on count 4 lands on the line her right foot travels back on. Sources say only small steps; the side steps are 0.36 m for him and 0.42 m for her as in the basic eight.",
         "In milonga lisa the same box is danced one step per beat.",
     ]
     return step("tango.baldosa", "tango", "beginner", "Baldosa", "close", notes, moves)
@@ -548,6 +548,13 @@ def milonga_traspie_back():
     ]
     return step("milonga.traspie.back", "milonga", "intermediate", "Traspié back", "close", notes, moves)
 
+# Basic eight sizes, the app's choices (see its teaching notes and DG-62): count 3 outside distance and count 6 stride.
+# Count 3 was 0.14 m while one track (0.12) measured 0.052 m between the legs on the old rig; on the rig at b2154da
+# 0.12 measures 0.0736 m (basic8, at count 6 to 7; count 3 and 4 0.080 and 0.077), tango.baldosa 0.0767 and
+# milonga.baldosa 0.0769, all over the 0.072 m margin, so it is one track again (DG-62, agent-notes/content-r12.md).
+# 0.10 measures 0.0646. A full 0.35 m count 6 still measures 0.0297 m, so B8_STRIDE6 stays 0.30.
+B8_OUT3, B8_STRIDE6 = 0.12, 0.30
+
 def basic8():
     """The basic eight, moved here from hand written JSON so its foot routes can be authored (DG-138). Values
     are as they were; the file is regenerated in this script's layout, so only its whitespace and number spelling
@@ -558,6 +565,14 @@ def basic8():
     def p(l, r, w, torso, pivot=0):
         return {"left": l, "right": r, "weight": w, "torso": torso, "pivot": pivot}
 
+    # Count 3: his right B8_OUT3 outside her right (her right stands at -0.36); his left on count 4 at -0.48, on or
+    # just inside that line (the salida cruzada's count 5 is the same mark). Count 6: both step B8_STRIDE6 (his left
+    # from 0.35, her right from 0.70).
+    X3 = round(-0.36 - B8_OUT3, 3)
+    X4 = -0.48
+    Y6 = round(0.35 + B8_STRIDE6, 3)
+    F6 = round(0.70 + B8_STRIDE6, 3)
+
     start = {"leader": p(f(-0.06, 0.0, 0), f(0.06, 0.0, 0), 'left', 0),
              "follower": p(f(0.06, 0.35, 180), f(-0.06, 0.35, 180), 'right', 180)}
     return step('tango.basic8', 'tango', 'beginner', 'Basic 8 (salida básica)', 'close',
@@ -567,7 +582,7 @@ def basic8():
          "Count 3: the leader walks forward with the right outside the follower's right leg, on the open side of the embrace (his left arm, her right). Count 4: his left walks forward and starts to bring him back in front of her, and she walks back a little toward him.",
          "Count 5 is the cruzada: the follower crosses the left foot in front of the right, a very small step. The leader only closes: his right foot arrives beside his left and takes the weight, with no travel forward.",
          "Count 6: the leader's left walks forward in line, on the track of her right foot, as her right reaches straight back by the same length and she uncrosses. Counts 7 and 8 are a side step (his right, her left) and a close.",
-         "Choice made: on count 3 his right foot lands 0.14 m outside her right foot. Sources say outside her right leg and give no distance. One track (0.12 m) measured 0.052 m between the legs in the app, under its 0.06 m limit, so the extra 0.02 m is the app's own constraint.",
+         "Choice made: on count 3 his right foot lands one track (0.12 m) outside her right foot. Sources say outside her right leg and give no distance.",
          "Choice made: sources differ on who closes the sideways gap after count 3 and when. Here she comes 0.06 m toward him on count 4, his left lands just inside the line of his right foot, and his right closes on the inside on count 5.",
          "Choice made: her crossed left foot sits 0.12 m to her right of her right foot and 0.03 m in front of it. Sources say only that the cross is very small. A tighter cross (0.08 m beside, 0.08 m in front) measured 0.045 m between the legs in the app as he closes.",
          "Choice made: count 6 is 0.30 m for both dancers, shorter than an ordinary 0.35 m stride. No source shortens this step. In the app a full stride takes his left foot past her crossed foot and the legs measure 0.017 m apart at best, so 0.30 m is the app's own constraint and not a teaching point.",
@@ -579,23 +594,23 @@ def basic8():
          (2, p(f(-0.42, -0.35, 0), f(0.06, -0.35, 0), 'left', 0),
           p(f(0.06, 0.0, 180), f(-0.36, 0.0, 180), 'right', 180),
           "Side step to your left, a little further than she goes", "Side step to your right"),
-         (2, p(f(-0.42, -0.35, 0), f(-0.5, 0.0, 0), 'right', 0),
+         (2, p(f(-0.42, -0.35, 0), f(X3, 0.0, 0), 'right', 0),
           p(f(-0.24, 0.35, 180), f(-0.36, 0.0, 180), 'left', 180),
           "Walk forward with your right, outside her, on your left", "Walk back with your left; he passes outside on your right"),
-         (2, p(f(-0.48, 0.35, 0), f(-0.5, 0.0, 0), 'left', 0),
+         (2, p(f(X4, 0.35, 0), f(X3, 0.0, 0), 'left', 0),
           p(f(-0.24, 0.35, 180), f(-0.42, 0.7, 180), 'right', 180),
           "Walk forward with your left, starting to come back in front of her", "Walk back with your right, a little toward him"),
-         (2, p(f(-0.48, 0.35, 0), f(-0.36, 0.35, 0), 'right', 0),
+         (2, p(f(X4, 0.35, 0), f(-0.36, 0.35, 0), 'right', 0),
           p(f(-0.54, 0.67, 180), f(-0.42, 0.7, 180), 'left', 180),
           "Close your right foot beside your left and change weight", "Cross your left foot in front of your right: the cruzada"),
-         (2, p(f(-0.42, 0.65, 0), f(-0.36, 0.35, 0), 'left', 0),
-          p(f(-0.54, 0.67, 180), f(-0.42, 1.0, 180), 'right', 180),
+         (2, p(f(-0.42, Y6, 0), f(-0.36, 0.35, 0), 'left', 0),
+          p(f(-0.54, 0.67, 180), f(-0.42, F6, 180), 'right', 180),
           "Walk forward with your left, in line with her", "Reach straight back with your right and uncross"),
-         (2, p(f(-0.42, 0.65, 0), f(-0.18, 0.65, 0), 'right', 0),
-          p(f(-0.18, 1.0, 180), f(-0.42, 1.0, 180), 'left', 180),
+         (2, p(f(-0.42, Y6, 0), f(-0.18, Y6, 0), 'right', 0),
+          p(f(-0.18, F6, 180), f(-0.42, F6, 180), 'left', 180),
           "Step to the side with your right", "Step to the side with your left"),
-         (2, p(f(-0.3, 0.65, 0), f(-0.18, 0.65, 0), 'left', 0),
-          p(f(-0.18, 1.0, 180), f(-0.3, 1.0, 180), 'right', 180),
+         (2, p(f(-0.3, Y6, 0), f(-0.18, Y6, 0), 'left', 0),
+          p(f(-0.18, F6, 180), f(-0.3, F6, 180), 'right', 180),
           "Close your left foot to your right and change weight", "Close your right foot to your left and change weight"),
         ],
         start=start)
