@@ -2,6 +2,7 @@
 
 ## 2026-12-05 (round 12)
 
+- DG-70 (4edc263, solver-r12) free leg field: Movement.freeLeg PerRole<FreeLeg> {ankleHeight, kneeBend}, reached at mid travel eased with the lift; the solver bends the knee to the law of cosines distance from the hip. SolverFreeLegTests 5 tests, each falsified. Main gate 295 of 295, 0 skipped, 86 known. No bundled step uses it yet (DG-65, DG-79, DG-126).
 - DG-138 part (2ceb14a, content-r12) sanguchito follower's back step on 2 goes 0.30 m (its toe had been 0.025 m from her left heel): row follower 5 clears (74 to 73); falsified with the old JSON (0.017 m into the standing foot).
 - Travel cue test widened (47294bc, content-r12): every forward or back cue is checked whatever follows the direction, with readings for "a little to the side" (from the standing foot), "with the turn" (facing after the step) and "in promenade" (along the couple's line); falsified by narrowing the regex back. The ORT follower m2 is a known issue (DG-168).
 - DG-169 (419f9da, body-r12) the skirt clears his legs too: a vertex inside his leg moves in toward her ring centre until 12 mm clear, never into her legs; where the bodies meet it stays against her (Skirt.pinned, 6.9 percent of vertices in 1084 frames). His leg radii from his mesh. clearsHisLegsWhereThereIsRoom fails with his legs left out (0.128 m inside, giro.left beat 3.15); sceneSkirtClearsTheLeader fails without the scene wiring. Kit 289, app 283.
