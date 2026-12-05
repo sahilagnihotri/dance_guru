@@ -164,3 +164,19 @@ So a heel up crossing foot clears about one row in six. The rest pass through th
 or the marks changed. Who would make the lift: pitch is PoseDetail's (body-r12), and PoseDetail.at does not know
 the feet cross; it needs the solver to say so (BodyPose has no such field). Not started: both files are
 body-r12's now.
+
+### DG-166: crossing foot on its ball, prototyped in the export, not landed
+
+Prototype in PoseDetail.at (export only): when the moving foot's start and end marks lie on opposite sides of the
+standing foot's line (a cross by its marks), the moving foot is pitched heel up toward -30 degrees in flight.
+- Bump sin^2 over the flight, all styles: 0 rows cleared (the deepest moments sit early or late in the flight,
+  where the bump is only about -10 degrees; ballroom.tango.side.step leader 2 is not a cross by its marks at all,
+  its path crosses), and FeetMotionTests broke: ballroom level pins (five step leader 0.053, walks follower 0.049),
+  grounding pitch jump 15 degrees, grounded knee 0.0153 m, released toes 12.5 degrees.
+- Plateau (in over the first 0.15 of the flight, out over the last 0.15), Argentine only: 1 row cleared (tango.parada
+  follower 4); PoseDetailPauseTests clearance pitch snaps (milonga 7.7, tango 8.5, vals 3.9 degrees against 3),
+  PoseDetailFootTests sideStepsLandFlat (giro.right and media.luna side steps at -1.46) and pitchNeverJumps (vals 4.0).
+So a cross found from the marks does not find the moments the feet go through, and the pitch it adds breaks the
+pitch smoothness rules. To work it would need the solver's own path (when the free foot is actually over the
+standing foot) handed to PoseDetail, and even the ideal roll (the measure only override) clears 12 of 77. Not
+worth landing as is; DG-166 stays a measure. The rows need routes or marks.
