@@ -993,7 +993,11 @@ def outside_swivel(c, base=0.0):
     l1 = local(r, base, OS1_L[0], -OS1_L[1])
     c.move(Q, l1, a=a1, torso=a1, follower_angle=base + 180, follower_torso=base + 180 + OS1_FTURN,
            follower_to=local(fl, base, OS1_F[0], -OS1_F[1]) if OS1_F is not None else local(l1, base, *OS1_FPP),
-           cue=("Left foot back across your body, hold your right foot in front", "Right foot forward across your body, outside your partner"))
+           cue=("Left foot back across your body, hold your right foot in front", "Right foot forward across your body, outside your partner"),
+           # His LF goes straight to its mark: through the collect point beside his right it turned back 160.9
+           # degrees without slowing (FeetMotionTests, 0.448 where a turn back over 160 wants under 0.15), measured
+           # 2026-12-05 with the figure bundled in an export (agent-notes/content-r12.md, DG-163).
+           collect={"leader": False})
     # Swivel 1, second beat: he holds; she closes her LF slightly behind without weight and swivels 3/8 right on her RF.
     fr = c.f["right"]
     c.move(Q, None, a=a1, torso=a1, weight=False, follower_angle=base + 45, follower_torso=base + 45 + OS_FBODY,
@@ -1049,7 +1053,13 @@ OS_COLLECT = {k - 5: v for k, v in FIVE_COLLECT.items() if k >= 5}
 
 def outside_swivel_figure():
     """Not written by main() yet: own feet, hands and pelvis rate checks still fail, measured in
-    agent-notes/content-r12.md. DEFER(DG-163)"""
+    agent-notes/content-r12.md. DEFER(DG-163)
+
+    When it is bundled, BallroomFigureTests.timing takes the row
+    "ballroom.tango.outside.swivel": [2, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 2]: the LF walk S, the rock turn
+    S Q Q S Q Q, the open finish S, the outside swivel S (her step and swivel, a beat each) Q Q, then the closed
+    promenade S Q Q S. ClearanceMarginTests.exempt takes 0.0649 for the rock turn's LF walk (beat 1.50, the same
+    shin pair as the exempt ballroom.tango.rock.turn)."""
     c = Couple()
     l, r = c.m["left"], c.m["right"]
     c.move(S, (r[0], r[1] + WALK), cue=("Walk forward with your left, heel first", "Walk back with your right, ball then heel"))

@@ -370,3 +370,11 @@ each other on 3 and 4; side 0.10 brings legs to 0.050 to 0.074; (0.22, 0.06, F4 
 inside her chest ellipse at beat 3.48 (0.946, HumanRigTests.backArmsWrapRoundThePartner); without collect off on
 4 her point turns straight back at the collect point (0.073). Not on her LF's line: a CBMP step on the line
 needs 0.295 m to clear heel over toe, longer than his 0.30 back step allows her round him.
+
+### DG-163 prepared, still unbundled
+
+Swivel step 1 (m8) leader collect off: bundled in an export of adbde33 the 160.9 degree turn back no longer
+fails freeFootPassesTheCollectPointAtSpeed, and own feet leader 8 clears too. Timing row and exemption are in the
+outside_swivel_figure docstring. Still failing with it bundled (301 tests, 12 failures): timing table and margin
+(both land with bundling), HumanRig backArmsWrapRoundThePartner and joinedHandsMeetPalmToPalm, SolverPelvisRate
+0.333 m per beat, own feet leader 7, follower 9, 11, 14, staccato m1 leader 0.510, level pins. DEFER(DG-163)
