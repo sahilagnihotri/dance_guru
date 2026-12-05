@@ -96,3 +96,11 @@ in latePivot): FAILS, gap 0.0000; OwnFeetClearance fails on the unrecorded ochos
 Gate, clean export of 28b309d plus my three files: 278 tests, 0 failed, 0 skipped, 100 known issues (105 before;
 5 rows). throughToday 93 to 88. Pelvis rate: tango 0.2398, milonga 0.0383 (was 0.0376; HEAD moved with path-r12's
 FootPath change between my runs, not checked which), vals 0.0120, ballroomTango 0.1177.
+
+### Own feet table after the four step giros (DG-60, 4e7b63c)
+
+The giros went to five movements, so throughToday named rows that no longer exist (tango.giro.left follower 5 to
+7, tango.giro.right follower 5 to 8) and `isSubset(of: seen)` failed on HEAD 6fd7674; tango.giro.left follower 4
+now passes (unrecorded known issue). Removed those 8 rows: 88 to 80. Clean export of 6fd7674 with the table: 279
+tests, 0 failed, 0 skipped, 92 known issues. Pelvis rate: tango 0.2398 (now seed 4 follower beat 53.47, the same
+hook, the sequences moved with the content), milonga 0.0383, vals 0.0120, ballroomTango 0.1177.
