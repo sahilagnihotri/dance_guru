@@ -553,40 +553,45 @@ public struct CouplePoseSolver: Sendable {
         let chord2 = max((chord * chord).sum(), 1e-12)
         func arcAngle(_ u: Double) -> Double { from + turn * ((path(u) - pIn) * chord).sum() / chord2 }
         // DG-157: joined at the crossings outright, the arc met the path at an angle and at another pace, so the
-        // foot's speed stepped there. Now, in polar form round the ankle: the distance is the path's own, rounded
-        // up onto the ring (`softMax` over `aroundBand`), so it never comes inside and has no corner where it
-        // meets the ring; and the angle follows the path's own up to the crossing, then the arc. Its rate differs
-        // there, so over a short stretch before the crossing (and after the other one) the angle takes on the
-        // arc's rate gradually: own + rate gap * (u - enter) * g, g a smoothstep from 0 to 1 over the stretch, so
-        // both the angle and its rate meet the arc's at the crossing and the path's at the stretch's far end.
-        // The stretch is `aroundEase` of the detour's progress, as far as the marks allow; at the marks nothing
-        // changes.
+        // foot's speed stepped there. Between the crossings the foot keeps the path's own distance from the ankle
+        // at the arc's angle (`round`); everywhere its distance is rounded up onto the ring (`softMax` over
+        // `aroundBand`, `ringed`), so it never comes inside and has no corner where it meets the ring. Over a short
+        // stretch before the crossing (and after the other one) the foot takes on the arc's velocity gradually:
+        // path + velocity gap * (u - enter) * g, g a smoothstep from 0 to 1 over the stretch, so both the place and
+        // the velocity meet the arc's at the crossing and the path's at the stretch's far end. The stretch is
+        // `aroundEase` of the detour's progress, as far as the marks allow; at the marks nothing changes.
         let span = leave - enter
         let ease = aroundEase * max(span, aroundSpanLeast)
         let before = min(enter, ease), after = min(1 - leave, ease)
         let du = 1e-6
-        func ownAngle(_ u: Double) -> Double { let p = path(u) - centre; return atan2(p.y, p.x) }
-        func rate(_ f: (Double) -> Double, _ u: Double) -> Double {
-            let a = f(u + du) - f(u - du)
-            return atan2(sin(a), cos(a)) / (2 * du)
+        // The way round before its distance is rounded onto the ring: the arc's angle at the path's own distance.
+        func round(_ u: Double) -> SIMD2<Double> {
+            let p = path(u) - centre, d = (p * p).sum().squareRoot(), a = arcAngle(u)
+            return centre + SIMD2(cos(a), sin(a)) * d
         }
-        let gapIn = rate(arcAngle, enter) - rate(ownAngle, enter)
-        let gapOut = rate(arcAngle, leave) - rate(ownAngle, leave)
+        func velocity(_ f: (Double) -> SIMD2<Double>, _ u: Double) -> SIMD2<Double> { (f(u + du) - f(u - du)) / (2 * du) }
+        // DG-41: outside the crossings the foot takes on the arc's velocity on the floor plan, not its angular rate.
+        // Eased in angle, the gap in angular rate swung the foot sideways by the gap times its distance from the
+        // ankle, which grows fast as it leaves, so it hooked out and back (tango.media.luna follower 4). In the floor
+        // plan the correction is the velocity gap times the time to the crossing, bounded whatever the distance.
+        let gapIn = velocity(round, enter + du) - velocity(path, enter)
+        let gapOut = velocity(round, leave - du) - velocity(path, leave)
+        func ringed(_ q: SIMD2<Double>) -> SIMD2<Double> {
+            let p = q - centre, d = (p * p).sum().squareRoot()
+            guard d > 1e-12 else { return q }
+            return centre + p / d * softMax(d, r, width: aroundBand)
+        }
         return ({ u in
-            let p = path(u) - centre, d = (p * p).sum().squareRoot()
-            let near = d < r + aroundBand
-            let angle: Double
-            if u >= enter, u <= leave {
-                angle = arcAngle(u)
-            } else if u < enter, before > 0, u > enter - before {
-                angle = atan2(p.y, p.x) + gapIn * (u - enter) * smoothstep((u - (enter - before)) / before)
-            } else if u > leave, after > 0, u < leave + after {
-                angle = atan2(p.y, p.x) + gapOut * (u - leave) * smoothstep(((leave + after) - u) / after)
-            } else {
-                guard near else { return path(u) }
-                angle = atan2(p.y, p.x)
+            if u >= enter, u <= leave { return ringed(round(u)) }
+            if u < enter, before > 0, u > enter - before {
+                return ringed(path(u) + gapIn * ((u - enter) * smoothstep((u - (enter - before)) / before)))
             }
-            return centre + SIMD2(cos(angle), sin(angle)) * softMax(d, r, width: aroundBand)
+            if u > leave, after > 0, u < leave + after {
+                return ringed(path(u) + gapOut * ((u - leave) * smoothstep(((leave + after) - u) / after)))
+            }
+            let p = path(u) - centre
+            guard (p * p).sum().squareRoot() < r + aroundBand else { return path(u) }
+            return ringed(path(u))
         }, usesSide)
     }
 
@@ -597,15 +602,17 @@ public struct CouplePoseSolver: Sendable {
         return max(a, b) + h * h * width / 4
     }
 
-    /// How far before and after the stretch inside the ankle ring the free foot's angle round the ankle eases onto
-    /// the arc's rate, as a share of that stretch's progress (counted as at least `aroundSpanLeast`, so a foot that
+    /// How far before and after the stretch inside the ankle ring the free foot eases onto the arc's velocity, as a
+    /// share of that stretch's progress (counted as at least `aroundSpanLeast`, so a foot that
     /// is inside only briefly still turns over a usable stretch), and the band over which its distance from the ankle
     /// is rounded up onto the ring (DG-157). Unsourced tuning, measured on 2026-12-05 (agent-notes/solver-r10.md). DG-41,
     /// round 12 (agent-notes/solver-r12.md): the worst tango pelvis rate jump, the foot hooking out of the arc in
     /// tango.media.luna follower movement 4, reads 0.2398 m per beat at ease 0.25, 0.2092 at 0.35, 0.2121 at 0.5; with
     /// the least span at 0.25 instead it falls to 0.2036 but the move aside fixtures fail (CouplePoseSolverTests,
-    /// narrowest 0.009 m). 0.35 keeps every suite green.
-    static let aroundEase = 0.35, aroundSpanLeast = 0.15, aroundBand = 0.01
+    /// narrowest 0.009 m). 0.35 kept every suite green. With the ease in the floor plan instead of in the angle (the
+    /// hook was the angular rate gap times a distance that grows as the foot leaves): 0.1247 at 0.35, 0.0974 at 0.5,
+    /// 0.0843 at 0.6, but at 0.6 four of CouplePoseSolverTests' kept plan pairs give the same move aside. 0.5.
+    static let aroundEase = 0.5, aroundSpanLeast = 0.15, aroundBand = 0.01
 
     /// A foot on the floor plan, for keeping the free foot off the standing one (DG-138): its centreline from
     /// the heel, 0.05 m behind the ankle (`FootShape.heelBack`), to the toe, 0.20 m ahead, as

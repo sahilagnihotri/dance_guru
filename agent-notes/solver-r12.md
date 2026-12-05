@@ -369,3 +369,21 @@ acceleration grows 7 to 10 times at fine sampling (liftLeavesAndMeetsTheFloorWit
 through. Not landed. A higher hip cannot work: that leg is already at full reach, so any hip above the reach pulls
 the ankle off its path, and no knee bend lengthens a leg. What is left is the foot's own path: the wobble in the hip
 to ankle distance as it leaves the arc (`around`), which is FootPath and arc shape work.
+
+## DG-41 closed: the arc exit eased in the floor plan (2026-12-05)
+
+Cause, from a probe of seed 2 follower (tango.media.luna movement 4): the foot hooked out and back at both ends of
+the arc round the standing ankle, e.g. x -0.611, -0.631, -0.611 over beats 21.46 to 21.50. The DG-157 blend eased
+the foot's angle round the ankle onto the arc's rate, so the angular rate gap was multiplied by the foot's distance
+from the ankle, which grows fast as it leaves the ring. Now the blend is in the floor plan: path + velocity gap *
+(u - crossing) * smoothstep, the distance rounded onto the ring the same way inside and out, so place and velocity
+meet the arc's at the crossing, bounded whatever the distance. `aroundEase` 0.35 to 0.5.
+Pelvis rate, worst over seeds 1 to 7: tango 0.2092 to 0.0974 (0.1247 at ease 0.35, 0.0843 at 0.6, but 0.6 makes
+four kept plan pairs in CouplePoseSolverTests give the same move aside); milonga 0.0383, vals 0.0096, ballroom
+0.1177 unchanged. Tango now shares the 0.12 bound as a hard expectation; the DG-41 known issue is gone.
+SolverAroundExitTests.hipToFootDistanceIsSmoothOffTheArc: 816 random detours, the hips' squared floor distance to
+the foot near the ring, worst second difference 6.98 (old blend 12.12 at 0.35, 11.46 at 0.5), bound 9. Falsified
+with the HEAD exit restored: it reads 12.12 and fails, and the pelvis test fails at 0.2092. AROUND-ACC fine to
+coarse 1.104 (was 1.18), lift, own feet (73 held, none new), pitch and FeetMotion suites unchanged.
+Gate on 25cab30 plus these files: 304 pass, 0 fail, 0 skip, 92 known. The test is a Solver*Tests file rather than
+FootPathTests because `around` lives in CouplePoseSolver, not FootPath.
