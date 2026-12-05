@@ -159,3 +159,78 @@ other reading. No angle changed.
 
 Gates on the clean export of b3f3232 plus my files: DanceGuruKit 277 of 277, 0 failed, 0 skipped, 109 known
 issues; DanceGuruTests passed (xcodebuild exit 0, slot body-r12).
+
+### DG-117 design (research done 2026-12-05, read only; implementation waits for solver-r12's files)
+
+Sources (all read with curl on 2026-12-05):
+- No rise and fall, flexed knees throughout. Finch advancedtango.html: "Tango has virtually no rise and fall";
+  "The basic position feels more grounded than in the other rhythms because knees are slightly flexed. Without
+  rise and fall, the dancers will move as though they are walking in a low cave, trying not to bump their heads
+  by keeping the movement level"; "When feet close, they will be offset to allow for the flexed knees".
+  tangogostop: "soften the knees, and fit your four knees together like puzzle pieces"; "Because our knees are
+  flexed, a Tango closing step will leave the feet a little apart, and the knees will be together, the trail knee
+  tucked behind the lead knee". Dance Central tango-technique: "Tango has a lower base, has grounded look"; "No
+  Rise and Fall. Very flat"; "bend knees (send knees forward, not down...)"; "The compressed legs (slightly
+  flexed) tends to decrease the size of the frame, the added offset compensates for this change".
+- No number. No source gives the flex angle or a hip height. A web search for a biomechanics figure found none
+  for ballroom tango (jhse.es standard dance review: rise and fall only; PeerJ tango walking: more knee flexion
+  in stance for leaders, no degrees in the abstract). The sink below is a drawing value.
+- Thigh contact. Dance Central: "Lady's R thigh touches Man's R thigh"; "Connection is more solid in the hips in
+  Tango". tangogostop: "her right hipbone tucked firmly into the pocket of his right hip", "your trail feet
+  stepping well between your partner's feet". position.html: contact "from the knees on up". Every quote names
+  right to right, so the allowance is that pair only.
+- Strides: no source supports shorter ballroom strides. Dance Central says the opposite: "Longer strides: extend
+  and stretch the leg; include the hip for longer strides". Rejected; the bob is handled by the sink.
+
+Why my reverted attempt failed: the sink was added after the solver, in PoseDetail grounding. Flexed knees came
+forward, the pair floor (0.06 m) bound, and the shared pitch fraction collapsed (12 degrees in 0.01 beat). Moving
+the sink into the solver puts it under the clearance checks from the start, and the right-to-right allowance
+removes the binding pair that real dancers keep in contact.
+
+Change 1, solver (CouplePoseSolver.swift, solver-r12's file):
+- `StyleAction` gains `public var standingSink: Double` (default 0), and `.ballroomTango` sets
+  `standingSink: 0.02`, with a doc comment quoting Finch and Dance Central and saying 0.02 is unsourced.
+- `CouplePoseSolver.tallest`: replace both uses of `d.pelvisHeight` with `stand = d.pelvisHeight - action.standingSink`,
+  i.e. `max(stand - 0.3, softMin(stand, ankle.y + sqrt(...), width: heightEase))`, so the hips are capped lower
+  and every reach low under 0.95 m sits nearer the cap (walks F lows 0.90 to 0.91 against a 0.93 cap instead of
+  0.95). On the solver's 0.45 / 0.43 leg a 2 cm sink is about 20 degrees of knee flex if the leg is straight at
+  0.95; measure the real angle first, then pick the sink (1.5 to 2.5 cm) that keeps flex between 10 and 25
+  degrees.
+- Tests that would falsify it (new, `BallroomStanceTests` in Tests/Motion):
+  a. `ballroomKneesStayFlexed`: every ballroom pause frame has its pelvis at `pelvisHeight - standingSink` within
+     2 mm, and both knees flexed at least 8 degrees more than the same frame of the Argentine pause. Falsify:
+     standingSink 0 fails (flex difference 0).
+  b. `argentineStandsTall`: tango, milonga and vals pauses keep `pelvisHeight` within 1 mm. Falsify: apply the
+     sink to every style and it fails.
+  c. `ballroomTangoHoldsItsLevel` (FeetMotionTests, path-r12): re-measure, then pin each row at the new value plus
+     5 mm and set walks F against walks L within 2 cm. Falsify: standingSink 0 puts walks F back at 0.043 and the
+     pin fails.
+
+Change 2, right thigh contact allowance (LegClearanceTests and the clearance helpers, solver-r12's tests; the
+grounding half is PoseDetail, mine):
+- One shared rule in the package, `LegContact.allowed(leaderBone:followerBone:style:) -> Double`: 0.045 m for
+  leader right thigh against follower right thigh when the style is ballroom tango, 0.06 m for every other pair
+  and every other style. 0.045 is unsourced: about two thigh radii pressed in (0.06 is "legs pressed together"
+  for knees, LegClearanceTests line 117). It needs a render check by main before it ships.
+- LegClearanceTests: `closest` returns the worst margin `distance - allowed(pair)` with its pair;
+  `partnersLegsNeverMeet` expects margin >= 0. ClearanceMarginTests use the same margin.
+- PoseDetail (mine): `legClearance` becomes `legMargin(l, f, style)` over the same bone pairs;
+  `grounded(leader:...)` takes `style` and keeps `margin >= min(0, flat margin)` instead of
+  `clearance >= min(0.06, flat clearance)`. `PracticeSequence`-level callers pass the step's style.
+- Tests that would falsify it:
+  d. `allowanceIsRightThighToRightThighOnly` (unit): the table gives 0.045 only for that pair in ballroom tango and
+     0.06 for the other 15 pairs and for the Argentine styles. Falsify: return 0.045 for every pair and it fails.
+  e. `ballroomLegsUseOnlyTheirAllowance` (integration): across ballroom frames every pair other than right thigh to
+     right thigh stays at 0.06 m or more, and the right pair goes under 0.06 in at least one frame (the allowance
+     is used, so the test measures something). Falsify: blanket 0.045 allows other pairs under 0.06; no allowance
+     at all makes the "used" count 0. Both fail.
+  f. `pairGroundingKeepsTheContactPair` (PoseDetail): two fixed poses with right thighs 0.05 m apart and pitched
+     feet keep their full pitch in ballroom (fraction 1) and scale in Argentine. Falsify: the old global 0.06 floor
+     scales the ballroom pair too and fails.
+  g. `ballroomGroundingNeverJumps` (existing, path-r12): must stay under 4 degrees per 0.01 beat; this is the test
+     my first attempt failed, so it is the gate for both changes together.
+
+Order: change 2 first (alone it changes nothing visible, the gates prove the allowance is safe), then change 1
+with the level re-pinned. Expected outcome: walks F near walks L (target 2 cm, DG-117). If the sink alone cannot
+reach that without knees through the partner at 0.045, the remaining gap is reach on long strides, and the honest
+close is to pin it as a known limit.
