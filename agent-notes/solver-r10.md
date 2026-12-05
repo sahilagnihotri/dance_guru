@@ -110,3 +110,47 @@ Proposed split (needs the main session's call; DG-138):
    commit as the content change (the table fails as an unrecorded known issue when one comes clear).
 3. cross-short (38) and the pivots (22) need the ruling's "collect beside the ankle, pivot, then step out" timing,
    a solver change, after 1 and 2.
+
+### DG-157: the speed step where `around` joins its arc
+
+Probe at HEAD (temporary, not committed), largest scaled floor acceleration of either ankle (second difference
+over h squared, m per beat squared) over one movement, at h 0.001 and 0.0001 beat:
+
+| Movement | HEAD 0.001 / 0.0001 | eased join 0.001 / 0.0001 |
+|---|---|---|
+| open.reverse.turn follower 1 | 1246 / 18579 | 918 / 7872 |
+| media.luna follower 4 | 2042 / 17833 | 367 / 1068 |
+| promenade leader 3 | 905 / 8899 | 136 / 180 |
+| giro.left follower 7 | 721 / 7391 | 131 / 511 |
+
+Growing tenfold for a tenfold finer step is a speed step. What is left: ORT follower 1 at beat 1.446 is the foot
+reversing at the collect point (FootPath, path-r10's DG-139), not `around`; media.luna's 1068 is a single sample
+spike at t 0.4697 (about 0.09 m per beat of speed step against the 1.6 removed), not traced, possibly one of
+FootPath's chord joins (path-r10); unverified until their FootPath lands. The rock.turn, side.step and walks
+figures path-r10 listed under the lift (13133 at 0.0001 in rock.turn leader movement 4) are the foot reversing at
+the collect point too (x 0.21990, 0.21995, 0.22000, 0.21992): FootPath's, not the lift.
+
+Change (CouplePoseSolver.aroundUsingSide): polar form round the standing ankle. Distance: the path's own, rounded
+up onto the ring with a quadratic smooth maximum (`softMax`, band 0.01 m), so never inside the ring and no corner
+where it meets it. Angle: the path's own up to the crossing, the arc's (as before) between the crossings, and over
+a stretch before and after (`aroundEase` 0.25 of the detour's progress, counted as at least `aroundSpanLeast`
+0.15) own + rate gap * (u - crossing) * smoothstep, so angle and angle rate are continuous. Marks unchanged.
+
+A first version blended the arc's angle extrapolated backwards: it swung the foot sideways before the crossing and
+made besidePlan refuse its fixture (freeFootMovesAsideOnlyBetweenItsMarks narrowest 0.016, keptMoveAsidePlan pairs
+all zero). Replaced. Tuning the stretch: at least 0.2 took tango.salida.cruzada m5 follower to 0.246 of its peak
+speed at the collect point (FeetMotionTests bound 0.25); at least 0.1 left the tango pelvis jump at 0.250; 0.15
+passes everything.
+
+Cost, reported plainly: the tango pelvis rate jump at seed 3 follower 61.47 (media.luna) reads 0.233 at 0.01 beat
+sampling, against 0.205 for the old corner: the foot now leaves the arc with a short hook (about 3 cm outward)
+instead of a corner. Its acceleration is finite now, but at 0.01 beat it reads a little worse. SolverPelvisRateTests'
+tango pin moves from 0.21 to 0.245; vals improves (0.026 to 0.012). DEFER(DG-41) still covers it.
+
+Test SolverAccelerationTests.aroundTheAnkleKeepsTheFootSpeedContinuous: 290 detours of quadratic paths through
+the ring, scaled acceleration at 1e-3 and 1e-4 of progress: worst ratio 1.25 (bound 1.5; from 1e-4 to 1e-5 the
+values grow only 1 to 3 percent, so 1.25 is coarse sampling of a fast changing acceleration), closest to the ankle
+0.0600 m, marks unmoved. Falsified: with HEAD's join the ratio is 19.15 (FAILS); restored, passes.
+
+Full kit suite (export of 53022a1 plus my files): 265 tests, 0 failed, 0 skipped, 144 known issues.
+FeetMotionTests collect speed passes, move aside fixture 0.0466 narrowest, own feet table unchanged.

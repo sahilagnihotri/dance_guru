@@ -483,13 +483,58 @@ public struct CouplePoseSolver: Sendable {
         // Round the arc at the pace the path itself keeps between the two crossings, so a style's timing
         // (a staccato foot's quick travel) carries through the detour.
         let pIn = path(enter), chord = path(leave) - pIn
+        let chord2 = max((chord * chord).sum(), 1e-12)
+        func arcAngle(_ u: Double) -> Double { from + turn * ((path(u) - pIn) * chord).sum() / chord2 }
+        // DG-157: joined at the crossings outright, the arc met the path at an angle and at another pace, so the
+        // foot's speed stepped there. Now, in polar form round the ankle: the distance is the path's own, rounded
+        // up onto the ring (`softMax` over `aroundBand`), so it never comes inside and has no corner where it
+        // meets the ring; and the angle follows the path's own up to the crossing, then the arc. Its rate differs
+        // there, so over a short stretch before the crossing (and after the other one) the angle takes on the
+        // arc's rate gradually: own + rate gap * (u - enter) * g, g a smoothstep from 0 to 1 over the stretch, so
+        // both the angle and its rate meet the arc's at the crossing and the path's at the stretch's far end.
+        // The stretch is `aroundEase` of the detour's progress, as far as the marks allow; at the marks nothing
+        // changes.
+        let span = leave - enter
+        let ease = aroundEase * max(span, aroundSpanLeast)
+        let before = min(enter, ease), after = min(1 - leave, ease)
+        let du = 1e-6
+        func ownAngle(_ u: Double) -> Double { let p = path(u) - centre; return atan2(p.y, p.x) }
+        func rate(_ f: (Double) -> Double, _ u: Double) -> Double {
+            let a = f(u + du) - f(u - du)
+            return atan2(sin(a), cos(a)) / (2 * du)
+        }
+        let gapIn = rate(arcAngle, enter) - rate(ownAngle, enter)
+        let gapOut = rate(arcAngle, leave) - rate(ownAngle, leave)
         return ({ u in
-            guard u > enter, u < leave else { return path(u) }
-            let along = ((path(u) - pIn) * chord).sum() / max((chord * chord).sum(), 1e-12)
-            let angle = from + turn * min(max(along, 0), 1)
-            return centre + SIMD2(cos(angle), sin(angle)) * r
+            let p = path(u) - centre, d = (p * p).sum().squareRoot()
+            let near = d < r + aroundBand
+            let angle: Double
+            if u >= enter, u <= leave {
+                angle = arcAngle(u)
+            } else if u < enter, before > 0, u > enter - before {
+                angle = atan2(p.y, p.x) + gapIn * (u - enter) * smoothstep((u - (enter - before)) / before)
+            } else if u > leave, after > 0, u < leave + after {
+                angle = atan2(p.y, p.x) + gapOut * (u - leave) * smoothstep(((leave + after) - u) / after)
+            } else {
+                guard near else { return path(u) }
+                angle = atan2(p.y, p.x)
+            }
+            return centre + SIMD2(cos(angle), sin(angle)) * softMax(d, r, width: aroundBand)
         }, usesSide)
     }
+
+    /// The greater of `a` and `b`, rounded off where they come within `width` (a quadratic smooth maximum, the
+    /// mirror of `softMin`): never less than `max(a, b)`.
+    static func softMax(_ a: Double, _ b: Double, width: Double) -> Double {
+        let h = max(width - abs(a - b), 0) / width
+        return max(a, b) + h * h * width / 4
+    }
+
+    /// How far before and after the stretch inside the ankle ring the free foot's angle round the ankle eases onto
+    /// the arc's rate, as a share of that stretch's progress (counted as at least `aroundSpanLeast`, so a foot that
+    /// is inside only briefly still turns over a usable stretch), and the band over which its distance from the ankle
+    /// is rounded up onto the ring (DG-157). Unsourced tuning, measured on 2026-12-05 (agent-notes/solver-r10.md).
+    static let aroundEase = 0.25, aroundSpanLeast = 0.15, aroundBand = 0.01
 
     /// A foot on the floor plan, for keeping the free foot off the standing one (DG-138): its centreline from
     /// the heel, 0.05 m behind the ankle (`FootShape.heelBack`), to the toe, 0.20 m ahead, as

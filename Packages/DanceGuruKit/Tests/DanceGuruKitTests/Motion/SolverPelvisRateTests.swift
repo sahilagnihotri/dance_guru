@@ -46,10 +46,12 @@ struct SolverPelvisRateTests {
     /// several frames, not a corner. The bounds are those values with about 15 percent spare (unsourced).
     static let bound: [Style: Double] = [.ballroomTango: 0.12, .milonga: 0.042, .vals: 0.03]
 
-    /// Tango's worst is a corner in the foot's path, not in the height: where `CouplePoseSolver.around` sends the
-    /// free foot round the standing ankle its arc meets the path at an angle and its pace changes (seed 3
-    /// follower beat 61.45), and the leg's reach follows. Held one sided at what it measures.
-    static let tangoPinned = 0.21
+    /// Tango's worst comes from the foot's path, not the height: where `CouplePoseSolver.around` sends the free
+    /// foot round the standing ankle (seed 3 follower beat 61.45, tango.media.luna) it leaves the arc heading
+    /// nearly the other way, and the leg's reach follows. Until DG-157 that was a corner (0.205); since, the foot
+    /// turns there without a corner but sharply, within a few hundredths of a beat, so at 0.01 beat sampling it
+    /// reads 0.233, a little more than the corner did. Held one sided just over what it measures.
+    static let tangoPinned = 0.245
 
     @Test func pelvisHeightRateHasNoKink() throws {
         let worst = try Self.worstRateJump()
@@ -62,7 +64,7 @@ struct SolverPelvisRateTests {
         }
         let tango = worst[.tango]!
         #expect(tango.jump <= Self.tangoPinned, "tango: pelvis rate jumps \(tango.jump) m per beat, \(tango.at)")
-        withKnownIssue("DEFER(DG-41): the arc round the standing ankle joins the foot path at a corner") {
+        withKnownIssue("DEFER(DG-41): the foot turns sharply where it leaves the arc round the standing ankle") {
             #expect(tango.jump <= Self.bound[.ballroomTango]!, "tango: \(tango.jump) m per beat, \(tango.at)")
         }
     }
