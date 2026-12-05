@@ -89,12 +89,14 @@ extension HumanRetarget {
                                followerRig: HumanRig = .follower, leaderShoulders: Shoulders? = nil,
                                followerShoulders: Shoulders? = nil) -> EmbraceTargets {
         let e = sequence.embrace(atBeat: beat)
+        // Ballroom steps hold the ballroom frame (DG-72); a sequence keeps one style.
+        let style = (sequence.placed.last { $0.startBeat <= beat } ?? sequence.placed.first)?.step.style
         var hold = embrace(e.current, leader: leader, follower: follower, leaderRig: leaderRig,
                            followerRig: followerRig, leaderShoulders: leaderShoulders,
-                           followerShoulders: followerShoulders)
+                           followerShoulders: followerShoulders, style: style)
         if let next = e.next {
             let other = embrace(next, leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
-                                leaderShoulders: leaderShoulders, followerShoulders: followerShoulders)
+                                leaderShoulders: leaderShoulders, followerShoulders: followerShoulders, style: style)
             hold = EmbraceTargets.blend(hold, other, e.t)
         }
         let raised = sequence.armsRaised(atBeat: beat)

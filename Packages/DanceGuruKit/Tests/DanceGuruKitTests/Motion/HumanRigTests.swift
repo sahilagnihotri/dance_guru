@@ -334,6 +334,86 @@ struct HumanRigTests {
         print("EMBRACE open figures: \(open.count) frames, pelvises at most \(String(format: "%.3f", widest)) m apart")
     }
 
+    /// The ballroom closed hold (DG-72, sources in `HumanRetarget.ballroomHold`), every ballroom figure at 32
+    /// beats against the Argentine close embrace at the same poses: every hand within 3 cm of reach; his left
+    /// hand above his shoulder line with the elbow raised out to the side (the Argentine elbow hangs); his
+    /// right hand higher on her back with the fingers pointing somewhat down; her left hand tucked under
+    /// his right upper arm near the armpit, not on his back.
+    @Test func ballroomHoldIsTheBallroomFrame() {
+        let up = SIMD3<Double>(0, 1, 0)
+        var n = 0, worstMiss = 0.0, lowestHand = Double.infinity, lowestElbow = Double.infinity
+        var elbowGain = Double.infinity, bladeGain = Double.infinity, higher = 0
+        for step in CouplePoseSolverTests.library where step.style == .ballroomTango {
+            let seq = CouplePoseSolverTests.single(step)
+            for i in 0..<32 {
+                let beat = seq.durationBeats * Double(i) / 31, label = "\(step.id) beat \(beat)"
+                let l = fitted(solver.pose(sequence: seq, atBeat: beat, role: .leader), .leader)
+                let f = fitted(solver.pose(sequence: seq, atBeat: beat, role: .follower), .follower)
+                let t = HumanRetarget.embrace(step.embrace, leader: l, follower: f, style: .ballroomTango)
+                let a = HumanRetarget.embrace(step.embrace, leader: l, follower: f)
+                let ls = HumanRetarget.shoulders(l, rig: .leader), fs = HumanRetarget.shoulders(f, rig: .follower)
+                let lr = HumanRig.leader, fr = HumanRig.follower
+                let lf = HumanRetarget.forward(yaw: l.torsoYaw), lRight = simd_cross(lf, up)
+                func solve(_ s: SIMD3<Double>, _ arm: EmbraceTargets.Arm, _ rig: HumanRig) -> (end: SIMD3<Double>, joint: SIMD3<Double>) {
+                    let r = HumanRetarget.twoBone(root: s, target: arm.hand, upper: rig.upperArm, lower: rig.forearm, pole: arm.pole)
+                    return (r.end, r.joint)
+                }
+                for (name, sh, arm, rig) in [("leader left", ls.left, t.leaderLeft, lr), ("leader right", ls.right, t.leaderRight, lr),
+                                             ("follower left", fs.left, t.followerLeft, fr), ("follower right", fs.right, t.followerRight, fr)] {
+                    let miss = simd_distance(solve(sh, arm, rig).end, arm.hand)
+                    worstMiss = max(worstMiss, miss)
+                    #expect(miss < 0.03, "\(name) misses by \(miss) m at \(label)")
+                }
+                // His left hand above his shoulder line, the elbow out to the side and raised above the
+                // Argentine hold's.
+                lowestHand = min(lowestHand, t.leaderLeft.hand.y - ls.left.y)
+                #expect(t.leaderLeft.hand.y > ls.left.y, "his left hand below his shoulder at \(label)")
+                let elbow = solve(ls.left, t.leaderLeft, lr).joint, argentine = solve(ls.left, a.leaderLeft, lr).joint
+                lowestElbow = min(lowestElbow, elbow.y - ls.left.y)
+                elbowGain = min(elbowGain, elbow.y - argentine.y)
+                #expect(elbow.y > ls.left.y - 0.15, "his left elbow \(ls.left.y - elbow.y) m below the shoulder at \(label)")
+                #expect(simd_dot(elbow - ls.left, -lRight) > 0.1, "his left elbow not out to the side at \(label)")
+                #expect(elbow.y > argentine.y + 0.05, "his left elbow no higher than the Argentine hold at \(label)")
+                // His right hand high under her shoulder, higher than the Argentine hand wherever that one
+                // rests at its own height (out of reach it rides up too), fingers somewhat down.
+                let below = fs.left.y - t.leaderRight.hand.y
+                bladeGain = min(bladeGain, -below)
+                #expect(below < HumanRetarget.ballroomBladeBelow + 0.01, "his right hand \(below) m under her shoulder at \(label)")
+                if t.leaderRight.hand.y > a.leaderRight.hand.y + 0.03 { higher += 1 }
+                #expect((t.leaderRight.fingers ?? .zero).y < -0.3, "his fingers not pointing down at \(label)")
+                // Her left hand under his right upper arm, near the armpit.
+                let shoulder = ls.right, upper = solve(ls.right, t.leaderRight, lr).joint - shoulder
+                let s = simd_dot(t.followerLeft.hand - shoulder, upper) / simd_length_squared(upper)
+                let closest = shoulder + upper * min(max(s, 0), 1)
+                let off = simd_distance(t.followerLeft.hand, closest)
+                #expect(s > 0.05 && s < 0.45, "her hand at \(s) of his upper arm at \(label)")
+                #expect(abs(off - 0.075) < 0.02, "her hand \(off) m off his arm at \(label)")
+                #expect(simd_dot(t.followerLeft.hand - closest, up) < -0.05, "her hand not under his arm at \(label)")
+                n += 1
+            }
+        }
+        #expect(n >= 200, "\(n) ballroom frames")
+        #expect(higher * 10 >= n * 8, "his right hand higher than the Argentine one in only \(higher) of \(n)")
+        print("BALLROOM-HOLD \(n) frames: worst miss \(String(format: "%.4f", worstMiss)) m, his left hand at least \(String(format: "%.3f", lowestHand)) m above his shoulder, elbow at least \(String(format: "%.3f", lowestElbow)) m from it and \(String(format: "%.3f", elbowGain)) m above the Argentine elbow, right hand at least \(String(format: "%.3f", bladeGain)) m from her shoulder line and higher than the Argentine hand in \(higher)")
+    }
+
+    /// A ballroom sequence holds the ballroom frame and an Argentine one the close embrace (DG-72).
+    @Test func sequenceEmbracePicksTheHoldByStyle() throws {
+        for step in CouplePoseSolverTests.library where step.style == .ballroomTango || step.id == "tango.ochos.back" {
+            let seq = CouplePoseSolverTests.single(step), beat = seq.durationBeats * 0.4
+            let l = solver.pose(sequence: seq, atBeat: beat, role: .leader)
+            let f = solver.pose(sequence: seq, atBeat: beat, role: .follower)
+            let got = HumanRetarget.embrace(sequence: seq, atBeat: beat, leader: l, follower: f)
+            let want = HumanRetarget.embrace(step.embrace, leader: l, follower: f, style: step.style)
+            #expect(got == want, "\(step.id)")
+            let ballroom = HumanRetarget.embrace(.close, leader: l, follower: f, style: .ballroomTango)
+            let argentine = HumanRetarget.embrace(.close, leader: l, follower: f)
+            #expect(ballroom != argentine, "\(step.id)")
+            if step.style == .ballroomTango { #expect(got == ballroom, "\(step.id)") }
+            else { #expect(got != ballroom, "\(step.id)") }
+        }
+    }
+
     @Test func blendIsEndpointsAtZeroAndOne() throws {
         let (_, lead, follow, _) = try #require(couples().first)
         let a = HumanRetarget.embrace(.close, leader: lead, follower: follow)

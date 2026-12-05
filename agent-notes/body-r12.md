@@ -98,3 +98,37 @@ export: followerPromenade -50 fails it; restored, passes (6 of 6 head tests).
 Rank 3 comment (FeetMotionTests, path-r12's file, sent to main): the two quotes are from different figures on
 tangogostop. "bring the trail foot to the lead foot on the &-count" is the Walk (closed position); "the ball of
 the trail foot about even with the instep of the lead foot" is the Promenade close.
+
+### DG-72 ballroom closed hold (done)
+
+Sources, read with curl 2026-12-05: rounddancing.net frame.html and position.html (smooth dance closed
+position) and tangogostop.html (tango hold); quotes in the `HumanRetarget.ballroomHold` doc comment. Summary:
+bodies "slightly to the right of each other", hips in contact; his right hand "on her left shoulder blade" with
+"his wrist high under her shoulder", "fingers together and pointed somewhat down"; his left arm "raised and
+extended out to the side", "upper arm slopes slightly down, and the forearm slopes upward", "elbows a bit lower
+than his shoulders", "His left hand is above this plane"; in tango "He brings his left hand closer, bending the
+left elbow a bit more" and she "tucks her left hand under his upper arm, even into his armpit".
+
+Code: `HumanRetarget.embrace` takes `style`; ballroom tango close or V steps get `ballroomHold`. `embrace(sequence:)`
+passes the playing step's style, so the app picks it up with no app change. `joinedHands` takes optional `out`
+and `above`. Drawing values (unsourced): hands 0.10 m above his left shoulder, 0.22 m out (Argentine 0.28), his
+right hand 0.07 m under her shoulder line at -45 degrees round her back, fingers tilted 35 degrees down, her
+hand 0.2 down his upper arm on its underside.
+
+Measured (`ballroomHoldIsTheBallroomFrame`, 8 ballroom figures, 256 frames, estimated shoulders): worst reach
+miss 0.0000 m (limit 3 cm); his left hand at least 2.5 cm above his shoulder; his left elbow at most 13.3 cm
+below his shoulder and at least 6.1 cm above the Argentine elbow; his right hand at most 7 cm under her shoulder
+line and higher than the Argentine hand in 252 of 256 (the rest are where the Argentine hand rides up out of
+reach). App `skeletonLandsOnThePose` with real shoulders: worst hand miss 3.7e-7 m plain, 2.9e-7 m mirrored.
+
+Offset: the bundled ballroom figures start her feet 6 cm to his right (leader feet x -0.06/+0.06, hers 0.0/0.12).
+The sources say "slightly to the right" and right hipbone "just inside" the partner's, which fits a small
+offset; no source gives a number, so the content is left as it is. Leg clearance is unchanged by the arms
+(LegClearanceTests pass, 0.06 m floor).
+
+Falsified: the style routing disabled in the export (`if false`): both new tests FAIL (elbow 18 cm below the
+shoulder, hand 15 cm under her shoulder, her hand on his back; sequence test ballroom == argentine). Restored:
+both pass.
+
+Gates on the clean export of b3f3232 plus my files: DanceGuruKit 277 of 277, 0 failed, 0 skipped, 109 known
+issues; DanceGuruTests 280 of 280 (slot body-r12).

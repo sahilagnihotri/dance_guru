@@ -249,9 +249,17 @@ extension HumanRetarget {
     /// `leaderShoulders` and `followerShoulders` are the posed model's own shoulder joints, where the app has
     /// them (DG-28); nil estimates them from the pose and rig. The arms reach from the real joints, so with
     /// them every wrist target stays within the arm's reach of the shoulder that drives it.
+    ///
+    /// `style` ballroom tango holds a close or V step in the ballroom frame (`ballroomHold`, DG-72) instead
+    /// of the Argentine close embrace; nil or any other style keeps the Argentine hold.
     public static func embrace(_ kind: Embrace = .close, leader: BodyPose, follower: BodyPose,
                                leaderRig: HumanRig = .leader, followerRig: HumanRig = .follower,
-                               leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil) -> EmbraceTargets {
+                               leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil,
+                               style: Style? = nil) -> EmbraceTargets {
+        if style == .ballroomTango && kind != .open {
+            return ballroomHold(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
+                                leaderShoulders: leaderShoulders, followerShoulders: followerShoulders)
+        }
         if kind == .open {
             return openEmbrace(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
                                leaderShoulders: leaderShoulders, followerShoulders: followerShoulders)
@@ -317,6 +325,75 @@ extension HumanRetarget {
             followerRight: joined.follower)
     }
 
+    /// The ballroom closed hold (DG-72), as the round dance articles teach it for the smooth dances and for
+    /// tango in particular (read 2026-12-05):
+    /// - "your bodies maintain their relative positions slightly to the right of each other", "offset, each
+    ///   to the other's right", hips in contact (https://www.rounddancing.net/dance/articles/frame.html,
+    ///   https://www.rounddancing.net/dance/articles/position.html). Where the bodies stand is the step
+    ///   data's and the solver's; this only places the arms.
+    /// - His right arm round her "with his wrist high under her shoulder and his right hand on her left
+    ///   shoulder blade, the fingers together and pointed somewhat down" (frame.html).
+    /// - His left arm "raised and extended out to the side. The upper arm slopes slightly down, and the
+    ///   forearm slopes upward"; "The man's elbows are a bit lower than his shoulders"; "His left hand is
+    ///   above this plane" of the shoulders; she puts "the palm of her right hand into the palm of his left"
+    ///   (frame.html). In tango "He brings his left hand closer, bending the left elbow a bit more"
+    ///   (https://www.rounddancing.net/dance/articles/tangogostop.html).
+    /// - Her left arm in tango: "She places her left arm on top of his right arm and tucks her left hand
+    ///   under his upper arm, even into his armpit, maybe palm down or palm in, fingers together"
+    ///   (tangogostop). The smooth dances rest it on his upper arm or shoulder instead (position.html).
+    /// The sizes (how far above his shoulder the hands meet, how high on her back his hand sits, where on
+    /// his upper arm her hand tucks, the finger tilt) are drawing values, not from a source.
+    static func ballroomHold(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig,
+                             leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil) -> EmbraceTargets {
+        let up = SIMD3<Double>(0, 1, 0)
+        let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw)
+        let lRight = simd_cross(lf, up), fRight = simd_cross(ff, up)
+        let ls = leaderShoulders ?? shoulders(leader, rig: leaderRig)
+        let fs = followerShoulders ?? shoulders(follower, rig: followerRig)
+        // Joined hands above his shoulder line, both elbows raised out to the side: each pole points out from
+        // the body and only a little down, so the upper arm slopes slightly down and the forearm up.
+        let joined = joinedHands(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
+                                 leaderShoulders: ls, followerShoulders: fs,
+                                 out: ballroomHoldOut, above: ls.left.y + ballroomHandsAbove)
+        var leaderLeft = joined.leader, followerRight = joined.follower
+        leaderLeft.pole = -lRight - up * 0.25 - lf * 0.1
+        followerRight.pole = fRight - up * 0.25 - ff * 0.1
+        // His right hand high on her left shoulder blade, the fingers tilted down, his elbow raised.
+        let back = onBack(of: follower, rig: followerRig, below: ballroomBladeBelow, blade: ballroomBladeAngle,
+                          from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
+        let palm = back.palm
+        var fingers = back.fingers * cos(ballroomFingersDown * .pi / 180) - up * sin(ballroomFingersDown * .pi / 180)
+        fingers -= palm * simd_dot(fingers, palm)
+        fingers = simd_length(fingers) > 1e-6 ? simd_normalize(fingers) : back.fingers
+        let leaderRight = EmbraceTargets.Arm(hand: back.wrist, pole: lRight * 1.2 - up * 0.15 + lf * 0.1,
+                                             fingers: fingers, palm: palm)
+        // Her left hand tucked under his right upper arm near the armpit: on the underside of the bone,
+        // palm up against it, fingers toward his back. Where his upper arm lies comes from the same two-bone
+        // solve the figure uses.
+        let elbow = twoBone(root: ls.right, target: leaderRight.hand, upper: leaderRig.upperArm,
+                            lower: leaderRig.forearm, pole: leaderRight.pole).joint
+        let along = simd_normalize(elbow - ls.right)
+        let point = ls.right + along * (leaderRig.upperArm * ballroomUpperArmFraction)
+        var under = -up - along * simd_dot(-up, along)
+        under = simd_length(under) > 1e-6 ? simd_normalize(under) : -lf
+        let wrist = point + under * (upperArmRadius + handThickness)
+        var tuck = -lf - under * simd_dot(-lf, under)
+        tuck = simd_length(tuck) > 1e-6 ? simd_normalize(tuck) : along
+        // Her elbow lies over his forearm, out to her left and a little down.
+        let followerLeft = EmbraceTargets.Arm(hand: wrist, pole: -fRight * 1.0 - up * 0.3 + ff * 0.1,
+                                              fingers: tuck, palm: -under)
+        return EmbraceTargets(leaderLeft: leaderLeft, leaderRight: leaderRight, followerLeft: followerLeft,
+                              followerRight: followerRight)
+    }
+
+    /// Ballroom hold drawing values (DG-72): the joined palms `ballroomHandsAbove` metres above his left
+    /// shoulder and `ballroomHoldOut` out beyond it (closer than the Argentine hold's, as tangogostop asks);
+    /// his right hand `ballroomBladeBelow` under her shoulder line at `ballroomBladeAngle` round her back,
+    /// its fingers tilted `ballroomFingersDown` degrees; her hand `ballroomUpperArmFraction` down his upper arm.
+    static let ballroomHandsAbove = 0.10, ballroomHoldOut = 0.22
+    static let ballroomBladeBelow = 0.07, ballroomBladeAngle = -45.0, ballroomFingersDown = 35.0
+    static let ballroomUpperArmFraction = 0.2
+
     /// Open embrace drawing values: the blade angle and how far below the shoulder line the leader's hand
     /// rests, and how far down the leader's upper arm the follower's hand rests, as a fraction of its length.
     static let openBladeAngle = -60.0, openBladeBelow = 0.06, openUpperArmFraction = 0.35
@@ -339,8 +416,11 @@ extension HumanRetarget {
     /// close over it. Each `hand` is the wrist. The hold sits out to the leader's left at about the
     /// follower's chin, both elbows down. `pulledIn` is how far, in metres, the hold came in from there to
     /// keep both wrists within `holdReach` of their shoulders (DG-116).
+    /// `out` and `above` override where the palms meet: metres out beyond his left shoulder, and the height
+    /// (the ballroom hold's, DG-72); nil keeps the Argentine hold's.
     static func joinedHands(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig,
-                            leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil)
+                            leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil,
+                            out holdOutGiven: Double? = nil, above: Double? = nil)
         -> (leader: EmbraceTargets.Arm, follower: EmbraceTargets.Arm, pulledIn: Double) {
         let up = SIMD3<Double>(0, 1, 0)
         let ls = leaderShoulders ?? shoulders(leader, rig: leaderRig)
@@ -353,8 +433,8 @@ extension HumanRetarget {
         toward = simd_length(toward) > 1e-6 ? simd_normalize(toward) : lf
         let ahead = min(max(simd_dot(between, lf) * 0.5, 0.05), 0.25)
         // Where the palms meet.
-        var joined = ls.left - lRight * holdOut + lf * ahead
-        joined.y = fs.right.y + holdAboveShoulder
+        var joined = ls.left - lRight * (holdOutGiven ?? holdOut) + lf * ahead
+        joined.y = above ?? fs.right.y + holdAboveShoulder
         // Out to the leader's left, square to the line between the partners.
         var out = -lRight - toward * simd_dot(-lRight, toward)
         out = simd_length(out) > 1e-6 ? simd_normalize(out) : simd_cross(up, toward)
