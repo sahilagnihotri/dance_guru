@@ -76,6 +76,8 @@ struct OwnFeetClearanceTests {
     /// Movements whose free foot passes through the standing foot today, by figure, role and movement index, with
     /// the centreline gap measured after the solver's move aside (DG-138, 2026-12-04). They come from the solver's swing
     /// path and from charted crosses, pivots and closes, not from an authored via: see agent-notes/content-r5.md.
+    /// Round 11 took out the 11 whose marks lie on one side of the standing foot and that the solver now routes
+    /// in beside the standing ankle and out again (`CouplePoseSolver.BesideRoute`, agent-notes/solver-r11.md).
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 1": 0.008, // beat 2.73 free right lift 0.003
         "ballroom.tango.back.corte leader 2": 0.000, // beat 3.58 free left lift 0.021
@@ -113,13 +115,10 @@ struct OwnFeetClearanceTests {
         // milonga.baldosa (DG-40, content-r9) is tango.baldosa's marks one step per beat, so it holds the same
         // three crosses; added, not fixed, with the DG-138 crosses (agent-notes/content-r9.md).
         "milonga.baldosa leader 2": 0.001, // beat 2.63 free right lift 0.009
-        "milonga.baldosa leader 3": 0.002, // beat 3.71 free left lift 0.008
         "tango.baldosa leader 2": 0.001, // beat 5.25 free right lift 0.009
-        "tango.baldosa leader 3": 0.000, // beat 6.59 free left lift 0.008
         "tango.basic8 leader 2": 0.001, // beat 5.25 free right lift 0.009
         "tango.basic8 leader 3": 0.001, // beat 6.61 free left lift 0.008
         "tango.basic8 follower 4": 0.001, // beat 9.42 free left lift 0.008
-        "tango.basic8 follower 5": 0.001, // beat 11.20 free right lift 0.010
         "tango.basic8 follower 6": 0.000, // beat 12.97 free left lift 0.010
         "tango.cruzada follower 2": 0.000, // beat 5.51 free left lift 0.007
         "tango.cruzada follower 3": 0.000, // beat 6.83 free right lift 0.010
@@ -157,17 +156,11 @@ struct OwnFeetClearanceTests {
         "tango.media.luna follower 5": 0.000, // beat 6.54 free right lift 0.010
         "tango.media.luna follower 6": 0.003, // beat 7.61 free left lift 0.009
         "tango.ocho.milonguero follower 2": 0.000, // beat 3.24 free right lift 0.009
-        "tango.ocho.milonguero follower 3": 0.001, // beat 4.67 free left lift 0.009
-        "tango.ocho.milonguero follower 4": 0.001, // beat 6.67 free right lift 0.009
-        "tango.ocho.milonguero follower 5": 0.001, // beat 8.67 free left lift 0.009
         "tango.ocho.milonguero follower 7": 0.001, // beat 12.74 free right lift 0.009
-        "tango.ochos.back follower 0": 0.000, // beat 0.45 free left lift 0.006
         "tango.ochos.back follower 1": 0.000, // beat 2.80 free right lift 0.010
         "tango.ochos.back follower 2": 0.000, // beat 4.66 free left lift 0.009
-        "tango.ochos.forward follower 1": 0.012, // beat 3.06 free right lift 0.010
         "tango.ochos.forward follower 2": 0.000, // beat 4.84 free left lift 0.010
         "tango.parada follower 0": 0.000, // beat 0.97 free left lift 0.010
-        "tango.parada follower 1": 0.000, // beat 2.36 free right lift 0.005
         "tango.parada follower 2": 0.000, // beat 4.43 free left lift 0.010
         "tango.parada follower 4": 0.000, // beat 6.92 free left lift 0.010
         "tango.parada follower 5": 0.000, // beat 8.94 free right lift 0.010
@@ -175,7 +168,6 @@ struct OwnFeetClearanceTests {
         "tango.sacada follower 5": 0.001, // beat 8.77 free left lift 0.009
         "tango.sacada follower 6": 0.000, // beat 11.06 free right lift 0.010
         "tango.salida.cruzada follower 5": 0.001, // beat 9.29 free left lift 0.009
-        "tango.salida.cruzada follower 6": 0.001, // beat 11.25 free right lift 0.009
         "tango.salida.cruzada follower 7": 0.000, // beat 12.97 free left lift 0.010
         "tango.sanguchito leader 2": 0.000, // beat 4.36 free right lift 0.009
         "tango.sanguchito leader 3": 0.000, // beat 5.87 free left lift 0.004
@@ -188,7 +180,6 @@ struct OwnFeetClearanceTests {
         "tango.sanguchito follower 7": 0.000, // beat 10.65 free left lift 0.009
         // vals.ochos.back (DG-40, content-r9) is tango.ochos.back's marks on the ones of each bar, so it holds the
         // same three crosses; added, not fixed, with the DG-138 crosses (agent-notes/content-r9.md).
-        "vals.ochos.back follower 0": 0.000, // beat 0.69 free left lift 0.007
         "vals.ochos.back follower 1": 0.000, // beat 4.07 free right lift 0.009
         "vals.ochos.back follower 2": 0.000, // beat 6.99 free left lift 0.009
         "vals.turn follower 0": 0.000, // beat 0.49 free left lift 0.010
@@ -214,7 +205,7 @@ struct OwnFeetClearanceTests {
                     seen.insert(k)
                     let message: Comment = "\(k): free \(w.free) foot \(Self.f(w.gap)) m from the standing foot at beat \(Self.f(w.beat, 2)), sole \(Self.f(w.lift)) m up"
                     if Self.throughToday[k] != nil {
-                        // DEFER(DG-138): the 133 movements held here, one TODO item for the whole table.
+                        // DEFER(DG-138): the 107 movements held here, one TODO item for the whole table.
                         withKnownIssue("\(k) passes through the standing foot from its marks") {
                             #expect(w.gap >= Self.minimumGap, message)
                         }

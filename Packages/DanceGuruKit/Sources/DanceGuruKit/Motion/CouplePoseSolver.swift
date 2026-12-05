@@ -252,6 +252,7 @@ public struct CouplePoseSolver: Sendable {
         var movePos = moveTo.pos
         var lift = 0.0
         var asideMove = SIMD2<Double>.zero
+        var routeYaw: Double?
         if StepValidator.distance(moveFrom.pos, moveTo.pos) > Self.stillMetres || !via.isEmpty {
             let side: Double = moving == .right ? 1 : -1
             let collectPoint = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
@@ -305,6 +306,33 @@ public struct CouplePoseSolver: Sendable {
             }
             asideMove = Self.right(standAt(footT).yaw) * plan.at(footT, free: freeAt(footT).pos)
             movePos = passing(footT) + asideMove
+            // DG-138: where that way still runs the free foot through the standing foot, it collects beside the
+            // standing ankle, turns with it while it pivots, and steps out from beside it (`BesideRoute`), if that
+            // keeps it clear. Worked out once per movement and kept, like the plan. Only for a standing foot that
+            // does not slide, so the way it is chosen by cannot change from one moment to the next.
+            if via.isEmpty, collect, StepValidator.distance(standFrom.pos, standTo.pos) <= Self.stillMetres {
+                let key = Self.besideKey(side: side, collectGap: d.collectGap, collect: collect, action: action,
+                                         moveFrom: moveFrom, moveTo: moveTo, standFrom: standFrom, standTo: standTo,
+                                         standPos: standPos, via: via)
+                let route = Self.besideRoutes.withLock { $0[key] } ?? {
+                    let made = Self.besideRoute(moveFrom: moveFrom, moveTo: moveTo, collectGap: d.collectGap,
+                                                stand: standAt, today: { u in
+                        let p = passing(u)
+                        return (p + Self.right(standAt(u).yaw) * plan.at(u, free: p), freeAt(u).yaw)
+                    })
+                    Self.besideRoutes.withLock { routes in
+                        if routes.count >= Self.besidePlansKept { routes.removeAll(keepingCapacity: true) }
+                        routes[key] = .some(made)
+                    }
+                    return made
+                }()
+                if let route {
+                    let r = route.at(footT, stand: standAt)
+                    movePos = r.pos
+                    routeYaw = r.yaw
+                    asideMove = .zero
+                }
+            }
             // sin squared, not sin: the foot leaves and meets the floor with no upward speed, so the leg's reach
             // and with it the hip height do not change rate at a stroke when the foot sets out (DG-41).
             let rise = sin(.pi * footT)
@@ -312,7 +340,7 @@ public struct CouplePoseSolver: Sendable {
         } else {
             movePos = Self.lerp(moveFrom.pos, moveTo.pos, footT)
         }
-        let moveYaw = Self.lerp(moveFrom.angle, moveTo.angle, Self.smoothstep(footT))
+        let moveYaw = routeYaw ?? Self.lerp(moveFrom.angle, moveTo.angle, Self.smoothstep(footT))
 
         let weightFrom = from.placement(from.weight).pos, weightTo = to.placement(to.weight).pos
         let overFeet = (body?.floor ?? Self.lerp(weightFrom, weightTo, shift)) + offset
@@ -807,6 +835,86 @@ public struct CouplePoseSolver: Sendable {
     /// The least travel, metres, by which the move aside follows the foot's progress along its travel rather
     /// than its clock. Unsourced: a foot that travels less than this barely passes anything.
     static let besideTravelLeast = 0.02
+
+    /// DG-138: collect, pivot, then step out. The free foot's way in the standing foot's own frame, which turns
+    /// and slides with that foot: from its start mark in to the collect point beside the standing ankle and out to
+    /// its end mark (`FootPath`), its turn against the standing foot eased from the start mark's to the end mark's.
+    /// So it comes in beside the standing foot, turns with it while it pivots, and steps out from beside it, as
+    /// ruled from research ("Real feet pass side by side, ankles brushing, then pivot or step",
+    /// agent-notes/research-ballroom.md, DG-138; "Followers should keep their feet and legs together as they
+    /// pivot", https://fredosaurus.com/tango/front-ocho/). Both marks are read in the standing foot's frame where
+    /// the foot is on them (its start at the start of its travel, its end at the end), so both ankles land exactly
+    /// on their marks.
+    struct BesideRoute: Sendable {
+        let path: FootPath
+        let startYaw: Double, endYaw: Double
+
+        /// The free foot's floor point and turn at its progress `u`, the standing foot being `stand(u)`.
+        func at(_ u: Double, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> (pos: SIMD2<Double>, yaw: Double) {
+            let s = stand(u)
+            return (CouplePoseSolver.fromLocal(path.position(u), s),
+                    s.yaw + CouplePoseSolver.lerp(startYaw, endYaw, CouplePoseSolver.smoothstep(u)))
+        }
+    }
+
+    /// The floor point `p`, given in the frame of a foot at `s` (x to its right, y to its toes), and back.
+    static func fromLocal(_ p: SIMD2<Double>, _ s: (pos: SIMD2<Double>, yaw: Double)) -> SIMD2<Double> {
+        let a = s.yaw * .pi / 180
+        return s.pos + SIMD2(cos(a), sin(a)) * p.x + SIMD2(-sin(a), cos(a)) * p.y
+    }
+
+    static func toLocal(_ p: SIMD2<Double>, _ s: (pos: SIMD2<Double>, yaw: Double)) -> SIMD2<Double> {
+        let a = s.yaw * .pi / 180, d = p - s.pos
+        return SIMD2((d * SIMD2(cos(a), sin(a))).sum(), (d * SIMD2(-sin(a), cos(a))).sum())
+    }
+
+    /// The `BesideRoute` for a movement, or nil to keep the foot's way as it is (`today`, with its move aside).
+    /// Taken only where all of these hold, each sampled `besideRouteSamples` times over the foot's progress:
+    /// - today's way brings the free foot's centreline under `footGap` of the standing foot's;
+    /// - both marks lie on one side of the standing foot, each in its own frame (start and end), so the foot can
+    ///   collect on that side and never cross the standing foot's line; a mark across the line is a cross, which
+    ///   needs the foot round the standing heel or toe, and is left as it is;
+    /// - the route keeps `footGap` everywhere, the ankles `ankleGap` apart (FeetMotionTests, round the foot);
+    /// - the foot keeps moving through the middle of its travel, its slowest over the middle 60 percent at least
+    ///   `besideRouteSlowest` of its fastest (FeetMotionTests, at speed). A foot that only turns with the pivot and
+    ///   then stands still beside the standing foot fails this, and keeps today's way.
+    static func besideRoute(moveFrom: FootPlacement, moveTo: FootPlacement, collectGap: Double,
+                            stand: (Double) -> (pos: SIMD2<Double>, yaw: Double),
+                            today: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> BesideRoute? {
+        let n = besideRouteSamples
+        let us = (0...n).map { Double($0) / Double(n) }
+        func gap(_ f: (Double) -> (pos: SIMD2<Double>, yaw: Double), _ u: Double) -> Double {
+            let a = stand(u), b = f(u)
+            return footGapBetween(b.pos, b.yaw, a.pos, a.yaw)
+        }
+        guard us.dropFirst().dropLast().contains(where: { gap(today, $0) < footGap }) else { return nil }
+        let s0 = stand(0), s1 = stand(1)
+        let start = toLocal(moveFrom.pos, s0), end = toLocal(moveTo.pos, s1)
+        guard start.x * end.x > 0 else { return nil }
+        let side: Double = start.x > 0 ? 1 : -1
+        let route = BesideRoute(path: FootPath(start: start, collect: SIMD2(side * collectGap, 0), via: [], end: end),
+                                startYaw: wrap(moveFrom.angle - s0.yaw), endYaw: wrap(moveTo.angle - s1.yaw))
+        let points = us.map { route.at($0, stand: stand) }
+        for (k, u) in us.enumerated() {
+            let a = stand(u)
+            if footGapBetween(points[k].pos, points[k].yaw, a.pos, a.yaw) < footGap { return nil }
+            if StepValidator.distance(points[k].pos, a.pos) < ankleGap { return nil }
+        }
+        let speeds = zip(points, points.dropFirst()).map { StepValidator.distance($0.pos, $1.pos) }
+        guard let peak = speeds.max(), peak > 0,
+              (speeds[(n / 5)..<(4 * n / 5)].min() ?? 0) / peak >= besideRouteSlowest else { return nil }
+        return route
+    }
+
+    /// How finely `besideRoute` checks a route, in samples of the foot's progress. Unsourced: as fine as the
+    /// 0.01 beat sampling of OwnFeetClearanceTests over a one beat movement.
+    static let besideRouteSamples = 100
+    /// The slowest a rerouted foot may go through the middle of its travel, as a share of its fastest: the 0.25
+    /// FeetMotionTests holds every brushing foot to, with a little room, since the poses it measures pass the leg's
+    /// reach as well. Unsourced: at 0.3 tango.ochos.forward follower 1 (0.279) kept today's way.
+    static let besideRouteSlowest = 0.27
+    /// Routes already worked out, nil where the movement keeps today's way, under the plan's key (`besideKey`).
+    static let besideRoutes = Mutex<[[Double]: BesideRoute?]>([:])
 
     /// Floor plan unit vector to the right of a dancer facing `degrees`.
     static func right(_ degrees: Double) -> SIMD2<Double> {
