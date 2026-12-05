@@ -1,6 +1,5 @@
 """Authoring aid for the ballroom (International) tango figures, DG-66.
 Usage: python3 scripts/content/author_steps_ballroom.py Packages/DanceGuruKit/Sources/DanceGuruKit/Resources/steps
-       [--advanced]  also writes the five step, which is not bundled yet (DG-123)
 The JSON files are the source of truth; rerun this only when changing these figures, then run the DanceGuruKit tests.
 Facts and sources: agent-notes/ballroom-research.md.
 
@@ -766,14 +765,18 @@ FIVE_FPAIRED = True
 FIVE_ACROSS = (-0.06, 0.32)
 _NO_COLLECT = {"leader": False, "follower": False}
 FIVE_VIA = {
-    1: {"leader": [(0.14, -0.08)], "follower": [(-0.14, 0.12)]},
+    1: {"follower": [(-0.14, 0.12)]},
     2: {"leader": [(-0.08, -0.27)]},
     3: {"leader": [(0.08, 0.27), (0.08, -0.27)]},
     6: {"leader": [(0.10, 0.0), (0.08, 0.32)], "follower": [(-0.05, 0.30)]},
-    7: {"leader": [(0.06, -0.32), (-0.12, -0.25), (-0.14, -0.05)],
-        "follower": [(-0.25, -0.30), (0.20, -0.30), (0.28, -0.05)]},
+    7: {"leader": [(0.06, -0.32), (-0.12, -0.25), (-0.14, -0.05)]},
 }
-FIVE_COLLECT = {1: _NO_COLLECT, 2: _NO_COLLECT, 3: {"leader": False, "follower": True}, 6: _NO_COLLECT, 7: _NO_COLLECT}
+# Leader m1 has no route since the solver collects a free foot beside a pivoting standing foot (0397e60): own feet
+# 0.047, closest to the ankle 0.078 (agent-notes/solver-r11.md). Follower m7 (her right round her pivoting left in
+# the closed promenade) is a true cross with no route that clears without a pelvis kink: it is held like the
+# promenade's identical step, a throughToday row in OwnFeetClearanceTests. DEFER(DG-138)
+FIVE_COLLECT = {1: {"leader": True, "follower": False}, 2: _NO_COLLECT, 3: {"leader": False, "follower": True},
+                6: _NO_COLLECT, 7: {"leader": False, "follower": True}}
 
 
 def five_via(c, i):
@@ -986,12 +989,10 @@ def main():
     os.makedirs(out, exist_ok=True)
     # open_reverse_outside() is left out: its legs now clear, but four other checks fail, see the note above
     # OUT3_SIDE. DEFER(DG-96)
-    # five_step_figure() is advanced. Release 1 may ship advanced ballroom figures once they pass every suite
-    # (DG-160, BundledStepsTests.advancedContentOnlyInDancesThatNeedNoLegPath). It is written only with --advanced,
-    # for measuring, until its remaining failures are fixed. DEFER(DG-123)
-    figures = [walks_link(), closed_promenade(), side_step_rock(), walk_rock(), back_corte(), pause(), open_reverse()]
-    if "--advanced" in sys.argv[2:]:
-        figures.append(five_step_figure())
+    # five_step_figure() is advanced: release 1 ships advanced ballroom figures that pass every suite (DG-160,
+    # BundledStepsTests.advancedContentOnlyInDancesThatNeedNoLegPath).
+    figures = [walks_link(), closed_promenade(), side_step_rock(), walk_rock(), back_corte(), pause(), open_reverse(),
+               five_step_figure()]
     for s in figures:
         foot_routes.apply(s)
         with open(os.path.join(out, s["id"] + ".json"), "w") as fh:

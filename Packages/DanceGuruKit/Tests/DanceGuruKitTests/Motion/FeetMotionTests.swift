@@ -617,7 +617,10 @@ struct FeetMotionTests {
     /// lead (agent-notes/motion-r6.md): walks follower 0.091 to 0.085, promenade follower 0.059 to 0.038,
     /// side step leader 0.058 to 0.037, rock turn leader 0.045 to 0.038, no row higher. Repinned again after her
     /// RF walk stride was matched to his (DG-117, agent-notes/content-r9.md): walks follower 0.085 to 0.041, the
-    /// leader's own 0.042, no row higher.
+    /// leader's own 0.042, no row higher. The five step (DG-123) pinned as measured when it was bundled, 2026-12-05
+    /// (agent-notes/content-r11.md): follower 0.062 and leader 0.045, both the human figure's. They are its own
+    /// values, not a target: the follower's is the highest row, mostly from her pivot on the closed promenade's
+    /// third step, which the bundled promenade does with less travel.
     static let pinnedLevel: [String: Double] = [
         "ballroom.tango.walks follower": 0.041, "ballroom.tango.side.step follower": 0.060,
         "ballroom.tango.rock.turn follower": 0.059, "ballroom.tango.promenade follower": 0.038,
@@ -626,6 +629,7 @@ struct FeetMotionTests {
         "ballroom.tango.open.reverse.turn follower": 0.042, "ballroom.tango.back.corte follower": 0.017,
         "ballroom.tango.open.reverse.turn leader": 0.014, "ballroom.tango.back.corte leader": 0.009,
         "ballroom.tango.pause leader": 0, "ballroom.tango.pause follower": 0,
+        "ballroom.tango.five.step follower": 0.062, "ballroom.tango.five.step leader": 0.045,
     ]
 
     @Test func ballroomTangoHoldsItsLevel() {

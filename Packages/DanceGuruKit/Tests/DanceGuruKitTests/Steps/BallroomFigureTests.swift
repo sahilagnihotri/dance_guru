@@ -18,6 +18,7 @@ struct BallroomFigureTests {
         "ballroom.tango.back.corte": [2, 1, 1, 2],                         // S Q Q S
         "ballroom.tango.pause": [2],
         "ballroom.tango.open.reverse.turn": [1, 1, 2, 1, 1, 2],            // Q Q S, closed finish Q Q S
+        "ballroom.tango.five.step": [1, 1, 1, 1, 2, 2, 1, 1, 2],          // Q Q Q Q S, closed promenade S Q Q S
     ]
 
     @Test func everyFigureKeepsItsSyllabusRhythm() throws {
@@ -32,13 +33,30 @@ struct BallroomFigureTests {
 
     /// Ballroom tango is a walking dance: every movement but the pause changes weight, so the leader goes
     /// left, right, left from the right foot, and the follower mirrors them on the other foot.
+    ///
+    /// One charted exception: the five step's last step "place LF to side in PP without weight" (lady RF), de Boer,
+    /// http://dance.djurredeboer.nl/standard/tango/five_step.html (DG-123). Both stay on the foot they stood on,
+    /// and the closed promenade's first step takes the weight onto the placed foot, so the alternation goes on
+    /// from there.
+    static let withoutWeight: [String: Int] = ["ballroom.tango.five.step": 4]
+
     @Test func everyStepChangesWeightAndTheFollowerMirrors() throws {
         for id in Self.timing.keys where id != "ballroom.tango.pause" {
             let step = try Self.bundled(id)
             #expect(step.start.leader.weight == .right && step.start.follower.weight == .left, "\(id)")
+            var before = step.start
             for (i, m) in step.movements.enumerated() {
-                #expect(m.leader.weight == (i.isMultiple(of: 2) ? .left : .right), "\(id) movement \(i)")
+                if Self.withoutWeight[id] == i {
+                    #expect(m.leader.weight == before.leader.weight && m.follower.weight == before.follower.weight,
+                            "\(id) movement \(i) is placed without weight")
+                    let free = before.leader.weight.other
+                    #expect(m.leader.placement(free).pos != before.leader.placement(free).pos,
+                            "\(id) movement \(i): the free foot is placed")
+                } else {
+                    #expect(m.leader.weight == before.leader.weight.other, "\(id) movement \(i)")
+                }
                 #expect(m.follower.weight == m.leader.weight.other, "\(id) movement \(i)")
+                before = m.end
             }
         }
         let pause = try Self.bundled("ballroom.tango.pause")
@@ -355,7 +373,7 @@ struct BallroomFigureTests {
         let expected: [String: Double] = [
             "ballroom.tango.walks": 0, "ballroom.tango.promenade": 0, "ballroom.tango.side.step": 45,
             "ballroom.tango.rock.turn": 0, "ballroom.tango.back.corte": 135, "ballroom.tango.open.reverse.turn": 270,
-            "ballroom.tango.pause": 0,
+            "ballroom.tango.pause": 0, "ballroom.tango.five.step": 90,
         ]
         #expect(Set(expected.keys) == Set(Self.timing.keys))
         for (id, turn) in expected {
@@ -372,13 +390,16 @@ struct BallroomFigureTests {
         }
     }
 
-    /// Only the back corte and the open reverse turn are intermediate; nothing is advanced. The pause is the
-    /// only filler.
+    /// Only the back corte and the open reverse turn are intermediate, and the five step (a Gold figure in de Boer's
+    /// tango charts, http://dance.djurredeboer.nl/standard/tango.html, DG-123) is advanced. The pause is the only
+    /// filler.
     @Test func levelsMatchTheSyllabus() throws {
         let intermediate: Set = ["ballroom.tango.back.corte", "ballroom.tango.open.reverse.turn"]
+        let advanced: Set = ["ballroom.tango.five.step"]
         for id in Self.timing.keys {
             let step = try Self.bundled(id)
-            #expect(step.level == (intermediate.contains(id) ? .intermediate : .beginner), "\(id)")
+            let level: Level = advanced.contains(id) ? .advanced : intermediate.contains(id) ? .intermediate : .beginner
+            #expect(step.level == level, "\(id)")
             #expect(!step.isLesson && !step.reviewed, "\(id)")
         }
     }

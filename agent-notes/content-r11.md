@@ -61,3 +61,31 @@ Plan once the timing lands: strip follower m7's route (and try leader m1 without
 measured, make main() write the five step by default, register it in BallroomFigureTests from
 DerivedData/content-r10-test-registration.diff (its BundledStepsTests half is no longer needed), bundle only on a
 fully green kit suite. DEFER(DG-123)
+
+### DG-123 (3) five step bundled
+
+After solver-r11's 0397e60 and 0cbd6a2 (a free foot collects beside a pivoting standing foot): leader m1 lost its
+via (collect on: own feet 0.047, closest to the ankle 0.078, solver-r11's measure). Follower m7 is a true cross
+(her right round her pivoting left on the closed promenade's third step) and, by the lead's ruling, is held like
+the bundled promenade's identical follower 4: route dropped, collect on, one throughToday row in
+OwnFeetClearanceTests (0.000 at beat 9.51), DG-138. With no route her pelvis rate is 0.110 and her level 0.062.
+main() now writes the five step by default; the other seven ballroom JSON regenerate byte identical.
+
+Level pins (FeetMotionTests.pinnedLevel), measured: follower 0.062, leader 0.045 (human figure; mannequin 0.050 and
+0.045). Not r10's 0.050 and 0.048: the routes and torso changed since.
+
+Full kit suite on a clean export of 0cbd6a2 with the bundle: 273 tests, 0 failed, 0 skipped, 120 known issues.
+Ballroom pelvis rate worst 0.1177 against the 0.12 bound (seed 4, leader beat 27.32, five step leader m3): little
+margin. Falsified on the export: follower pin 0.058 fails (0.062 against 0.058); wrong timing, turn and level rows
+in BallroomFigureTests fail 9 issues; the withoutWeight exemption emptied fails movement 4; without the throughToday
+row own feet fails exactly follower 7 (0.000).
+
+Gate for the bundle commit: clean export of 8edc1ed (only TODO.md differs from 0cbd6a2) plus the bundle files,
+273 tests, 0 failed, 0 skipped, 120 known issues. Known issues 117 at 0cbd6a2 to 120, the three new ones:
+- OwnFeetClearanceTests.freeFootPassesBesideTheStandingFoot: ballroom.tango.five.step follower 7 (the throughToday
+  row, DG-138);
+- FeetMotionTests.ballroomTangoHoldsItsLevel, withKnownIssue (DG-108 rank 2): five step follower 0.062 and five step
+  leader 0.045 against the 2 cm target, one each.
+Watch item, DEFER(DG-41): the ballroom pelvis rate worst is now 0.1177 m per beat against the 0.12 bound
+(SolverPelvisRateTests, seed 4 leader beat 27.32, the five step's leader m3, his back step with a two point via);
+any change to the solver's height or that route can push it over.

@@ -84,6 +84,7 @@ struct OwnFeetClearanceTests {
         "ballroom.tango.back.corte leader 3": 0.001, // beat 4.84 free right lift 0.024
         "ballroom.tango.back.corte follower 1": 0.000, // beat 2.54 free left lift 0.023
         "ballroom.tango.back.corte follower 2": 0.000, // beat 3.46 free right lift 0.025
+        "ballroom.tango.five.step follower 7": 0.000, // beat 9.51 free right lift 0.024, as the promenade's follower 4
         "ballroom.tango.open.reverse.turn leader 0": 0.000, // beat 0.73 free left lift 0.003
         "ballroom.tango.open.reverse.turn leader 1": 0.000, // beat 1.43 free right lift 0.024
         "ballroom.tango.open.reverse.turn leader 2": 0.000, // beat 3.09 free left lift 0.023
