@@ -262,3 +262,14 @@ RT4 (0.12, -25, from his right -0.10), RT5 (-0.02, 0.10, -30): legs unchanged (r
 0.027). foot_routes cannot route them (the standing foot turns more than 22.5 degrees or a mark is inside it). A CBMP
 step puts the free foot on the standing foot's line, which is what OwnFeetClearanceTests flags, so closing DG-111
 needs main's ruling on whether CBMP rows may be held. DEFER(DG-111)
+
+### DG-40 resolucion
+
+Not stale, as main pointed out: no figure is named resolucion. The only precise source in the repo is the round
+dance chart in documentation/research/2026-12-03-tango-geometry-research.json: "Position 6: Next 3 steps are the
+resolution, or resolucion. LF forward, in line, in CBMP Position 7: RF side Position 8: LF feet together", that
+is basic eight counts 6 to 8 from her cross. As a figure of its own it starts with his weight on the right and her
+feet crossed; StepValidator requires every figure to start with the leader on his left in the collected hold
+(ruling f), so it cannot be written without a validator change (main's). Proposed to main: a declared start
+shape, placed by the chaining only after a figure that ends in it. Until then it is tango.basic8 counts 6 to 8.
+DEFER(DG-40)
