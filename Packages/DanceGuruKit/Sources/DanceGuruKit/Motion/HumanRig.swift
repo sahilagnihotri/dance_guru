@@ -20,6 +20,41 @@ public struct HumanRig: Equatable, Sendable {
     public var leanPivot: Double
     /// The wrist to the middle finger's knuckle: the length of the palm, for placing one hand in another.
     public var palm: Double
+    /// The bind pose spine, where the model has been measured: the shoulders then come from the skeleton's
+    /// own chain (`HumanRetarget.skeletonShoulders`), as the app poses it.
+    public var spine: Spine? = nil
+
+    /// The skeleton's bind pose offsets up the spine to the shoulders, in metres, facing yaw 0 (forward is
+    /// -z): from the middle of the hip joints to the pelvis joint, on up spine_01, spine_02 and spine_03, and
+    /// from spine_03 to each upper arm root. `HumanRetarget.solve` turns each by its bone, as HumanFigure's
+    /// forward kinematics does.
+    public struct Spine: Equatable, Sendable {
+        public var pelvis: SIMD3<Double>
+        public var lower: SIMD3<Double>
+        public var middle: SIMD3<Double>
+        public var chest: SIMD3<Double>
+        public var leftShoulder: SIMD3<Double>
+        public var rightShoulder: SIMD3<Double>
+
+        public init(pelvis: SIMD3<Double>, lower: SIMD3<Double>, middle: SIMD3<Double>, chest: SIMD3<Double>,
+                    leftShoulder: SIMD3<Double>, rightShoulder: SIMD3<Double>) {
+            self.pelvis = pelvis
+            self.lower = lower
+            self.middle = middle
+            self.chest = chest
+            self.leftShoulder = leftShoulder
+            self.rightShoulder = rightShoulder
+        }
+
+        /// From bind pose joint positions: the hip joints, pelvis, spine_01 to spine_03 and the upper arms.
+        public init(hips: (SIMD3<Double>, SIMD3<Double>), pelvis: SIMD3<Double>, spine: (SIMD3<Double>, SIMD3<Double>, SIMD3<Double>),
+                    shoulders: (left: SIMD3<Double>, right: SIMD3<Double>)) {
+            let mid = (hips.0 + hips.1) / 2
+            self.init(pelvis: pelvis - mid, lower: spine.0 - pelvis, middle: spine.1 - spine.0, chest: spine.2 - spine.1,
+                      leftShoulder: shoulders.left - spine.2, rightShoulder: shoulders.right - spine.2)
+        }
+    }
+
     /// The shoe's heel and sole (DG-69, `FootShape`); 0 for bare or flat feet, as the rigs are measured.
     public var heel: Double = 0
     public var sole: Double = 0
@@ -62,13 +97,28 @@ public struct HumanRig: Equatable, Sendable {
     }
 
     /// `HumanLeader.usdz` (Quaternius Superhero_Male_FullBody).
-    public static let leader = HumanRig(thigh: 0.429, shin: 0.459, hipHalfWidth: 0.114, ankleHeight: 0.086,
-                                        shoulderHeight: 0.484, shoulderHalfWidth: 0.212, upperArm: 0.251,
-                                        forearm: 0.243, leanPivot: 0.101, palm: 0.116)
+    public static let leader: HumanRig = {
+        var rig = HumanRig(thigh: 0.429, shin: 0.459, hipHalfWidth: 0.114, ankleHeight: 0.086,
+                           shoulderHeight: 0.484, shoulderHalfWidth: 0.212, upperArm: 0.251,
+                           forearm: 0.243, leanPivot: 0.101, palm: 0.116)
+        // Bind pose joints measured 2026-12-05 (HumanFigureTests.packageSpineMatchesTheSkeleton).
+        rig.spine = Spine(hips: (SIMD3(-0.11431, 0.97120, 0.03600), SIMD3(0.11431, 0.97120, 0.03600)),
+                          pelvis: SIMD3(0, 0.94910, 0.04300),
+                          spine: (SIMD3(0, 1.07200, 0.00690), SIMD3(0, 1.17780, -0.00390), SIMD3(0, 1.31090, -0.00690)),
+                          shoulders: (SIMD3(-0.21201, 1.45550, 0.06540), SIMD3(0.21201, 1.45550, 0.06540)))
+        return rig
+    }()
     /// `HumanFollower.usdz` (Quaternius Superhero_Female_FullBody).
-    public static let follower = HumanRig(thigh: 0.410, shin: 0.466, hipHalfWidth: 0.111, ankleHeight: 0.071,
-                                          shoulderHeight: 0.474, shoulderHalfWidth: 0.152, upperArm: 0.240,
-                                          forearm: 0.249, leanPivot: 0.111, palm: 0.087)
+    public static let follower: HumanRig = {
+        var rig = HumanRig(thigh: 0.410, shin: 0.466, hipHalfWidth: 0.111, ankleHeight: 0.071,
+                           shoulderHeight: 0.474, shoulderHalfWidth: 0.152, upperArm: 0.240,
+                           forearm: 0.249, leanPivot: 0.111, palm: 0.087)
+        rig.spine = Spine(hips: (SIMD3(-0.11140, 0.94410, 0.05180), SIMD3(0.11140, 0.94410, 0.05180)),
+                          pelvis: SIMD3(0, 0.93180, 0.04570),
+                          spine: (SIMD3(0, 1.05460, 0.01510), SIMD3(0, 1.16420, 0.00230), SIMD3(0, 1.29060, 0.00170)),
+                          shoulders: (SIMD3(-0.15160, 1.41810, 0.05430), SIMD3(0.15160, 1.41810, 0.05430)))
+        return rig
+    }()
 
     public static func `for`(_ role: Role) -> HumanRig { role == .leader ? .leader : .follower }
 }
@@ -250,6 +300,19 @@ extension HumanRetarget {
         guard b.torsoLean != 0 else { return upright }
         let pivot = (b.leftHip + b.rightHip) / 2 + SIMD3(0, rig.leanPivot, 0)
         return pivot + leanRotation(b).act(upright - pivot)
+    }
+
+    /// The shoulders where the app's figure puts them: the rig's bind pose spine (`HumanRig.spine`) turned
+    /// bone by bone by `solve`, as HumanFigure's forward kinematics does (pinned by the app's
+    /// HumanFigureTests.packageSpineMatchesTheSkeleton to 2 mm). Nil for a rig without a measured spine.
+    /// `shoulders` below is an estimate that sits up to 8 cm off these (DG-173), so the package's reach
+    /// checks read these to see what the app draws.
+    public static func skeletonShoulders(_ b: BodyPose, rig: HumanRig) -> Shoulders? {
+        guard let spine = rig.spine else { return nil }
+        let s = solve(b)
+        let pelvis = (b.leftHip + b.rightHip) / 2 + s.hips.act(spine.pelvis)
+        let chest = pelvis + s.hips.act(spine.lower) + s.spineLower.act(spine.middle) + s.spineMiddle.act(spine.chest)
+        return Shoulders(left: chest + s.chest.act(spine.leftShoulder), right: chest + s.chest.act(spine.rightShoulder))
     }
 
     /// Shoulder positions estimated from a pose and a rig: above the hip line, across the chest's yaw, leaned

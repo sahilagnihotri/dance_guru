@@ -203,6 +203,52 @@ struct HumanRigTests {
         #expect(simd_distance(viaSequence.leaderRight.hand, plain.leaderRight.hand) > 0.01)
     }
 
+    /// Every hand reaches its embrace target to within 1 cm as the app draws it (DG-173): the sequence's
+    /// embrace (`embrace(sequence:)`, blends and raising included) from the skeleton's own shoulders
+    /// (`skeletonShoulders`), every bundled step every 0.05 beat, the 1 cm the app's skeletonLandsOnThePose
+    /// holds. The estimated shoulders the other reach checks use sat up to 8 cm off the skeleton's, so with
+    /// them the sanguchito of 2ceb14a missed by 0 here and by 3.2 cm in the app.
+    @Test func armsReachTheirTargetsFromTheSkeletonsShoulders() throws {
+        var worst = (0.0, ""), checked = 0
+        var misses: [String] = []
+        for step in CouplePoseSolverTests.library {
+            let seq = CouplePoseSolverTests.single(step)
+            var beat = 0.0
+            while beat <= seq.durationBeats + 1e-9 {
+                let l = fitted(solver.pose(sequence: seq, atBeat: beat, role: .leader), .leader)
+                let f = fitted(solver.pose(sequence: seq, atBeat: beat, role: .follower), .follower)
+                let ls = try #require(HumanRetarget.skeletonShoulders(l, rig: .leader))
+                let fs = try #require(HumanRetarget.skeletonShoulders(f, rig: .follower))
+                let t = HumanRetarget.embrace(sequence: seq, atBeat: beat, leader: l, follower: f, leaderShoulders: ls,
+                                              followerShoulders: fs)
+                for (name, shoulder, arm, rig) in [("leader left", ls.left, t.leaderLeft, HumanRig.leader),
+                                                   ("leader right", ls.right, t.leaderRight, HumanRig.leader),
+                                                   ("follower left", fs.left, t.followerLeft, HumanRig.follower),
+                                                   ("follower right", fs.right, t.followerRight, HumanRig.follower)] {
+                    let r = HumanRetarget.twoBone(root: shoulder, target: arm.hand, upper: rig.upperArm,
+                                                  lower: rig.forearm, pole: arm.pole)
+                    let miss = simd_distance(r.end, arm.hand), at = "\(name) \(step.id) beat \(beat)"
+                    if miss > worst.0 { worst = (miss, at) }
+                    if miss > 0.01 { misses.append(String(format: "%@ %.3f", at, miss)) }
+                    checked += 1
+                }
+                beat += 0.05
+            }
+        }
+        print("EMBRACE skeleton shoulders: \(checked) arms, worst miss \(worst.0) m at \(worst.1), \(misses.count) over 1 cm")
+        #expect(checked > 10000)
+        let known = misses.filter { $0.hasPrefix(Self.reachKnown) }
+        withKnownIssue("her left hand on his arm in the sacada's open embrace is out of her reach, DG-174") {
+            #expect(known.isEmpty, "\(known.prefix(10))")
+        }
+        let unknown = misses.filter { !$0.hasPrefix(Self.reachKnown) }
+        #expect(unknown.isEmpty, "\(unknown.prefix(10))")
+    }
+
+    /// The one row the skeleton reach check knows about (DEFER(DG-174)): measured 2026-12-05, her left hand
+    /// up to 5.9 cm short in tango.sacada from beat 3.55, where the open embrace puts it on his arm.
+    static let reachKnown = "follower left tango.sacada beat"
+
     @Test func embraceHandsReachTheirTargets() {
         var worst: [String: (Double, String)] = [:]
         var misses: [String: Int] = [:]

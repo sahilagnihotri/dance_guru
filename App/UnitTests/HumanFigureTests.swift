@@ -415,4 +415,41 @@ struct HumanFigureTests {
         #expect(abs(ballForward - shape.ballForward) < 0.01)
         #expect(abs(lowest(near: -heelBack + 0.015)) < 0.01 && abs(lowest(near: ballForward)) < 0.01)
     }
+
+    /// The package computes the shoulders from the skeleton's own chain (`skeletonShoulders`, DG-173) so its
+    /// reach checks measure the arms the app draws: the pinned bind pose spine must be this model's, and
+    /// the package's shoulders must land on the posed model's upper arm roots through every bundled step.
+    @Test(arguments: [Role.leader, .follower])
+    func packageSpineMatchesTheSkeleton(role: Role) async throws {
+        let f = try await figure(role)
+        func rest(_ j: String) throws -> SIMD3<Double> { SIMD3<Double>(try #require(f.restPosition(of: j))) }
+        let measured = HumanRig.Spine(hips: (try rest("thigh_l"), try rest("thigh_r")), pelvis: try rest("pelvis"),
+                                      spine: (try rest("spine_01"), try rest("spine_02"), try rest("spine_03")),
+                                      shoulders: (try rest("upperarm_l"), try rest("upperarm_r")))
+        let pinned = try #require(HumanRig.for(role).spine)
+        for (name, a, b) in [("pelvis", measured.pelvis, pinned.pelvis), ("lower", measured.lower, pinned.lower),
+                             ("middle", measured.middle, pinned.middle), ("chest", measured.chest, pinned.chest),
+                             ("left shoulder", measured.leftShoulder, pinned.leftShoulder),
+                             ("right shoulder", measured.rightShoulder, pinned.rightShoulder)] {
+            #expect(simd_distance(a, b) < 0.0005, "\(role) \(name) \(a) pinned \(b)")
+        }
+        let solver = CouplePoseSolver()
+        var worst = (0.0, ""), checked = 0
+        for step in StepCatalog.library {
+            let seq = PracticeSequence.single(step)
+            for i in 0..<8 {
+                let beat = seq.durationBeats * Double(i) / 7
+                let b = HumanRetarget.refit(solver.pose(sequence: seq, atBeat: beat, role: role), to: f.rig,
+                                            solverAnkleHeight: solver.dimensions.ankleHeight)
+                let real = f.shoulders(for: b)
+                let package = try #require(HumanRetarget.skeletonShoulders(b, rig: HumanRig.for(role)))
+                let miss = max(simd_distance(real.left, package.left), simd_distance(real.right, package.right))
+                if miss > worst.0 { worst = (miss, "\(step.id) beat \(beat)") }
+                checked += 1
+            }
+        }
+        print("SPINE-FK \(role) \(checked) poses, worst \(worst.0) m at \(worst.1)")
+        #expect(checked > 100)
+        #expect(worst.0 < 0.002, "package shoulders \(worst.0) m off the skeleton's at \(worst.1)")
+    }
 }

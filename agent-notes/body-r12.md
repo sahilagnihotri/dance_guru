@@ -493,3 +493,19 @@ beat 14.90; follower left forearm 0.442 of his chest ellipse at 14.19 (3 frames)
 - Leader right at 12.06 (outside partner, her pelvis 0.237 m to his right, his shoulder in front of her chest):
   arm nearly straight (shoulder to hand 0.45 of 0.49), no pole clears (best 0.915). Needs the back hand to slide
   toward her left side, or a smaller outside offset.
+
+### DG-173 kit reach gate from the skeleton's shoulders
+
+A 1 cm gate on the existing kit reach checks would not have caught 2ceb14a: with HumanRetarget.shoulders (the
+estimate) every arm misses by 0.000 there. The app's miss (her left hand 0.521 m from her real shoulder against
+0.490 of reach, sanguchito beat 4.0, open embrace, hand on his arm) comes from the real shoulders: the estimate
+sat 6.8 cm right and 4 cm back of hers. New HumanRig.Spine (both models' bind pose spine, measured) and
+HumanRetarget.skeletonShoulders, the app's forward kinematics in the package: app test
+packageSpineMatchesTheSkeleton holds it to 2 mm, measured 1.8 micrometres over 424 poses a role; falsified by
+moving her pinned shoulders 1 cm (fails). Kit armsReachTheirTargetsFromTheSkeletonsShoulders: embrace(sequence:)
+from skeleton shoulders, every step every 0.05 beat, 38052 arms, 1 cm. Falsified with 2ceb14a's sanguchito:
+fails, her left hand up to 0.034 m short at beats 3.6 to 4.05 (the app said 0.032). On HEAD one known row:
+tango.sacada her left hand up to 5.9 cm short from beat 3.55 (DEFER(DG-174), ID asked of main). Kit 303 of 303,
+0 skipped; app 285 passed.
+Switching HumanRetarget.shoulders itself to the skeleton (tried in an export) fails 11 kit tests: the embrace's
+drawing tests were tuned on the estimate, so they do not measure what the app draws. Not done; reported.
