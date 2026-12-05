@@ -30,14 +30,22 @@ ROUTES = {
     # point 0.29 m behind and 0.05 m to the left of the standing ankle keeps it at 0.096, the gap at 0.061 m and
     # still comes within 0.15 m of the ankle. Measured 2026-12-05.
     "ballroom.tango.walks": {("leader", 1): {}, ("leader", 5): {"points": [(-0.29, -0.05)]}, ("follower", 1): {}},
-    "ballroom.tango.promenade": {("leader", 3): {"points": [(-0.29, -0.05)]}},
     # Both her marks are on one side of her standing ankle lengthwise, so the lane alone stayed 0.246 m from it
     # (CouplePoseSolverTests.freeFootComesInBesideTheStandingFoot wants under 0.15); `beside` takes it past.
     "ballroom.tango.open.reverse.turn": {("follower", 2): {"beside": True}},
+    "ballroom.tango.promenade": {("leader", 3): {"points": [(-0.29, -0.05)]}},
+    # Side step 1 and 2 of the leader's side steps. On 2 both marks are ahead of his standing ankle, so the lane
+    # alone stayed 0.212 m from it (freeFootComesInBesideTheStandingFoot); `beside` brings it in.
+    "ballroom.tango.side.step": {("leader", 0): {}, ("leader", 1): {"beside": True}},
     "tango.sacada": {("follower", 1): {}},
     "tango.ocho.cortado": {("follower", 2): {}},
-    # Not routed, DEFER(DG-138): tango.sacada follower 5, whose lane passes his right leg at 0.027 to 0.054 m
-    # (0.072 m margin) at every lane width and shape tried.
+    # Not routed, DEFER(DG-138):
+    # - tango.sacada follower 5: the lane passes his right leg at 0.027 to 0.054 m (0.072 m margin), every shape tried.
+    # - promenade follower 3 and walks follower 5 (her left forward and across in the closed promenade): the lane at
+    #   0.08 to 0.12 m left 0.038 to 0.040 m; one point 0.30 m behind and 0.03 m to the right of her right ankle
+    #   clears it at 0.058 m but her drawn pelvis then moves 0.051 m against FeetMotionTests' pins of 0.038 and 0.041.
+    # - side.step leader 2 (0.045 at best, under it) and 3, baldosa and basic8 leader 2, basic8 follower 4 and 6,
+    #   cruzada follower 2, salida.cruzada follower 5 and 7: the lane walks into the partner's legs (0.001 to 0.024 m).
 }
 
 
