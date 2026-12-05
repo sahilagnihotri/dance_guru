@@ -431,3 +431,13 @@ backArmsWrapRoundThePartner still fails: his right forearm at beat 12.06 (0.911 
 offset) and her left forearm at beat 14.19, already there before (0.442, 3 frames), now 0.278, 2 frames. No
 ballroom source found that gives the outside partner offset as a distance: sources describe the foot landing
 beside the partner's feet on offset tracks (ballroompages outside-partner glossary), not how far. DEFER(DG-163)
+
+### DG-174 sacada hand reach
+
+Skeleton shoulder probe (HumanRigTests.armsReachTheirTargetsFromTheSkeletonsShoulders' measure on single figures)
+over her step 2 (R2 radius, angle) and her chest on 2 (f2 torso): HEAD (0.44, -70, 138) 0.0589 m at beat 4.05.
+Chest alone: 120 0.019, 155 0.045. Radius alone at 138: 0.40 0.018, 0.38 0. Legs by radius and angle: 0.38
+0.055 / 0.067, 0.40 0.075 / 0.084, 0.41 0.085 / 0.093, 0.42 0.095 / 0.103, 0.43 0.105 / 0.112 (-65 / -70),
+0.44 0.121. Chosen (0.41, -70, chest 125): 0 on every frame, legs 0.093. Chest 120 is a full quarter off her
+feet (210); 130 at 0.41 still missed by 1.1 cm. Kit 304 of 304 with the mark dropped; with HEAD's JSON the test
+fails from beat 3.55 (0.0589 at 4.05).
