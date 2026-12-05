@@ -174,3 +174,48 @@ Full kit suite on that probe (265 tests, 15 issues in 8 failing tests, 0 skipped
   FeetMotionTests.ballroomGroundingNeverJumps (seed 4, follower right, 5.17 degrees): sequence tests whose seeds now
   place the five step; not looked into yet.
 So the five step stays unbundled: DEFER(DG-123) for the collect and hands rows, DEFER(DG-160) for the bundle.
+
+### DG-138 beside then across routes (prepared, not committed: waiting for OwnFeetClearanceTests)
+
+New `scripts/content/foot_routes.py`: solver-r9's `crossLane` (agent-notes/solver-r9.md) ported to Python and
+written as authored via points with collect off, applied by each step script before it writes (author_steps.py,
+author_steps_sacada.py, author_steps_ballroom.py). ROUTES lists per step id the (role, movement) pairs it routes,
+with options: `gap` (lane width), `beside` (pass the ankle even when both marks are on one side lengthwise),
+`points` (explicit points in the standing foot's frame). With ROUTES empty the shipped JSON is byte identical.
+
+Measured on a clean export of HEAD (925506c) with the routes generated and the nine rows taken out of throughToday:
+
+| Movement | before (throughToday) | after | route |
+|---|---|---|---|
+| rock.turn leader 0 | 0.012 | 0.051 | lane |
+| rock.turn follower 0 | 0.012 | 0.051 | lane |
+| rock.turn follower 1 | 0.013 | 0.054 | lane |
+| walks leader 1 | 0.000 | 0.055 | lane |
+| walks leader 5 | 0.006 | 0.061 | one point (-0.29, -0.05) |
+| walks follower 1 | 0.000 | 0.054 | lane |
+| promenade leader 3 | 0.007 | 0.061 | one point (-0.29, -0.05) |
+| open.reverse.turn follower 2 | 0.011 | 0.070 | lane, beside |
+| sacada follower 1 | 0.000 | 0.051 | lane |
+
+Legs unchanged where it matters: rock.turn 0.0649 (exempt, as before), walks 0.0876, promenade 0.1068, ORT 0.0776,
+sacada 0.1209. Full kit suite: 266 tests, 0 failed, 0 skipped. Falsified: the same export with ROUTES emptied and
+the nine rows still out fails OwnFeetClearanceTests with exactly those nine (gaps 0.000 to 0.013).
+
+What the plain lane broke and how it was fixed:
+- promenade leader 3 and walks leader 5 (the same closed promenade step): the lane's sideways entry behind the
+  heel made SolverPelvisRateTests fail, ballroom 0.196 m per beat against 0.12 (seed 2 beat 52.47, seed 7 beat
+  36.47). Points tried: behind the heel at 0.10 to 0.20 m crossed the foot (the free toe reaches the standing
+  heel); two point lanes kept the kink (0.148 to 0.258); a single point 0.29 m behind and 0.04 to 0.065 m to the
+  side passed all three (0.05: gap 0.061, pelvis 0.096 on the figure alone, collect under 0.15).
+- open.reverse.turn follower 2: the lane missed freeFootComesInBesideTheStandingFoot (closest 0.246); `beside`
+  brings it to the ankle.
+
+Left out, DEFER(DG-138):
+- tango.sacada follower 5: legs 0.050 (lane 0.08), 0.054 (0.065), 0.027 and 0.0545 with explicit points, all
+  under the 0.072 m margin; her lane runs along his right leg.
+- tango.ocho.cortado follower 2: its JSON has no authoring script (8231dc0 added it by hand), so a route needs the
+  figure moved into a script first. Needs new ID or DG-138.
+
+To commit once the file is handed over: regenerate with the three scripts, run
+`python3 DerivedData/content-r10-throughtoday.py Packages/DanceGuruKit/Tests/DanceGuruKitTests/Steps/OwnFeetClearanceTests.swift`,
+rerun the kit suite, commit scripts, JSON and the table together.
