@@ -35,3 +35,17 @@ Full kit suite, working tree on HEAD 9d13c28 plus my files: 270 tests, 270 passe
 known issues (129 at HEAD less the DG-119 one). Earlier clean export of 05a5cbf plus my files: 262 of 262, 0
 skipped, 142 known issues (143 less 1). Argentine styles keep the monotone torso, so their pivot timing is
 untouched.
+
+### DG-158: the 15 degree toe room held by a test
+
+FootAngleTests.toesNeverLiftPastAWalkingHeelStrike now also holds every drawn ballroom foot to the asked toe
+release (15) plus `askedMargin` 0.1 (measured worst 15.000, walks and back.corte, float rounding only), on top
+of the ruling's 20. footworkStaysInsideTheGaitRuling also asks toeRoom <= toeRelease for every style.
+
+Falsified (PoseDetail ballroom toeRoom):
+- 25: FAILS both tests (worst 24.3, rock.turn leader right beat 8.01; 356 frames over 20, 1213 over 15.1).
+- 17, inside the old 20 bound: FAILS both new checks (worst 16.857, 0 frames over 20 so the old check passed,
+  553 over 15.1; toe room 17 over the toe release 15). Restored 15: passes.
+
+Full kit suite after restore, working tree = HEAD a2e09ff plus FootAngleTests: 270 of 270, 0 failed, 0 skipped,
+128 known issues.
