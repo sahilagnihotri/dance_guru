@@ -301,6 +301,6 @@ not her own feet, so the contact rule does not apply. Fix options, both later: l
 after the weight arrives (the same collect, pivot, then step out timing), or a mark at least 0.295 m ahead, for
 which the sources give no distance. DEFER(DG-138).
 
-Round 10 totals for DG-138: 16 cross-room movements cleared (rock.turn 3, walks 3, promenade 1, ORT 1, sacada 1,
-ocho.cortado 1, side.step 2, tango.baldosa 1, milonga.baldosa 1, basic8 1, plus walks leader 5 shared with the
-promenade route), ocho.cortado and basic8 moved into author_steps.py.
+Round 10 totals for DG-138: 15 movements cleared from throughToday (rock.turn 3, walks 3, promenade 1, ORT 1,
+sacada 1, ocho.cortado 1, side.step 2, tango.baldosa 1, milonga.baldosa 1, basic8 1); an earlier report to the
+lead said 16, which was a miscount. ocho.cortado and basic8 moved into author_steps.py.
