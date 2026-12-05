@@ -328,3 +328,15 @@ or routed (BesideRoute), with `FootPath.restFloor` at 0.35, 0.25 and 0.15:
   (tango.salida.cruzada m5 follower 0.247 against 0.25), pelvisHeightRateHasNoKink milonga 0.042 and ballroom
   tango 0.121 over their pins. So restFloor stays 0.35; lowering it is a pelvis rate and collect speed question,
   not a move aside one.
+
+## DG-171, Index out of range (2026-12-05)
+
+Reproduced on adbde33 with content-r12's probe sanguchito (DerivedData/content-r12-probe-crash). The index was in
+the test, CouplePoseSolverTests.moveAsideEasesInAndOut, not the solver. The probe's follower 1 move aside eases back
+to nothing exactly on its mark (plan end 1.0), so a billionth of a beat before the mark it is 8.3e-26 m. The test took
+any nonzero as a move: it reported "moved aside on a mark", then its "comes back" frame found the move under way on
+its first slice and read `slices[-1]`. Fixed: the per movement check is `asideProfile`. A move under `asideNothing`
+(1e-9 m) counts as nothing, and a frame whose first slice is already moving has no onset to measure. The solver
+needs no change; its plan really is zero on the mark. Regression test moveAsideEndingOnItsMarkIsNotACrash feeds the
+probe's first two movements. Restoring the exact zero and the unguarded index crashes it with signal 5; restored, it
+passes. Gate on adbde33: 301 pass, 0 fail, 0 skip, 93 known.

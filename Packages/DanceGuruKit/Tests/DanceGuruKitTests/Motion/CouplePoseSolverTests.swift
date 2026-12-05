@@ -213,43 +213,67 @@ struct CouplePoseSolverTests {
     /// ramp keeps its second difference low too, so the speed where the move sets off and where it comes
     /// back is also looked at, every 0.0001 beat across the 0.01 beat frame where it starts or stops, and
     /// held under `asideOnsetSpeedMost` of the move's fastest speed.
+    /// How far a move aside counts as nothing: a plan whose ease back ends on the mark itself leaves 1e-26 m a
+    /// billionth of a beat before it (DG-171), which is not a move.
+    static let asideNothing = 1e-9
+
+    /// One movement's move aside, sampled every 0.01 beat (`moveAsideEasesInAndOut`): the largest move on either
+    /// mark, whether it moves aside at all, its worst second difference and where, and the worst speed share where
+    /// the move sets off or comes back and where.
+    struct AsideProfile {
+        var onMark = 0.0, moved = false, acc = 0.0, accAt = "", onset = 0.0, onsetAt = ""
+    }
+
+    static func asideProfile(_ solver: CouplePoseSolver, _ seq: PracticeSequence, _ m: Movement, _ role: Role,
+                             key: String) -> AsideProfile? {
+        let n = Int((m.beats / 0.01).rounded())
+        guard n >= 2 else { return nil }
+        func aside(_ beat: Double) -> SIMD2<Double> {
+            solver.posed(sequence: seq, atBeat: m.startBeat + min(beat, m.beats * (1 - 1e-9)), role: role).aside
+        }
+        func moves(_ a: SIMD2<Double>) -> Bool { (a * a).sum().squareRoot() > asideNothing }
+        var out = AsideProfile()
+        let asides = (0...n).map { aside(Double($0) * 0.01) }
+        out.onMark = max((asides[0] * asides[0]).sum(), (asides[n] * asides[n]).sum()).squareRoot()
+        for k in 1..<n {
+            let a = asides[k + 1] - 2 * asides[k] + asides[k - 1]
+            let acc = (a * a).sum().squareRoot()
+            if acc > out.acc { out.acc = acc; out.accAt = "\(key) beat \(String(format: "%.2f", m.startBeat + Double(k) * 0.01))" }
+        }
+        guard let first = asides.firstIndex(where: moves), let last = asides.lastIndex(where: moves) else { return out }
+        out.moved = true
+        // Metres per beat.
+        let fastest = zip(asides, asides.dropFirst()).map { StepValidator.distance($0, $1) / 0.01 }.max()!
+        // Across the frame where the move sets off, and the frame where it comes back (read backwards), the speed
+        // over the first few 0.0001 beat slices after it leaves nothing. A move already under way on the frame's
+        // first slice has no onset inside it to measure (DG-171: reading the slice before it crashed the run).
+        let fine = 100
+        for (from, sign, end) in [(Double(first - 1) * 0.01, 1.0, "sets off"), (Double(last + 1) * 0.01, -1.0, "comes back")] {
+            let slices = (0...fine).map { aside(from + sign * Double($0) * 0.01 / Double(fine)) }
+            guard let j = slices.firstIndex(where: moves), j > 0 else { continue }
+            let speed = (j..<min(j + 3, fine + 1)).map { StepValidator.distance(slices[$0], slices[$0 - 1]) / (0.01 / Double(fine)) }.max()!
+            let share = speed / fastest
+            if share > out.onset {
+                out.onset = share
+                out.onsetAt = "\(key) \(end) near beat \(String(format: "%.4f", m.startBeat + from + sign * Double(j) * 0.01 / Double(fine)))"
+            }
+        }
+        return out
+    }
+
     @Test func moveAsideEasesInAndOut() {
         var moved = Set<String>(), routed = Set<String>(), worst = (acc: 0.0, at: ""), worstOnset = (share: 0.0, at: "")
         for step in Self.library.sorted(by: { $0.id < $1.id }) {
             let seq = Self.single(step)
             for role in Role.allCases {
                 for (i, m) in step.movements.enumerated() {
-                    let n = Int((m.beats / 0.01).rounded())
-                    guard n >= 2 else { continue }
-                    func aside(_ beat: Double) -> SIMD2<Double> {
-                        solver.posed(sequence: seq, atBeat: m.startBeat + min(beat, m.beats * (1 - 1e-9)), role: role).aside
-                    }
-                    let asides = (0...n).map { aside(Double($0) * 0.01) }
                     let key = "\(step.id) \(role) \(i)"
+                    guard let p = Self.asideProfile(solver, seq, m, role, key: key) else { continue }
                     if solver.posed(sequence: seq, atBeat: m.startBeat + m.beats / 2, role: role).routed { routed.insert(key) }
-                    #expect(asides[0] == .zero && asides[n] == .zero, "\(key) is moved aside on a mark")
-                    for k in 1..<n {
-                        let a = asides[k + 1] - 2 * asides[k] + asides[k - 1]
-                        let acc = (a * a).sum().squareRoot()
-                        if acc > worst.acc { worst = (acc, "\(key) beat \(String(format: "%.2f", m.startBeat + Double(k) * 0.01))") }
-                    }
-                    guard let first = asides.firstIndex(where: { $0 != .zero }),
-                          let last = asides.lastIndex(where: { $0 != .zero }) else { continue }
-                    moved.insert(key)
-                    // Metres per beat.
-                    let fastest = zip(asides, asides.dropFirst()).map { StepValidator.distance($0, $1) / 0.01 }.max()!
-                    // Across the frame where the move sets off, and the frame where it comes back (read backwards),
-                    // the speed over the first few 0.0001 beat slices after it leaves nothing.
-                    let fine = 100
-                    for (from, sign, end) in [(Double(first - 1) * 0.01, 1.0, "sets off"), (Double(last + 1) * 0.01, -1.0, "comes back")] {
-                        let slices = (0...fine).map { aside(from + sign * Double($0) * 0.01 / Double(fine)) }
-                        guard let j = slices.firstIndex(where: { $0 != .zero }) else { continue }
-                        let speed = (j..<min(j + 3, fine + 1)).map { StepValidator.distance(slices[$0], slices[$0 - 1]) / (0.01 / Double(fine)) }.max()!
-                        let share = speed / fastest
-                        if share > worstOnset.share {
-                            worstOnset = (share, "\(key) \(end) near beat \(String(format: "%.4f", m.startBeat + from + sign * Double(j) * 0.01 / Double(fine)))")
-                        }
-                    }
+                    #expect(p.onMark <= Self.asideNothing, "\(key) is moved aside \(p.onMark) m on a mark")
+                    if p.acc > worst.acc { worst = (p.acc, p.accAt) }
+                    if p.moved { moved.insert(key) }
+                    if p.onset > worstOnset.share { worstOnset = (p.onset, p.onsetAt) }
                 }
             }
         }
@@ -266,6 +290,25 @@ struct CouplePoseSolverTests {
                 "the move aside adds \(String(format: "%.2f", worst.acc * 1000)) mm per (0.01 beat)^2 at \(worst.at)")
         #expect(worstOnset.share <= Self.asideOnsetSpeedMost,
                 "the move aside \(worstOnset.at) at \(String(format: "%.3f", worstOnset.share)) of its fastest speed")
+    }
+
+    /// DG-171: content-r12's probe of tango.sanguchito with the follower's left mark at (0.011, 0.421) (its first
+    /// two movements, the rest of the figure as bundled then) moves her right foot aside with an ease that ends on
+    /// its mark. The aside a hair before the mark was 1e-26 m, not zero, so the "comes back" frame found the move
+    /// already under way on its first slice and read the slice before it: the run died with "Index out of range".
+    /// The profile must read it as no move on the mark and measure no onset there.
+    @Test func moveAsideEndingOnItsMarkIsNotACrash() throws {
+        var step = try #require(Self.library.first { $0.id == "tango.sanguchito" })
+        step.movements = Array(step.movements.prefix(2))
+        step.movements[0].follower.left.pos = SIMD2(0.011, 0.421)
+        step.movements[1].follower.left.pos = SIMD2(0.011, 0.421)
+        step.movements[1].follower.right.pos = SIMD2(-0.289, 0.421)
+        let seq = Self.single(step)
+        let p = try #require(Self.asideProfile(solver, seq, step.movements[1], .follower, key: "probe follower 1"))
+        print("ASIDE-PROBE moved \(p.moved), on a mark \(p.onMark) m, onset \(p.onset) \(p.onsetAt)")
+        #expect(p.moved, "the probe's follower 1 is moved aside")
+        #expect(p.onMark <= Self.asideNothing)
+        #expect(p.onset <= Self.asideOnsetSpeedMost)
     }
 
     /// DG-149: the leader's first rock turn step must move aside within its first centimetre of travel (his
