@@ -366,5 +366,6 @@ the Argentine styles (ballroom wants its level, DG-117). Pelvis rate: tango 0.20
 (bound 0.042) and, unrestricted, ballroom 0.151. Full suite: the hip now sits above the swing leg's reach, so the
 two bone IK pulls the ankle up toward it: Argentine lift 0.043 m against 1.5 cm (feetLiftPerStyle), the lift's
 acceleration grows 7 to 10 times at fine sampling (liftLeavesAndMeetsTheFloorWithoutASpeedStep), 3 feet pass
-through. Not landed. A version that works needs the swing knee to bend to keep the ankle on its path (shorter
-leg, same hip), which is a knee change in the IK, not a height one.
+through. Not landed. A higher hip cannot work: that leg is already at full reach, so any hip above the reach pulls
+the ankle off its path, and no knee bend lengthens a leg. What is left is the foot's own path: the wobble in the hip
+to ankle distance as it leaves the arc (`around`), which is FootPath and arc shape work.
