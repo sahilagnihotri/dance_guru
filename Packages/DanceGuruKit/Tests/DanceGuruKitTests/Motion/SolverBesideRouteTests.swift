@@ -143,4 +143,28 @@ struct SolverBesideRouteTests {
         #expect(m.ankles >= CouplePoseSolver.ankleGap - 1e-9, "ankles \(m.ankles) m apart")
         #expect(StepValidator.distance(m.start, a) < 1e-9 && StepValidator.distance(m.end, b) < 1e-9)
     }
+
+    /// DG-138, tango.ochos.back follower movement 1: her left stands at the origin and pivots 90 degrees clockwise
+    /// while her right comes in from 0.33 m to its right, collects beside it and steps out 0.35 m to the right of the
+    /// turned foot. With the pivot done by t 0.3 (`StyleAction.pivotEnds`) the route in beside the ankle slowed to 0.225
+    /// of its peak through the middle, under `besideRouteSlowest`, so it was refused and her right went through her left
+    /// (0.000 m). The pivot now lasts until her right arrives beside her left (`CouplePoseSolver.latePivot`), still 90
+    /// percent done before a tenth of her weight has left (FeetMotionTests, t 0.42).
+    @Test func ochoPivotLastsUntilTheFreeFootArrives() {
+        let stand = FootPlacement(pos: .zero, angle: 0), turned = FootPlacement(pos: .zero, angle: -90)
+        let a = SIMD2(0.325, 0.099), b = SIMD2(-0.071, -0.354)
+        let from = DancerPose(left: stand, right: FootPlacement(pos: a, angle: 0), weight: .left, torso: 0, pivot: 0)
+        let to = DancerPose(left: turned, right: FootPlacement(pos: b, angle: -90), weight: .right, torso: -90, pivot: -90)
+        let m = measureEither(from: from, to: to)
+        let k = 0.42
+        let at = solver.solve(from: from, to: to, t: k, offset: .zero, style: .tango)
+        let done = CouplePoseSolver.wrap(at.leftFootYaw) / -90
+        let late = CouplePoseSolver.latePivot(moveFrom: from.right, moveTo: to.right, standFrom: stand, standTo: turned,
+                                              collectGap: solver.dimensions.collectGap, action: StyleAction.of(.tango))
+        print("BESIDE-ROUTE ocho: centreline gap \(m.gap) m, ankles \(m.ankles) m, pivot ends \(late ?? -1), \(done) done at t \(k)")
+        #expect(m.gap >= CouplePoseSolver.footGap, "free foot \(m.gap) m from the standing foot")
+        #expect(m.ankles >= CouplePoseSolver.ankleGap - 1e-9, "ankles \(m.ankles) m apart")
+        #expect(StepValidator.distance(m.start, a) < 1e-9 && StepValidator.distance(m.end, b) < 1e-9)
+        #expect(done >= 0.9, "only \(done) of the pivot done at t \(k)")
+    }
 }

@@ -80,7 +80,8 @@ struct OwnFeetClearanceTests {
     /// in beside the standing ankle and out again (`CouplePoseSolver.BesideRoute`, agent-notes/solver-r11.md), then
     /// the 11 leader pivots whose free foot stays collected beside the standing ankle while it turns. Round 12 took out
     /// 4 more that the route now takes by a point beside the standing toe or squared up to the standing foot
-    /// (agent-notes/solver-r12.md).
+    /// (agent-notes/solver-r12.md), and the 5 ochos rows, whose pivot now lasts until the free foot comes in beside
+    /// the standing ankle (`CouplePoseSolver.latePivot`).
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 1": 0.008, // beat 2.73 free right lift 0.003
         "ballroom.tango.back.corte leader 2": 0.000, // beat 3.58 free left lift 0.021
@@ -147,9 +148,6 @@ struct OwnFeetClearanceTests {
         "tango.media.luna follower 6": 0.003, // beat 7.61 free left lift 0.009
         "tango.ocho.milonguero follower 2": 0.000, // beat 3.24 free right lift 0.009
         "tango.ocho.milonguero follower 7": 0.001, // beat 12.74 free right lift 0.009
-        "tango.ochos.back follower 1": 0.000, // beat 2.80 free right lift 0.010
-        "tango.ochos.back follower 2": 0.000, // beat 4.66 free left lift 0.009
-        "tango.ochos.forward follower 2": 0.000, // beat 4.84 free left lift 0.010
         "tango.parada follower 0": 0.000, // beat 0.97 free left lift 0.010
         "tango.parada follower 2": 0.000, // beat 4.43 free left lift 0.010
         "tango.parada follower 4": 0.000, // beat 6.92 free left lift 0.010
@@ -169,8 +167,6 @@ struct OwnFeetClearanceTests {
         "tango.sanguchito follower 7": 0.000, // beat 10.65 free left lift 0.009
         // vals.ochos.back (DG-40, content-r9) is tango.ochos.back's marks on the ones of each bar, so it holds the
         // same three crosses; added, not fixed, with the DG-138 crosses (agent-notes/content-r9.md).
-        "vals.ochos.back follower 1": 0.000, // beat 4.07 free right lift 0.009
-        "vals.ochos.back follower 2": 0.000, // beat 6.99 free left lift 0.009
         "vals.turn follower 0": 0.000, // beat 0.49 free left lift 0.010
         "vals.turn follower 1": 0.000, // beat 1.40 free right lift 0.006
         "vals.turn follower 2": 0.000, // beat 4.67 free left lift 0.010
@@ -194,7 +190,7 @@ struct OwnFeetClearanceTests {
                     seen.insert(k)
                     let message: Comment = "\(k): free \(w.free) foot \(Self.f(w.gap)) m from the standing foot at beat \(Self.f(w.beat, 2)), sole \(Self.f(w.lift)) m up"
                     if Self.throughToday[k] != nil {
-                        // DEFER(DG-138): the 93 movements held here, one TODO item for the whole table.
+                        // DEFER(DG-138): the 88 movements held here, one TODO item for the whole table.
                         withKnownIssue("\(k) passes through the standing foot from its marks") {
                             #expect(w.gap >= Self.minimumGap, message)
                         }

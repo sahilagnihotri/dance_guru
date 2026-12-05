@@ -38,3 +38,61 @@ its natural side) and passed with the change off; corrected to his left on his r
 Gate, clean export of b2154da plus my three files: 275 tests, 0 failed, 0 skipped, 105 known issues (109 before;
 4 rows). Pelvis rate unchanged: tango 0.2398, milonga 0.0376, vals 0.0120, ballroomTango 0.1177. FEET-COLLECT
 measured 396, slow 0; FEET-PASS through 0; staccato max 0.510 (the allowed rock turn).
+
+### Item 2: DG-138 crosses (69 rows), investigated, not committed
+
+Experiment in the export (code kept at DerivedData/solver-r12-crossexp.swift, switched off there): for marks on
+opposite sides of the standing foot, `besideRoute` tried routes through a pair of points behind the standing heel
+(y -0.08 to -d) or ahead of its toe (y 0.20 + d), x +-0.06 or +-0.09 on each mark's side, with the free foot turned
+0, +-45 or +-90 degrees against the standing foot where it crosses, shortest first, under every existing route check.
+
+| variant | rows cleared | what else broke |
+|---|---|---|
+| d up to 0.32 m, ahead and behind, all styles | 64 | LegClearance 11 figures (0.003 to 0.059 m), ClearanceMargin, freeFootComesInBeside 24 (closest 0.15 to 0.32 m), pelvis rate (vals 0.031, ballroom 0.219, tango 0.412), ballroom level pins, grounding pitch 11 deg, HumanRetarget hips, pause pitch 12 deg |
+| d up to 0.14 m and closest under besideComesIn | 31 | LegClearance 8 figures, ClearanceMargin, pelvis rate vals 0.033 and ballroom 0.234, ballroom grounding 11.7 deg, level pins, pause pitch 12 deg |
+| Argentine only, ahead and behind, d up to 0.14 | 22 | LegClearance tango.cruzada 0.018, giro.right 0.053, media.luna 0.055, ocho.milonguero 0.010, sacada 0.018; ClearanceMargin; vals pelvis rate 0.033; tango pause pitch 12 deg |
+| Argentine only, behind the heel, d up to 0.14 | 2 (media.luna follower 1, path 0.79 m; sanguchito follower 7, path 0.34 m) | nothing, but both only with the free foot turned 90 degrees behind the heel |
+
+So a floor detour cannot clear the crosses inside today's other rules: ahead of the toe it walks into the partner's
+legs, behind the heel it needs the foot twisted 90 degrees (unsourced) and still clears only 2. Not committed.
+
+Research, how close a crossing foot passes (web search, 2026-12-05):
+- The cross (cruzada) is held with "the right foot locked behind" the left (https://fredosaurus.com/?p=83, as quoted
+  in search results; the page itself did not load through the fetch agent).
+- A Tango-L description of leading the cross has the follower's "left knee lined up in front of the right knee, with
+  the left heel lifted" (https://mailman.mit.edu/pipermail/tango-l/2007-August/004789.html, as quoted in search
+  results, not read directly).
+- Collect in ochos: the free foot comes next to the pivoting leg, how close is style, some bring the ankles together
+  (https://fredosaurus.com/tango/front-ocho/, already cited in the solver).
+So a real cross is not two feet passing a foot's half width apart on the floor: the feet lock, the front foot's
+heel is up, and seen from above the feet overlap at different heights. The floor plan centreline gap with a 0.05 m
+"low" band is the wrong measure for a cross. What would fit the sources: the crossing foot travels on its ball with
+its heel raised while it is over the standing foot, and the own feet check measures in 3D (heel and toe heights of
+both feet) for a cross. That needs the solver (or PoseDetail, whose feet already pitch) to raise the crossing heel,
+and OwnFeetClearanceTests to measure height. Not started: it is a design change across the solver, PoseDetail and
+the test, and the sources above were read only through search summaries. Left open: DEFER(DG-138) for the 69 crosses,
+proposed new item (main to file): "3D own feet measure for crosses, crossing foot on its ball over the standing
+foot", needing a source read in full for the heel lift and the overlap.
+
+### Item 3: DG-138 ochos (5 rows), pivot lasts until the free foot comes in
+
+The five rows (tango.ochos.back follower 1, 2; vals.ochos.back follower 1, 2; tango.ochos.forward follower 2) had
+both marks on one side but the route was refused as slow: 0.208 to 0.226 of its peak through the middle (guard 0.27)
+at collect widths 0, +1, +2 cm. An experiment with every Argentine pivot ending at 0.5 instead of 0.3 made all five
+take the route (gaps 0.080, 0.080, 0.064, 0.080, 0.080), so the second TODO option works.
+
+Change: `CouplePoseSolver.latePivot`. For an Argentine standing foot turning more than 30 degrees in place, when the
+free foot's route is refused with the pivot ending at `pivotEnds` (0.3) and taken with it ending at 0.5, the pivot
+ends at the earliest value that the route takes (bisection, 8 steps). Every other movement keeps 0.3, by
+construction. 0.5 is the most FeetMotionTests.pivotsWhileTheFootCarriesTheWeight allows (90 percent by t 0.42; a
+smoothstep ending at 0.5 is 94 percent there). On tango.ochos.back follower 1's marks it ends at 0.353. The research
+ruling holds: the pivot is still done while the foot carries the weight, the 0.3 was the audit's window and not a
+source, and fredosaurus asks that the feet stay together while she pivots.
+
+Test SolverBesideRouteTests.ochoPivotLastsUntilTheFreeFootArrives (ochos.back follower 1's marks): gap 0.0800,
+ankles 0.0800, pivot ends 0.353, 1.0 of the turn done at t 0.42. Falsified in the export (`guard false, let ends`
+in latePivot): FAILS, gap 0.0000; OwnFeetClearance fails on the unrecorded ochos rows. Restored: passes.
+
+Gate, clean export of 28b309d plus my three files: 278 tests, 0 failed, 0 skipped, 100 known issues (105 before;
+5 rows). throughToday 93 to 88. Pelvis rate: tango 0.2398, milonga 0.0383 (was 0.0376; HEAD moved with path-r12's
+FootPath change between my runs, not checked which), vals 0.0120, ballroomTango 0.1177.

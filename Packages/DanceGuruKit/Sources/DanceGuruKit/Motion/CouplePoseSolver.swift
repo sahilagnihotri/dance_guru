@@ -233,7 +233,7 @@ public struct CouplePoseSolver: Sendable {
                 via: [SIMD2<Double>] = [], collect: Bool = true, style: Style? = nil)
         -> (pose: BodyPose, aside: SIMD2<Double>) {
         let d = dimensions
-        let action = StyleAction.of(style)
+        var action = StyleAction.of(style)
         // The moving foot's own clock: a staccato style holds it before and after its quick travel.
         let footT = action.footProgress(t)
         let standing = from.weight
@@ -242,6 +242,13 @@ public struct CouplePoseSolver: Sendable {
 
         // Standing foot: stays put, but may pivot.
         let standFrom = from.placement(standing), standTo = to.placement(standing)
+        // DG-138: a pivot that the free foot can only pass collected beside if it is still turning when the foot
+        // arrives lasts until it arrives (`latePivot`).
+        if via.isEmpty, collect, let late = Self.latePivot(moveFrom: from.placement(moving), moveTo: to.placement(moving),
+                                                           standFrom: standFrom, standTo: standTo,
+                                                           collectGap: d.collectGap, action: action) {
+            action.pivotEnds = late
+        }
         let standPos = Self.lerp(standFrom.pos, standTo.pos, shift)
         // The pivot is done while this foot still carries the weight, before the shift starts (DG-108 rank 8).
         let turned = action.pivotEnds.map { Self.smoothstep(t / $0) } ?? shift
@@ -908,10 +915,10 @@ public struct CouplePoseSolver: Sendable {
         guard us.dropFirst().dropLast().contains(where: { gap(today, $0) < footGap }) else { return nil }
         let s0 = stand(0), s1 = stand(1)
         let start = toLocal(moveFrom.pos, s0), end = toLocal(moveTo.pos, s1)
-        guard start.x * end.x > 0 else { return nil }
-        let side: Double = start.x > 0 ? 1 : -1
         let span = action.footArrives - action.footStarts
         let startYaw = wrap(moveFrom.angle - s0.yaw), endYaw = wrap(moveTo.angle - s1.yaw)
+        guard start.x * end.x > 0 else { return nil }
+        let side: Double = start.x > 0 ? 1 : -1
         for knots in besideRouteKnots(start: start, end: end, side: side, collectGap: collectGap) {
             for parallel in [false, true] {
                 var route = BesideRoute(path: FootPath(start: start, collect: nil, via: knots, end: end),
@@ -977,6 +984,54 @@ public struct CouplePoseSolver: Sendable {
         if span < 1, moving > besideRouteMovingMost { return false }
         return true
     }
+
+    /// DG-138, the ochos: the movement fraction by which an Argentine standing foot finishes its pivot when the
+    /// free foot can pass it collected only if the pivot lasts until that foot comes in beside it, or nil to keep
+    /// `StyleAction.pivotEnds`. Only for a standing foot that turns more than 30 degrees in place, whose free foot's
+    /// route (`besideRoute`) is refused with the pivot done by `pivotEnds` (in the five ochos rows it slowed to 0.21 to
+    /// 0.23 of its peak through the middle, under `besideRouteSlowest`) and taken with a later end, never later than
+    /// `latePivotMost`: the earliest such end, to 1/256 of the window. `pivotEnds` 0.3 is the movement audit's window,
+    /// not a sourced figure (`StyleAction.of`); the sources ask that the pivot is done while the foot carries the
+    /// weight and that the feet stay together while it pivots ("Followers should keep their feet and legs together as
+    /// they pivot", https://fredosaurus.com/tango/front-ocho/), which a pivot that lasts until the free foot is beside
+    /// keeps. Measured on 2026-12-05 (agent-notes/solver-r12.md): tango.ochos.back follower 1's marks end at 0.353.
+    static func latePivot(moveFrom: FootPlacement, moveTo: FootPlacement, standFrom: FootPlacement, standTo: FootPlacement,
+                          collectGap: Double, action: StyleAction) -> Double? {
+        guard let ends = action.pivotEnds, action.footArrives - action.footStarts >= 1,
+              abs(wrap(standTo.angle - standFrom.angle)) > 30,
+              StepValidator.distance(standFrom.pos, standTo.pos) <= stillMetres,
+              StepValidator.distance(moveFrom.pos, moveTo.pos) > stillMetres else { return nil }
+        let key = [ends, collectGap, moveFrom.pos.x, moveFrom.pos.y, moveFrom.angle, moveTo.pos.x, moveTo.pos.y, moveTo.angle,
+                   standFrom.pos.x, standFrom.pos.y, standFrom.angle, standTo.angle]
+        if let kept = latePivots.withLock({ $0[key] }) { return kept }
+        func route(_ pivotEnds: Double) -> BesideRoute? {
+            let stand = { (u: Double) -> (pos: SIMD2<Double>, yaw: Double) in
+                (standFrom.pos, lerp(standFrom.angle, standTo.angle, smoothstep(u / pivotEnds)))
+            }
+            // Today's way is taken as passing through, so the route's own checks decide.
+            return besideRoute(moveFrom: moveFrom, moveTo: moveTo, collectGap: collectGap, action: action,
+                               stand: stand, today: stand)
+        }
+        var late: Double?
+        if route(ends) == nil, route(latePivotMost) != nil {
+            var lo = ends, hi = latePivotMost
+            for _ in 0..<8 {
+                let m = (lo + hi) / 2
+                if route(m) != nil { hi = m } else { lo = m }
+            }
+            late = hi
+        }
+        latePivots.withLock { kept in
+            if kept.count >= besidePlansKept { kept.removeAll(keepingCapacity: true) }
+            kept[key] = .some(late)
+        }
+        return late
+    }
+    /// The latest a pivot may end (`latePivot`): FeetMotionTests.pivotsWhileTheFootCarriesTheWeight asks for 90
+    /// percent of the turn before a tenth of the weight has left, at t 0.42; a smoothstep ending at 0.5 has 94
+    /// percent by then.
+    static let latePivotMost = 0.5
+    static let latePivots = Mutex<[[Double]: Double?]>([:])
 
     /// How finely `besideRoute` checks a route, in samples of the foot's progress. Unsourced: as fine as the
     /// 0.01 beat sampling of OwnFeetClearanceTests over a one beat movement.
