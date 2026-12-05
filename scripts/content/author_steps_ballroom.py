@@ -338,7 +338,7 @@ def closed_promenade_steps(c, base, l1, follower_to=None, route=None, across=Non
            cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
 
-def rock_turn(c, base=0.0, track=None, via6_from_right=None):
+def rock_turn(c, base=0.0, track=None, via6_from_right=None, finish=True):
     """Rock turn from weight on the left: S QQ S QQ S, a quarter turn right then a quarter turn left.
 
     Shape from de Boer's chart (http://dance.djurredeboer.nl/standard/tango/rock_turn.html). The follower's
@@ -405,6 +405,8 @@ def rock_turn(c, base=0.0, track=None, via6_from_right=None):
                 "Right foot to the side and a little back"), via=None if via6_from_right is None
            else {"leader": [add(c.m["right"], (1.0, via6_from_right))]},
            collect=None if via6_from_right is None else {"leader": False})
+    if not finish:
+        return  # step 7 is the caller's (the open finish, outside_swivel_figure)
     l = c.m["left"]
     c.move(S, local(l, base, 0.12, -CLOSE_BACK), a=base, cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
@@ -779,13 +781,14 @@ FIVE_COLLECT = {1: {"leader": True, "follower": False}, 2: _NO_COLLECT, 3: {"lea
                 6: _NO_COLLECT, 7: {"leader": False, "follower": True}}
 
 
-def five_via(c, i):
-    """FIVE_VIA[i] as floor points: each role's via points are written (to the right, ahead) of that role's
-    standing foot as the movement starts, in that foot's facing."""
-    if i not in FIVE_VIA:
+def five_via(c, i, table=None):
+    """FIVE_VIA[i] (or table[i]) as floor points: each role's via points are written (to the right, ahead) of that
+    role's standing foot as the movement starts, in that foot's facing."""
+    table = FIVE_VIA if table is None else table
+    if i not in table:
         return None
     out = {}
-    for role, pts in FIVE_VIA[i].items():
+    for role, pts in table[i].items():
         feet, ang, w = (c.m, c.ma, c.mw) if role == "leader" else (c.f, c.fa, c.fw)
         out[role] = [local(feet[w], ang[w], sx, sy) for sx, sy in pts]
     return out
@@ -922,6 +925,102 @@ def walk_rock():
     return step("ballroom.tango.rock.turn", "beginner", "Rock turn", notes, c)
 
 
+def outside_swivel(c, base=0.0):
+    """Rock turn open finish step 7, then the outside swivel ending in PP (DG-163).
+
+    Open finish: de Boer, http://dance.djurredeboer.nl/standard/tango/rock_turn.html note 2, "To end with an Open
+    Finish (Bronze), dance step 7 fwd in CBMP, OP, without body turn, moving DW", lady "step 7 back in CBMP". Its
+    following figures list the Outside Swivel (Silver).
+    Outside swivel: de Boer, http://dance.djurredeboer.nl/standard/tango/outside_swivel.html (fetched 2026-12-05).
+    Man: 1 LF back in CBMP, toe turned in, RF held in front in CBMP, 1/8 to R before 1, S, OP; 2 RF fwd & across in
+    CBMP, 1/8 to L between 1 and 2, body turns less, Q, PP; 3 place LF to side without weight, Q. Lady: 1 RF fwd in
+    CBMP, then close LF slightly behind without weight, S, OP; 2 LF fwd & across in CBMP, 3/8 to R between 1 and 2,
+    Q, PP; 3 place RF to side without weight. Note 4: "All turn may be omitted after achieving PP to end in PP
+    ready to move DW", and the figures listed after an outside swivel ended in PP start with the Closed Promenade,
+    which this figure appends so that it ends in the closed hold (as the five step does).
+    The lady's slow on step 1 holds two actions (her RF forward with weight, then her LF closing without weight as
+    she swivels), so it is written as two movements of a beat each; the leader holds still on the second.
+    Every distance below (the OS_* constants) is a choice measured against the app's clearance rules, not sourced."""
+    # Open finish step 7: his RF forward in CBMP, across his left foot's line, outside her; her LF back in CBMP.
+    l, fr = c.m["left"], c.f["right"]
+    c.move(S, local(l, base, -OS7_CROSS, WALK), a=base, torso=base, follower_to=local(fr, base, OS7_F[0], OS7_F[1]),
+           cue=("Right foot forward across your body, outside your partner", "Left foot back across your body, your partner outside you"))
+    # Swivel 1, first beat: his LF back in CBMP behind his right, a turn of 1/8 to the right; her RF forward in CBMP
+    # outside him, on his right.
+    a1 = base - 45
+    r, fl = c.m["right"], c.f["left"]
+    l1 = local(r, base, OS1_L[0], -OS1_L[1])
+    c.move(Q, l1, a=a1, torso=a1, follower_angle=base + 180, follower_torso=base + 180,
+           follower_to=local(fl, base, OS1_F[0], -OS1_F[1]) if OS1_F is not None else local(l1, base, *OS1_FPP),
+           cue=("Left foot back across your body, hold your right foot in front", "Right foot forward across your body, outside your partner"))
+    # Swivel 1, second beat: he holds; she closes her LF slightly behind without weight and swivels 3/8 right on her RF.
+    fr = c.f["right"]
+    c.move(Q, None, a=a1, torso=a1, weight=False, follower_angle=base + 45, follower_torso=base + 45 + OS_FBODY,
+           follower_to=local(fr, base + 45, OS1_CLOSE[0], OS1_CLOSE[1]),
+           cue=("Hold, feel your partner swivel", "Close your left foot behind, no weight, swivel three eighths right"))
+    # Swivel 2: his RF forward and across in PP, an eighth back to the left; her LF forward and across in PP.
+    r2 = local(c.m["right"], base, OS2[0], OS2[1])
+    c.move(Q, r2, a=base, torso=base - 20, follower_angle=base + 45, follower_torso=base + 45 + OS_FBODY,
+           follower_to=local(r2, base, OS2_F[0], OS2_F[1]),
+           cue=("Right foot forward and across in promenade", "Left foot forward and across in promenade"))
+    # Swivel 3, all turn omitted: both place the free foot to the side in PP without weight (as five step step 5).
+    fl = c.f["left"]
+    c.move(Q, local(r2, base, -OS3[0], OS3[1]), a=base, weight=False, torso=base - 15,
+           follower_angle=base + 90, follower_torso=base + 110, pp=True,
+           follower_to=local(fl, base + 90, OS3_F[0], OS3_F[1]),
+           cue=("Point your left foot to the side in promenade, no weight", "Point your right foot to the side in promenade, no weight"))
+    closed_promenade_steps(c, base, add(c.m["left"], (OS_PROM1, fw(base + 45))), across=OS_ACROSS,
+                           route=lambda c, k: (five_via(c, k, OS_VIA), OS_COLLECT.get(k)))
+
+
+# Outside swivel sizes, none sourced (the charts give directions only), see outside_swivel. OS7_CROSS: how far his
+# RF lands across his LF's line on the open finish; OS7_F: her LF from her RF (his right, ahead in his facing).
+# OS1_L: his LF from his RF (to his right, back); OS1_F: her RF from her LF (his right, back toward him, his facing).
+# OS1_CLOSE: her LF from her RF in her swivelled facing (her right, ahead). OS_FBODY: her body turns less than her
+# feet. OS2: his RF from where it was held (his right, ahead); OS2_F: her LF from his RF (his right, ahead), PP_L
+# as in promenade position. OS3: his LF from his RF (to his left,
+# ahead); OS3_F: her RF from her LF in her facing (her right, ahead). OS_PROM1 and OS_ACROSS as FIVE_PROM1 and
+# FIVE_ACROSS.
+# OS_TRACK: the rock turn's step 1 track (ROCK1_TRACK in the rock turn figure).
+OS_TRACK = ROCK1_TRACK
+OS7_CROSS = 0.18
+OS7_F = (0.0, 0.30)
+OS1_L = (0.04, 0.30)
+OS1_F = None
+# OS1_FPP: when OS1_F is None, her RF on swivel 1 from his LF (his right, ahead), the promenade's PP_R.
+OS1_FPP = PP_R
+OS1_CLOSE = (0.06, -0.08)
+OS_FBODY = -20
+OS2 = (-0.15, 0.20)
+OS2_F = PP_L
+OS3 = (0.18, 0.08)
+OS3_F = (0.25, 0.05)
+OS_PROM1 = 0.12
+OS_ACROSS = (-0.06, 0.32)
+# Routes for the closed promenade's steps by index (0 to 3), as FIVE_VIA and FIVE_COLLECT give the five step's.
+OS_VIA = {k - 5: v for k, v in FIVE_VIA.items() if k >= 5}
+OS_COLLECT = {k - 5: v for k, v in FIVE_COLLECT.items() if k >= 5}
+
+
+def outside_swivel_figure():
+    """Not written by main() yet: own feet, hands and pelvis rate checks still fail, measured in
+    agent-notes/content-r12.md. DEFER(DG-163)"""
+    c = Couple()
+    l, r = c.m["left"], c.m["right"]
+    c.move(S, (r[0], r[1] + WALK), cue=("Walk forward with your left, heel first", "Walk back with your right, ball then heel"))
+    rock_turn(c, finish=False, track=OS_TRACK)
+    outside_swivel(c)
+    notes = [
+        "A left walk, the rock turn with the open finish, the outside swivel, then the closed promenade. The outside swivel is a Silver figure in de Boer's tango charts.",
+        "Open finish: instead of closing, the leader steps forward with the right across the body, outside the follower, and she steps back with the left.",
+        "Outside swivel: the leader steps back with the left across the body and holds the right foot in front; the follower steps forward with the right outside him, closes the left behind without weight and swivels three eighths to the right into promenade.",
+        "Then both step forward and across in promenade and point the other foot to the side without weight, and the closed promenade takes the weight onto it.",
+        SEQUENCE_NOTE,
+        "Choices made, not from the chart: the follower's slow on the swivel is shown as a step and then the swivel, the outside swivel ends in promenade (the chart allows all turn to be omitted), and the step lengths are estimates.",
+    ]
+    return step("ballroom.tango.outside.swivel", "advanced", "Rock turn, outside swivel and closed promenade", notes, c)
+
+
 def back_corte():
     """Back corte, S Q Q S, three eighths of a turn to the left (DG-85).
 
@@ -989,6 +1088,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     # open_reverse_outside() is left out: its legs now clear, but four other checks fail, see the note above
     # OUT3_SIDE. DEFER(DG-96)
+    # outside_swivel_figure() is left out too, see its docstring. DEFER(DG-163)
     # five_step_figure() is advanced: release 1 ships advanced ballroom figures that pass every suite (DG-160,
     # BundledStepsTests.advancedContentOnlyInDancesThatNeedNoLegPath).
     figures = [walks_link(), closed_promenade(), side_step_rock(), walk_rock(), back_corte(), pause(), open_reverse(),

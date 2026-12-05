@@ -24,6 +24,10 @@ MARGIN = 0.005
 # measured against the three tests above before it was listed.
 ROUTES = {
     "ballroom.tango.rock.turn": {("leader", 0): {}, ("follower", 0): {}, ("follower", 1): {}},
+    # The same LF walk and rock turn steps 1 and 2 open the outside swivel figure (DG-163).
+    # Then her LF back on the open finish (7), her RF forward outside him (8) and his RF forward and across (11).
+    "ballroom.tango.outside.swivel": {("leader", 0): {}, ("follower", 0): {}, ("follower", 1): {}, ("follower", 7): {},
+                                      ("follower", 8): {}, ("leader", 11): {}},
     # His right forward and across in the closed promenade (promenade 3, and walks 5 where the walks figure ends
     # with the same closed promenade), from behind and to the right of his left. The lane's sideways entry behind
     # the heel bent the pelvis height's rate 0.196 m per beat (SolverPelvisRateTests bounds ballroom at 0.12); one
