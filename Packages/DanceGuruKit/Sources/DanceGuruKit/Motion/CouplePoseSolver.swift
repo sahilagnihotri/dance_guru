@@ -18,12 +18,15 @@ public struct BodyDimensions: Equatable, Sendable {
     /// How much lower one hip joint may sit than the other. When a wide stance means a leg cannot reach
     /// from a level pelvis, that leg's hip drops first, up to this much, so the standing leg stays nearly
     /// straight instead of the whole body sinking onto a bent knee (DG-42: bent standing knees met the
-    /// partner's knees in the walks).
+    /// partner's knees in the walks). The solver rounds this limit (`softLevelled`, DG-41), so the higher hip
+    /// starts to follow the lower one about 1 cm before it, as 0.04 m did when it was a hard limit; at 0.04 the
+    /// rounding dipped the higher hip enough to bend its knee into the partner (tango.basic8 legs 0.068 m, under
+    /// ClearanceMarginTests' 0.072 m), at 0.05 it does not. Unsourced tuning.
     public var hipDrop: Double
 
     public init(thigh: Double = 0.45, shin: Double = 0.43, pelvisHeight: Double = 0.95, footLift: Double = 0.04,
                 ankleHeight: Double = 0.08, hipHalfWidth: Double = 0.09, collectGap: Double = 0.08,
-                hipDrop: Double = 0.04) {
+                hipDrop: Double = 0.05) {
         self.thigh = thigh
         self.shin = shin
         self.pelvisHeight = pelvisHeight
@@ -304,7 +307,10 @@ public struct CouplePoseSolver: Sendable {
             }
             asideMove = Self.right(standAt(footT).yaw) * plan.at(footT, free: freeAt(footT).pos)
             movePos = passing(footT) + asideMove
-            lift = (action.footLift ?? d.footLift) * sin(.pi * footT)
+            // sin squared, not sin: the foot leaves and meets the floor with no upward speed, so the leg's reach
+            // and with it the hip height do not change rate at a stroke when the foot sets out (DG-41).
+            let rise = sin(.pi * footT)
+            lift = (action.footLift ?? d.footLift) * rise * rise
         } else {
             movePos = Self.lerp(moveFrom.pos, moveTo.pos, footT)
         }
@@ -333,13 +339,16 @@ public struct CouplePoseSolver: Sendable {
         let leftHipFloor = pelvisFloor - across, rightHipFloor = pelvisFloor + across
 
         // Each hip as tall as its leg allows, never lower than a deep bend, and never more than `hipDrop`
-        // below the other: a leg that cannot reach lowers its own hip first, then the whole pelvis.
+        // below the other: a leg that cannot reach lowers its own hip first, then the whole pelvis. Both limits are
+        // rounded (`softMin`, DG-41), so the height's rate never jumps where one takes over from another.
         let reach = 0.999 * (d.thigh + d.shin)
         func tallest(_ hip: SIMD2<Double>, _ ankle: SIMD3<Double>) -> Double {
             let flat = StepValidator.distance(hip, SIMD2(ankle.x, -ankle.z))
-            return max(d.pelvisHeight - 0.3, min(d.pelvisHeight, ankle.y + max(0, reach * reach - flat * flat).squareRoot()))
+            return max(d.pelvisHeight - 0.3,
+                       Self.softMin(d.pelvisHeight, ankle.y + max(0, reach * reach - flat * flat).squareRoot(),
+                                    width: Self.heightEase))
         }
-        let (leftHeight, rightHeight) = Self.levelled(tallest(leftHipFloor, leftAnkle),
+        let (leftHeight, rightHeight) = Self.softLevelled(tallest(leftHipFloor, leftAnkle),
                                                       tallest(rightHipFloor, rightAnkle), drop: d.hipDrop)
         let height = (leftHeight + rightHeight) / 2
 
@@ -359,10 +368,36 @@ public struct CouplePoseSolver: Sendable {
         return (pose, asideMove)
     }
 
-    /// Two hip heights brought within `drop` of each other by lowering the higher one.
+    /// Two hip heights brought within `drop` of each other by lowering the higher one. HumanRetarget.refit and
+    /// PoseDetail level the model's hips with it.
     static func levelled(_ a: Double, _ b: Double, drop: Double) -> (Double, Double) {
         (min(a, b + drop), min(b, a + drop))
     }
+
+    /// `levelled` with the limit rounded by `softMin` (DG-41), so the higher hip eases onto the lower one where
+    /// it starts to follow it instead of changing rate at a stroke. The solver's own hips use it.
+    static func softLevelled(_ a: Double, _ b: Double, drop: Double) -> (Double, Double) {
+        (softMin(a, b + drop, width: heightEase), softMin(b, a + drop, width: heightEase))
+    }
+
+    /// The lesser of `a` and `b`, rounded off where they come within `width` of each other (a quadratic smooth
+    /// minimum): never more than `min(a, b)`, at most `width / 4` under it where they meet, and equal to it
+    /// once they are `width` apart. Its slope moves from one argument's to the other's over that band instead
+    /// of at a corner, so a hip that comes up against its standing height, or against the other hip, eases into
+    /// it rather than stopping dead (DG-41). Being never more than the hard minimum keeps every leg within reach,
+    /// so the ankles still land exactly on their marks. Applied to `pelvisHeight` and a leg's reach it lowers a
+    /// dancer whose leg reaches just over `pelvisHeight` by at most `width / 4`.
+    static func softMin(_ a: Double, _ b: Double, width: Double) -> Double {
+        let h = max(width - abs(a - b), 0) / width
+        return min(a, b) - h * h * width / 4
+    }
+
+    /// The band over which `softMin` rounds the hip heights, metres (DG-41). Unsourced tuning, measured on
+    /// 2026-12-05 (agent-notes/solver-r10.md): at 0.02 the worst change of rate in one 0.01 beat over
+    /// generated ballroom sequences falls from 0.268 to 0.106 m per beat (with the eased lift). Wider smooths
+    /// more but lowers a dancer standing over one foot, whose legs reach only 4 to 9 mm over `pelvisHeight`, by
+    /// up to `heightEase / 4`.
+    static let heightEase = 0.02
 
     /// Two-bone IK. Returns the knee and the ankle, which is pulled toward the hip if out of reach.
     func knee(hip: SIMD3<Double>, ankle: SIMD3<Double>, yaw: Double, reach: Double)

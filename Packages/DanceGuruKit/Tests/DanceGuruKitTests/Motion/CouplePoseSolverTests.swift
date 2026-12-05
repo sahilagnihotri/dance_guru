@@ -564,7 +564,10 @@ struct CouplePoseSolverTests {
         let empty = PracticeSequence(style: .tango, placed: [], durationBeats: 0)
         let leader = solver.pose(sequence: empty, atBeat: 1, role: .leader)
         let follower = solver.pose(sequence: empty, atBeat: 1, role: .follower)
-        #expect(abs(leader.pelvis.y - dims.pelvisHeight) < 1e-9)
+        // Standing tall, less at most the quarter of `heightEase` the rounded height limit takes off a leg that
+        // only just reaches (DG-41): over its left foot the leader's left leg reaches 4.5 mm over pelvisHeight.
+        #expect(leader.pelvis.y <= dims.pelvisHeight + 1e-12)
+        #expect(leader.pelvis.y >= dims.pelvisHeight - CouplePoseSolver.heightEase / 4, "\(leader.pelvis.y)")
         #expect(angleGap(leader.torsoYaw, 0) < 1e-9 && angleGap(follower.torsoYaw, 180) < 1e-9)
         #expect(follower.pelvis.z < leader.pelvis.z, "follower should stand in front of the leader")
     }

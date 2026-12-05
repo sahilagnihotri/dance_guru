@@ -1,0 +1,64 @@
+# solver-r10: pelvis rate kinks, the round the ankle test, crosses (DG-41, DG-159, DG-138)
+
+## solver-r10 2026-12-05
+
+All runs on an export of HEAD (DerivedData/solver-r10-export, `git archive HEAD Packages` plus my files), because
+a sibling's half edited FootAngleTests.swift did not compile in the shared tree at the time.
+
+### DG-41: pelvis height rate
+
+Measure (SolverPelvisRateTests.worstRateJump): solver pelvis height every 0.01 beat over generated sequences, every
+style, advanced, four phrases, seeds 1 to 7, both roles; the worst change of rate between one 0.01 beat and the
+next, m per beat. It reproduces motion-r9's figures exactly.
+
+| Variant | ballroom | milonga | vals | tango |
+|---|---|---|---|---|
+| HEAD (hard limits, sine lift) | 0.268 | 0.148 | 0.058 | 0.220 |
+| soft cap and soft levelling, width 0.02, hipDrop 0.04, sine lift | 0.187 | 0.070 | 0.031 | 0.204 |
+| the same with the lift as sin squared | 0.106 | 0.043 | 0.026 | 0.205 |
+| hard limits, sin squared lift | 0.342 | 0.131 | 0.049 | 0.219 |
+| soft cap only (hard levelling), sin squared lift | 0.318 | 0.138 | 0.031 | 0.205 |
+| soft cap only, sine lift | 0.352 | 0.135 | 0.039 | 0.204 |
+| landed: soft cap, soft levelling, width 0.02, hipDrop 0.05, sin squared lift | 0.106 | 0.036 | 0.026 | 0.205 |
+
+Causes found by probing the worst frames (a temporary probe, not committed):
+- ballroom seed 7 follower 37.38 (HEAD): one hip reaches its limit while rising at 0.5 m per beat and stops; the
+  pelvis is the mean of the two hips, so its rate halves in one frame. Same in milonga and vals.
+- ballroom seed 2 leader 52.20 (after the soft min): the staccato foot sets off at t 0.2 and its lift `sin(pi u)`
+  leaves the floor at speed, so the leg's reach and the hip height change rate at once. Hence sin squared, which
+  has the same peak at the middle (movingFootLiftsMidway unchanged) and no upward speed at either end.
+- tango seed 3 follower 61.45 (all variants): the free foot's own path has a corner where `around` joins its arc
+  round the standing ankle (ankle 0.060 m from the standing ankle there, x speed 1.4 to 0.5 m per beat in one
+  frame). The pelvis follows the foot. Not a height limit, so the soft min cannot help. DEFER(DG-41): needs the
+  arc joined tangentially, or a new ID; same corner solver-r9 suspected for DG-151's side finding.
+- What is left in ballroom (seed 2 leader 30.21) and milonga is the pelvis following the foot as it sets off,
+  spread over five or more frames at about 0.1 per frame: curvature, not a corner.
+
+Constraints that shaped the landed variant:
+- A smooth minimum that never exceeds the hard one has to dip below it near the corner. Under the cap (pelvisHeight
+  against reach) the dip is harmless. Under the levelling (higher hip against lower hip plus hipDrop) at hipDrop
+  0.04 it bends the higher, nearly straight leg's knee forward: tango.basic8 and tango.salida.cruzada legs fell
+  from 0.073 to 0.064 m at width 0.02 (0.0696 at 0.01, 0.0716 at 0.005, 0.0684 with the soft levelling in the
+  solver only), under ClearanceMarginTests' 0.072 m.
+- Shifting the band above the hard limit (never lower than the hard levelling) keeps the margin but lets the hips
+  tilt up to hipDrop plus the width, and HumanRigTests.refitUsesTheModelsBones holds the tilt to hipDrop.
+- So hipDrop goes from 0.04 to 0.05 with the plain soft levelling at width 0.02: the higher hip starts following
+  about where it did at 0.04 and tilts at most 0.05. Margin and tilt tests pass. Unsourced tuning; the visible
+  change is up to 1 cm more hip tilt in wide steps. Main session: flag if 0.05 is not acceptable.
+- `levelled` stays hard for HumanRetarget.refit and PoseDetail; the solver uses the new `softLevelled`.
+- The quiet stance is lowered by at most heightEase / 4 = 5 mm (standing over one foot, the leg reaches only
+  4.5 mm over pelvisHeight): emptySequenceStandsFacingPartner now asks for pelvisHeight less at most that.
+
+Test: SolverPelvisRateTests.pelvisHeightRateHasNoKink, bounds ballroom 0.12, milonga 0.042, vals 0.03 (measured
+values with about 15 percent spare, unsourced); tango one sided pin 0.21 plus a known issue at the ballroom bound
+for the `around` corner.
+
+Falsified (export, --filter SolverPelvisRateTests):
+- HEAD solver: FAILS ballroom 0.268, milonga 0.148, vals 0.058, tango pin 0.220.
+- heightEase 1e-9 (hard limits, rest kept): FAILS ballroom 0.260, milonga 0.153, vals 0.049, tango pin 0.219.
+- lift back to plain sine (soft limits kept): FAILS ballroom 0.187, milonga 0.061.
+- restored: passes.
+
+Full kit suite on the export with the change: 263 tests, 0 failed, 0 skipped, 144 known issues (one new, the
+tango corner). OwnFeetClearanceTests, LegClearanceTests, ClearanceMarginTests (basic8 and salida cruzada over the
+margin, exempt rock.turn 0.0649 unchanged, ocho.cortado 0.0609 against its 0.0612 pin, within the 3 mm it allows), feet on marks, HumanRigTests all pass.
