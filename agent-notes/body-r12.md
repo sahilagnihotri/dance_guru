@@ -299,7 +299,8 @@ right thigh 0.0450 m, ballroom.tango.open.reverse.turn beat 5.75); restored, bot
 
 Gates (fresh export of 7ee6440 plus my files): DanceGuruKit 282 of 283, 1 failed, 0 skipped: the failure is
 OwnFeetClearanceTests.freeFootPassesBesideTheStandingFoot, "Known issue was not recorded: milonga.baldosa leader
-2", from 3fc53b0's baldosa fix (that test does not touch grounding; someone holds an uncommitted edit to it).
+2". CORRECTED: the export was taken before 80bf647 dropped that row, so it was stale; main's gate of HEAD
+304c5cf (with 3c95a4a) passes 283 of 283, 0 skipped, 89 known.
 DanceGuruTests passed (xcodebuild exit 0, slot body-r12).
 
 ### DG-117 change 1 (standing sink): measured in the export, NOT shippable as designed
