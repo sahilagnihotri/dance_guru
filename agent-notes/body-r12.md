@@ -623,3 +623,28 @@ holdReach pulls the hold in further. Least out beyond his left shoulder, by hold
 (parada 4.19), 0.95 gives 0.046, 0.97 gives 0.056; content-r12's sacada passes from 0.95 (0.073), parada
 fails at every one. No reach fraction under 1 keeps the parada hold 6 cm out with the real shoulders; it
 needs the partners nearer in that frame, or a ruling on the 0.06 floor. Not changed in the tree.
+
+## Handover, round 12 close (2026-12-05)
+
+Landed this round, in order: 6de7ee1, 419f9da, d76cc5c, 3c5df46, fa52c17, 92b2237, f20a76d (DG-177 chest
+refit), f1a5299 (spine rule, DG-96, frozen outside ORT fixture), b09e3fd (DG-176 hand slide); notes 036c95d,
+9df7111. Nothing uncommitted. The slot is not held.
+
+DG-175 state, ruling (iii): the switch of HumanRetarget.shoulders to skeletonShoulders waits. The 0.06 floor
+stays. Nothing else landed for DG-175: every remaining change only matters after the switch.
+Probe (export28, shoulders returning the skeleton's, on b09e3fd): kit 306, 5 fail.
+- holdStaysOutBeyondHisShoulder (content-r12's) and joinedHandsMeetPalmToPalm: real open side shoulders 4 to
+  12 cm further apart than the estimate (parada beat 4.19: 0.618 against 0.500). Least out by holdReach:
+  0.90 gives 0.023, 0.95 gives 0.046, 0.97 gives 0.056. Needs content first: partners nearer in tango.parada
+  beats 3.5 to 4.2 and tango.ochos.forward 3.6 to 4.1 (main writing it into DG-175).
+- embraceReachesFromTheGivenShoulders: back hand 0.052 short against 0.05, tango.ochos.back beat 3.61.
+- backArmsWrapRoundThePartner: his right forearm 0.941, tango.sacada beat 5.81.
+- leanCarriesTheShouldersForward: real shoulders rise as she leans (joint behind the spine). Main approved a
+  rewrite asserting the skeleton's lean (forward by the lean, height within 1 cm), falsified with no lean, its
+  comment saying why the height assertion changed.
+Planned order next round, one green commit each: content brings the partners nearer; then switch
+shoulders() to the skeleton together with the lean test rewrite; then the back hand reach (ochos.back) and
+the sacada forearm through slideRound or reach; then the drawing tests that still call the estimate.
+Open under DG-176: 5 fixture rows where her hand slides to the end of her reach and stays 0.66 to 0.90 in.
+Open under DG-96 (needs a sourced outside frame): his left hand below his shoulder, the cramped joined hands,
+her 4.2 cm reach miss.
