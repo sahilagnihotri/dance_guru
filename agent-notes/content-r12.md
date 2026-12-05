@@ -441,3 +441,34 @@ Chest alone: 120 0.019, 155 0.045. Radius alone at 138: 0.40 0.018, 0.38 0. Legs
 0.44 0.121. Chosen (0.41, -70, chest 125): 0 on every frame, legs 0.093. Chest 120 is a full quarter off her
 feet (210); 130 at 0.41 still missed by 1.1 cm. Kit 304 of 304 with the mark dropped; with HEAD's JSON the test
 fails from beat 3.55 (0.0589 at 4.05).
+
+### DG-111 closed finish about the centre: grid, no row lands (ruling (b), HEAD kept)
+
+Design tried (patch kept outside the repo): step 5 a true back step RT5 = (side, back, her frame); steps 6 and 7
+both held() about a centre RT_FINISH_MIX of the way from the anchor that puts his left 0.28 m beside his right
+to the point between the four feet; ROCK6_VIA_FROM_RIGHT None. Main's gate for a row: landing test passes for
+both roles at step 5, her step 6 at most 0.6 m, leader level within the pins (rock turn 0.038, side step 0.037,
+test tolerance +0.003), his close at least 0.06 m, his step 6 at least 0.10 to the side and slightly forward.
+Also needed: legs 0.06 (LegClearanceTests, leader left pairs) and no new own-feet rows.
+
+Geometry (rock turn; side step within 0.005): with frame -60 and back 0.12 to 0.16, mix 0.2 to 0.4 meet the
+landing, her step 6 (0.49 to 0.60), close (0.06 to 0.09) and side (0.12 to 0.20, ahead 0.01 to 0.02). Frame -50
+adds follower own-feet rows (f5 0.040, f6 up to 0.015); frame -70 fails her landing below back 0.20.
+Level (max of mannequin and human, leader), mix has no effect:
+
+| back | side | rock turn | side step | legs rt / ss |
+|---|---|---|---|---|
+| HEAD 0.04 | 0.12 | 0.034 | 0.033 | 0.0649 / 0.0923 |
+| 0.06 | 0.06 | 0.036 | 0.034 | 0.054 / 0.052 (landing fails) |
+| 0.08 | 0.06 | 0.038 | 0.036 | 0.056 / 0.052 (her landing fails) |
+| 0.08 | 0.03 | 0.039 | 0.038 | 0.065 / 0.092, his own feet l5 0.038 l6 0.033 |
+| 0.10 | 0.06 | 0.040 | 0.038 | 0.056 to 0.058 / 0.053 |
+| 0.10 | 0.03 | 0.040 to 0.041 | 0.039 to 0.040 | 0.056 to 0.058, his own feet l5 0.037 |
+| 0.12 | 0.06 | 0.042 | 0.040 | 0.0649 / 0.088 |
+| 0.14 | 0.06 | 0.044 | 0.042 | 0.0649 / 0.091 |
+| 0.16 | 0.06 | 0.045 to 0.046 | 0.044 | 0.0649 / 0.092 |
+| 0.20 | 0.06 | 0.050 | 0.048 | 0.0649 / 0.092 |
+
+The step 5 depth that the landing test needs (0.10 m or more for her, with his side 0.06) either lifts his
+pelvis over the pin or brings his left leg under 0.06 m of hers at beat 9.5 (11.5 in the side step). No row
+meets every gate. A forward shift of the finish centre (RT_FINISH_AHEAD) was not needed for the side gate.
