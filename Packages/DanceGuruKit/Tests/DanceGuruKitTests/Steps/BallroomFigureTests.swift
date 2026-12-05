@@ -38,7 +38,7 @@ struct BallroomFigureTests {
     /// http://dance.djurredeboer.nl/standard/tango/five_step.html (DG-123). Both stay on the foot they stood on,
     /// and the closed promenade's first step takes the weight onto the placed foot, so the alternation goes on
     /// from there.
-    static let withoutWeight: [String: Int] = ["ballroom.tango.five.step": 4]
+    static let withoutWeight: [String: Set<Int>] = ["ballroom.tango.five.step": [4]]
 
     @Test func everyStepChangesWeightAndTheFollowerMirrors() throws {
         for id in Self.timing.keys where id != "ballroom.tango.pause" {
@@ -46,7 +46,7 @@ struct BallroomFigureTests {
             #expect(step.start.leader.weight == .right && step.start.follower.weight == .left, "\(id)")
             var before = step.start
             for (i, m) in step.movements.enumerated() {
-                if Self.withoutWeight[id] == i {
+                if Self.withoutWeight[id]?.contains(i) == true {
                     #expect(m.leader.weight == before.leader.weight && m.follower.weight == before.follower.weight,
                             "\(id) movement \(i) is placed without weight")
                     let free = before.leader.weight.other
