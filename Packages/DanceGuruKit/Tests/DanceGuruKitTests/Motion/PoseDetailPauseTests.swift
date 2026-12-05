@@ -77,7 +77,7 @@ struct PoseDetailPauseTests {
                 let fd = PoseDetail.at(sequence: seq, atBeat: beat, role: .follower)
                 let g = PoseDetail.grounded(
                     leader: solver.pose(sequence: seq, atBeat: beat, role: .leader), ld, legs: legs,
-                    follower: solver.pose(sequence: seq, atBeat: beat, role: .follower), fd, legs: legs)
+                    follower: solver.pose(sequence: seq, atBeat: beat, role: .follower), fd, legs: legs, style: seq.style)
                 let shown = [g.leader.detail, g.follower.detail].flatMap { x in Foot.allCases.map { x.pitch($0) } }
                 let asked = [ld, fd].flatMap { x in Foot.allCases.map { x.pitch($0) } }
                 if zip(shown, asked).contains(where: { abs($0) < abs($1) - 0.5 }) { reduced += 1 }

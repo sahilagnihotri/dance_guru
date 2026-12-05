@@ -156,7 +156,7 @@ final class CoupleScene {
             let d = solver.dimensions
             let legs = PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
             let feet = PoseDetail.grounded(leader: lead, leadDetail, legs: legs, follower: follow, followDetail,
-                                           legs: legs)
+                                           legs: legs, style: sequence.style)
             lead = feet.leader.pose
             follow = feet.follower.pose
             var details = (lead: feet.leader.detail, follow: feet.follower.detail)
@@ -189,7 +189,8 @@ extension CoupleScene {
         let fittedLead = HumanRetarget.refit(lead, to: leadRig, solverAnkleHeight: ankle)
         let fittedFollow = HumanRetarget.refit(follow, to: followRig, solverAnkleHeight: ankle)
         // Heel and toe leads: each foot rolls about its heel or ball, legs kept clear of the partner's.
-        let feet = grounded(fittedLead, leadDetail, legs: leadRig, fittedFollow, followDetail, legs: followRig)
+        let feet = grounded(fittedLead, leadDetail, legs: leadRig, fittedFollow, followDetail, legs: followRig,
+                            style: sequence.style)
         let arms = HumanRetarget.embrace(sequence: sequence, atBeat: beat, leader: feet.leader.pose,
                                          follower: feet.follower.pose, leaderRig: leadRig, followerRig: followRig,
                                          leaderShoulders: leadShoulders?(feet.leader.pose),
@@ -197,15 +198,16 @@ extension CoupleScene {
         return (feet.leader.pose, feet.leader.detail, feet.follower.pose, feet.follower.detail, arms)
     }
 
-    /// Grounds both fitted figures' pitched feet for their rigs (`PoseDetail.grounded`).
+    /// Grounds both fitted figures' pitched feet for their rigs (`PoseDetail.grounded`), each leg pair held to
+    /// its floor in `style` (the right thighs closer in ballroom tango, DG-117).
     static func grounded(_ lead: BodyPose, _ leadDetail: PoseDetail, legs leadRig: HumanRig, _ follow: BodyPose,
-                         _ followDetail: PoseDetail, legs followRig: HumanRig)
+                         _ followDetail: PoseDetail, legs followRig: HumanRig, style: Style? = nil)
         -> (leader: (pose: BodyPose, detail: PoseDetail), follower: (pose: BodyPose, detail: PoseDetail)) {
         func legs(_ rig: HumanRig) -> PoseDetail.Legs {
             PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
         }
         return PoseDetail.grounded(leader: lead, leadDetail, legs: legs(leadRig), follower: follow, followDetail,
-                                   legs: legs(followRig))
+                                   legs: legs(followRig), style: style)
     }
 }
 

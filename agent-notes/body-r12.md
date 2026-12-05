@@ -280,3 +280,24 @@ walks L):
 
 Order overall: 2 (allowance), 1 (sink), 3 (distance), measuring after each; 4 only if needed. Changes 3 and 4 go
 to main as exact edits for content-r12, since step content comes from scripts/content only.
+
+### DG-117 change 2 shipped: right thigh contact allowance
+
+`PoseDetail.clearanceFloor(leader:follower:style:)`: 0.045 m (`ballroomThighContact`, UNSOURCED, flagged in the
+comment and for DG-154's on-screen checks) for leader right thigh to follower right thigh in ballroom tango, 0.06 m
+for every other pair and style. `legMargin` measures each pair against its floor; `grounded(leader:...)` takes
+`style` (nil keeps the old behaviour) and keeps `margin >= min(0, flat margin)`. The app passes
+`sequence.style` (CoupleView, human and mannequin paths). FeetMotionTests, FootAngleTests, PoseDetailPauseTests
+and PoseDetailFootTests pass `seq.style`; PoseDetailFootTests' promise check is now per-pair margin.
+LegClearanceTests: `tightest(_:_:style:)`, `partnersLegsNeverMeet` expects margin >= 0, new
+`allowanceIsRightThighToRightThighOnly` and `ballroomOnlyTheRightThighsComeCloser`.
+
+Measured on a fresh export of 7ee6440: nothing visible changes yet (the solver is unchanged): right thighs at least
+0.0615 m, under 0.06 in 0 of 1488 ballroom frames; other pairs at least 0.0600 m. Falsified: general floor 0.045
+in the export: the table test fails (64 issues) and the integration test fails (leader right shin to follower
+right thigh 0.0450 m, ballroom.tango.open.reverse.turn beat 5.75); restored, both pass.
+
+Gates (fresh export of 7ee6440 plus my files): DanceGuruKit 282 of 283, 1 failed, 0 skipped: the failure is
+OwnFeetClearanceTests.freeFootPassesBesideTheStandingFoot, "Known issue was not recorded: milonga.baldosa leader
+2", from 3fc53b0's baldosa fix (that test does not touch grounding; someone holds an uncommitted edit to it).
+DanceGuruTests passed (xcodebuild exit 0, slot body-r12).

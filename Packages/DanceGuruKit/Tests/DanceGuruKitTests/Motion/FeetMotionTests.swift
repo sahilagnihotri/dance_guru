@@ -108,7 +108,7 @@ struct FeetMotionTests {
                             leader: pose[.leader]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
                             legs: legs(.leader),
                             follower: pose[.follower]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .follower),
-                            legs: legs(.follower))
+                            legs: legs(.follower), style: seq.style)
                         pose = [.leader: g.leader.pose, .follower: g.follower.pose]
                     }
                     for role in Role.allCases {
@@ -162,7 +162,8 @@ struct FeetMotionTests {
                 let l = posed(beat, .leader), f = posed(beat, .follower)
                 let g = PoseDetail.grounded(
                     leader: l, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader), legs: legs(.leader),
-                    follower: f, PoseDetail.at(sequence: seq, atBeat: beat, role: .follower), legs: legs(.follower))
+                    follower: f, PoseDetail.at(sequence: seq, atBeat: beat, role: .follower), legs: legs(.follower),
+                    style: seq.style)
                 return [(.leader, g.leader.pose, g.leader.detail, g.leader.pose.pelvis.y - l.pelvis.y),
                         (.follower, g.follower.pose, g.follower.detail, g.follower.pose.pelvis.y - f.pelvis.y)]
             }
@@ -233,7 +234,7 @@ struct FeetMotionTests {
                     leader: posed(beat, .leader), PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
                     legs: legs(.leader),
                     follower: posed(beat, .follower), PoseDetail.at(sequence: seq, atBeat: beat, role: .follower),
-                    legs: legs(.follower))
+                    legs: legs(.follower), style: seq.style)
                 return [g.leader.pose, g.follower.pose]
             }
             var last = grounded(0), beat = 0.01
@@ -291,7 +292,7 @@ struct FeetMotionTests {
                     leader: posed(beat, .leader), PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
                     legs: legs(.leader),
                     follower: posed(beat, .follower), PoseDetail.at(sequence: seq, atBeat: beat, role: .follower),
-                    legs: legs(.follower))
+                    legs: legs(.follower), style: seq.style)
                 return [g.leader.detail, g.follower.detail].flatMap { detail in Foot.allCases.map { detail.pitch($0) } }
             }
             let names = Role.allCases.flatMap { role in Foot.allCases.map { "\(role) \($0)" } }
@@ -353,7 +354,7 @@ struct FeetMotionTests {
                             leader: pose[.leader]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
                             legs: legs(.leader),
                             follower: pose[.follower]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .follower),
-                            legs: legs(.follower))
+                            legs: legs(.follower), style: seq.style)
                         for role in Role.allCases {
                             let shown = role == .leader ? g.leader.detail : g.follower.detail
                             for foot in Foot.allCases {

@@ -212,7 +212,8 @@ struct PoseDetailFootTests {
                                                  shin: rig.shin)
                 }
                 let couple = PoseDetail.grounded(leader: flat[.leader]!, detail[.leader]!, legs: legs[.leader]!,
-                                                 follower: flat[.follower]!, detail[.follower]!, legs: legs[.follower]!)
+                                                 follower: flat[.follower]!, detail[.follower]!, legs: legs[.follower]!,
+                                                 style: seq.style)
                 let grounded: [Role: BodyPose] = [.leader: couple.leader.pose, .follower: couple.follower.pose]
                 for role in [Role.leader, .follower] {
                     let pose = flat[role]!, shape = legs[role]!.foot
@@ -240,10 +241,12 @@ struct PoseDetailFootTests {
                 }
                 let clear = LegClearanceTests.closest(grounded[.leader]!, grounded[.follower]!)
                 if clear.distance < worstClear.0 { worstClear = (clear.distance, "\(step.id) beat \(beat) \(clear.pair)") }
-                // How far the pitched legs stay above what grounding promises: the minimum, or the flat
-                // clearance where that is already lower.
-                let flatClear = LegClearanceTests.closest(flat[.leader]!, flat[.follower]!).distance
-                let loss = clear.distance - min(LegClearanceTests.minimumClearance, flatClear)
+                // How far the pitched legs stay above what grounding promises: each pair its floor
+                // (`PoseDetail.clearanceFloor`, the right thighs closer in ballroom tango, DG-117), or the flat
+                // margin where that is already lower.
+                let flatClear = PoseDetail.legMargin(flat[.leader]!, flat[.follower]!, style: seq.style)
+                let loss = PoseDetail.legMargin(grounded[.leader]!, grounded[.follower]!, style: seq.style)
+                    - min(0, flatClear)
                 if loss < worstLoss.0 { worstLoss = (loss, "\(step.id) beat \(beat) \(clear.pair) flat \(flatClear)") }
                 beat += 0.05
             }

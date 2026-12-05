@@ -501,11 +501,51 @@ extension PoseDetail {
     /// The closest the partners' leg bones may come once their feet are pitched, in metres.
     public static let minimumClearance = 0.06
 
+    /// A leg bone, in the order `legBones` lists them.
+    public enum LegBone: Int, CaseIterable, Sendable { case leftThigh, leftShin, rightThigh, rightShin }
+
+    /// Ballroom tango's closed hold keeps the right thighs together: "Lady's R thigh touches Man's R thigh"
+    /// (https://www.dancecentral.info/ballroom/international-style/tango/tango-technique), her "right hipbone
+    /// tucked firmly into the pocket of his right hip"
+    /// (https://www.rounddancing.net/dance/articles/tangogostop.html), "the pelvis, thighs, arms, and hands of
+    /// male and female partners remain in contact" (https://frontiersin.org/articles/10.3389/fspor.2022.941042/full).
+    /// So in ballroom tango his right thigh and her right thigh may come to this distance, bone to bone, where
+    /// every other pair keeps `minimumClearance` (DG-117). NOT FROM A SOURCE: 0.045 m is a drawing value, a
+    /// little under the 0.06 m that already means legs pressed together, and Sahil checks it on screen (DG-154).
+    public static let ballroomThighContact = 0.045
+
+    /// The closest leader bone `leader` and follower bone `follower` may come in `style` (DG-117): the
+    /// right thighs in ballroom tango `ballroomThighContact`, everything else `minimumClearance`.
+    public static func clearanceFloor(leader: LegBone, follower: LegBone, style: Style?) -> Double {
+        style == .ballroomTango && leader == .rightThigh && follower == .rightThigh ? ballroomThighContact
+                                                                                      : minimumClearance
+    }
+
+    /// A pose's leg bones, hip to knee and knee to ankle, in `LegBone` order.
+    public static func legBones(_ b: BodyPose) -> [(SIMD3<Double>, SIMD3<Double>)] {
+        [(b.leftHip, b.leftKnee), (b.leftKnee, b.leftFoot), (b.rightHip, b.rightKnee), (b.rightKnee, b.rightFoot)]
+    }
+
+    /// The smallest room any leader leg bone has over its floor against any follower leg bone in `style`:
+    /// distance minus `clearanceFloor`, negative where a pair is closer than it may be.
+    public static func legMargin(_ l: BodyPose, _ f: BodyPose, style: Style?) -> Double {
+        var best = Double.infinity
+        for (i, (a0, a1)) in legBones(l).enumerated() {
+            for (j, (b0, b1)) in legBones(f).enumerated() {
+                let floor = clearanceFloor(leader: LegBone(rawValue: i)!, follower: LegBone(rawValue: j)!, style: style)
+                best = min(best, segmentDistance(a0, a1, b0, b1) - floor)
+            }
+        }
+        return best
+    }
+
     /// Grounds both partners together. A moved ankle and knee can bring a leg toward the partner's, so when
-    /// the pitched legs come closer than `minimumClearance` (and closer than they were flat), both feet are
-    /// pitched less, by one shared fraction, until they clear again. Flat legs are left as the solver had them.
+    /// the pitched legs come closer than their floor (`clearanceFloor` for `style`; and closer than they were
+    /// flat), both feet are pitched less, by one shared fraction, until they clear again. Flat legs are left
+    /// as the solver had them. A nil `style` holds every pair to `minimumClearance`.
     public static func grounded(leader: BodyPose, _ leaderDetail: PoseDetail, legs leaderLegs: Legs,
-                                follower: BodyPose, _ followerDetail: PoseDetail, legs followerLegs: Legs)
+                                follower: BodyPose, _ followerDetail: PoseDetail, legs followerLegs: Legs,
+                                style: Style? = nil)
         -> (leader: (pose: BodyPose, detail: PoseDetail), follower: (pose: BodyPose, detail: PoseDetail)) {
         func both(_ s: Double) -> (leader: (pose: BodyPose, detail: PoseDetail),
                                    follower: (pose: BodyPose, detail: PoseDetail)) {
@@ -514,14 +554,14 @@ extension PoseDetail {
              grounded(follower, detail: followerDetail.scaled(s), foot: followerLegs.foot,
                       thigh: followerLegs.thigh, shin: followerLegs.shin))
         }
-        let floor = min(minimumClearance, legClearance(leader, follower))
+        let floor = min(0, legMargin(leader, follower, style: style))
         let full = both(1)
-        if legClearance(full.leader.pose, full.follower.pose) >= floor { return full }
+        if legMargin(full.leader.pose, full.follower.pose, style: style) >= floor { return full }
         var lo = 0.0, hi = 1.0
         for _ in 0..<12 {
             let mid = (lo + hi) / 2
             let g = both(mid)
-            if legClearance(g.leader.pose, g.follower.pose) >= floor { lo = mid } else { hi = mid }
+            if legMargin(g.leader.pose, g.follower.pose, style: style) >= floor { lo = mid } else { hi = mid }
         }
         return both(lo)
     }

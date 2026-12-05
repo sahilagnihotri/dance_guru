@@ -36,7 +36,7 @@ struct FootAngleTests {
                             leader: posed(.leader), PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
                             legs: Self.legs(drawn, .leader, d),
                             follower: posed(.follower), PoseDetail.at(sequence: seq, atBeat: beat, role: .follower),
-                            legs: Self.legs(drawn, .follower, d))
+                            legs: Self.legs(drawn, .follower, d), style: seq.style)
                         for (role, detail) in [(Role.leader, g.leader.detail), (.follower, g.follower.detail)] {
                             for foot in Foot.allCases {
                                 out.append(("\(drawn) \(step.id) \(role) \(foot)", beat, detail.pitch(foot)))
