@@ -598,7 +598,7 @@ public struct CouplePoseSolver: Sendable {
     static let besideSlowest = 0.4
     /// DG-161: the moved foot need be no faster through the middle than this share of the free foot's own slowest
     /// there without the move aside, where that is the lower bound: a foot that already slows round a sharp bend
-    /// (`FootPath.restFloor`) keeps its move aside. Unsourced: with `restFloor` 0.35 and `besideSlowest` alone,
+    /// (down to `FootPath.restFloor`) or into a turn back (`FootPath.turnBackFloor`) keeps its move aside. Unsourced: with `restFloor` 0.35 and `besideSlowest` alone,
     /// ballroom.tango.side.step follower 2 and tango.sanguchito leader 8 lose their plans and their own feet gap
     /// (0.029 m each, OwnFeetClearanceTests); at this share both keep it and FeetMotionTests still finds every
     /// brushing foot at speed (agent-notes/path-r10.md).
@@ -719,7 +719,8 @@ public struct CouplePoseSolver: Sendable {
         guard let first else { return .none }
         let origin = free(0).pos, travel = free(1).pos - origin, length2 = (travel * travel).sum()
         // The free foot's own slowest through the middle of its travel, as a share of its fastest, without a move
-        // aside: a foot that slows round a sharp bend on its own (`FootPath.restFloor`) is not held to more.
+        // aside: a foot that slows round a sharp bend on its own (down to `FootPath.restFloor`, or into a turn back,
+        // `FootPath.turnBackFloor`) is not held to more.
         let ownSlowest: Double = {
             let g = besideCheckSamples
             let own = (0...g).map { free(Double($0) / Double(g)).pos }
