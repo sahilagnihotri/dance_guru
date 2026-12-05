@@ -524,3 +524,17 @@ every 5 degrees) clears; 22 where none does, a known issue (the hand itself has 
 Falsified: clearElbow returning the held pole fails it with 53 rows. Kit 304 of 304, 0 skipped; app 285.
 The 22 rows: her left arm with the leader turned -40 to -85 and her turned 140 to 150 or -150; his right arm
 with himself turned 115 to 150.
+
+### DG-163 option (a), the hand slide: measured, not landed
+
+Prototype (DerivedData/body-r12-slide-HumanRig.swift and -HumanRigTests.swift): where no pole clears, slide the
+hand round the partner's back toward the arm's shoulder, 3 degrees at a time about her middle, up to 60, same
+radius and height, within reach. On the fixture it clears all 22 rows no pole could (0 still through).
+It breaks ballroomHoldIsTheBallroomFrame: knuckles at her spine in 39 or 40 of 256 against the floor of 50 (70
+before). Reason, measured with ProbeSlideTests on the swivel export: in ballroom style his right arm already
+sits at 0.940 of her chest ellipse at rest in every ballroom figure. In walks 1.0 to 5.2 it goes to 0.707, in
+five.step to 0.666, side.step to 0.731, ORT 1.2 to 0.626, swivel 4.1 to 5.4 to 0.725 and 11.7 to 12.1 to 0.814,
+back.corte 3.5 to 0.869. backArmsWrapRoundThePartner never sees this, because it calls embrace without the
+ballroom style. So the ballroom hold puts his forearm through her chest in the app on HEAD, by the ellipse.
+Open question for main: is the ellipse too big for her in the ballroom hold (rest 0.94), or must the hand
+slide off her spine in those frames? Bounding through by the hand's own depth still left the hold at 40.
