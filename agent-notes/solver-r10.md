@@ -154,3 +154,15 @@ values grow only 1 to 3 percent, so 1.25 is coarse sampling of a fast changing a
 
 Full kit suite (export of 53022a1 plus my files): 265 tests, 0 failed, 0 skipped, 144 known issues.
 FeetMotionTests collect speed passes, move aside fixture 0.0466 narrowest, own feet table unchanged.
+
+### DG-157: the lift's vertical speed step
+
+Already fixed by the DG-41 commit (53022a1): the lift is `footLift * sin(pi * footT)^2`, whose rate is zero at
+footT 0 and 1, so the clamped ramp of the staccato foot clock no longer steps the vertical speed. path-r10's
+alternative `sin(pi * smoothstep(footT))` would also be C1; not needed.
+
+Test SolverAccelerationTests.liftLeavesAndMeetsTheFloorWithoutASpeedStep: a straight swing 0.25 m beside the
+standing foot (no detour, no collect), ankle height over the movement at 1e-3 and 1e-4: ballroom 1.6313 and 1.6313,
+tango 0.1974 both, neutral 0.7896 both. Falsified: with the plain sine lift ballroom reads 142.80 at 1e-3 and
+1428.00 at 1e-4 (FAILS, ratio 10.0; 142.8 is path-r10's figure); the Argentine and neutral styles start their foot
+at t 0 so they show no step there. Restored: passes.

@@ -52,4 +52,26 @@ struct SolverAccelerationTests {
         #expect(closest >= ring - 1e-9, "the foot comes \(closest) m from the ankle, inside the \(ring) m ring")
         #expect(markMove < 1e-12, "a mark moved \(markMove) m")
     }
+
+    /// DG-157: the lift. `footLift * sin(pi * footT)` left the floor with upward speed, and footT is a clamped ramp
+    /// (`StyleAction.footProgress`), so in a staccato style the ankle's vertical speed stepped where the foot sets
+    /// out and where it lands (path-r10: 142.8 scaled at beat 4.2 in rock.turn and side.step). The lift is sin
+    /// squared since DG-41 (53022a1): no vertical speed at either end. Each style's straight swing, well clear of
+    /// the standing foot so nothing else bends it, sampled over the movement at 1e-3 and 1e-4.
+    @Test func liftLeavesAndMeetsTheFloorWithoutASpeedStep() {
+        let solver = CouplePoseSolver()
+        let stand = FootPlacement(pos: .zero, angle: 0)
+        let from = DancerPose(left: stand, right: FootPlacement(pos: SIMD2(0.25, -0.3), angle: 0), weight: .left, torso: 0, pivot: 0)
+        let to = DancerPose(left: stand, right: FootPlacement(pos: SIMD2(0.25, 0.3), angle: 0), weight: .right, torso: 0, pivot: 0)
+        for style in [Style.ballroomTango, .tango, nil] {
+            let ankle = { (t: Double) -> SIMD2<Double> in
+                let p = solver.solve(from: from, to: to, t: t, offset: .zero, collect: false, style: style).rightFoot
+                return SIMD2(t, p.y)
+            }
+            // Only the height: the first coordinate is t itself, which has no second difference.
+            let coarse = Self.scaled(ankle, h: 1e-3), fine = Self.scaled(ankle, h: 1e-4)
+            print("LIFT-ACC \(String(describing: style)) scaled \(String(format: "%.4f", coarse)) at 1e-3, \(String(format: "%.4f", fine)) at 1e-4")
+            #expect(fine < 1.5 * coarse, "\(String(describing: style)): the lift's scaled acceleration grows \(fine / coarse) times")
+        }
+    }
 }
