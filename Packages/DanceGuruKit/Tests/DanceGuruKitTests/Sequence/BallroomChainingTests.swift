@@ -106,4 +106,22 @@ struct BallroomChainingTests {
         #expect(placed > 50, "the five step was hardly used: \(placed)")
         #expect(wrong.isEmpty, "\(wrong.count) after a figure the chart does not list, first \(wrong.prefix(3))")
     }
+
+    /// DG-163: de Boer lists only the RF walk and the closed promenade before the open reverse turn among library
+    /// figures (http://dance.djurredeboer.nl/standard/tango/open_reverse_turn.html).
+    @Test func openReverseTurnOnlyFollowsItsChartedPredecessors() throws {
+        let allowed: Set = ["ballroom.tango.walks", "ballroom.tango.promenade", "ballroom.tango.five.step"]
+        var placed = 0, wrong: [String] = []
+        for level in [Level.intermediate, .advanced] {
+            for seed in UInt64(0)..<200 {
+                let ids = try make(level, seed: seed).placed.map(\.step.id)
+                for (i, id) in ids.enumerated() where id == "ballroom.tango.open.reverse.turn" {
+                    placed += 1
+                    if i > 0 && !allowed.contains(ids[i - 1]) { wrong.append("\(level) \(seed): after \(ids[i - 1])") }
+                }
+            }
+        }
+        #expect(placed > 50, "the open reverse turn was hardly used: \(placed)")
+        #expect(wrong.isEmpty, "\(wrong.count) after a figure the chart does not list, first \(wrong.prefix(3))")
+    }
 }

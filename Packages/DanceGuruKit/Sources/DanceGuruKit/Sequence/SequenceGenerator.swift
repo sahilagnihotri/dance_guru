@@ -216,7 +216,9 @@ public enum SequenceGenerator {
 /// How ballroom figures are chained (DG-112). Sources: de Boer, dance.djurredeboer.nl/standard/tango.html, and
 /// the ISTD Bronze tango technique as quoted in agent-notes/ballroom-research.md: two walks and the
 /// progressive link are "usually followed by closed promenade". Nothing sourced says more about order, so the
-/// rest is a preference chosen for the dancer, not a syllabus rule: a pause is a filler of last resort, a
+/// rest is a preference chosen for the dancer, not a syllabus rule (none of de Boer, Dance Central or the ISTD
+/// summaries gives one; the pause weight 0.03, no immediate repeat, the level weight 4 and the 12 on walks to
+/// promenade are unsourced numbers): a pause is a filler of last resort, a
 /// figure does not repeat itself straight away (a pause is stillness, not a figure), and at a level above
 /// beginner the figures of the highest level the library has up to it are favoured so the level shows.
 struct BallroomChaining {
@@ -238,10 +240,21 @@ struct BallroomChaining {
     static let fiveStepSuffix = ".five.step"
     static let fiveStepAfter = [".walks", ".promenade", ".rock.turn", ".side.step", ".open.reverse.turn", ".back.corte"]
 
+    /// The open reverse turn commences facing diagonal to centre, and de Boer lists only "RF Walk; Closed
+    /// Promenade" before it among the figures the library has
+    /// (http://dance.djurredeboer.nl/standard/tango/open_reverse_turn.html). The walks, closed promenade and five
+    /// step figures end with the closed promenade; the rock turn, back corte and the open reverse turn itself end
+    /// facing diagonal to wall, and their listed followers never include it (DG-163, agent-notes/content-r12.md).
+    /// At the start of a sequence it is free.
+    static let openReverseSuffix = ".open.reverse.turn"
+    static let openReverseAfter = [".walks", ".promenade", ".five.step"]
+
     func excludes(_ step: Step, after previous: Step?) -> Bool {
         if avoidRepeats && previous?.id == step.id && !isPause(step) { return true }
         if step.id.hasSuffix(Self.fiveStepSuffix), let previous,
            !Self.fiveStepAfter.contains(where: { previous.id.hasSuffix($0) }) { return true }
+        if step.id.hasSuffix(Self.openReverseSuffix), let previous,
+           !Self.openReverseAfter.contains(where: { previous.id.hasSuffix($0) }) { return true }
         return false
     }
 
