@@ -337,12 +337,13 @@ struct HumanRigTests {
     /// The ballroom closed hold (DG-72, sources in `HumanRetarget.ballroomHold`), every ballroom figure at 32
     /// beats against the Argentine close embrace at the same poses: every hand within 3 cm of reach; his left
     /// hand above his shoulder line with the elbow raised out to the side (the Argentine elbow hangs); his
-    /// right hand higher on her back with the fingers pointing somewhat down; her left hand tucked under
-    /// his right upper arm near the armpit, not on his back.
+    /// right hand low on her back and further toward her spine than the Argentine hand, the fingers
+    /// pointing down and reaching past her spine (Finch, Dance Central); her left hand tucked under his
+    /// right upper arm near the armpit, not on his back.
     @Test func ballroomHoldIsTheBallroomFrame() {
         let up = SIMD3<Double>(0, 1, 0)
         var n = 0, worstMiss = 0.0, lowestHand = Double.infinity, lowestElbow = Double.infinity
-        var elbowGain = Double.infinity, bladeGain = Double.infinity, higher = 0
+        var elbowGain = Double.infinity, bladeGain = Double.infinity, worstPast = -Double.infinity, higher = 0, atSpine = 0
         for step in CouplePoseSolverTests.library where step.style == .ballroomTango {
             let seq = CouplePoseSolverTests.single(step)
             for i in 0..<32 {
@@ -374,12 +375,21 @@ struct HumanRigTests {
                 #expect(elbow.y > ls.left.y - 0.15, "his left elbow \(ls.left.y - elbow.y) m below the shoulder at \(label)")
                 #expect(simd_dot(elbow - ls.left, -lRight) > 0.1, "his left elbow not out to the side at \(label)")
                 #expect(elbow.y > argentine.y + 0.05, "his left elbow no higher than the Argentine hold at \(label)")
-                // His right hand high under her shoulder, higher than the Argentine hand wherever that one
-                // rests at its own height (out of reach it rides up too), fingers somewhat down.
-                let below = fs.left.y - t.leaderRight.hand.y
-                bladeGain = min(bladeGain, -below)
-                #expect(below < HumanRetarget.ballroomBladeBelow + 0.01, "his right hand \(below) m under her shoulder at \(label)")
-                if t.leaderRight.hand.y > a.leaderRight.hand.y + 0.03 { higher += 1 }
+                // His right hand toward her spine, nearer it than the Argentine hand wherever neither had to
+                // slide round out of reach; the knuckles at or past her spine, so the fingertips pass it.
+                let ff = HumanRetarget.forward(yaw: f.torsoYaw), fRight = simd_cross(ff, up)
+                let mid = (f.leftHip + f.rightHip) / 2
+                let knuckle = t.leaderRight.hand + (t.leaderRight.fingers ?? .zero) * lr.palm
+                let past = simd_dot(knuckle - mid, fRight)
+                let toSpine = abs(simd_dot(t.leaderRight.hand - mid, fRight))
+                let argentineToSpine = abs(simd_dot(a.leaderRight.hand - mid, fRight))
+                bladeGain = min(bladeGain, past)
+                worstPast = max(worstPast, past)
+                // Out of his reach the hand slides round toward her side (`onBack`), as every hold does; it
+                // must still never come round past her spine.
+                #expect(past < 0.06, "his knuckles \(past) m past her spine at \(label)")
+                if past > -0.02 { atSpine += 1 }
+                if toSpine < argentineToSpine - 0.02 { higher += 1 }
                 #expect((t.leaderRight.fingers ?? .zero).y < -0.3, "his fingers not pointing down at \(label)")
                 // Her left hand under his right upper arm, near the armpit.
                 let shoulder = ls.right, upper = solve(ls.right, t.leaderRight, lr).joint - shoulder
@@ -393,8 +403,13 @@ struct HumanRigTests {
             }
         }
         #expect(n >= 200, "\(n) ballroom frames")
-        #expect(higher * 10 >= n * 8, "his right hand higher than the Argentine one in only \(higher) of \(n)")
-        print("BALLROOM-HOLD \(n) frames: worst miss \(String(format: "%.4f", worstMiss)) m, his left hand at least \(String(format: "%.3f", lowestHand)) m above his shoulder, elbow at least \(String(format: "%.3f", lowestElbow)) m from it and \(String(format: "%.3f", elbowGain)) m above the Argentine elbow, right hand at least \(String(format: "%.3f", bladeGain)) m from her shoulder line and higher than the Argentine hand in \(higher)")
+        // Measured 2026-12-05: at rest the knuckles sit 1 cm past her spine; at the solver's ballroom
+        // distance his arm reaches that low point in 69 of 256 frames and the hand slides round toward her
+        // side in the rest (to 20 cm short), nearer her spine than the Argentine hand in 176. Held to 50
+        // and 150 so a hold that stops reaching for the spine fails.
+        #expect(atSpine >= 50, "his knuckles at or past her spine in only \(atSpine) of \(n)")
+        #expect(higher >= 150, "his right hand nearer her spine than the Argentine one in only \(higher) of \(n)")
+        print("BALLROOM-HOLD \(n) frames: worst miss \(String(format: "%.4f", worstMiss)) m, his left hand at least \(String(format: "%.3f", lowestHand)) m above his shoulder, elbow at least \(String(format: "%.3f", lowestElbow)) m from it and \(String(format: "%.3f", elbowGain)) m above the Argentine elbow, knuckles \(String(format: "%.3f", bladeGain)) to \(String(format: "%.3f", worstPast)) m past her spine (within 2 cm of it or past in \(atSpine)), nearer it than the Argentine hand in \(higher)")
     }
 
     /// A ballroom sequence holds the ballroom frame and an Argentine one the close embrace (DG-72).

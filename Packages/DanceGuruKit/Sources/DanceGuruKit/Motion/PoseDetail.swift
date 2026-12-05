@@ -21,7 +21,9 @@ import Foundation
 ///
 /// Head, ballroom tango: in the closed hold both partners look to their own left; in promenade the man's
 /// head stays to his left and the lady turns hers to the right, and her head goes back with the close.
-/// Sources (DG-120, DG-125; Finch and tangogostop reread on 2026-12-05, West and Caves as read on 2026-12-04):
+/// Sources (DG-120, DG-125; Finch, tangogostop and Dance Central read on 2026-12-05). The West and Caves PDFs
+/// could not be opened in either round (TLS error in the sandbox); their quotes below come from search
+/// snippets and are unconfirmed.
 /// - Closed hold, both partners: the "frame" for the smooth dances has men "keep their head to the left,
 ///   looking out over joined lead hands", and ladies in closed position "heads are also turned to the
 ///   left, looking out over the man's right shoulder" (Sandi and Dan Finch, What, Oh What, To Do With My
@@ -33,14 +35,23 @@ import Foundation
 ///   above); the man's frame rule is unchanged, so his head stays left. "Both dancers look toward the
 ///   direction they are moving", and the follow "adds a maximum 1/8 of a rotation of the head to her right"
 ///   (Kaye West and Larry Caves, Harmonious Movement, Semi-Closed / Promenade,
-///   https://home.csulb.edu/~kwest/wido/articles/harmony-semi.pdf): her 40 degrees stays inside that 45.
+///   https://home.csulb.edu/~kwest/wido/articles/harmony-semi.pdf, unconfirmed): her 40 degrees stays
+///   inside that 45. In promenade "Her head will open and look down line of dance"
+///   (https://www.rounddancing.net/dance/articles/position.html).
 /// - The change is sharp: "a sharp head snap to promenade position"
 ///   (https://ballroomdancers.com/Dances/dance_overview.asp?Dance=ATA), and folding back to closed is "a
 ///   sharp but slight rotation of the woman's head and upper body to the left" (tangogostop, above).
 /// - Conflict, ruled: West and Caves (Refining Closed Position,
 ///   https://home.csulb.edu/~kwest/wido/articles/harmony-cp.pdf) have the follow's head "to her left" but say
-///   she "does not (1) rotate her head" against her body. Finch, Together Touch and tangogostop all turn
-///   the head itself, and research-argentine.md (DG-125) rules for them, so the head turns from the chest.
+///   she "does not (1) rotate her head" against her body (unconfirmed). Two read sources lean the same way:
+///   "The body should direct where the head looks" (Finch,
+///   https://rounddancing.net/dance/articles/guest/finch/woman%27shead.html), and in tango she should
+///   "face where her left wrist is (head does not need to pass elbow)", "Do not just turn head horizontally
+///   left. Instead, shape it from sternum area"
+///   (https://www.dancecentral.info/ballroom/international-style/tango/tango-technique). Finch's head.html,
+///   Together Touch and tangogostop turn the head, and research-argentine.md (DG-125) rules for them, so the
+///   head turns from the chest here; a chest that turned under it would be the other reading. No source
+///   gives degrees.
 /// Not from a source, kept as the app's choice: the size of every angle (30 degrees closed for both, 30 for
 /// him in promenade, 40 for her), and the 0.25 beat snap (shorter than the "&" a tangogostop head flick
 /// takes, which is half a count, one beat here).

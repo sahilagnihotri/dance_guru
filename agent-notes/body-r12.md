@@ -132,3 +132,30 @@ both pass.
 
 Gates on the clean export of b3f3232 plus my files: DanceGuruKit 277 of 277, 0 failed, 0 skipped, 109 known
 issues; DanceGuruTests 280 of 280 (slot body-r12).
+
+### DG-72 follow-up and DG-125 correction after main's forwarded research
+
+Main forwarded the head and hold research helper's report; I read its tango sources myself with curl.
+- Finch advancedtango.html: "The hold is more compact, with Lady slightly more to Man's right side. His right
+  hand is lower on her back and further toward her spine, with fingers pointing down"; "Lead hands are joined
+  just below his eye level".
+- Dance Central tango-technique: "Tips of his fingers reaching slightly beyond Lady's spine. Line of forearm
+  sloping slightly downwards"; "Man's Left arm is bent at 89 degrees"; her "Thumb is placed under the man's
+  right bicep"; her head: "face where her left wrist is", "Do not just turn head horizontally left".
+My first ballroom hold followed the general smooth frame (wrist high under her shoulder, -45 degrees). Tango
+puts the hand lower and toward the spine, so: hand 0.17 m under her shoulder line at -25 degrees (knuckles 1 cm
+past her spine at rest), joined hands 0.14 m above his shoulder ("just below his eye level", unsourced
+conversion). Measured: worst reach miss 0; knuckles within 2 cm of her spine or past it in 69 of 256 frames.
+In the rest her body is out of his reach there and the hand slides round toward her side (up to 20 cm short),
+nearer her spine than the Argentine hand in 176. Finding: a compact tango hold, with his hand at her spine
+throughout, needs the partners closer than the solver stands them in ballroom (same reach limit as DG-117).
+Test pins 50 and 150; falsified with the old smooth frame values (0.07 m, -45 degrees): FAILS with 0 of 256 at
+her spine; restored, passes.
+
+West and Caves: the helper could not open the PDFs either, so "does not rotate her head" and "1/8 of a
+rotation" are now marked as unconfirmed search snippets in PoseDetail and its head test. Finch woman'shead.html
+("The body should direct where the head looks") and Dance Central lean toward the body turning; recorded as the
+other reading. No angle changed.
+
+Gates on the clean export of b3f3232 plus my files: DanceGuruKit 277 of 277, 0 failed, 0 skipped, 109 known
+issues; DanceGuruTests passed (xcodebuild exit 0, slot body-r12).

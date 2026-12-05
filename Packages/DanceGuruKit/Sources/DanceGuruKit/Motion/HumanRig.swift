@@ -332,17 +332,28 @@ extension HumanRetarget {
     ///   https://www.rounddancing.net/dance/articles/position.html). Where the bodies stand is the step
     ///   data's and the solver's; this only places the arms.
     /// - His right arm round her "with his wrist high under her shoulder and his right hand on her left
-    ///   shoulder blade, the fingers together and pointed somewhat down" (frame.html).
+    ///   shoulder blade, the fingers together and pointed somewhat down" (frame.html). Tango changes that:
+    ///   "The hold is more compact, with Lady slightly more to Man's right side. His right hand is lower on
+    ///   her back and further toward her spine, with fingers pointing down" (Sandi and Dan Finch,
+    ///   https://rounddancing.net/dance/articles/guest/finch/advancedtango.html), the "Tips of his fingers
+    ///   reaching slightly beyond Lady's spine" with the "Line of forearm sloping slightly downwards"
+    ///   (https://www.dancecentral.info/ballroom/international-style/tango/tango-technique). This draws the
+    ///   tango version.
     /// - His left arm "raised and extended out to the side. The upper arm slopes slightly down, and the
     ///   forearm slopes upward"; "The man's elbows are a bit lower than his shoulders"; "His left hand is
     ///   above this plane" of the shoulders; she puts "the palm of her right hand into the palm of his left"
     ///   (frame.html). In tango "He brings his left hand closer, bending the left elbow a bit more"
-    ///   (https://www.rounddancing.net/dance/articles/tangogostop.html).
+    ///   (https://www.rounddancing.net/dance/articles/tangogostop.html), "Man's Left arm is bent at 89
+    ///   degrees" (Dance Central), and "Lead hands are joined just below his eye level" (Finch, advanced
+    ///   tango).
     /// - Her left arm in tango: "She places her left arm on top of his right arm and tucks her left hand
     ///   under his upper arm, even into his armpit, maybe palm down or palm in, fingers together"
-    ///   (tangogostop). The smooth dances rest it on his upper arm or shoulder instead (position.html).
-    /// The sizes (how far above his shoulder the hands meet, how high on her back his hand sits, where on
-    /// his upper arm her hand tucks, the finger tilt) are drawing values, not from a source.
+    ///   (tangogostop); her "Thumb is placed under the man's right bicep", "the fingertips are just touching
+    ///   the man's armpit" (Dance Central). The smooth dances rest it on his upper arm or shoulder instead
+    ///   (position.html).
+    /// The sizes are drawing values, not from a source: "just below his eye level" is taken as 0.14 m above
+    /// his shoulder joint, and how low on her back his hand sits, where on his upper arm her hand tucks and
+    /// the finger tilt are chosen from the reach tests.
     static func ballroomHold(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig,
                              leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil) -> EmbraceTargets {
         let up = SIMD3<Double>(0, 1, 0)
@@ -358,7 +369,7 @@ extension HumanRetarget {
         var leaderLeft = joined.leader, followerRight = joined.follower
         leaderLeft.pole = -lRight - up * 0.25 - lf * 0.1
         followerRight.pole = fRight - up * 0.25 - ff * 0.1
-        // His right hand high on her left shoulder blade, the fingers tilted down, his elbow raised.
+        // His right hand low on her back toward her spine, the fingers tilted down past it, his elbow raised.
         let back = onBack(of: follower, rig: followerRig, below: ballroomBladeBelow, blade: ballroomBladeAngle,
                           from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
         let palm = back.palm
@@ -388,10 +399,11 @@ extension HumanRetarget {
 
     /// Ballroom hold drawing values (DG-72): the joined palms `ballroomHandsAbove` metres above his left
     /// shoulder and `ballroomHoldOut` out beyond it (closer than the Argentine hold's, as tangogostop asks);
-    /// his right hand `ballroomBladeBelow` under her shoulder line at `ballroomBladeAngle` round her back,
+    /// his right hand `ballroomBladeBelow` under her shoulder line, lower than the Argentine hand, at
+    /// `ballroomBladeAngle` round her back, so the fingertips pass her spine,
     /// its fingers tilted `ballroomFingersDown` degrees; her hand `ballroomUpperArmFraction` down his upper arm.
-    static let ballroomHandsAbove = 0.10, ballroomHoldOut = 0.22
-    static let ballroomBladeBelow = 0.07, ballroomBladeAngle = -45.0, ballroomFingersDown = 35.0
+    static let ballroomHandsAbove = 0.14, ballroomHoldOut = 0.22
+    static let ballroomBladeBelow = 0.17, ballroomBladeAngle = -25.0, ballroomFingersDown = 35.0
     static let ballroomUpperArmFraction = 0.2
 
     /// Open embrace drawing values: the blade angle and how far below the shoulder line the leader's hand
