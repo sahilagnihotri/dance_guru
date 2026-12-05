@@ -214,7 +214,7 @@ struct CouplePoseSolverTests {
     /// back is also looked at, every 0.0001 beat across the 0.01 beat frame where it starts or stops, and
     /// held under `asideOnsetSpeedMost` of the move's fastest speed.
     @Test func moveAsideEasesInAndOut() {
-        var moved = Set<String>(), worst = (acc: 0.0, at: ""), worstOnset = (share: 0.0, at: "")
+        var moved = Set<String>(), routed = Set<String>(), worst = (acc: 0.0, at: ""), worstOnset = (share: 0.0, at: "")
         for step in Self.library.sorted(by: { $0.id < $1.id }) {
             let seq = Self.single(step)
             for role in Role.allCases {
@@ -226,6 +226,7 @@ struct CouplePoseSolverTests {
                     }
                     let asides = (0...n).map { aside(Double($0) * 0.01) }
                     let key = "\(step.id) \(role) \(i)"
+                    if solver.posed(sequence: seq, atBeat: m.startBeat + m.beats / 2, role: role).routed { routed.insert(key) }
                     #expect(asides[0] == .zero && asides[n] == .zero, "\(key) is moved aside on a mark")
                     for k in 1..<n {
                         let a = asides[k + 1] - 2 * asides[k] + asides[k - 1]
@@ -252,9 +253,15 @@ struct CouplePoseSolverTests {
                 }
             }
         }
+        let beside = moved.union(routed)
+        print("ASIDE-BESIDE \(beside.count) movements pass beside: \(moved.count) moved aside, \(routed.count) routed, \(moved.intersection(routed).count) both")
         print("ASIDE-ACCELERATION \(moved.count) movements moved aside, worst \(String(format: "%.3f", worst.acc * 1000)) mm at \(worst.at)")
         print("ASIDE-ONSET worst speed share \(String(format: "%.4f", worstOnset.share)) at \(worstOnset.at)")
-        #expect(moved.count >= 19, "the 19 movements DG-138 cleared are all moved aside")
+        // DG-164: a movement near the line between the two may pass beside by the move aside at one
+        // `FootPath.restFloor` and by its `BesideRoute` at another (tango.media.luna leader 0 to 2 at 0.25,
+        // ballroom.tango.rock.turn leader 2 at 0.35), so the two are counted together. 59 on 2026-12-05 at every
+        // floor tried (0.15, 0.25, 0.35; agent-notes/solver-r12.md).
+        #expect(beside.count >= 59, "\(beside.count) movements pass beside the standing foot, by a move aside or a route")
         #expect(worst.acc <= Self.asideAccelerationMost,
                 "the move aside adds \(String(format: "%.2f", worst.acc * 1000)) mm per (0.01 beat)^2 at \(worst.at)")
         #expect(worstOnset.share <= Self.asideOnsetSpeedMost,

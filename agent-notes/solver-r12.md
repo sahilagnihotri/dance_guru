@@ -310,3 +310,21 @@ Tests: SolverFreeLegTests (format, ankle height, knee bend 45 and 90 within 0.5 
 ankleFor's straight under case). Falsified in the export: ignoring ankleHeight fails 2 tests, skipping the knee bend
 and the sequence threading fail 3, the straight under branch fails ankleForABend. Gate: 295 pass, 0 fail, 0 skip,
 86 known on f19a56b plus these files.
+
+## DG-164, restFloor and the move aside set (2026-12-05)
+
+Measured on 570a9e9 by recording, per bundled movement and role, whether the free foot is moved aside (besidePlan)
+or routed (BesideRoute), with `FootPath.restFloor` at 0.35, 0.25 and 0.15:
+- moved aside 26, 24, 26; routed 33, 35, 33; together 59 at all three, never both in one movement.
+- The only changes are four movements swapping mechanism: tango.media.luna leader 0, 1 and 2 (moved at 0.35 and
+  0.15, routed at 0.25) and ballroom.tango.rock.turn leader 2 (routed at 0.35, moved at 0.25 and 0.15);
+  tango.ochos.forward follower 0 is routed at 0.15. The plan is built in every case (its speed guard passes, e.g.
+  media luna leader 0 moved 0.58 to 0.60 of peak against own 0.60 to 0.63), and the route is tried when the way
+  with the plan still dips under footGap, which these sit on the edge of. No movement loses its pass beside.
+- So the "unpredictable set" was the count in moveAsideEasesInAndOut counting only the move aside. It now counts
+  movements passed beside by either (`posed` reports `routed`), pinned at 59; falsified by counting the moved
+  only (26, fails).
+- Lowering restFloor to 0.15 on a clean export of 570a9e9: 295 tests, 3 fail: freeFootPassesTheCollectPointAtSpeed
+  (tango.salida.cruzada m5 follower 0.247 against 0.25), pelvisHeightRateHasNoKink milonga 0.042 and ballroom
+  tango 0.121 over their pins. So restFloor stays 0.35; lowering it is a pelvis rate and collect speed question,
+  not a move aside one.

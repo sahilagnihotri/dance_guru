@@ -171,8 +171,9 @@ public struct CouplePoseSolver: Sendable {
     }
 
     /// `pose(sequence:atBeat:role:)` with the floor plan move the free foot takes aside to pass its standing
-    /// foot (`besidePlan`), zero when it takes none, so a test can measure that move on its own.
-    func posed(sequence: PracticeSequence, atBeat beat: Double, role: Role) -> (pose: BodyPose, aside: SIMD2<Double>) {
+    /// foot (`besidePlan`), zero when it takes none, so a test can measure that move on its own, and whether the
+    /// free foot takes a `BesideRoute` instead (DG-164).
+    func posed(sequence: PracticeSequence, atBeat beat: Double, role: Role) -> (pose: BodyPose, aside: SIMD2<Double>, routed: Bool) {
         guard let (from, to, t, offset, route) = locate(sequence, beat: beat) else {
             let p = Self.neutral.pose(for: role)
             return solved(from: p, to: p, t: 0, offset: .zero, style: sequence.style)
@@ -232,7 +233,7 @@ public struct CouplePoseSolver: Sendable {
     func solved(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
                 body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0,
                 via: [SIMD2<Double>] = [], collect: Bool = true, freeLeg: FreeLeg? = nil, style: Style? = nil)
-        -> (pose: BodyPose, aside: SIMD2<Double>) {
+        -> (pose: BodyPose, aside: SIMD2<Double>, routed: Bool) {
         let d = dimensions
         var action = StyleAction.of(style)
         // The moving foot's own clock: a staccato style holds it before and after its quick travel.
@@ -412,7 +413,7 @@ public struct CouplePoseSolver: Sendable {
                             leftHip: leftHip, rightHip: rightHip, leftKnee: leftKnee, rightKnee: rightKnee,
                             leftFoot: leftFoot, rightFoot: rightFoot,
                             leftFootYaw: Self.wrap(leftYaw), rightFootYaw: Self.wrap(rightYaw), torsoLean: lean)
-        return (pose, asideMove)
+        return (pose, asideMove, routeYaw != nil)
     }
 
     /// Two hip heights brought within `drop` of each other by lowering the higher one. HumanRetarget.refit and
