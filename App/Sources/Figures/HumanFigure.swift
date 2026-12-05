@@ -354,32 +354,13 @@ final class HumanFigure: DancerFigure {
     /// turns the neck and head against the chest about the chest's up axis, to the left for positive degrees.
     func apply(_ pose: BodyPose, detail: PoseDetail = .neutral, left: EmbraceTargets.Arm? = nil,
                right: EmbraceTargets.Arm? = nil) {
-        var solved = HumanRetarget.solve(pose)
-        solved.leftFoot = Self.pitched(solved.leftFoot, yaw: pose.leftFootYaw, degrees: detail.leftFootPitch)
-        solved.rightFoot = Self.pitched(solved.rightFoot, yaw: pose.rightFootYaw, degrees: detail.rightFootPitch)
-        var delta: [Int: simd_quatf] = [:], bend: [Int: simd_quatf] = [:]
+        let posed = body(pose, detail: detail), pelvisAt = posed.pelvis
+        var delta = posed.delta
+        var bend: [Int: simd_quatf] = [:]
         func skeleton(_ q: simd_quatd, _ bone: String) {
             guard let i = index[bone] else { return }
-            let world = Self.float(q) * (aimInverse[i] ?? simd_quatf(ix: 0, iy: 0, iz: 0, r: 1))
-            delta[i] = Self.turn.inverse * world * Self.turn
+            delta[i] = self.delta(q, i)
         }
-        skeleton(solved.hips, "pelvis")
-        skeleton(solved.spineLower, "spine_01")
-        skeleton(solved.spineMiddle, "spine_02")
-        skeleton(solved.chest, "spine_03")
-        skeleton(solved.leftThigh, "thigh_l")
-        skeleton(solved.leftShin, "calf_l")
-        skeleton(solved.leftFoot, "foot_l")
-        skeleton(solved.rightThigh, "thigh_r")
-        skeleton(solved.rightShin, "calf_r")
-        skeleton(solved.rightFoot, "foot_r")
-
-        // The pelvis joint sits a little off the hip line; carry its rest offset round with the hips.
-        let hips = (pose.leftHip + pose.rightHip) / 2
-        let restHips = (restPosition[index["thigh_l"]!] + restPosition[index["thigh_r"]!]) / 2
-        let pelvis = index["pelvis"]!
-        let offset = delta[pelvis]!.act(restPosition[pelvis] - restHips)
-        let pelvisAt = Self.turn.inverse.act(SIMD3<Float>(hips)) + offset
 
         var pose3 = forwardKinematics(delta: delta, pelvis: pelvisAt)
 
@@ -420,6 +401,50 @@ final class HumanFigure: DancerFigure {
         let arrowAt = FigureGeometry.torsoArrow(pose), axisAt = FigureGeometry.axis(pose)
         place(arrow, from: arrowAt.from, to: arrowAt.to)
         place(axis, from: axisAt.from, to: axisAt.to)
+    }
+
+    /// A bone's delta from rest for a world orientation `q` in the couple frame.
+    private func delta(_ q: simd_quatd, _ i: Int) -> simd_quatf {
+        let world = Self.float(q) * (aimInverse[i] ?? simd_quatf(ix: 0, iy: 0, iz: 0, r: 1))
+        return Self.turn.inverse * world * Self.turn
+    }
+
+    /// Body bone deltas (pelvis, spine, legs, feet) for `pose`, and where the pelvis joint goes.
+    private func body(_ pose: BodyPose, detail: PoseDetail) -> (delta: [Int: simd_quatf], pelvis: SIMD3<Float>) {
+        var solved = HumanRetarget.solve(pose)
+        solved.leftFoot = Self.pitched(solved.leftFoot, yaw: pose.leftFootYaw, degrees: detail.leftFootPitch)
+        solved.rightFoot = Self.pitched(solved.rightFoot, yaw: pose.rightFootYaw, degrees: detail.rightFootPitch)
+        var delta: [Int: simd_quatf] = [:]
+        func skeleton(_ q: simd_quatd, _ bone: String) {
+            guard let i = index[bone] else { return }
+            delta[i] = self.delta(q, i)
+        }
+        skeleton(solved.hips, "pelvis")
+        skeleton(solved.spineLower, "spine_01")
+        skeleton(solved.spineMiddle, "spine_02")
+        skeleton(solved.chest, "spine_03")
+        skeleton(solved.leftThigh, "thigh_l")
+        skeleton(solved.leftShin, "calf_l")
+        skeleton(solved.leftFoot, "foot_l")
+        skeleton(solved.rightThigh, "thigh_r")
+        skeleton(solved.rightShin, "calf_r")
+        skeleton(solved.rightFoot, "foot_r")
+        // The pelvis joint sits a little off the hip line; carry its rest offset round with the hips.
+        let hips = (pose.leftHip + pose.rightHip) / 2
+        let restHips = (restPosition[index["thigh_l"]!] + restPosition[index["thigh_r"]!]) / 2
+        let pelvis = index["pelvis"]!
+        let offset = delta[pelvis]!.act(restPosition[pelvis] - restHips)
+        return (delta, Self.turn.inverse.act(SIMD3<Float>(hips)) + offset)
+    }
+
+    /// Where this model's shoulder joints (the upper arm roots) land, in the couple frame, when its body is
+    /// posed as `pose`: the real joints the arms reach from, for the embrace (DG-28). The arms hang from
+    /// them and do not move them, so they can be read before the hand targets are chosen.
+    func shoulders(for pose: BodyPose) -> Shoulders {
+        let (delta, pelvisAt) = body(pose, detail: .neutral)
+        let p = forwardKinematics(delta: delta, pelvis: pelvisAt).position
+        func at(_ name: String) -> SIMD3<Double> { SIMD3<Double>(Self.turn.act(p[index[name]!])) }
+        return Shoulders(left: at("upperarm_l"), right: at("upperarm_r"))
     }
 
     /// A foot's rotation turned about the foot's across axis (its right) by `degrees`: toes up when positive.

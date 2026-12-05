@@ -48,3 +48,34 @@ floor (LegClearanceTests, DG-143 ruling: a render margin, real thighs touch) for
 level needs in the offset closed hold. Next options, each outside my paths: shorter ballroom strides or a lower
 standing pelvis for ballroom in the solver (solver-r12 / content-r12), or a ruling that ballroom grounding may
 bring thighs closer than 0.06 m. DG-117 stays open.
+
+### DG-28 real shoulders into the embrace (done)
+
+`HumanRetarget.embrace` (both entry points), `hanging`, `openEmbrace` and `joinedHands` take optional
+`Shoulders` for each partner; nil keeps the rig estimate. `HumanFigure.shoulders(for:)` poses the body bones
+only (the arms hang from the shoulders and do not move them) and reads `upperarm_l/_r` in the couple frame.
+`CoupleScene.human` takes optional shoulder functions; `CoupleScene.update` passes the loaded figures' own.
+`HandHoldTests` call `human` without them and are unchanged.
+
+Measured (app, `skeletonLandsOnThePose`, 848 poses each way): with real shoulders but no other change the
+worst hand miss was 3.0 cm (leader right hand on her back, tango.ochos.back beat 3.43, vals.ochos.back beat
+5.14, 2.2 cm tango.sanguchito beat 4.0), down from 5.1 cm. Cause: even from the real shoulder her back is out of
+reach after `onBack` slides 90 degrees and rides up. Fix: where `onBack` still misses, the wrist moves straight
+toward the shoulder by the miss, so the embrace gives instead of the arm stopping short. A pull kept square to
+her facing left 2.8 cm (not enough). After: worst hand miss 2.6e-7 m plain and 3.0e-7 m mirrored; the test
+now requires every hand within 1 cm (the straight arm allowance is gone).
+
+HumanRigTests: the leader's hand may sit up to 3.5 cm forward of her back's middle plane (measured 3.0 cm) where
+the embrace gives; it does so in 15 of 3136 frames (guarded under 1 in 50). With the estimated shoulders the
+worst reach miss went from 1.6 cm to 0 (leader right, ochos.back). New `embraceReachesFromTheGivenShoulders`:
+shoulders moved 3 cm back and 2 cm down, joined and hanging hands reach exactly, back hands within 5 cm
+(measured 4.2 cm before the give, 0.0 after for the close hold; follower left 2.5 cm in open figures, which is
+the open embrace hand on his upper arm, not guarded by `onBack`), targets move up to 6.5 cm.
+
+Falsified: (1) package, `?? shoulders(...)` replaced by the estimate in HumanRig and SequenceEmbrace:
+embraceReachesFromTheGivenShoulders FAILS (targets moved 0.0, sequence moved 0.0); restored, passes.
+(2) app, the test's embrace call without the real shoulders: skeletonLandsOnThePose FAILS (many hands over
+1 cm); restored, passes.
+
+Gates on the clean export of b3f3232 plus these files: DanceGuruKit 274 of 274, 0 failed, 0 skipped, 109 known
+issues. DanceGuruTests on My Mac 280 of 280 in 40 suites (slot body-r12, DerivedData/body-r12-dd).

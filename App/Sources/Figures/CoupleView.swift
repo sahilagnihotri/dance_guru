@@ -136,7 +136,9 @@ final class CoupleScene {
         follower.showMarks(showMarks)
         if let humanLeader = leader as? HumanFigure, let humanFollower = follower as? HumanFigure {
             let posed = Self.human(sequence: sequence, atBeat: beat, lead, leadDetail, rig: humanLeader.rig, follow,
-                                   followDetail, rig: humanFollower.rig, solverAnkleHeight: solver.dimensions.ankleHeight)
+                                   followDetail, rig: humanFollower.rig, solverAnkleHeight: solver.dimensions.ankleHeight,
+                                   leadShoulders: humanLeader.shoulders(for:),
+                                   followShoulders: humanFollower.shoulders(for:))
             lead = posed.lead
             follow = posed.follow
             var arms = posed.arms
@@ -176,17 +178,22 @@ extension CoupleScene {
     /// hand targets of each step's own embrace (blended across a change between steps) for the grounded
     /// bodies. The embrace comes after grounding because grounding can raise the hips and pelvis (ballroom
     /// heel room, DG-117) and the shoulders with them, so targets taken before it would leave the hands
-    /// below where the hold puts them (DG-142).
+    /// below where the hold puts them (DG-142). `leadShoulders` and `followShoulders` give each loaded
+    /// model's own shoulder joints for a pose, so the arms reach from where the skeleton really puts them
+    /// (DG-28); nil estimates them from the rig.
     static func human(sequence: PracticeSequence, atBeat beat: Double, _ lead: BodyPose, _ leadDetail: PoseDetail,
                       rig leadRig: HumanRig, _ follow: BodyPose, _ followDetail: PoseDetail, rig followRig: HumanRig,
-                      solverAnkleHeight ankle: Double)
+                      solverAnkleHeight ankle: Double, leadShoulders: ((BodyPose) -> Shoulders)? = nil,
+                      followShoulders: ((BodyPose) -> Shoulders)? = nil)
         -> (lead: BodyPose, leadDetail: PoseDetail, follow: BodyPose, followDetail: PoseDetail, arms: EmbraceTargets) {
         let fittedLead = HumanRetarget.refit(lead, to: leadRig, solverAnkleHeight: ankle)
         let fittedFollow = HumanRetarget.refit(follow, to: followRig, solverAnkleHeight: ankle)
         // Heel and toe leads: each foot rolls about its heel or ball, legs kept clear of the partner's.
         let feet = grounded(fittedLead, leadDetail, legs: leadRig, fittedFollow, followDetail, legs: followRig)
         let arms = HumanRetarget.embrace(sequence: sequence, atBeat: beat, leader: feet.leader.pose,
-                                         follower: feet.follower.pose, leaderRig: leadRig, followerRig: followRig)
+                                         follower: feet.follower.pose, leaderRig: leadRig, followerRig: followRig,
+                                         leaderShoulders: leadShoulders?(feet.leader.pose),
+                                         followerShoulders: followShoulders?(feet.follower.pose))
         return (feet.leader.pose, feet.leader.detail, feet.follower.pose, feet.follower.detail, arms)
     }
 

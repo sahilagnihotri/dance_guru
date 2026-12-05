@@ -47,6 +47,19 @@ public struct HumanRig: Equatable, Sendable {
     public static func `for`(_ role: Role) -> HumanRig { role == .leader ? .leader : .follower }
 }
 
+/// A figure's two shoulder joints (the upper arm roots) in the couple frame, as the posed model puts them.
+/// The app reads them from the loaded skeleton (DG-28); without them the embrace estimates them from the
+/// pose and the rig (`HumanRetarget.shoulders`).
+public struct Shoulders: Equatable, Sendable {
+    public var left: SIMD3<Double>
+    public var right: SIMD3<Double>
+
+    public init(left: SIMD3<Double>, right: SIMD3<Double>) {
+        self.left = left
+        self.right = right
+    }
+}
+
 /// Where each partner's hands go in the embrace, in the couple frame.
 public struct EmbraceTargets: Equatable, Sendable {
     public struct Arm: Equatable, Sendable {
@@ -214,11 +227,11 @@ extension HumanRetarget {
 
     /// Shoulder positions estimated from a pose and a rig: above the hip line, across the chest's yaw, leaned
     /// forward with the chest.
-    public static func shoulders(_ b: BodyPose, rig: HumanRig) -> (left: SIMD3<Double>, right: SIMD3<Double>) {
+    public static func shoulders(_ b: BodyPose, rig: HumanRig) -> Shoulders {
         let r = b.torsoYaw * .pi / 180
         let right = SIMD3<Double>(cos(r), 0, -sin(r)) * rig.shoulderHalfWidth
         let centre = (b.leftHip + b.rightHip) / 2 + SIMD3(0, rig.shoulderHeight, 0)
-        return (leaned(centre - right, b, rig: rig), leaned(centre + right, b, rig: rig))
+        return Shoulders(left: leaned(centre - right, b, rig: rig), right: leaned(centre + right, b, rig: rig))
     }
 
     /// Close embrace hand targets from both partners' anatomical poses (not mirrored):
@@ -232,16 +245,24 @@ extension HumanRetarget {
     /// `kind` picks the hold. Close and V share these targets: the V comes from the torso angles and the
     /// follower's offset in the step data, and its close side is the close embrace hold. Open uses
     /// `openEmbrace`.
+    ///
+    /// `leaderShoulders` and `followerShoulders` are the posed model's own shoulder joints, where the app has
+    /// them (DG-28); nil estimates them from the pose and rig. The arms reach from the real joints, so with
+    /// them every wrist target stays within the arm's reach of the shoulder that drives it.
     public static func embrace(_ kind: Embrace = .close, leader: BodyPose, follower: BodyPose,
-                               leaderRig: HumanRig = .leader, followerRig: HumanRig = .follower) -> EmbraceTargets {
+                               leaderRig: HumanRig = .leader, followerRig: HumanRig = .follower,
+                               leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil) -> EmbraceTargets {
         if kind == .open {
-            return openEmbrace(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig)
+            return openEmbrace(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
+                               leaderShoulders: leaderShoulders, followerShoulders: followerShoulders)
         }
         let up = SIMD3<Double>(0, 1, 0)
         let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw)
         let lRight = simd_cross(lf, up), fRight = simd_cross(ff, up)
-        let joined = joinedHands(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig)
-        let ls = shoulders(leader, rig: leaderRig), fs = shoulders(follower, rig: followerRig)
+        let joined = joinedHands(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
+                                 leaderShoulders: leaderShoulders, followerShoulders: followerShoulders)
+        let ls = leaderShoulders ?? shoulders(leader, rig: leaderRig)
+        let fs = followerShoulders ?? shoulders(follower, rig: followerRig)
         let followerBack = onBack(of: follower, rig: followerRig, below: 0.15, blade: -55,
                                   from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
         let leaderBack = onBack(of: leader, rig: leaderRig, below: 0.08, blade: 70,
@@ -264,13 +285,14 @@ extension HumanRetarget {
     ///   the space grows.
     /// The drawing values (blade angle, height, where on the upper arm) are chosen from the reach tests and
     /// renders, not taken from a teacher.
-    static func openEmbrace(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig,
-                            followerRig: HumanRig) -> EmbraceTargets {
+    static func openEmbrace(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig,
+                            leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil) -> EmbraceTargets {
         let up = SIMD3<Double>(0, 1, 0)
         let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw)
         let lRight = simd_cross(lf, up), fRight = simd_cross(ff, up)
-        let joined = joinedHands(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig)
-        let ls = shoulders(leader, rig: leaderRig)
+        let joined = joinedHands(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
+                                 leaderShoulders: leaderShoulders, followerShoulders: followerShoulders)
+        let ls = leaderShoulders ?? shoulders(leader, rig: leaderRig)
         let followerBack = onBack(of: follower, rig: followerRig, below: openBladeBelow, blade: openBladeAngle,
                                   from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
         let leaderRight = EmbraceTargets.Arm(hand: followerBack.wrist, pole: lRight * 1.2 - up * 0.6 + lf * 0.1,
@@ -317,10 +339,12 @@ extension HumanRetarget {
     /// close over it. Each `hand` is the wrist. The hold sits out to the leader's left at about the
     /// follower's chin, both elbows down. `pulledIn` is how far, in metres, the hold came in from there to
     /// keep both wrists within `holdReach` of their shoulders (DG-116).
-    static func joinedHands(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig)
+    static func joinedHands(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig,
+                            leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil)
         -> (leader: EmbraceTargets.Arm, follower: EmbraceTargets.Arm, pulledIn: Double) {
         let up = SIMD3<Double>(0, 1, 0)
-        let ls = shoulders(leader, rig: leaderRig), fs = shoulders(follower, rig: followerRig)
+        let ls = leaderShoulders ?? shoulders(leader, rig: leaderRig)
+        let fs = followerShoulders ?? shoulders(follower, rig: followerRig)
         let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw)
         let lRight = simd_cross(lf, up), fRight = simd_cross(ff, up)
 
@@ -396,6 +420,13 @@ extension HumanRetarget {
             height = max(0, height - 0.03)
             let next = onBack(of: b, rig: rig, below: height, blade: blade, from: shoulder, reach: reach, slideOnly: ())
             if next.miss < best.miss { best = next }
+        }
+        // Still out of reach: the embrace gives, and the hand comes off the back straight toward the shoulder,
+        // just far enough for the arm to reach it, rather than the arm stopping short, straight, beside its
+        // target (DG-28: the real shoulders left the leader's right hand up to 3 cm short in tango.ochos.back,
+        // vals.ochos.back and tango.sanguchito). Only where she travels round past her side seam.
+        if best.miss > 0 {
+            best.wrist += simd_normalize(shoulder - best.wrist) * best.miss
         }
         return (best.wrist, best.fingers, best.palm)
     }

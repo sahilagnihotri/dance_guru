@@ -49,7 +49,7 @@ struct HumanFigureTests {
     @Test(arguments: [false, true])
     func skeletonLandsOnThePose(mirrored: Bool) async throws {
         let lead = try await figure(.leader), follow = try await figure(.follower)
-        var checked = 0
+        var checked = 0, worst = 0.0
         for step in StepCatalog.library {
             let sequence = PracticeSequence.single(step)
             for i in 0..<8 {
@@ -59,7 +59,9 @@ struct HumanFigureTests {
                 var f = HumanRetarget.refit(solver.pose(sequence: sequence, atBeat: beat, role: .follower), to: follow.rig,
                                             solverAnkleHeight: solver.dimensions.ankleHeight)
                 var arms = HumanRetarget.embrace(sequence: sequence, atBeat: beat, leader: l, follower: f,
-                                                 leaderRig: lead.rig, followerRig: follow.rig)
+                                                 leaderRig: lead.rig, followerRig: follow.rig,
+                                                 leaderShoulders: lead.shoulders(for: l),
+                                                 followerShoulders: follow.shoulders(for: f))
                 if mirrored {
                     l = HumanRetarget.mirrored(l)
                     f = HumanRetarget.mirrored(f)
@@ -80,22 +82,19 @@ struct HumanFigureTests {
                             "left foot points the wrong way at \(at)")
                     #expect(degrees(try joint("ball_r") - joint("foot_r"), HumanRetarget.forward(yaw: b.rightFootYaw)) < 3,
                             "right foot points the wrong way at \(at)")
-                    // Each hand reaches its target, or, where the real shoulder is a little further away than
-                    // the package's estimate, the arm is at full stretch pointing straight at it. Feeding the real
-                    // shoulders into the embrace would remove that allowance (DEFER(DG-28)).
+                    // Each hand reaches its target to within 1 cm: the embrace reaches from the skeleton's own
+                    // shoulders (DG-28), so no arm is left straight and short of its target.
                     for (side, target) in [("l", left), ("r", right)] {
-                        let shoulder = SIMD3<Double>(try joint("upperarm_\(side)")), hand = SIMD3<Double>(try joint("hand_\(side)"))
-                        let miss = simd_distance(hand, target.hand)
-                        let reach = figure.rig.upperArm + figure.rig.forearm
-                        let straight = simd_distance(shoulder, hand) > 0.99 * reach
-                            && simd_dot(simd_normalize(hand - shoulder), simd_normalize(target.hand - shoulder)) > cos(3 * Double.pi / 180)
-                        #expect(miss < 0.01 || (miss < 0.08 && straight), "hand_\(side) misses its target by \(miss) m at \(at)")
+                        let miss = simd_distance(SIMD3<Double>(try joint("hand_\(side)")), target.hand)
+                        worst = max(worst, miss)
+                        #expect(miss < 0.01, "hand_\(side) misses its target by \(miss) m at \(at)")
                     }
                     checked += 1
                 }
             }
         }
         #expect(checked >= 20 * 8 * 2)
+        print("SKELETON-HANDS mirrored \(mirrored): worst hand miss \(worst) m over \(checked) poses")
     }
 
     /// How far a foot's ball is pitched up from the bind pose, in degrees about the foot's across axis.
@@ -255,7 +254,8 @@ struct HumanFigureTests {
                                     solverAnkleHeight: solver.dimensions.ankleHeight)
         let f = HumanRetarget.refit(solver.pose(sequence: sequence, atBeat: beat, role: .follower), to: follow.rig,
                                     solverAnkleHeight: solver.dimensions.ankleHeight)
-        let want = HumanRetarget.embrace(step.embrace, leader: l, follower: f, leaderRig: lead.rig, followerRig: follow.rig)
+        let want = HumanRetarget.embrace(step.embrace, leader: l, follower: f, leaderRig: lead.rig, followerRig: follow.rig,
+                                         leaderShoulders: lead.shoulders(for: l), followerShoulders: follow.shoulders(for: f))
         let close = HumanRetarget.embrace(.close, leader: l, follower: f, leaderRig: lead.rig, followerRig: follow.rig)
         for (figure, joint, target, closeTarget) in [(follow, "hand_l", want.followerLeft.hand, close.followerLeft.hand),
                                                      (lead, "hand_r", want.leaderRight.hand, close.leaderRight.hand)] {

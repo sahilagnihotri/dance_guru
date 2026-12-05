@@ -82,30 +82,36 @@ extension PracticeSequence {
 
 extension HumanRetarget {
     /// Hand targets for `sequence` at `beat`: the playing step's own embrace, blended across a change of
-    /// embrace between steps.
+    /// embrace between steps. `leaderShoulders` and `followerShoulders` are the posed model's own shoulder
+    /// joints where the app has them (DG-28); nil estimates them.
     public static func embrace(sequence: PracticeSequence, atBeat beat: Double, leader: BodyPose,
                                follower: BodyPose, leaderRig: HumanRig = .leader,
-                               followerRig: HumanRig = .follower) -> EmbraceTargets {
+                               followerRig: HumanRig = .follower, leaderShoulders: Shoulders? = nil,
+                               followerShoulders: Shoulders? = nil) -> EmbraceTargets {
         let e = sequence.embrace(atBeat: beat)
         var hold = embrace(e.current, leader: leader, follower: follower, leaderRig: leaderRig,
-                           followerRig: followerRig)
+                           followerRig: followerRig, leaderShoulders: leaderShoulders,
+                           followerShoulders: followerShoulders)
         if let next = e.next {
-            let other = embrace(next, leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig)
+            let other = embrace(next, leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
+                                leaderShoulders: leaderShoulders, followerShoulders: followerShoulders)
             hold = EmbraceTargets.blend(hold, other, e.t)
         }
         let raised = sequence.armsRaised(atBeat: beat)
         guard raised < 1 else { return hold }
-        let down = hanging(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig)
+        let down = hanging(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
+                           leaderShoulders: leaderShoulders, followerShoulders: followerShoulders)
         return EmbraceTargets.blend(down, hold, raised)
     }
 
     /// Both partners' arms hanging relaxed at their sides: each hand a little out from the thigh, the elbow
     /// pointing back, the palm toward the leg and the fingers down.
     public static func hanging(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig = .leader,
-                               followerRig: HumanRig = .follower) -> EmbraceTargets {
-        func arms(_ b: BodyPose, _ rig: HumanRig) -> (left: EmbraceTargets.Arm, right: EmbraceTargets.Arm) {
+                               followerRig: HumanRig = .follower, leaderShoulders: Shoulders? = nil,
+                               followerShoulders: Shoulders? = nil) -> EmbraceTargets {
+        func arms(_ b: BodyPose, _ rig: HumanRig, _ given: Shoulders?) -> (left: EmbraceTargets.Arm, right: EmbraceTargets.Arm) {
             let up = SIMD3<Double>(0, 1, 0), f = forward(yaw: b.torsoYaw), right = simd_cross(f, up)
-            let s = shoulders(b, rig: rig), length = 0.97 * (rig.upperArm + rig.forearm)
+            let s = given ?? shoulders(b, rig: rig), length = 0.97 * (rig.upperArm + rig.forearm)
             func arm(_ shoulder: SIMD3<Double>, _ out: SIMD3<Double>) -> EmbraceTargets.Arm {
                 // A slight angle out from the body so the hand clears the hip.
                 let along = simd_normalize(-up + out * 0.12)
@@ -113,7 +119,7 @@ extension HumanRetarget {
             }
             return (arm(s.left, -right), arm(s.right, right))
         }
-        let l = arms(leader, leaderRig), f = arms(follower, followerRig)
+        let l = arms(leader, leaderRig, leaderShoulders), f = arms(follower, followerRig, followerShoulders)
         return EmbraceTargets(leaderLeft: l.left, leaderRight: l.right, followerLeft: f.left, followerRight: f.right)
     }
 }
