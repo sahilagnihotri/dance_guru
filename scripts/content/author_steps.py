@@ -548,6 +548,58 @@ def milonga_traspie_back():
     ]
     return step("milonga.traspie.back", "milonga", "intermediate", "Traspié back", "close", notes, moves)
 
+def basic8():
+    """The basic eight, moved here from hand written JSON so its foot routes can be authored (DG-138). Values
+    are as they were; the file is regenerated in this script's layout, so only its whitespace and number spelling
+    (0.00 as 0.0) changed."""
+    def f(x, y, a):
+        return {"pos": [x, y], "angle": a}
+
+    def p(l, r, w, torso, pivot=0):
+        return {"left": l, "right": r, "weight": w, "torso": torso, "pivot": pivot}
+
+    start = {"leader": p(f(-0.06, 0.0, 0), f(0.06, 0.0, 0), 'left', 0),
+             "follower": p(f(0.06, 0.35, 180), f(-0.06, 0.35, 180), 'right', 180)}
+    return step('tango.basic8', 'tango', 'beginner', 'Basic 8 (salida básica)', 'close',
+        [
+         "Eight counts, one weight change on every count.",
+         "Count 2 is the side step. The leader steps a little further to his left than she steps to her right, so his right foot has room to pass outside her.",
+         "Count 3: the leader walks forward with the right outside the follower's right leg, on the open side of the embrace (his left arm, her right). Count 4: his left walks forward and starts to bring him back in front of her, and she walks back a little toward him.",
+         "Count 5 is the cruzada: the follower crosses the left foot in front of the right, a very small step. The leader only closes: his right foot arrives beside his left and takes the weight, with no travel forward.",
+         "Count 6: the leader's left walks forward in line, on the track of her right foot, as her right reaches straight back by the same length and she uncrosses. Counts 7 and 8 are a side step (his right, her left) and a close.",
+         "Choice made: on count 3 his right foot lands 0.14 m outside her right foot. Sources say outside her right leg and give no distance. One track (0.12 m) measured 0.052 m between the legs in the app, under its 0.06 m limit, so the extra 0.02 m is the app's own constraint.",
+         "Choice made: sources differ on who closes the sideways gap after count 3 and when. Here she comes 0.06 m toward him on count 4, his left lands just inside the line of his right foot, and his right closes on the inside on count 5.",
+         "Choice made: her crossed left foot sits 0.12 m to her right of her right foot and 0.03 m in front of it. Sources say only that the cross is very small. A tighter cross (0.08 m beside, 0.08 m in front) measured 0.045 m between the legs in the app as he closes.",
+         "Choice made: count 6 is 0.30 m for both dancers, shorter than an ordinary 0.35 m stride. No source shortens this step. In the app a full stride takes his left foot past her crossed foot and the legs measure 0.017 m apart at best, so 0.30 m is the app's own constraint and not a teaching point.",
+        ],
+        [
+         (2, p(f(-0.06, 0.0, 0), f(0.06, -0.35, 0), 'right', 0),
+          p(f(0.06, 0.0, 180), f(-0.06, 0.35, 180), 'left', 180),
+          "Step back with your right foot", "Step forward with your left foot"),
+         (2, p(f(-0.42, -0.35, 0), f(0.06, -0.35, 0), 'left', 0),
+          p(f(0.06, 0.0, 180), f(-0.36, 0.0, 180), 'right', 180),
+          "Side step to your left, a little further than she goes", "Side step to your right"),
+         (2, p(f(-0.42, -0.35, 0), f(-0.5, 0.0, 0), 'right', 0),
+          p(f(-0.24, 0.35, 180), f(-0.36, 0.0, 180), 'left', 180),
+          "Walk forward with your right, outside her, on your left", "Walk back with your left; he passes outside on your right"),
+         (2, p(f(-0.48, 0.35, 0), f(-0.5, 0.0, 0), 'left', 0),
+          p(f(-0.24, 0.35, 180), f(-0.42, 0.7, 180), 'right', 180),
+          "Walk forward with your left, starting to come back in front of her", "Walk back with your right, a little toward him"),
+         (2, p(f(-0.48, 0.35, 0), f(-0.36, 0.35, 0), 'right', 0),
+          p(f(-0.54, 0.67, 180), f(-0.42, 0.7, 180), 'left', 180),
+          "Close your right foot beside your left and change weight", "Cross your left foot in front of your right: the cruzada"),
+         (2, p(f(-0.42, 0.65, 0), f(-0.36, 0.35, 0), 'left', 0),
+          p(f(-0.54, 0.67, 180), f(-0.42, 1.0, 180), 'right', 180),
+          "Walk forward with your left, in line with her", "Reach straight back with your right and uncross"),
+         (2, p(f(-0.42, 0.65, 0), f(-0.18, 0.65, 0), 'right', 0),
+          p(f(-0.18, 1.0, 180), f(-0.42, 1.0, 180), 'left', 180),
+          "Step to the side with your right", "Step to the side with your left"),
+         (2, p(f(-0.3, 0.65, 0), f(-0.18, 0.65, 0), 'left', 0),
+          p(f(-0.18, 1.0, 180), f(-0.3, 1.0, 180), 'right', 180),
+          "Close your left foot to your right and change weight", "Close your right foot to your left and change weight"),
+        ],
+        start=start)
+
 def ocho_cortado():
     """The ocho cortado, moved here from hand written JSON (8231dc0) so its foot routes can be authored (DG-138).
     The poses are written out as they were, whole numbers kept whole, so the JSON regenerates byte identical."""
@@ -629,6 +681,7 @@ steps = [
                    "Close embrace couples often turn only half or three quarters of the way; this figure goes all the way round."],
                   steps_per_turn=8, beats=[1, 2, 3, 3, 1, 2, 3, 2, 1], radius=None, first="back")),
     ("tango", ocho_cortado()),
+    ("tango", basic8()),
 ]
 
 def dump(obj):
