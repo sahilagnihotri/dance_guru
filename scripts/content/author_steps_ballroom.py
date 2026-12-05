@@ -635,8 +635,8 @@ def open_reverse_turn_outside(c, centres, frames):
 #     more than 0.05 m in 0.01 beat at beats 4.29, 4.34, 10.29 and 10.34 of generated sequences (which sequence
 #     and which joint not traced).
 OUT3_SIDE, OUT3_AHEAD = -0.26, 0.47
-# OUT3_OP: when set, her RF on 3 is paired with his LF as the five step's step 3 pairs it (FIVE_OP outside the
-# closed hold's pairing) instead of travelling from her left by OUT3_SIDE and OUT3_AHEAD. Measured 2026-12-05 on
+# OUT3_OP: when set, her RF on 3 is paired with his LF as the five step's step 3 paired it before DG-172 (that much
+# outside the closed hold's pairing) instead of travelling from her left by OUT3_SIDE and OUT3_AHEAD. Measured 2026-12-05 on
 # 3fc53b0 (agent-notes/content-r12.md, DG-96): OUT3_OP 0.06, OUT3_TORSO (115, 295) and OUT_FINISH_SHIFT (0.12,
 # -0.08) pass every hand, leg (0.0844 m), pelvis and grounding check, and its own feet failures are exactly the
 # lady in line version's held rows; but her RF on 3, cued forward, then travels 0.25 m BACK, because steps 1 and
@@ -722,7 +722,14 @@ def five_step(c):
     - On step 2 both torsos turn only FIVE_TORSO2 of the feet's quarter, the body turning less than the feet:
       with her round to his right, torsos at the full 90 put his right forearm through her chest and kept the
       joined hands from crossing (HumanRigTests, measured 2026-12-05, agent-notes/content-r11.md).
-    - Step 3 her right lands outside him but to her right of her left foot's line, so it is not in CBMP.
+    - Step 3 her right lands FIVE_F3 from her left, 0.18 m ahead and 0.08 m to its right, not on its line (CBMP):
+      on the line a step this short lands the right heel over the left toe. Measured 2026-12-05
+      (agent-notes/content-r12.md, DG-172): (0.22, 0.06) put his right forearm through her chest at beat 3.48
+      (HumanRigTests.backArmsWrapRoundThePartner), and her step 5 point then needs collect off (it turned straight
+      back at the collect point). Her left on step 4 goes FIVE_F4 further
+      to her left so that it passes her right, not through it. Until DG-172 she was paired with him 0.10 m outside
+      the closed hold, which put her right 0.089 m ahead and 0.147 m to the side of her left: a step to the side,
+      not forward (BallroomFigureTests.forwardAndBackCuesLandThatWayOfTheStandingFoot).
     - The closed promenade's forward and across step lands FIVE_ACROSS from his left (ahead 0.32 m, 0.06 m across)
       rather than 0.25 m along the line of dance, so his right heel is past his left toe as it crosses.
     - Every via point in FIVE_VIA is a clearance route, not a sourced one."""
@@ -740,11 +747,11 @@ def five_step(c):
            follower_to=local(r2, FIVE_PAIR2, OX, D),
            via=five_via(c, 1), collect=FIVE_COLLECT.get(1),
            cue=("Right foot to the side and a little back, turning a quarter left", "Left foot to the side, turning a quarter left"))
-    # 3 Q: LF back in CBMP, on his right foot's line. She steps RF forward outside him, FIVE_OP further to his
-    # right than the closed hold pairs it.
+    # 3 Q: LF back in CBMP, on his right foot's line. She steps RF forward outside him, FIVE_F3 from her standing
+    # LF (DG-172).
     l3 = frame_point(90, side_of(r2, 90), ahead_of(r2, 90) - FIVE_BACK[0])
     c.move(Q, l3, a=90, torso=90 + FIVE_TORSO3, follower_angle=270, follower_torso=270 + FIVE_TORSO3,
-           follower_to=local(l3, 90, OX + FIVE_OP, D), via=five_via(c, 2), collect=FIVE_COLLECT.get(2),
+           follower_to=local(c.f["left"], 270, FIVE_F3[1], FIVE_F3[0]), via=five_via(c, 2), collect=FIVE_COLLECT.get(2),
            cue=("Left foot back across your body, your partner outside on your right", "Right foot forward, outside your partner"))
     # 4 Q: RF back and slightly rightward; she steps LF forward and slightly leftward, FIVE_F4 further to his right
     # than promenade position puts it from his right (PP_L), so on 5 she only turns on it.
@@ -775,9 +782,10 @@ def five_step(c):
 # (0 is the start's, 90 the full quarter). FIVE_SIDE2: his step 2 from his left in that frame (to his right, back).
 # FIVE_BACK: step 3's back step from his right along his facing, then step 4's back step from his left and how far
 # it goes to his right. A CBMP step on the standing foot's line has to be at least 0.295 m long ankle to ankle for
-# its heel to clear the standing toe by 0.045 m (a foot is 0.25 m heel to toe on this measure). FIVE_OP: how far
-# outside the closed hold her right lands on 3. FIVE_TORSO3: both torsos turned off the feet on 3 while she is
-# outside. FIVE_F4: see step 4; 0 leaves her square to him in promenade position, and the 0.11 tried first left her
+# its heel to clear the standing toe by 0.045 m (a foot is 0.25 m heel to toe on this measure). FIVE_F3: her
+# right on 3 from her left (ahead, to her right), measured 2026-12-05 (agent-notes/content-r12.md, DG-172). FIVE_TORSO3: both torsos turned off the feet on 3 while she is
+# outside. FIVE_F4: see step 4; 0 leaves her square to him in promenade position, 0.03 lets her left pass her right
+# after FIVE_F3 (DG-172), and the 0.11 tried first left her
 # hands 8 to 13 cm out of the close hold's reach on 7 and 8. FIVE_POINT: his left on 5 from his right (to his left, ahead); FIVE_FPOINT: her right
 # from her left in her new facing (to her right, ahead). FIVE_PROM1: how far the pointed feet travel on along the
 # line of dance as they take the weight. FIVE_FPAIRED: her steps of the closed promenade are paired with his in
@@ -790,9 +798,9 @@ FIVE_PAIR2, FIVE_SIDE2 = 30, (0.25, 0.05)
 # 60 by 0.13 (lean) and 0.06 (forearm), on 2026-12-05.
 FIVE_TORSO2 = 60
 FIVE_BACK = (0.30, 0.30, 0.08)
-FIVE_OP = 0.10
+FIVE_F3 = (0.18, 0.08)
 FIVE_TORSO3 = -20
-FIVE_F4 = 0.0
+FIVE_F4 = 0.03
 FIVE_POINT = (0.18, 0.08)
 FIVE_FPOINT = (0.25, 0.05)
 FIVE_PROM1 = 0.12
@@ -810,7 +818,7 @@ FIVE_VIA = {
 # 0.047, closest to the ankle 0.078 (agent-notes/solver-r11.md). Follower m7 (her right round her pivoting left in
 # the closed promenade) is a true cross with no route that clears without a pelvis kink: it is held like the
 # promenade's identical step, a throughToday row in OwnFeetClearanceTests. DEFER(DG-138)
-FIVE_COLLECT = {1: {"leader": True, "follower": False}, 2: _NO_COLLECT, 3: {"leader": False, "follower": True},
+FIVE_COLLECT = {1: {"leader": True, "follower": False}, 2: _NO_COLLECT, 3: {"leader": False, "follower": True}, 4: {"follower": False},
                 6: _NO_COLLECT, 7: {"leader": False, "follower": True}}
 
 

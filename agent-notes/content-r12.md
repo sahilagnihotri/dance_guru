@@ -359,3 +359,14 @@ feet leader 0 to 4, follower 0, 1, 3, 4; margin 0.0700; her step 5 RF travels 0.
 stops at the collect point (0.217); her step 3 "outside your partner" cue reads 0.095 ahead, 0.250 to the side
 (needs an outside partner reading in the travel test); level pins for both roles. Blocked on the hold arms
 following her to his right side (body). Reported to main. DEFER(DG-96) DEFER(DG-168)
+
+### DG-172 five step her step 3, fixed
+
+De Boer five_step.html (fetched 2026-12-04, docstring of five_step): lady 3 "RF fwd in CBMP, OP". She was
+paired 0.10 m outside the closed hold, landing 0.089 m ahead of her LF and 0.147 m to its right: a side step.
+Now FIVE_F3 places it from her LF: (0.18 ahead, 0.08 right), FIVE_F4 0.03, her step 5 point collect off.
+Grid via the probe (ahead 0.14 to 0.22, side 0.06 to 0.10, F4 0 to 0.06): F4 0 leaves her own feet through
+each other on 3 and 4; side 0.10 brings legs to 0.050 to 0.074; (0.22, 0.06, F4 0.06) puts his right forearm
+inside her chest ellipse at beat 3.48 (0.946, HumanRigTests.backArmsWrapRoundThePartner); without collect off on
+4 her point turns straight back at the collect point (0.073). Not on her LF's line: a CBMP step on the line
+needs 0.295 m to clear heel over toe, longer than his 0.30 back step allows her round him.

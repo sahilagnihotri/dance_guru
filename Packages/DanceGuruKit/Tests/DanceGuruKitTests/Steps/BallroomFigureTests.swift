@@ -334,9 +334,6 @@ struct BallroomFigureTests {
             // rock_turn.html step 5). The side step ends with the same rock turn.
             "ballroom.tango.rock.turn 5 leader": "DG-111", "ballroom.tango.rock.turn 5 follower": "DG-111",
             "ballroom.tango.side.step 7 leader": "DG-111", "ballroom.tango.side.step 7 follower": "DG-111",
-            // DEFER(DG-172): five step her step 3 "Right foot forward, outside your partner" lands 0.089 m ahead of
-            // her LF and 0.147 m to the side; a possible CBMP outside partner defect.
-            "ballroom.tango.five.step 2 follower": "DG-172",
             // DEFER(DG-168): the in line open reverse turn, her steps 3 and 4 (agent-notes/content-r12.md).
             "ballroom.tango.open.reverse.turn 2 follower": "DG-168", "ballroom.tango.open.reverse.turn 3 follower": "DG-168",
         ]
