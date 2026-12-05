@@ -1,5 +1,12 @@
 # Fixed
 
+## 2026-12-05 (round 12)
+
+- DG-105 and DG-130 (b2154da, app-r12) MusicUITests 13 of 13 on an iPhone 17 iOS 26.5 simulator, run by main with a bare xcodebuild on a clean export. Falsified by main in the export: the record style menu ignoring a tap fails testRecordSheetOffersBallroomTango at "the menu shows the choice"; the every style toggle doing nothing (alone) fails testAllSongsToggleShowsASongOfAnotherStyle at "the toggle brings the Ballroom song in". The flip helper taps the knob, then retries.
+- DG-50 part (b2154da) testImportButtonShowsTheFilesPickerAndCancelReturns passes; falsified with the picker never presented (fails at "the Files picker is shown").
+- DG-84 closed with no change (content-r12): ocho milonguero's closest leg gap is 0.1004 m (beat 11.70) on the current rig, 0.2077 m in the closed hold; everyFigureClearsTheMarginOrIsExempt holds it over 0.072.
+- DG-163 part (a5dae00) the open reverse turn follows only the walks, closed promenade or five step (de Boer's preceders); BallroomChainingTests.openReverseTurnOnlyFollowsItsChartedPredecessors, falsified with the rule off (214 wrong placements). Kit 274 of 274, 0 skipped, 109 known on a clean export. The unsourced chaining weights are named in the BallroomChaining header.
+
 ## 2026-12-05
 
 - Round 11 (three Agent workers), main gate on a clean export of e9968cc: DanceGuruKit 273 of 273, 0 skipped, 109 known issues; app 280 of 280, PracticeUITests 3 of 3.
