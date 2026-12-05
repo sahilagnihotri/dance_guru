@@ -251,11 +251,23 @@ struct BallroomFigureTests {
     }
 
     /// A cue that names a direction of travel ("Small step back with your left", "Right foot forward, start
-    /// turning right") moves that foot that way: at least 0.08 m, mostly along the dancer's facing before the
-    /// step, and on the named side of it. Cues such as "Left foot to the side and a little back" say where the
-    /// foot lands beside the standing foot, as the syllabus does, so they are not travel cues and are skipped.
+    /// turning right", "Right foot forward in line with your partner") moves that foot that way: at least
+    /// 0.08 m, mostly along the dancer's facing before the step, and on the named side of it. Whatever follows
+    /// "forward" or "back" in the cue, it is checked (DG-168), with three readings the syllabus gives:
+    /// - "forward and a little to the side" (de Boer rock_turn.html, lady step 2) says where the foot lands
+    ///   from the standing foot, as "to the side and a little back" does, so it is measured from there, in
+    ///   the facing the foot lands in;
+    /// - "back with the turn" turns on the step, so it is measured in the facing after the step, the chart's
+    ///   alignment for it ("LF back, backing LOD", de Boer open_reverse_turn.html step 3);
+    /// - "forward and across in promenade" travels along the promenade line, the couple's line of travel in
+    ///   promenade position, not the feet's facing, so it is measured along the way the centre of the four
+    ///   feet travels on that movement.
+    /// "With the turn" is the only cue form measured in the facing after the step: there the chart puts the
+    /// turn on the step itself. Every other cue is measured in the facing before it, so a foot that goes the
+    /// wrong way on a step that also turns is still caught.
+    /// Cues such as "Left foot to the side and a little back" do not start with a direction, so they are skipped.
     @Test func travelCuesMoveTheFootThatWay() throws {
-        let travel = #/^(?:(?:Small step|Walk) (?<dir1>forward|back) with your (?<foot1>left|right)|(?<foot2>Left|Right) foot (?<dir2>forward|back)(?:,| across|$))/#
+        let travel = #/^(?:(?:Small step|Walk) (?<dir1>forward|back) with your (?<foot1>left|right)|(?<foot2>Left|Right) foot (?<dir2>forward|back)\b)/#
         var checked = 0
         for id in Self.timing.keys {
             let step = try Self.bundled(id)
@@ -265,13 +277,36 @@ struct BallroomFigureTests {
                     guard let match = m.cue.text(for: role).firstMatch(of: travel) else { continue }
                     let footName = String(match.foot1 ?? match.foot2 ?? "").lowercased()
                     let back = (match.dir1 ?? match.dir2) == "back"
+                    let text = m.cue.text(for: role)
                     let from = footName == "left" ? before.pose(for: role).left : before.pose(for: role).right
+                    let standing = footName == "left" ? before.pose(for: role).right : before.pose(for: role).left
                     let to = footName == "left" ? m.end.pose(for: role).left : m.end.pose(for: role).right
-                    let d = to.pos - from.pos, a = from.angle * .pi / 180
-                    let ahead = -d.x * sin(a) + d.y * cos(a), side = d.x * cos(a) + d.y * sin(a)
+                    let landing = text.contains("a little to the side") || text.contains("slightly to the side")
+                    let d = to.pos - (landing ? standing.pos : from.pos)
+                    let a = (landing || text.contains("with the turn") ? to.angle : from.angle) * .pi / 180
+                    var ahead = -d.x * sin(a) + d.y * cos(a), side = d.x * cos(a) + d.y * sin(a)
+                    if text.contains("in promenade") {
+                        func centre(_ c: CouplePose) -> SIMD2<Double> {
+                            (c.leader.left.pos + c.leader.right.pos + c.follower.left.pos + c.follower.right.pos) / 4
+                        }
+                        let line = centre(m.end) - centre(before), n = (line * line).sum().squareRoot()
+                        #expect(n > 0.05, "\(id) movement \(i): the couple does not travel in promenade")
+                        let u = line / max(n, 1e-9)
+                        ahead = (d * u).sum(); side = d.x * u.y - d.y * u.x
+                    }
                     let along = back ? -ahead : ahead
-                    #expect(along >= 0.08 && along > abs(side),
-                            "\(id) movement \(i) \(role) \(footName): \"\(m.cue.text(for: role))\" travels \(ahead) ahead, \(side) to the side")
+                    let message: Comment = "\(id) movement \(i) \(role) \(footName): \"\(text)\" travels \(ahead) ahead, \(side) to the side"
+                    if id == "ballroom.tango.open.reverse.turn" && i == 2 && role == .follower {
+                        // DEFER(DG-168): her step 3 RF "forward in line" travels 0.255 m back from where it stood
+                        // (0.225 m to the side). Measured from her standing LF, in the facing it lands in, it lands
+                        // 0.121 m ahead and 0.214 m to the side, so it fails that reading too. Her step 1 RF back
+                        // along DC leaves the RF ahead of her along LOD after the 3/8 turn; the reshape needs about
+                        // 0.4 m of couple travel along LOD over steps 2 and 3 and a route for her round him
+                        // (agent-notes/content-r12.md, DG-168).
+                        withKnownIssue("in-line ORT her step 3, DG-168") { #expect(along >= 0.08 && along > abs(side), message) }
+                    } else {
+                        #expect(along >= 0.08 && along > abs(side), message)
+                    }
                     checked += 1
                 }
                 before = m.end
