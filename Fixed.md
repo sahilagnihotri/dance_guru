@@ -2,6 +2,10 @@
 
 ## 2026-12-05 (round 12)
 
+- Main gate on a clean export of f7cb808: DanceGuruKit 281 of 281, 0 skipped, 89 known issues (109 at round 11).
+- DG-138 part (9f3ceb7, 3d5084e, 80bf647, 3fc53b0) own feet rows 97 to 77: untraced rows (toe route, turned in foot squares up), the 5 ochos (the pivot lasts until the free foot arrives), the giro rows gone with the four step giros, and the leader's uncrossed count 3 in basic 8 and both baldosas (content-r12, his count 2 left from x -0.42 to -0.52; Basic8ReboteTests now pins the unsourced 0.24 m end drift and 0.65 m travel).
+- DG-41 part (f7cb808, solver-r12) the foot eases onto the ankle arc over more of the swing (aroundEase 0.25 to 0.35): tango pelvis rate jump 0.2398 to 0.2092, pin 0.245 to 0.22. Main falsified with the old ease: pelvisHeightRateHasNoKink fails (0.2398 against 0.22).
+- DG-40 resolucion: ruled no standalone figure (ruling (a)); it is taught as counts 6 to 8 of tango.basic8.
 - DG-28 (1ed180d, body-r12) the embrace reaches from each figure's real shoulders (the app reads upperarm_l/_r of the posed skeleton); where her back is still out of reach the hand comes toward his shoulder (15 of 3136 frames, at most 3.0 cm forward of her back). skeletonLandsOnThePose holds every hand within 1 cm (worst 3.7e-7 m, was 5.1 cm). Main falsified: with the given shoulders ignored in HumanRig and SequenceEmbrace, embraceReachesFromTheGivenShoulders fails (targets moved 0.0). App 280 of 280 (body-r12).
 - DG-120 and DG-125 (c606771, 1c83f08) head sides sourced: Finch (rounddancing.net, head.html) for both heads left in the closed hold and hers right in promenade; ballroomHeadsTurnTheWayTheSourcesSay pins the sides and her 45 degree limit (falsified with followerPromenade -50). The angle sizes (30, 30, 30, 40) and the 0.25 beat snap stay unsourced, listed in the PoseDetail header. The FeetMotionTests ankle gap comment now names the two tangogostop figures separately.
 - DG-72 (04d3a8b, body-r12) ballroom figures use a ballroom closed hold (his left elbow at least 6.1 cm higher, hands reach); ballroomHoldIsTheBallroomFrame and sequenceEmbracePicksTheHoldByStyle fail with the style routing off.
