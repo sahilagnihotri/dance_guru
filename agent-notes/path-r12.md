@@ -64,3 +64,38 @@ passes.
 
 Gate, clean export of 665be34 plus FootPath and FootPathTests: 276 tests, 276 passed, 0 failed, 0 skipped,
 105 known issues. 665be34 alone: 276 tests, 0 failed, 0 skipped, 105 known issues.
+
+### DG-161 item 2: the 150 to 179 degree band is checked
+
+`FeetMotionTests.freeFootPassesTheCollectPointAtSpeed` now measures the band with the same fine sampled measure as
+the hairpins (shared in a local `nearCollect`), and also how far the foot's closest approach misses the collect
+point. tango.parada follower m1 misses it by 0.064 m (its peak frame is 12, its approach frame 27; the turn the
+test computes is not the turn its path takes), so a band movement that misses by 5 mm or more is counted
+(`off the collect point 1`) and not judged. The other 16 are judged:
+
+- 160 degrees or more (13 movements): near < 0.15. Measured with the new floor 0.047 to 0.131 (worst tango.cruzada
+  leader m3 and m4, 163.7 degrees). Under the single 0.35 floor 0.214 to 0.414.
+- under 160 (3 movements, ballroom.tango.walks m0 leader and follower at 155.6, m3 leader at 151.3): near >= 0.25
+  (the brush bound). Measured 0.339 to 0.651.
+- `turning >= 15`.
+
+Also tightened the hairpin rest bound from 0.35 to 0.06 (measured 0.029, was 0.158 under the single floor).
+
+Falsified (clean export of 665be34, `DerivedData/path-r12-head`, new FeetMotionTests):
+- old FootPath (one 0.35 floor): FAILS. 13 band movements at 0.214 to 0.414 against 0.15, and 53 hairpins over
+  0.06, worst milonga.traspie.side m2 leader 0.158.
+- new FootPath with `turnBackFrom` 120 (the floor rising from 120 degrees): FAILS. ballroom.tango.walks m0 leader
+  0.223 and follower 0.190 under 0.25 (and ballroom.tango.side.step m2 follower stops at 0.220, the brush branch).
+- new FootPath as committed: passes (16 turning, 1 off, resting worst 0.029).
+
+Gate, clean export of 0e43604 plus FeetMotionTests: 276 tests, 276 passed, 0 failed, 0 skipped, 105 known issues.
+
+### Open (for main to file)
+
+- new: the floor away from turn backs (`FootPath.restFloor` 0.35) could come down so the foot brushes faster
+  through sharp bends (0.15 gives slowest brush 0.593 against 0.408), but it moves the move aside planner in no
+  monotone way (21 moved at 0.35, 20 at 0.15, 18 at 0.25, failing `moveAsideEasesInAndOut`'s 19). A solver question.
+- new: tango.parada follower m1 does not pass through its collect point (0.064 m off); not traced.
+- suggestion for solver-r12 (CouplePoseSolverTests is theirs): `footPathBrushesThroughTheCollectPoint` hairpin
+  bound 0.2 now measures 0.0349 and could tighten to 0.05; its doc comment and CouplePoseSolver.swift comments
+  at lines 590, 711, 782 still describe `restFloor` as the hairpin floor.
