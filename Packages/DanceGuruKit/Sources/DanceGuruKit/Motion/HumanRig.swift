@@ -20,6 +20,32 @@ public struct HumanRig: Equatable, Sendable {
     public var leanPivot: Double
     /// The wrist to the middle finger's knuckle: the length of the palm, for placing one hand in another.
     public var palm: Double
+    /// The shoe's heel and sole (DG-69, `FootShape`); 0 for bare or flat feet, as the rigs are measured.
+    public var heel: Double = 0
+    public var sole: Double = 0
+
+    /// The feet as the grounding stands them: the model's bare ankle height on this rig's shoes.
+    public var foot: FootShape { FootShape(ankleHeight: ankleHeight, heel: heel, sole: sole) }
+    /// The ankle's height standing in these shoes: where `HumanRetarget.refit` puts the ankles.
+    public var standHeight: Double { foot.standHeight }
+
+    /// This rig in shoes with a `heel` and a `sole`.
+    public func wearing(heel: Double, sole: Double = HumanRig.shoeSole) -> HumanRig {
+        var out = self
+        out.heel = heel
+        out.sole = heel > 0 ? sole : 0
+        return out
+    }
+
+    /// Her tango sandal's heel: 7.5 to 8.5 cm was best for stability and "most wear an 8cm heel" (Tango-L,
+    /// October 2007, https://mailman.mit.edu/pipermail/tango-l/2007-October/005372.html); 7 to 8 cm
+    /// (https://tangonaut.com/en/know-how/how-to-choose-the-right-heel-height-for-tango-shoes).
+    public static let sandalHeel = 0.075
+    /// Her court shoe's heel: 2.5 inches, the usual ballroom height
+    /// (https://www.capezio.com/pages/shop-ballroom-shoe-heel-height-guide).
+    public static let courtHeel = 0.064
+    /// The sole under the ball of a heeled shoe. NOT FROM A SOURCE: a drawing value.
+    public static let shoeSole = 0.01
 
     public init(thigh: Double, shin: Double, hipHalfWidth: Double, ankleHeight: Double, shoulderHeight: Double,
                 shoulderHalfWidth: Double, upperArm: Double, forearm: Double, leanPivot: Double, palm: Double = 0.1) {
@@ -140,15 +166,16 @@ public struct EmbraceTargets: Equatable, Sendable {
 
 extension HumanRetarget {
     /// The solver's pose fitted to a model's own proportions: the body moves up or down so the model's
-    /// ankles sit at the solver's ankle marks, each hip's height above the ankles scales with the model's leg
-    /// length so its knees bend as much as the solver's, the hips spread to the model's width, and each knee
+    /// ankles sit at the solver's ankle marks (at the rig's `standHeight`, in its shoes), each hip's height
+    /// above the ankles scales with the model's leg length so its knees bend as much as the solver's, the hips
+    /// spread to the model's width, and each knee
     /// is solved again for the model's thigh and shin, bending the way the solver bent it. The feet stay on
     /// the step's marks: where the model's legs are too short to reach, that hip sinks until they do, and the
     /// other comes down with it so the hips stay within `hipDrop` of level.
     public static func refit(_ b: BodyPose, to rig: HumanRig, solverAnkleHeight: Double,
                              solverLeg: Double = BodyDimensions.default.thigh + BodyDimensions.default.shin,
                              hipDrop: Double = BodyDimensions.default.hipDrop) -> BodyPose {
-        let lift = SIMD3<Double>(0, rig.ankleHeight - solverAnkleHeight, 0)
+        let lift = SIMD3<Double>(0, rig.standHeight - solverAnkleHeight, 0)
         let scale = (rig.thigh + rig.shin) / solverLeg
         var mid = (b.leftHip + b.rightHip) / 2
         mid.y = 0
@@ -164,7 +191,7 @@ extension HumanRetarget {
         func height(_ hip: SIMD3<Double>, _ ankle: SIMD3<Double>, solved: Double) -> Double {
             let flat = simd_length(SIMD2(hip.x - ankle.x, hip.z - ankle.z))
             let tallest = ankle.y + max(0, reach * reach - flat * flat).squareRoot()
-            return min(rig.ankleHeight + (solved - solverAnkleHeight) * scale, tallest)
+            return min(rig.standHeight + (solved - solverAnkleHeight) * scale, tallest)
         }
         let w = rig.hipHalfWidth
         let (leftY, rightY) = CouplePoseSolver.levelled(

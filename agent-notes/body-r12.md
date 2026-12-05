@@ -458,3 +458,23 @@ from -40 to +25, grounded shod walk, giro and ballroom walks lowest point 0.0 wi
 contacts at pitch 0 (standHeight test fails), roll about bare points (pivot moves up to 0.043 m), heelBack
 default 0.03 (app foot fit fails). Gates on a fresh export of HEAD: kit 299 of 299, 0 skipped; app 284 run,
 only skeletonLandsOnThePose red (sanguchito hand miss 0.032, red at HEAD before this, reported to main).
+
+### DG-69 step 3: rigs in shoes, refit by stand height (heel 0 by default, no change)
+
+HumanRig gains heel and sole (default 0), foot, standHeight and wearing(heel:sole:); sandalHeel 0.075 and
+courtHeel 0.064 cited, shoeSole 0.01 unsourced. refit lifts the ankles to standHeight. Test
+refitStandsTheAnklesInTheShoes (falsified: refit by bare ankleHeight leaves the shod ankle and pelvis where the
+bare ones are). Kit 301 of 301, 0 skipped.
+
+Probe with her in heels everywhere (HumanRig.follower wearing the shoe, every test's legs on rig.foot, the own
+feet volume pitched by the rest pitch), full kit, 10 failures either shoe:
+- ballroomTangoHoldsItsLevel: five.step follower pelvis range 0.077 sandal, 0.074 court, pinned 0.062. WORSE.
+- partnersLegsNeverMeet: ocho.cortado 0.055 / 0.056 m (floor 0.06), leader left shin to follower left shin.
+- ClearanceMarginTests (content-r12's): ocho.cortado below its 0.0612 pin; basic8 and salida.cruzada 0.0645 /
+  0.0657, giro.left 0.0714 / 0.0711, sanguchito 0.0684 / 0.0692 under the 0.072 margin.
+- OwnFeetClearance (solver-r12's): five.step follower 0.001 / 0.002 m into the standing foot.
+- HumanRigTests: a forearm through the partner (backArmsWrapRoundThePartner), his left elbow not 5 cm above the
+  Argentine hold (ballroomHoldIsTheBallroomFrame), refitKeepsFeetOnTheirMarks (test lift uses ankleHeight).
+- PoseDetailFootTests back steps: basic8 and salida.cruzada follower beat 10 land at -2.1 / -2.9 (reach cap),
+  ORT follower 5.3 off flat.
+Not shod by default; sent to main per the guardrail.

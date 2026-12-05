@@ -10,7 +10,8 @@ struct FootShapeHeelTests {
     /// Her tango sandal: a 7.5 cm heel (Tango-L, 2007: 7.5 to 8.5 cm best for stability, "most wear an 8cm
     /// heel", https://mailman.mit.edu/pipermail/tango-l/2007-October/005372.html). The 1 cm sole is NOT FROM A
     /// SOURCE. Her foot as measured on her mesh (HumanFigureTests.footShapeFitsHerMesh).
-    static let sandal = FootShape(ankleHeight: HumanRig.follower.ankleHeight, heel: 0.075, sole: 0.01)
+    static let sandal = FootShape(ankleHeight: HumanRig.follower.ankleHeight, heel: HumanRig.sandalHeel,
+                                  sole: HumanRig.shoeSole)
 
     /// The heel tip's and the ball's floor points for an ankle at `ankle` pitched `pitch` from rest.
     static func points(_ foot: FootShape, ankle: SIMD3<Double>, yaw: Double, pitch: Double)
@@ -64,8 +65,8 @@ struct FootShapeHeelTests {
     /// and a foot asked flat with the weight on it stands on both.
     @Test func groundedShodFeetStayOnTheFloor() throws {
         let solver = CouplePoseSolver(), d = solver.dimensions
-        var rig = HumanRig.follower
-        rig.ankleHeight = Self.sandal.standHeight
+        let rig = HumanRig.follower.wearing(heel: HumanRig.sandalHeel)
+        #expect(rig.foot == Self.sandal && rig.standHeight == Self.sandal.standHeight)
         var lowest = Double.infinity, flatStands = 0
         for id in ["tango.walk", "tango.giro.left", "ballroom.tango.walks"] {
             let step = try #require(CouplePoseSolverTests.library.first { $0.id == id })
@@ -92,5 +93,22 @@ struct FootShapeHeelTests {
         print("HEEL grounded lowest point \(lowest), \(flatStands) flat stands")
         #expect(lowest > -1e-6)
         #expect(flatStands > 100)
+    }
+
+    /// Refitted to a rig in heels, a standing ankle sits at the shod height, and the hips rise with it as far
+    /// as the legs reach; bare, the rig is as measured.
+    @Test func refitStandsTheAnklesInTheShoes() throws {
+        let solver = CouplePoseSolver(), d = solver.dimensions
+        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.walk" })
+        let b = solver.pose(sequence: CouplePoseSolverTests.single(step), atBeat: 0, role: .follower)
+        let bare = HumanRetarget.refit(b, to: .follower, solverAnkleHeight: d.ankleHeight)
+        let shod = HumanRetarget.refit(b, to: HumanRig.follower.wearing(heel: HumanRig.sandalHeel),
+                                       solverAnkleHeight: d.ankleHeight)
+        #expect(HumanRig.follower.standHeight == HumanRig.follower.ankleHeight)
+        #expect(abs(bare.leftFoot.y - HumanRig.follower.ankleHeight) < 1e-9)
+        #expect(abs(shod.leftFoot.y - Self.sandal.standHeight) < 1e-9)
+        #expect(abs(shod.rightFoot.y - Self.sandal.standHeight) < 1e-9)
+        #expect(shod.pelvis.y > bare.pelvis.y + 0.02)
+        print("HEEL refit pelvis bare \(bare.pelvis.y), shod \(shod.pelvis.y)")
     }
 }
