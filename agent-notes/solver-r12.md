@@ -273,3 +273,27 @@ https://web.mit.edu/al24406/www/dance/7june.html), and the standing foot's ball 
 toes breaks a sourced rule. The Tango-L cross description (knee lined up in front of the knee) puts the foot in
 front of the toes, on the floor, which is the floor detour already tried and refused for the partner's legs. The
 crosses stay held under DG-138 unless the brush rule gets an exemption for the crossing beat.
+
+## Pass aside route for the ballroom rows, and the heel route (2026-12-05, export only, rejected)
+
+Tried from d1d4320 (with main's 34f4be9, 74 rows held): where the marks lie on two sides of the standing foot, try
+each mark's side in turn; the foot comes in to the collect point on that side (0.08 m out, wider by up to 5 cm), and a
+mark across the line is reached by a knot beside the standing toe (0.25 m ahead) or heel (0.25 m behind) first. A
+mark across the line and not beyond the toe or heel is a true cross and refused. All of besideRoute's checks
+(footGap, ankleGap, speed through the middle, staccato moving share) still apply. Prototype kept at
+DerivedData/solver-r12-passaside.swift.
+- 14 rows clear, only 2 of them ballroom: back.corte leader 2 and side.step leader 3. The rest are the giros (held
+  by ruling (b)), basic8 follower 4 and 6, cruzada follower 2, salida.cruzada follower 5 and 7.
+- It breaks partner legs: ballroom.tango.side.step 0.017 m (leader right shin to follower right shin),
+  back.corte 0.041, basic8 0.051, cruzada 0.037, salida.cruzada 0.043, plus the side step pinned level (0.057
+  against 0.037) and a 15.7 degree shown pitch jump. Not landed.
+- Why the ballroom rows refuse it (refusal reasons logged in a run): most ballroom rows are not lengthwise passes.
+  In the open reverse turn, promenade and rock turn the standing foot turns under the free foot, so a mark that sits
+  beside the standing ankle on one side at the start (x -0.12, y 0) lands beside it on the other side at the end
+  (x 0.12 to 0.18, y -0.10 to 0.08): there is no toe or heel to pass, the foot would have to go round it. 58 of 133
+  movements were refused that way; 15 came within 0.004 m of footGap (0.042 to 0.046) even 5 cm wider; 16 slowed
+  under the middle speed share.
+- The heel route for sanguchito and ocho milonguero is the same machinery (the knot beside the heel): none of their
+  10 rows cleared. Their marks cross beside the standing foot, not behind its heel.
+So none of the 32 ballroom rows and none of the 10 sanguchito and ocho milonguero rows clears by a route that keeps
+the partner legs, the 1.5 cm Argentine brush and the pitch checks. They need marks (content-r12) or a ruling.
