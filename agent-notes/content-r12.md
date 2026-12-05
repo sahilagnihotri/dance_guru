@@ -342,3 +342,20 @@ side.step step 5, his RF back landing 0.04 m forward of his LF and 0.12 to the s
 to the side (DG-111's short step 5); five.step follower 2 "Right foot forward, outside your partner" (0.089,
 0.147); back.corte follower 1 "across your body" (0.168, 0.192); the three "in promenade" cues. Committed instead
 the three readings main approved (47294bc), with the ORT as a known issue.
+
+### DG-168 option (a) and DG-96, tried in exports of 47294bc, neither ships this round
+
+In line redesign: with his step 2 side travel added to the grid (124k layouts), 469 pass reach, centres and
+spacing; none passes all four of her foot cues with margin (best: her step 3 RF 0.03 m ahead, 0.07 to the side).
+The 124 solver probes of cue passing layouts all brought the legs to 0.0075 m or less. With OX 0.06, D 0.32 and
+the solver's leg capsules a lady truly in line in front of a man backing along her line has her legs through his.
+
+Lady outside (open_reverse_outside bundled beside the in line ORT, draft tests from
+DerivedData/content-r12-BallroomFigureTests.ort-outside.swift): 296 tests, 31 failures. Not content: HumanRig
+ballroomHoldIsTheBallroomFrame 9 (his knuckles 0.17 to 0.20 m past her spine, beats 3.1 to 4.1, her outside step),
+joinedHandsMeetPalmToPalm, backArmsWrapRoundThePartner; continuousAcrossStepBoundaries (follower jumps at beats
+4.47, 4.55); SolverPelvisRateTests 0.288 m per beat; grounding pitch 5.3 and 5.5 degrees. Content or rows: own
+feet leader 0 to 4, follower 0, 1, 3, 4; margin 0.0700; her step 5 RF travels 0.622 m (limit 0.6); m3 follower
+stops at the collect point (0.217); her step 3 "outside your partner" cue reads 0.095 ahead, 0.250 to the side
+(needs an outside partner reading in the travel test); level pins for both roles. Blocked on the hold arms
+following her to his right side (body). Reported to main. DEFER(DG-96) DEFER(DG-168)
