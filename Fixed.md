@@ -2,6 +2,7 @@
 
 ## 2026-12-05 (round 12)
 
+- DG-117 part (3c95a4a, body-r12) in ballroom tango the leader's right thigh may come to 0.045 m of the follower's right thigh (Dance Central "Lady's R thigh touches Man's R thigh"; Yoshida 2022; Hilton), every other pair and style keeps 0.06 m; 0.045 is unsourced. LegClearanceTests allowanceIsRightThighToRightThighOnly and ballroomOnlyTheRightThighsComeCloser fail with the general floor at 0.045. No visible change yet (right thighs never under 0.0615 m). Kit 283 of 283, 0 skipped, 89 known at 304c5cf (main).
 - Main gate on a clean export of f7cb808: DanceGuruKit 281 of 281, 0 skipped, 89 known issues (109 at round 11).
 - DG-138 part (9f3ceb7, 3d5084e, 80bf647, 3fc53b0) own feet rows 97 to 77: untraced rows (toe route, turned in foot squares up), the 5 ochos (the pivot lasts until the free foot arrives), the giro rows gone with the four step giros, and the leader's uncrossed count 3 in basic 8 and both baldosas (content-r12, his count 2 left from x -0.42 to -0.52; Basic8ReboteTests now pins the unsourced 0.24 m end drift and 0.65 m travel).
 - DG-41 part (f7cb808, solver-r12) the foot eases onto the ankle arc over more of the swing (aroundEase 0.25 to 0.35): tango pelvis rate jump 0.2398 to 0.2092, pin 0.245 to 0.22. Main falsified with the old ease: pelvisHeightRateHasNoKink fails (0.2398 against 0.22).
