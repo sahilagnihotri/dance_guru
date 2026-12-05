@@ -99,3 +99,36 @@ Gate, clean export of 0e43604 plus FeetMotionTests: 276 tests, 276 passed, 0 fai
 - suggestion for solver-r12 (CouplePoseSolverTests is theirs): `footPathBrushesThroughTheCollectPoint` hairpin
   bound 0.2 now measures 0.0349 and could tighten to 0.05; its doc comment and CouplePoseSolver.swift comments
   at lines 590, 711, 782 still describe `restFloor` as the hairpin floor.
+
+### Trace: why tango.parada follower m1 misses its collect point by 0.064 m
+
+Probed on a clean export of 4ebee99 (`DerivedData/path-r12-trace`, scratch test `ProbeParadaTests`, not committed).
+
+Movement: weight on the left foot at (-0.229, 0.363), which pivots from 120 to 230 degrees (tango, `pivotEnds` 0.3).
+The free right foot goes from (-0.06, 0.35) to (0.244, 0.304). No via points, collect not switched off.
+
+- The solver's first way, `FootPath` through the collect point on the free foot's own side, does pass that
+  point: closest 0.00002 m at u 0.384. That point is (-0.269, 0.432), which is local (+0.08, 0) in the
+  standing foot's start frame. The test uses the same point. But that way comes within 0.047 m of the standing
+  ankle, through the standing foot, because both marks lie on the other side of it. In the standing foot's
+  frames the start is at local (-0.096, -0.140) and the end at (-0.259, 0.400): the free right foot starts and
+  ends on the standing left foot's left.
+- So DG-138's `BesideRoute` takes over (`CouplePoseSolver.besideRoute`: today's way is under `footGap`, and both
+  marks are on one side). It collects on the marks' side, at local (-0.08, 0), in the standing foot's frame as
+  that foot pivots. Measured: the drawn ankle passes within 0.0001 m of local (-0.08, 0) in the turning frame,
+  at t 0.3325. The move aside is zero throughout.
+- Seen through that route's own knots, the turn at its collect point is about 31 degrees, not 172.5: in
+  (0.016, 0.140), out (-0.179, 0.400). By that measure it is a brush, and its slowest share of 0.323 would pass
+  the 0.25 brush bound.
+
+Cause: the test's measure, not the solver or the content. `FootPathTests.collect` (and with it
+`freeFootPassesTheCollectPointAtSpeed`) puts the collect point on the free foot's own side, fixed in the
+standing foot's start frame. For a movement that takes a `BesideRoute`, the foot collects on the other side,
+in the pivoting frame. The solver behaves as DG-138 meant it to. No content change is indicated (no source
+checked on the parada's crossed position).
+
+Fix (owner path-r12 files, FeetMotionTests/FootPathTests; nothing in CouplePoseSolver or scripts/content):
+when a movement takes a `BesideRoute`, take the collect point and turn from the route. That is local
+(side * (collectGap + wider), 0) in the standing foot's turning frame, with side the sign of the start's local
+x. Judge it by that turn. Until then it stays counted as `off the collect point` and is not judged. This is the
+only band movement affected.
