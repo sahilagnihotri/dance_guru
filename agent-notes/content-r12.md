@@ -486,3 +486,25 @@ OS7 ahead 0.14 to 0.22 with OS1_L 0.30 gives leader 0.058 (m8 passes at 0.14 onl
 follower 0.103, pelvis rate 0.246. Every content fix adds bob (DG-117), so none taken. m9 (he holds, she closes
 without weight) and m11 (both point) need withoutWeight as a set and a free foot placed by either role. Turn row 0,
 level advanced. Rows and the proposed travel reading sent to main. DEFER(DG-163)
+
+### Handover: what bundling the outside swivel needs (DEFER(DG-163), 2026-12-05)
+
+Content side is done until body-r12's arms land (DG-96 / DG-163 arms). To bundle:
+1. `author_steps_ballroom.py` main(): add `outside_swivel_figure()` to `figures` and drop the DEFER(DG-163) line.
+2. BallroomFigureTests rows (paste-ready):
+   - timing: `"ballroom.tango.outside.swivel": [2, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 2],  // LF walk S, rock turn S Q Q S Q Q, open finish S, swivel S (step, swivel) Q Q, closed promenade S Q Q S`
+   - turn (everyFigureDeclaresTheTurnItMakes): `"ballroom.tango.outside.swivel": 0` (all four feet end at their start angles)
+   - levels: add `"ballroom.tango.outside.swivel"` to `advanced` (de Boer lists it as Silver)
+   - withoutWeight: `"ballroom.tango.outside.swivel": [9, 11]`, and the placed check must accept either role's free
+     foot (m9 he holds, she closes LF without weight):
+     `let placed = m.leader.placement(before.leader.weight.other).pos != before.leader.placement(before.leader.weight.other).pos || m.follower.placement(before.follower.weight.other).pos != before.follower.placement(before.follower.weight.other).pos`
+   - landing known issues: `"ballroom.tango.outside.swivel 5 leader": "DG-111", "ballroom.tango.outside.swivel 5 follower": "DG-111"`
+3. travelCues m7 and m8 (both roles): the standing-foot reading for "across your body" cues, gate awaiting main's
+   ruling (start side over 0.25 or moved under 0.15; side.step m2 leader starts 0.220 to the side), or known issues.
+4. Pins to add: FeetMotionTests.pinnedLevel rows (alone: leader 0.035, follower 0.084, the follower over the 0.060
+   of the other figures, DG-117), FeetMotionTests exemption 0.0649 and the swivel's 150 to 179 turn band rows
+   (m8 and m10 leader collect off already), LegClearance and OwnFeet rows (alone: legs 0.0649; own feet held=false
+   l7 0.002, f9 0.014, f11 0.000, f14 0.000, check against OwnFeetClearanceTests' known list, solver-r12's file).
+5. Arms: joined hands and her left hand in PP (OS_FBODY 0, OS2_TORSO -30, V 75) wait on body-r12's arm model.
+Scratch tools: DerivedData/content-r12-trav.py (travel readings per movement), content-r12-gate.py (gate list),
+ProbeLevel / ProbeR12 / ProbePelvis files in DerivedData.
