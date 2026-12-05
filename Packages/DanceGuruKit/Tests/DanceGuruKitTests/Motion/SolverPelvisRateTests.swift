@@ -50,8 +50,11 @@ struct SolverPelvisRateTests {
     /// foot round the standing ankle (seed 3 follower beat 61.45, tango.media.luna) it leaves the arc heading
     /// nearly the other way, and the leg's reach follows. Until DG-157 that was a corner (0.205); since, the foot
     /// turns there without a corner but sharply, within a few hundredths of a beat, so at 0.01 beat sampling it
-    /// reads 0.233, a little more than the corner did. Held one sided just over what it measures.
-    static let tangoPinned = 0.245
+    /// reads 0.233, a little more than the corner did. Held one sided just over what it measures. Round 12 (DG-41,
+    /// agent-notes/solver-r12.md): the sequences moved with the content (seed 4 follower beat 53.47, 0.2398, the same
+    /// hook), and a longer ease onto the arc (`CouplePoseSolver.aroundEase` 0.25 to 0.35) brings it to 0.2092 (seed 2
+    /// follower beat 21.48, the same movement); pinned at 0.22.
+    static let tangoPinned = 0.22
 
     @Test func pelvisHeightRateHasNoKink() throws {
         let worst = try Self.worstRateJump()

@@ -104,3 +104,31 @@ The giros went to five movements, so throughToday named rows that no longer exis
 now passes (unrecorded known issue). Removed those 8 rows: 88 to 80. Clean export of 6fd7674 with the table: 279
 tests, 0 failed, 0 skipped, 92 known issues. Pelvis rate: tango 0.2398 (now seed 4 follower beat 53.47, the same
 hook, the sequences moved with the content), milonga 0.0383, vals 0.0120, ballroomTango 0.1177.
+
+### Item 5, DG-41: tango hook and ballroom margin
+
+Sweep (generated advanced sequences, seeds 1 to 7, 0.01 beat; milonga 0.0383 and ballroomTango 0.1177 the same in
+every row):
+
+| aroundEase, aroundSpanLeast | tango worst | vals worst | suites |
+|---|---|---|---|
+| 0.25, 0.15 (before) | 0.2398 seed 4 follower 53.47 | 0.0120 | green |
+| 0.35, 0.15 (taken) | 0.2092 seed 2 follower 21.48 | 0.0105 | green |
+| 0.5, 0.15 | 0.2121 | 0.0096 | not run |
+| 0.25, 0.25 | 0.2194 | 0.0096 | not run |
+| 0.35, 0.25 | 0.2036 | 0.0096 | CouplePoseSolverTests move aside fixtures fail (narrowest 0.009 m) |
+| 0.5, 0.3 | 0.3024 | 0.0096 | not run |
+
+Both tango worsts are tango.media.luna follower movement 4 near t 0.47: the free left foot hooks back out of the
+arc round the standing ankle (z reverses within 0.02 beat) and the pelvis dips 1.5 mm then rises. A longer ease
+softens it; it does not remove it, the arc exit itself still turns sharply. tangoPinned 0.245 to 0.22. Falsified:
+the old ease in the gate export reads 0.2398 and fails `tango.jump <= Self.tangoPinned`.
+
+Ballroom 0.1177 against 0.12: ballroom.tango.five.step leader movement 3 t 0.32, the pelvis rises from the
+lowered count into the next (rate 0.258 to 0.376) while only the free right foot moves. It is not the arc (no
+change across the sweep); it is the rise and fall curve starting on a staccato foot. The bound is already measured
+plus 2 mm per beat, so left as is; smoothing it is a PoseDetail height curve question, not the solver's.
+
+Also removed three own feet rows the DG-62 uncross (3fc53b0) cleared: milonga.baldosa, tango.baldosa and
+tango.basic8 leader 2 (80 to 77). Gate, clean export of 7ee6440 plus these files: 281 pass, 0 fail, 0 skip,
+89 known issues.

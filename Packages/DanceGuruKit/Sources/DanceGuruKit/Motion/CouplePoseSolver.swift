@@ -568,8 +568,12 @@ public struct CouplePoseSolver: Sendable {
     /// How far before and after the stretch inside the ankle ring the free foot's angle round the ankle eases onto
     /// the arc's rate, as a share of that stretch's progress (counted as at least `aroundSpanLeast`, so a foot that
     /// is inside only briefly still turns over a usable stretch), and the band over which its distance from the ankle
-    /// is rounded up onto the ring (DG-157). Unsourced tuning, measured on 2026-12-05 (agent-notes/solver-r10.md).
-    static let aroundEase = 0.25, aroundSpanLeast = 0.15, aroundBand = 0.01
+    /// is rounded up onto the ring (DG-157). Unsourced tuning, measured on 2026-12-05 (agent-notes/solver-r10.md). DG-41,
+    /// round 12 (agent-notes/solver-r12.md): the worst tango pelvis rate jump, the foot hooking out of the arc in
+    /// tango.media.luna follower movement 4, reads 0.2398 m per beat at ease 0.25, 0.2092 at 0.35, 0.2121 at 0.5; with
+    /// the least span at 0.25 instead it falls to 0.2036 but the move aside fixtures fail (CouplePoseSolverTests,
+    /// narrowest 0.009 m). 0.35 keeps every suite green.
+    static let aroundEase = 0.35, aroundSpanLeast = 0.15, aroundBand = 0.01
 
     /// A foot on the floor plan, for keeping the free foot off the standing one (DG-138): its centreline from
     /// the heel, 0.05 m behind the ankle (`FootShape.heelBack`), to the toe, 0.20 m ahead, as
