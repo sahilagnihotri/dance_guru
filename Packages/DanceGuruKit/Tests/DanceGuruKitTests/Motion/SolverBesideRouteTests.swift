@@ -88,4 +88,59 @@ struct SolverBesideRouteTests {
         #expect(gap >= 0.045, "free foot \(gap) m from the standing foot")
         #expect(closest < 0.15, "comes no nearer than \(closest) m")
     }
+
+    /// The closest the free foot's centreline comes to the standing foot's, the closest the ankles come, and where the
+    /// free ankle starts and ends, over a tango movement every 0.01, whichever foot is free.
+    func measureEither(from: DancerPose, to: DancerPose)
+        -> (gap: Double, ankles: Double, start: SIMD2<Double>, end: SIMD2<Double>) {
+        let free = from.weight.other
+        func feet(_ p: BodyPose) -> (free: SIMD2<Double>, freeYaw: Double, stand: SIMD2<Double>, standYaw: Double) {
+            free == .left ? (Self.floor(p.leftFoot), p.leftFootYaw, Self.floor(p.rightFoot), p.rightFootYaw)
+                          : (Self.floor(p.rightFoot), p.rightFootYaw, Self.floor(p.leftFoot), p.leftFootYaw)
+        }
+        var gap = Double.infinity, ankles = Double.infinity
+        for k in 0...100 {
+            let f = feet(solver.solve(from: from, to: to, t: Double(k) / 100, offset: .zero, style: .tango))
+            gap = min(gap, CouplePoseSolver.footGapBetween(f.free, f.freeYaw, f.stand, f.standYaw))
+            ankles = min(ankles, StepValidator.distance(f.free, f.stand))
+        }
+        let a = feet(solver.solve(from: from, to: to, t: 0, offset: .zero, style: .tango))
+        let b = feet(solver.solve(from: from, to: to, t: 1, offset: .zero, style: .tango))
+        return (gap, ankles, a.free, b.free)
+    }
+
+    /// DG-138, tango.basic8 leader movement 3: his right stands at the origin, his left walks from 0.35 m behind it
+    /// (0.08 m to its right) to 0.35 m ahead, 0.02 m to its right, nearly in line with it. Both marks are on the far
+    /// side of the standing foot (the marks cross his feet; reported as content), so his usual way, by the collect
+    /// point on his left, went through the standing foot (0.001 m). In to a collect point on his right and straight on
+    /// to the mark, the free heel came alongside the standing toe as it closed into line (centreline gap 0.0443 m,
+    /// under `footGap`), so that route was refused too. It now passes a point
+    /// beside the standing toe first, 0.25 m ahead, so its heel clears the toe before it comes into line.
+    @Test func freeFootClearsTheToeBeforeComingIntoLine() {
+        let stand = FootPlacement(pos: .zero, angle: 0)
+        let a = SIMD2(0.08, -0.35), b = SIMD2(0.02, 0.35)
+        let from = DancerPose(left: FootPlacement(pos: a, angle: 0), right: stand, weight: .right, torso: 0, pivot: 0)
+        let to = DancerPose(left: FootPlacement(pos: b, angle: 0), right: stand, weight: .left, torso: 0, pivot: 0)
+        let m = measureEither(from: from, to: to)
+        print("BESIDE-ROUTE in line: centreline gap \(m.gap) m, ankles \(m.ankles) m")
+        #expect(m.gap >= CouplePoseSolver.footGap, "free foot \(m.gap) m from the standing foot")
+        #expect(m.ankles >= CouplePoseSolver.ankleGap - 1e-9, "ankles \(m.ankles) m apart")
+        #expect(StepValidator.distance(m.start, a) < 1e-9 && StepValidator.distance(m.end, b) < 1e-9)
+    }
+
+    /// DG-138, tango.sanguchito leader movement 7: his right stands at the origin, his left goes from 0.29 m ahead to
+    /// 0.03 m behind, about 0.2 m to its left, turned 50 and then 45 degrees in toward it on both marks. Keeping that
+    /// turn while it collected, its toe swept across in front of the standing toe (centreline gap 0.0455 m), so the
+    /// route was refused and the foot went through (0.000 m). It now squares up to the standing foot while collected.
+    @Test func turnedInFootSquaresUpWhileCollected() {
+        let stand = FootPlacement(pos: .zero, angle: 0)
+        let a = SIMD2(-0.182, 0.290), b = SIMD2(-0.209, -0.034)
+        let from = DancerPose(left: FootPlacement(pos: a, angle: -50), right: stand, weight: .right, torso: 0, pivot: 0)
+        let to = DancerPose(left: FootPlacement(pos: b, angle: -45), right: stand, weight: .left, torso: 0, pivot: 0)
+        let m = measureEither(from: from, to: to)
+        print("BESIDE-ROUTE turned in: centreline gap \(m.gap) m, ankles \(m.ankles) m")
+        #expect(m.gap >= CouplePoseSolver.footGap, "free foot \(m.gap) m from the standing foot")
+        #expect(m.ankles >= CouplePoseSolver.ankleGap - 1e-9, "ankles \(m.ankles) m apart")
+        #expect(StepValidator.distance(m.start, a) < 1e-9 && StepValidator.distance(m.end, b) < 1e-9)
+    }
 }

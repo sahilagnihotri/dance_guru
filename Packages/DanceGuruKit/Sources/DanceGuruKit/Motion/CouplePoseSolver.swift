@@ -851,12 +851,21 @@ public struct CouplePoseSolver: Sendable {
         /// True for a staccato foot: its path runs on a clock eased `besideRouteEase` of the way to `smoothstep`, so
         /// it sets off and lands more sharply and moves for less of the movement (FeetMotionTests, staccato).
         var eased = false
+        /// Where the free foot takes up a turn of its own against the standing foot, `turnTo` degrees, on its way:
+        /// the progress at which it has it fully, or nil for none.
+        var turnAt: Double? = nil
+        var turnTo = 0.0
 
         /// The free foot's floor point and turn at its progress `u`, the standing foot being `stand(u)`.
         func at(_ u: Double, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> (pos: SIMD2<Double>, yaw: Double) {
             let s = stand(u), eases = CouplePoseSolver.smoothstep(u)
             let clock = eased ? u + CouplePoseSolver.besideRouteEase * (eases - u) : u
-            return (CouplePoseSolver.fromLocal(path.position(clock), s), s.yaw + CouplePoseSolver.lerp(startYaw, endYaw, eases))
+            var yaw = CouplePoseSolver.lerp(startYaw, endYaw, eases)
+            if let c = turnAt, c > 0, c < 1 {
+                let w = clock < c ? CouplePoseSolver.smootherstep(clock / c) : CouplePoseSolver.smootherstep((1 - clock) / (1 - c))
+                yaw += w * CouplePoseSolver.wrap(turnTo - yaw)
+            }
+            return (CouplePoseSolver.fromLocal(path.position(clock), s), s.yaw + yaw)
         }
     }
 
@@ -883,6 +892,10 @@ public struct CouplePoseSolver: Sendable {
     ///   standing foot through its pivot (`collectedThroughPivot`), where it is meant to rest;
     /// - a staccato (ballroom) foot, whose route runs on a partly eased clock (`besideRouteEase`), moves for at most
     ///   `besideRouteMovingMost` of the movement (FeetMotionTests, staccato).
+    /// The ways tried, first to last, until one holds (`besideRouteKnots`), each as the marks turn it and then, for a
+    /// foot turned more than 5 degrees against the standing foot on either mark, squared up to it at the collect
+    /// point (DG-138, round 12: tango.sanguchito leader 7 kept its 48 degree turn in while collected and its toe swept
+    /// past the standing toe at 0.0455 m; squared up it passes at 0.075 m, agent-notes/solver-r12.md).
     static func besideRoute(moveFrom: FootPlacement, moveTo: FootPlacement, collectGap: Double,
                             action: StyleAction, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double),
                             today: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> BesideRoute? {
@@ -898,30 +911,80 @@ public struct CouplePoseSolver: Sendable {
         guard start.x * end.x > 0 else { return nil }
         let side: Double = start.x > 0 ? 1 : -1
         let span = action.footArrives - action.footStarts
-        let route = BesideRoute(path: FootPath(start: start, collect: SIMD2(side * collectGap, 0), via: [], end: end),
-                                startYaw: wrap(moveFrom.angle - s0.yaw), endYaw: wrap(moveTo.angle - s1.yaw),
-                                eased: span < 1)
+        let startYaw = wrap(moveFrom.angle - s0.yaw), endYaw = wrap(moveTo.angle - s1.yaw)
+        for knots in besideRouteKnots(start: start, end: end, side: side, collectGap: collectGap) {
+            for parallel in [false, true] {
+                var route = BesideRoute(path: FootPath(start: start, collect: nil, via: knots, end: end),
+                                        startYaw: startYaw, endYaw: endYaw, eased: span < 1)
+                if parallel {
+                    // Collected parallel to the standing foot: a foot turned in or out against it on both marks turns
+                    // square to it while it passes, so its toe or heel does not sweep across the standing foot.
+                    guard abs(startYaw) > 5 || abs(endYaw) > 5 else { continue }
+                    route.turnAt = clockNearest(route.path, to: knots.first { $0.y == 0 } ?? SIMD2(side * collectGap, 0))
+                    route.turnTo = 0
+                }
+                if checked(route, span: span, stand: stand) { return route }
+            }
+        }
+        return nil
+    }
+
+    /// The ways the foot is tried by, in the standing foot's frame: in to the collect point beside the standing ankle,
+    /// wider by up to 2 cm, and, where a mark lies nearly in line ahead of the standing toe or behind its heel, by a
+    /// point beside that toe or heel first, so the free foot's heel clears the standing toe (or its toe the standing
+    /// heel) before it comes into line.
+    static func besideRouteKnots(start: SIMD2<Double>, end: SIMD2<Double>, side: Double, collectGap: Double) -> [[SIMD2<Double>]] {
+        var all: [[SIMD2<Double>]] = []
+        let clearAhead = footAhead + footBack, clearBehind = -(footBack + footAhead)
+        func inLine(_ p: SIMD2<Double>) -> Bool { abs(p.x) < collectGap && (p.y > clearAhead || p.y < clearBehind) }
+        for wider in besideRouteWider {
+            let x = side * (collectGap + wider)
+            var knots = [SIMD2(x, 0.0)]
+            all.append(knots)
+            if inLine(start) { knots.insert(SIMD2(x, start.y > 0 ? clearAhead : clearBehind), at: 0) }
+            if inLine(end) { knots.append(SIMD2(x, end.y > 0 ? clearAhead : clearBehind)) }
+            if knots.count > 1 { all.append(knots) }
+        }
+        return all
+    }
+
+    /// The clock at which `path` comes nearest `point`.
+    static func clockNearest(_ path: FootPath, to point: SIMD2<Double>) -> Double {
+        let n = besideRouteSamples
+        return (0...n).map { Double($0) / Double(n) }.min {
+            StepValidator.distance(path.position($0), point) < StepValidator.distance(path.position($1), point)
+        } ?? 0.5
+    }
+
+    /// Whether a route keeps the free foot clear of the standing foot and moving, as `besideRoute` lists.
+    static func checked(_ route: BesideRoute, span: Double, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> Bool {
+        let n = besideRouteSamples
+        let us = (0...n).map { Double($0) / Double(n) }
         let points = us.map { route.at($0, stand: stand) }
         for (k, u) in us.enumerated() {
             let a = stand(u)
-            if footGapBetween(points[k].pos, points[k].yaw, a.pos, a.yaw) < footGap { return nil }
-            if StepValidator.distance(points[k].pos, a.pos) < ankleGap { return nil }
+            if footGapBetween(points[k].pos, points[k].yaw, a.pos, a.yaw) < footGap { return false }
+            if StepValidator.distance(points[k].pos, a.pos) < ankleGap { return false }
         }
         let speeds = zip(points, points.dropFirst()).map { StepValidator.distance($0.pos, $1.pos) }
         let standing = us.map(stand)
         let collected = collectedThroughPivot(moving: points.map(\.pos), standing: standing.map(\.pos),
                                               standingYaw: standing.map(\.yaw))
         guard let peak = speeds.max(), peak > 0,
-              collected || (speeds[(n / 5)..<(4 * n / 5)].min() ?? 0) / peak >= besideRouteSlowest else { return nil }
+              collected || (speeds[(n / 5)..<(4 * n / 5)].min() ?? 0) / peak >= besideRouteSlowest else { return false }
         // A staccato foot moves faster than a fifth of its peak for at most `besideRouteMovingMost` of the movement.
         let moving = Double(speeds.filter { $0 > 0.2 * peak }.count) / Double(speeds.count) * span
-        if span < 1, moving > besideRouteMovingMost { return nil }
-        return route
+        if span < 1, moving > besideRouteMovingMost { return false }
+        return true
     }
 
     /// How finely `besideRoute` checks a route, in samples of the foot's progress. Unsourced: as fine as the
     /// 0.01 beat sampling of OwnFeetClearanceTests over a one beat movement.
     static let besideRouteSamples = 100
+    /// How much wider than `collectGap` the route's collect point may sit, tried in turn. Unsourced: up to 2 cm
+    /// keeps the free ankle within 0.10 m of the standing ankle, well inside the 0.15 m a long step must come in to
+    /// (CouplePoseSolverTests).
+    static let besideRouteWider: [Double] = [0, 0.01, 0.02]
     /// The slowest a rerouted foot may go through the middle of its travel, as a share of its fastest: the 0.25
     /// FeetMotionTests holds every brushing foot to, with a little room, since the poses it measures pass the leg's
     /// reach as well. Unsourced: at 0.3 tango.ochos.forward follower 1 (0.279) kept today's way.

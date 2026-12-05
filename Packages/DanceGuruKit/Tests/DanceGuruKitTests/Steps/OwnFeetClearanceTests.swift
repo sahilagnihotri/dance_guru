@@ -78,7 +78,9 @@ struct OwnFeetClearanceTests {
     /// path and from charted crosses, pivots and closes, not from an authored via: see agent-notes/content-r5.md.
     /// Round 11 took out the 11 whose marks lie on one side of the standing foot and that the solver now routes
     /// in beside the standing ankle and out again (`CouplePoseSolver.BesideRoute`, agent-notes/solver-r11.md), then
-    /// the 11 leader pivots whose free foot stays collected beside the standing ankle while it turns.
+    /// the 11 leader pivots whose free foot stays collected beside the standing ankle while it turns. Round 12 took out
+    /// 4 more that the route now takes by a point beside the standing toe or squared up to the standing foot
+    /// (agent-notes/solver-r12.md).
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 1": 0.008, // beat 2.73 free right lift 0.003
         "ballroom.tango.back.corte leader 2": 0.000, // beat 3.58 free left lift 0.021
@@ -105,8 +107,6 @@ struct OwnFeetClearanceTests {
         "ballroom.tango.promenade follower 4": 0.000, // beat 5.47 free right lift 0.025
         "ballroom.tango.side.step leader 2": 0.000, // beat 3.27 free left lift 0.015
         "ballroom.tango.side.step leader 3": 0.000, // beat 4.65 free right lift 0.016
-        "ballroom.tango.side.step follower 1": 0.012, // beat 1.37 free left lift 0.021
-        "ballroom.tango.side.step follower 3": 0.016, // beat 4.61 free left lift 0.014
         "ballroom.tango.walks leader 2": 0.001, // beat 4.73 free left lift 0.003
         "ballroom.tango.walks leader 3": 0.001, // beat 5.22 free right lift 0.003
         "ballroom.tango.walks leader 6": 0.000, // beat 9.47 free left lift 0.025
@@ -119,7 +119,6 @@ struct OwnFeetClearanceTests {
         "milonga.baldosa leader 2": 0.001, // beat 2.63 free right lift 0.009
         "tango.baldosa leader 2": 0.001, // beat 5.25 free right lift 0.009
         "tango.basic8 leader 2": 0.001, // beat 5.25 free right lift 0.009
-        "tango.basic8 leader 3": 0.001, // beat 6.61 free left lift 0.008
         "tango.basic8 follower 4": 0.001, // beat 9.42 free left lift 0.008
         "tango.basic8 follower 6": 0.000, // beat 12.97 free left lift 0.010
         "tango.cruzada follower 2": 0.000, // beat 5.51 free left lift 0.007
@@ -163,7 +162,6 @@ struct OwnFeetClearanceTests {
         "tango.sanguchito leader 2": 0.000, // beat 4.36 free right lift 0.009
         "tango.sanguchito leader 3": 0.000, // beat 5.87 free left lift 0.004
         "tango.sanguchito leader 4": 0.000, // beat 6.24 free right lift 0.004
-        "tango.sanguchito leader 7": 0.000, // beat 11.03 free left lift 0.010
         "tango.sanguchito follower 0": 0.000, // beat 1.51 free left lift 0.007
         "tango.sanguchito follower 1": 0.000, // beat 2.13 free right lift 0.002
         "tango.sanguchito follower 5": 0.026, // beat 8.07 free right lift 0.002
@@ -196,7 +194,7 @@ struct OwnFeetClearanceTests {
                     seen.insert(k)
                     let message: Comment = "\(k): free \(w.free) foot \(Self.f(w.gap)) m from the standing foot at beat \(Self.f(w.beat, 2)), sole \(Self.f(w.lift)) m up"
                     if Self.throughToday[k] != nil {
-                        // DEFER(DG-138): the 97 movements held here, one TODO item for the whole table.
+                        // DEFER(DG-138): the 93 movements held here, one TODO item for the whole table.
                         withKnownIssue("\(k) passes through the standing foot from its marks") {
                             #expect(w.gap >= Self.minimumGap, message)
                         }
