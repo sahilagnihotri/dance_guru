@@ -268,4 +268,86 @@ struct HumanFigureTests {
             }
         }
     }
+
+    // MARK: Skirt (DG-38, DG-68)
+
+    /// The skirt shows once she wears a dress, follows her legs on every `apply` and never cuts them, and hides
+    /// when the dress is taken off. Also measured against her real legs, below.
+    @Test func followerWearsASkirt() async throws {
+        let follow = try await figure(.follower)
+        #expect(!follow.skirt.isEnabled)
+        #expect(await follow.wear(dress: .classic, shoes: .sandal))
+        #expect(follow.skirt.isEnabled)
+        let step = try #require(StepCatalog.library.first { $0.id == "tango.walk" })
+        let sequence = PracticeSequence.single(step)
+        var frames = 0
+        for i in 0..<16 {
+            let beat = sequence.durationBeats * Double(i) / 15
+            let f = HumanRetarget.refit(solver.pose(sequence: sequence, atBeat: beat, role: .follower), to: follow.rig,
+                                        solverAnkleHeight: solver.dimensions.ankleHeight)
+            follow.apply(f)
+            let shape = try #require(follow.skirtShape)
+            #expect(shape.positions.count == Skirt.rings * Skirt.segments)
+            let bounds = try #require(follow.skirt.model?.mesh.bounds)
+            let hemY = shape.positions.last!.y
+            #expect(abs(Double(bounds.min.y) - hemY) < 0.002, "mesh not rebuilt at beat \(beat)")
+            func at(_ j: String) -> SIMD3<Double> { SIMD3<Double>(follow.position(of: j)!) }
+            let legs = Skirt.Legs(pelvis: at("pelvis"), hips: (at("thigh_l"), at("thigh_r")),
+                                  knees: (at("calf_l"), at("calf_r")), ankles: (at("foot_l"), at("foot_r")))
+            let worst = shape.positions.map { Skirt.outside($0, legs).gap }.min()!
+            #expect(worst >= Skirt.clearance - 0.001, "beat \(beat): a vertex \(worst) m outside her legs")
+            frames += 1
+        }
+        #expect(frames == 16)
+        #expect(await follow.wear(dress: nil, shoes: nil))
+        #expect(!follow.skirt.isEnabled)
+    }
+
+    /// The skirt keeps clear of capsules, not of the mesh, so the capsules must hold her real legs. In the
+    /// bind pose each body vertex is given to the nearest bone (legs, arms, spine); along each thigh (10 to 90
+    /// percent of the way from hip to knee) and the top half of each shin, in tenths, the farthest vertex from
+    /// the bone's axis must be within the smallest radius `Skirt` gives that tenth (`thighProfile`,
+    /// `shinProfile`, which were measured here).
+    @Test func skirtCapsulesHoldHerLegs() async throws {
+        let follow = try await figure(.follower)
+        let contents = try #require(follow.model.model?.mesh.contents)
+        var points: [SIMD3<Double>] = []
+        for model in contents.models {
+            for part in model.parts { points += part.positions.elements.map { SIMD3<Double>(HumanFigure.turn.act($0)) } }
+        }
+        func rest(_ j: String) throws -> SIMD3<Double> { SIMD3<Double>(try #require(follow.restPosition(of: j))) }
+        var bones: [(name: String, a: SIMD3<Double>, b: SIMD3<Double>)] = []
+        for (a, b) in [("pelvis", "spine_01"), ("spine_01", "spine_02"), ("spine_02", "spine_03"),
+                       ("thigh_l", "calf_l"), ("calf_l", "foot_l"), ("thigh_r", "calf_r"), ("calf_r", "foot_r"),
+                       ("upperarm_l", "lowerarm_l"), ("lowerarm_l", "hand_l"), ("upperarm_r", "lowerarm_r"),
+                       ("lowerarm_r", "hand_r")] {
+            bones.append(("\(a)", try rest(a), try rest(b)))
+        }
+        var report: [String] = [], failed = false
+        for (bone, profile, upTo) in [("thigh_l", Skirt.thighProfile, 0.9), ("thigh_r", Skirt.thighProfile, 0.9),
+                                      ("calf_l", Skirt.shinProfile, 0.5), ("calf_r", Skirt.shinProfile, 0.5)] {
+            let me = try #require(bones.firstIndex { $0.name == bone })
+            var band = [Double](repeating: 0, count: 10)
+            for p in points {
+                let near = bones.indices.min { simd_length(p - Skirt.closest(p, bones[$0].a, bones[$0].b).0)
+                    < simd_length(p - Skirt.closest(p, bones[$1].a, bones[$1].b).0) }!
+                guard near == me else { continue }
+                let (q, t) = Skirt.closest(p, bones[me].a, bones[me].b)
+                guard t > 0.1, t < upTo else { continue }
+                let k = min(Int(t * 10), 9)
+                band[k] = max(band[k], simd_length(p - q))
+            }
+            var line = bone
+            for k in 1..<Int(upTo * 10) {
+                let t = (Double(k) + 0.5) / 10
+                let allowed = min(Skirt.radius(profile, Double(k) / 10), Skirt.radius(profile, Double(k + 1) / 10))
+                line += String(format: " %.1f:%.3f/%.3f", t, band[k], allowed)
+                if band[k] > allowed { failed = true }
+            }
+            report.append(line)
+        }
+        print("SKIRT-CAPSULES points \(points.count): " + report.joined(separator: "; "))
+        #expect(points.count > 1000)
+        #expect(!failed, "\(report)")
+    }
 }

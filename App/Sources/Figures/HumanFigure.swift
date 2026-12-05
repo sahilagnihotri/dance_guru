@@ -230,6 +230,8 @@ final class HumanFigure: DancerFigure {
         root.addChild(holder)
         root.addChild(arrow)
         root.addChild(axis)
+        skirt.isEnabled = false
+        root.addChild(skirt)
         tint()
     }
 
@@ -237,6 +239,48 @@ final class HumanFigure: DancerFigure {
 
     /// What the follower wears, once `wear` has painted it; nil before that and for the leader.
     private(set) var outfit: (dress: Dress?, shoes: Shoes?)?
+
+    /// The follower's skirt (DG-38, DG-68): a cloth tube rebuilt from her posed legs on every `apply`
+    /// (`Skirt`), shown once she wears a dress, in the dress's colour. The dress painted on the body stays
+    /// for the bodice; below the waist the skirt covers it.
+    let skirt = ModelEntity()
+
+    /// Shows the skirt in `dress`'s colour, or hides it for nil.
+    func dressSkirt(_ dress: Dress?) {
+        guard role == .follower, let dress else {
+            skirt.isEnabled = false
+            return
+        }
+        var cloth = PhysicallyBasedMaterial()
+        let c = dress.colour
+        cloth.baseColor = .init(tint: PlatformColor(red: CGFloat(c.x), green: CGFloat(c.y), blue: CGFloat(c.z), alpha: 1))
+        cloth.roughness = .init(floatLiteral: Float(dress.roughness))
+        cloth.metallic = .init(floatLiteral: 0)
+        cloth.faceCulling = .none
+        skirt.model = ModelComponent(mesh: skirt.model?.mesh ?? .generateBox(size: 0.001), materials: [cloth])
+        skirt.isEnabled = true
+        if lastPosition.count == index.count { shapeSkirt() }
+    }
+
+    /// The skirt's vertices for the last `apply`, in the couple frame.
+    private(set) var skirtShape: Skirt?
+
+    private func shapeSkirt() {
+        func at(_ joint: String) -> SIMD3<Double> { SIMD3<Double>(position(of: joint) ?? .zero) }
+        let legs = Skirt.Legs(pelvis: at("pelvis"), hips: (at("thigh_l"), at("thigh_r")),
+                              knees: (at("calf_l"), at("calf_r")), ankles: (at("foot_l"), at("foot_r")))
+        let shape = Skirt(legs, length: Skirt.length(thigh: rig.thigh))
+        skirtShape = shape
+        var mesh = MeshDescriptor(name: "skirt")
+        mesh.positions = MeshBuffer(shape.positions.map { SIMD3<Float>($0) })
+        mesh.normals = MeshBuffer(shape.normals.map { SIMD3<Float>($0) })
+        mesh.primitives = .triangles(Skirt.indices(slit: (outfit?.dress ?? .classic) != .classic))
+        do {
+            skirt.model?.mesh = try MeshResource.generate(from: [mesh])
+        } catch {
+            Self.log.error("building the skirt failed: \(error, privacy: .public)")
+        }
+    }
 
     private static var painter: OutfitPainter?
     private static var painted: [String: OutfitPainter.Painted] = [:]
@@ -280,6 +324,7 @@ final class HumanFigure: DancerFigure {
             try normal.replace(withImage: images.normal, options: .init(semantic: normal.semantic ?? .normal))
             try roughness.replace(withImage: images.roughness, options: .init(semantic: roughness.semantic ?? .raw))
             outfit = (dress, shoes)
+            dressSkirt(dress)
             return true
         } catch {
             Self.log.error("painting the follower's outfit failed: \(error, privacy: .public)")
@@ -397,6 +442,7 @@ final class HumanFigure: DancerFigure {
         model.jointTransforms = pose3.local
         lastPosition = pose3.position
         lastRotation = pose3.rotation
+        if skirt.isEnabled { shapeSkirt() }
 
         let arrowAt = FigureGeometry.torsoArrow(pose), axisAt = FigureGeometry.axis(pose)
         place(arrow, from: arrowAt.from, to: arrowAt.to)

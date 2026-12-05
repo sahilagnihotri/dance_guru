@@ -379,3 +379,30 @@ teaching material on terminal stance heel rise (no primary figure for the foot f
 contact). None gives a heel release, toe release, room fade timing or a per frame pitch bound. Nothing changed;
 -25 heel room, 15 toe room, roomFadeBeats 0.5 and the 4 degree jump bound stay unsourced. Worth reading if the
 sandbox ever reaches them: the Laguna thesis and Stepputat's 2025 tango book (knee angle and ankle distance).
+
+### Laguna 2021 read (web-fetch saved the PDF): no foot angles
+
+"Biomechanical analysis and metric interpretation of 'walking' in tango dance", European Review of Artistic
+Studies 2020 vol 11 n 4 (https://doi.org/10.37334/eras.v11i4.249). Qualitative and metric only: in the backward
+step "foot supports are reversed (phalanges-metatarsal-plantar-heel)" (p. 9, toe first, as backLead already
+draws), tango steps 60 to 72 per minute against 105 to 120 in the street, tango step "approximately 20% greater"
+than a street step (p. 10). No heel rise, toe angle, fade timing or pitch rate. DG-140 and DG-141 unchanged.
+
+### DG-38, DG-68 skirt
+
+`Skirt` (Motion/Skirt.swift): 12 rings by 36, waist 0.10 m over the pelvis joint to 0.08 m below the bind pose
+knee, radius 0.15 to 0.30, rings level, centre easing from over the pelvis to between the legs; each vertex marches
+out from its ring centre (0.02 m steps, then six halvings) until 0.012 m clear of every thigh and shin. Leg radii
+are MEASURED from the bundled follower mesh in bind pose (HumanFigureTests.skirtCapsulesHoldHerLegs): farthest
+vertex per tenth, thigh 0.132 to 0.075, shin 0.089 to 0.113 (calf behind the bone). Slit dresses (slit, open back,
+black velvet) leave out the faces from ring 2 down between 0.25 pi and 1.10 pi (her front right), so
+FigureRenderTests' cut checks still hold: dress-check right thigh bare 0.522 (gate 0.5, thin), slit and open back
+right thigh cloth 0.334, black velvet 0.091, classic 0.993. HumanFigure: `skirt` entity, double sided PBR in the
+dress colour, rebuilt from the posed joints on every `apply` once a dress is worn, hidden for none.
+Falsified: no march, package neverCutsTheLegs -0.085 m into the left thigh (giro.left 4.1); thigh profile 0.12 at
+the top, app skirtCapsulesHoldHerLegs fails; no rebuild on apply, app followerWearsASkirt fails. A smaller hem
+cannot cut the legs (the march pushes it out); it fails hemHangsLevelBelowTheKnees instead.
+Gates on a fresh export of 7bb566e plus the four files: kit 288 of 288, 0 skipped; app DanceGuruTests 282 passed.
+Not covered: the skirt against HIS legs (close and ballroom holds bring his thigh against hers), and the look.
+Renders: dress-60.png and basic8-side.png read as a flared knee length skirt; a ledge shows where the skirt's
+waist ring meets the painted bodice.
