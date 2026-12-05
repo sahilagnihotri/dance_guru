@@ -314,3 +314,31 @@ Not cleared, measured on 2026-12-05 with ProbeR12, each a DEFER(DG-138) in the s
 - parada follower 4: her LF lands home across her RF toe; no angle helps; moving her ocho RF out and routing the
   way home brings her LF 0.003 to 0.026 m from his parada foot.
 - ORT leader 0: waits for the DG-168 redesign.
+
+### DG-117 shorter ballroom strides (WALK 0.27), measured, not landed
+
+Every ballroom figure regenerated at WALK 0.27 on an export of 47294bc (FeetMotionTests.ballroomTangoHoldsItsLevel,
+movements that would not route left straight): walks follower 0.043 to 0.029 m, walks leader 0.035 to 0.034 m;
+every other ballroom row unchanged. foot_routes then cannot route walks leader 1 and follower 1 or rock.turn
+leader 0, follower 0 and follower 1: at 0.27 the free foot starts toe to heel behind the standing foot (walks
+leader 1: 0.019 m centreline to centreline, 0.046 needed), which OwnFeetClearanceTests flags whatever the route.
+Clearing it needs wider walk tracks, a geometry change to every walk, not a route. Reported to main; stopped
+there as main asked. DEFER(DG-117)
+
+### DG-163 bundled in an export (47294bc), 13 failures
+
+With the margin exemption extended to ballroom.tango.outside.swivel at 0.0649 (the rock turn's LF walk, beat 1.50)
+the exemption holds. Still failing: the timing table (BallroomFigureTests, mine); the m8 leader turn band (160.9
+degrees, 0.448, mine); own feet leader 7 and 8, follower 9, 11 and 14; level pins for both roles; staccatoAllowed
+for m1 leader 0.510; HumanRig joinedHandsMeetPalmToPalm and backArmsWrapRoundThePartner; SolverPelvisRateTests
+0.333 m per beat (seed 5 leader beat 53.40). The arms and the pelvis rate are not content. Left unbundled.
+DEFER(DG-163)
+
+### DG-168 single standing foot rule, tried
+
+Every forward or back cue measured as where the foot lands from the standing foot, in the facing it lands in,
+fails 10 cues on 47294bc content: ORT follower 2 (0.121 ahead, 0.214 side) and 3 (0.089, 0.132); rock.turn and
+side.step step 5, his RF back landing 0.04 m forward of his LF and 0.12 to the side, her LF 0.053 ahead and 0.094
+to the side (DG-111's short step 5); five.step follower 2 "Right foot forward, outside your partner" (0.089,
+0.147); back.corte follower 1 "across your body" (0.168, 0.192); the three "in promenade" cues. Committed instead
+the three readings main approved (47294bc), with the ORT as a known issue.
