@@ -545,7 +545,7 @@ def open_reverse_turn_outside(c, centres, frames):
     # 3 S: LF back in CBMP backing LOD, as in the lady in line version. Lady RF forward in CBMP, outside partner,
     # facing LOD: on or across her left foot's line, ahead of it, well to his right.
     l3 = held(C[3], A[3], "leader left", 0.04, -0.06)
-    f3 = local(c.f["left"], 315, OUT3_SIDE, OUT3_AHEAD)
+    f3 = local(c.f["left"], 315, OUT3_SIDE, OUT3_AHEAD) if OUT3_OP is None else local(l3, 135, OX + OUT3_OP, D)
     c.move(S, l3, a=135, torso=OUT3_TORSO[0], follower_angle=315, follower_torso=OUT3_TORSO[1], follower_to=f3,
            cue=("Left foot back with the turn, across your body, your partner outside on your right",
                 "Right foot forward across your body, outside your partner on their right"))
@@ -609,6 +609,13 @@ def open_reverse_turn_outside(c, centres, frames):
 #     more than 0.05 m in 0.01 beat at beats 4.29, 4.34, 10.29 and 10.34 of generated sequences (which sequence
 #     and which joint not traced).
 OUT3_SIDE, OUT3_AHEAD = -0.26, 0.47
+# OUT3_OP: when set, her RF on 3 is paired with his LF as the five step's step 3 pairs it (FIVE_OP outside the
+# closed hold's pairing) instead of travelling from her left by OUT3_SIDE and OUT3_AHEAD. Measured 2026-12-05 on
+# 3fc53b0 (agent-notes/content-r12.md, DG-96): OUT3_OP 0.06, OUT3_TORSO (115, 295) and OUT_FINISH_SHIFT (0.12,
+# -0.08) pass every hand, leg (0.0844 m), pelvis and grounding check, and its own feet failures are exactly the
+# lady in line version's held rows; but her RF on 3, cued forward, then travels 0.25 m BACK, because steps 1 and
+# 2 (shared with the lady in line version) already leave it beside him. Not bundled. DEFER(DG-96)
+OUT3_OP = None
 OUT_BACK4, OUT4_RIGHT = BACK4, 0.06
 OUT4_SIDE, OUT4_AHEAD, OUT4_FRAME = 0.12, L4_AHEAD, L4_FRAME
 OUT5_VIA = [(0.25, 0.0)]

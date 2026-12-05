@@ -203,3 +203,30 @@ Gate: clean export of 11e9f42 plus the three JSON, Basic8ReboteTests, and OwnFee
 leader 2 rows dropped (export only): 281 tests, 0 failed, 0 skipped, 89 known. Falsified in the export: HEAD's
 basic8 JSON fails "count 3: his right is -0.06 m to the right of his left, his feet cross"; the new JSON with
 counts 7 and 8 moved 0.06 m right fails "the basic eight ends 0.18 m to his left" (and the validator's end shape).
+
+### DG-96 round 2: hands and pelvis fixed, blocked on her steps 1 and 2
+
+Bundled on clean exports of 3fc53b0 (with the three basic eight rows dropped). With the old constants and
+OUT_FINISH_SHIFT (0, -0.04): 26 failures, now including 9 in body-r12's new ballroomHoldIsTheBallroomFrame (his
+knuckles 0.17 to 0.20 m past her spine, his left hand below his shoulder, beats 3.6 to 4.1, her step 3 outside).
+Fix found: pair her RF on 3 with his LF as the five step does (new OUT3_OP option): local(l3, 135, OX + OP, D),
+torsos (115, 295). Grid (ProbeR12, legs min, then filtered suite):
+| OUT3_OP | finish shift | legs | follower 2 own feet |
+| 0.10 | (0, -0.04) | 0.0640 | 0.020 (new) |
+| 0.10 | (0.08, -0.08) / (0.12, -0.08) | 0.0776 / 0.0850 | 0.020 |
+| 0.06 | (0.08, -0.08) / (0.12, -0.08) | 0.0769 / 0.0844 | clear |
+| 0.02 | (0.12, -0.08) | 0.0829 | 0.016 |
+| 0.14, 0.18 | (0.12, -0.08) | 0.0851, 0.0856 | 0.000 at 0.14 |
+OUT3_OP 0.06 with (0.12, -0.08), full suite: 281 tests, 13 failures. All hands, legs, margin, pelvis rate and
+grounding pass. Left: own feet leader 0 to 5 and follower 0, 1, 3, 4 (0.004, 0.000, 0.000, 0.001, 0.000, 0.000;
+0.011, 0.000, 0.000, 0.000), the same set of movements, standing feet and gaps (within 0.005) as the lady in line
+rows; the pelvis level pins (measured follower 0.029, leader 0.025, human figure); the rhythm table.
+With the figure registered in BallroomFigureTests (timing, turn, level, the chart test run for both ids, and a new
+outside on 3 / in line on 4 check, kept in DerivedData/content-r12-BallroomFigureTests.ort-outside.swift) one more
+fails: travelCuesMoveTheFootThatWay, her RF on 3 ("Right foot forward across your body") travels 0.250 m BACK.
+Cause: after steps 1 and 2, shared with the lady in line version, her RF already stands beside him on his right
+(0.25 m to his right, level with him), so any mark in front of him that the hold accepts is behind it. The lady in
+line version has the same defect: her RF on 3, cued "Right foot forward in line with your partner", travels 0.255 m
+back (from (0.12, 0.55) to (0.099, 0.211), her facing 315); the cue test skips it because its pattern needs a comma,
+"across" or the end after "forward". Fixing either needs her steps 1 and 2 reshaped (her step 2 LF to carry her
+round in front of him), which changes the bundled in line figure and its held rows. Not bundled. DEFER(DG-96)
