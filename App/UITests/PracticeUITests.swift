@@ -58,7 +58,7 @@ final class PracticeUITests: XCTestCase {
         XCTAssertEqual(level.value as? String, "Beginner")
         XCTAssertEqual(app.buttons["practice.style"].value as? String, "Argentine tango: Tango")
         level.tap()
-        XCTAssertFalse(app.buttons["Advanced"].exists, "no figure is Advanced, so it is not offered")
+        XCTAssertFalse(app.buttons["Advanced"].exists, "no tango figure is Advanced, so it is not offered")
         let intermediate = app.buttons["Intermediate"].firstMatch
         XCTAssertTrue(intermediate.waitForExistence(timeout: 5), "Intermediate is offered")
         intermediate.tap()
@@ -76,6 +76,21 @@ final class PracticeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["practice.style"].exists, "no style menu while dancing")
         app.buttons["practice.stop"].tap()
         XCTAssertTrue(level.waitForExistence(timeout: 5), "the level menu is back after Stop")
+
+        // DG-160, DG-123: ballroom has the five step, an Advanced figure, so its level menu offers Advanced.
+        app.buttons["practice.style"].tap()
+        let ballroom = app.buttons["style.ballroom.tango"].firstMatch
+        XCTAssertTrue(ballroom.waitForExistence(timeout: 5), "ballroom tango is in the style menu")
+        ballroom.tap()
+        XCTAssertEqual(app.buttons["practice.style"].value as? String, "Ballroom: Tango")
+        level.tap()
+        let advanced = app.buttons["Advanced"].firstMatch
+        XCTAssertTrue(advanced.waitForExistence(timeout: 5), "ballroom offers Advanced")
+        advanced.tap()
+        XCTAssertEqual(level.value as? String, "Advanced")
+        app.buttons["practice.useBuiltIn"].tap()
+        XCTAssertTrue(app.staticTexts["practice.count"].waitForExistence(timeout: 5), "Advanced builds a sequence")
+        app.buttons["practice.stop"].tap()
     }
 
     /// DG-90 and DG-105: the built-in rhythm of Ballroom tango shows its competition tempo range, and the
