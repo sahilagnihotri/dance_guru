@@ -259,3 +259,29 @@ Still held, DEFER(DG-138):
   and leader 4 (count 5, his right closing on the inside) routed with the plain lane: gap 0.103 m, legs 0.0736 m.
   Kit 270 tests, 0 failed, 0 skipped. Falsified: HEAD's unrouted basic8 with the row gone fails exactly
   `tango.basic8 leader 4` (0.004 m at beat 8.65).
+
+More cross-room tried (not cleared, DEFER(DG-138)): baldosa leader 2 with points in front of his toe: (0.25, 0.12)
+gives own feet 0.056 but legs 0.0629 (margin 0.072) and collect 0.276; other shapes 0.020 to 0.047 legs or a
+cross. side.step leader 3 with a three point lane, own feet 0.061 but legs 0.024. side.step leader 2 at gap 0.07,
+0.038. These all come down to the partner standing where the lane runs: a chart change (his step further outside)
+or an exemption, both rulings.
+
+### DG-138 marks class: stopped, needs a ruling
+
+The ballroom marks (back.corte 1 and 2, ORT 0 and 1 both roles, promenade 0 and 1 both roles, walks 2 and 3 both
+roles) are all the CBMP step that lands on the standing foot's line, a short distance ahead or behind (ORT 0.21 m,
+link step 1 0.13 m ahead of the leading foot; follower ORT back 0.295 m). Sources: de Boer and Dance Central chart
+"LF fwd in CBMP", CBMP being "on or across the line of the supporting foot" (DG-99); Dance Central calls link
+step 1 a "small step". Two ways to give 0.045 m between centrelines, both measured on a clean export of 0234dac:
+- across the line (still CBMP by the definition): LINK1_ACROSS and STEP1_CROSS at 0.05, 0.06 and 0.08 m. Nothing
+  clears: the mark is then on the far side and the step becomes a cross through the standing foot (promenade
+  leader 0 0.000 to 0.004, ORT 0.000 to 0.002, walks link the same), and a lane cannot route a step that lands
+  less than 0.30 m ahead (the free foot's heel would meet the standing toe).
+- longer (charts give no length): ORT STEP1_FORWARD 0.25, 0.27, 0.30 with STEP1_BACK 0.26, 0.28, 0.30. At 0.27 /
+  0.28 and above ORT leader 0 and follower 0 clear, but the legs fall to 0.062 to 0.069 m (ORT is held to the
+  0.072 m margin) and the following pivot movements (leader 1, follower 1) still cross. The link's "small step"
+  cannot be lengthened that far without going against Dance Central.
+So the ballroom marks need either a ruling to accept a longer CBMP step with a lower leg margin, or the solver's
+cross-short timing (collect, pivot, then step out), which is the remaining DG-138 solver work. Not touched:
+parada follower 4 and 5 and sanguchito (the sacada family's foot contact; no source says her own feet touch, so
+left as they are per the lead's rule).
