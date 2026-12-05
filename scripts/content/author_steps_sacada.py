@@ -152,13 +152,18 @@ def sacada():
     # pivots, steps forward across him with her right, and as her left trails behind he steps into the
     # space it leaves. His step stops just short of her foot, as teachers advise beginners to start.
     L1 = around(-20, 0.42)
-    R2 = around(-70, 0.44)
+    # DG-174: at 0.44 m and her chest at 138 her left hand, on his right arm in the open embrace, fell 5.9 cm short
+    # of it from beat 3.55 (HumanRigTests.armsReachTheirTargetsFromTheSkeletonsShoulders, from the skeleton's own
+    # shoulders). 0.41 m with her chest at 125 reaches it on every frame; his legs stay 0.093 m from hers (0.121
+    # before; ClearanceMarginTests 0.072). Chest 120 is a full quarter off her feet, 130 still missed by 1.1 cm.
+    # Measured 2026-12-05 (agent-notes/content-r12.md). Unsourced sizes.
+    R2 = around(-70, 0.41)
     park = (0.08, -0.15)
     # Her feet turn 30 degrees toward the step, a little short of its line (about 48), so her hips do not
     # swing a full quarter turn past her chest when she pivots back to face his left.
     a2 = 210
     f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=180, la=a2, ra=180, pivot=a2 - 180)
-    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=138, a=a2)
+    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=125, a=a2)
     # His right lands with weight 0.06 m short of where her left stood.
     dx, dy = L1[0] - park[0], L1[1] - park[1]
     d = math.hypot(dx, dy)

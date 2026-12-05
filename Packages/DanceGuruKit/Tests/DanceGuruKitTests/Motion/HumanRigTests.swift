@@ -237,17 +237,8 @@ struct HumanRigTests {
         }
         print("EMBRACE skeleton shoulders: \(checked) arms, worst miss \(worst.0) m at \(worst.1), \(misses.count) over 1 cm")
         #expect(checked > 10000)
-        let known = misses.filter { $0.hasPrefix(Self.reachKnown) }
-        withKnownIssue("her left hand on his arm in the sacada's open embrace is out of her reach, DG-174") {
-            #expect(known.isEmpty, "\(known.prefix(10))")
-        }
-        let unknown = misses.filter { !$0.hasPrefix(Self.reachKnown) }
-        #expect(unknown.isEmpty, "\(unknown.prefix(10))")
+        #expect(misses.isEmpty, "\(misses.prefix(10))")
     }
-
-    /// The one row the skeleton reach check knows about (DEFER(DG-174)): measured 2026-12-05, her left hand
-    /// up to 5.9 cm short in tango.sacada from beat 3.55, where the open embrace puts it on his arm.
-    static let reachKnown = "follower left tango.sacada beat"
 
     @Test func embraceHandsReachTheirTargets() {
         var worst: [String: (Double, String)] = [:]
