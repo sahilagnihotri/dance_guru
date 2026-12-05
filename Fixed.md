@@ -2,6 +2,7 @@
 
 ## 2026-12-05 (round 12)
 
+- DG-176 part (b09e3fd) and DG-96 spine rule (f1a5299), body-r12: falsified by switching the slide off (39 real frames and 25 fixture rows) and with the outside ORT fixture without the rule. Main gate 306 of 306, 0 skipped, 92 known; app unit suite exit 0 on b09e3fd.
 - DG-177 (f20a76d, body-r12) chest ellipses measured on the bind meshes per rig (her 0.154 wide, back 0.079, front 0.192; his 0.220, 0.127, 0.161; the old shared 0.17 by 0.11 reached 3 cm behind her back), pinned by app test packageChestMatchesTheMesh (falsified by moving her chest 1 cm). backArmsWrapRoundThePartner now draws ballroom figures in the ballroom hold (fails on the old ellipse: 105 frames, 0.753). Ballroom knuckles at her spine 196 of 256 (was 70). Main gate 305 of 305, 0 skipped, 93 known.
 - withoutWeight is a set per figure (84b60c8, content-r12), falsified by emptying it.
 - Two back arm fixes (8612cbf clearElbow, body-r12): the elbow turns round the arm line until elbow and forearm clear the partner; backElbowsGoRoundThePartner falsified with the held pole (53 rows).
