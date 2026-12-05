@@ -33,6 +33,44 @@ struct FootPathTests {
         return (collect, acos(min(max((into * out).sum() / a / b, -1), 1)) * 180 / .pi)
     }
 
+    /// DG-165: where the solver routes the free foot beside the standing foot instead (`CouplePoseSolver.besideRoute`,
+    /// DG-138: its own side's way runs through the standing foot and both marks lie on one side of it), the foot
+    /// collects at a knot fixed in the standing foot's frame as that foot turns, on the side its marks lie, not at
+    /// `collect`. The standing foot's frame at movement fraction t, as the solver moves it (`standAt`), and each
+    /// candidate collect knot of the route (`besideRouteKnots`), in that frame, with the turn there along the route.
+    /// Nil where the marks lie on both sides of the standing foot, so no route is taken.
+    static func routeCollects(_ step: Step, _ role: Role, _ index: Int, _ d: BodyDimensions)
+        -> (frame: (Double) -> (pos: SIMD2<Double>, yaw: Double), knots: [(local: SIMD2<Double>, turn: Double)])? {
+        var before = step.start
+        for j in 0..<index { before = step.movements[j].end }
+        let m = step.movements[index]
+        let from = before.pose(for: role), to = m.end.pose(for: role)
+        let standing = from.weight, moving = standing.other
+        let sf = from.placement(standing), st = to.placement(standing)
+        let action = StyleAction.of(step.style)
+        let span = action.footArrives - action.footStarts
+        func stand(_ u: Double) -> (pos: SIMD2<Double>, yaw: Double) {
+            let s = span > 0 ? action.footStarts + u * span : action.footArrives
+            let sh = CouplePoseSolver.smoothstep((s - CouplePoseSolver.weightStarts)
+                / (CouplePoseSolver.weightArrives - CouplePoseSolver.weightStarts))
+            let tu = action.pivotEnds.map { CouplePoseSolver.smoothstep(s / $0) } ?? sh
+            return (CouplePoseSolver.lerp(sf.pos, st.pos, sh), CouplePoseSolver.lerp(sf.angle, st.angle, tu))
+        }
+        let start = CouplePoseSolver.toLocal(from.placement(moving).pos, stand(0))
+        let end = CouplePoseSolver.toLocal(to.placement(moving).pos, stand(1))
+        guard start.x * end.x > 0 else { return nil }
+        let side: Double = start.x > 0 ? 1 : -1
+        var knots: [(local: SIMD2<Double>, turn: Double)] = []
+        for set in CouplePoseSolver.besideRouteKnots(start: start, end: end, side: side, collectGap: d.collectGap) {
+            guard let i = set.firstIndex(where: { $0.y == 0 }) else { continue }
+            let into = set[i] - (i > 0 ? set[i - 1] : start), out = (i + 1 < set.count ? set[i + 1] : end) - set[i]
+            let a = (into * into).sum().squareRoot(), b = (out * out).sum().squareRoot()
+            guard a > 1e-6, b > 1e-6 else { continue }
+            knots.append((set[i], acos(min(max((into * out).sum() / a / b, -1), 1)) * 180 / .pi))
+        }
+        return ({ t in stand(action.footProgress(t)) }, knots)
+    }
+
     /// The turn alone (`collect`).
     static func collectTurn(_ step: Step, _ role: Role, _ index: Int, _ d: BodyDimensions) -> Double? {
         collect(step, role, index, d)?.turn

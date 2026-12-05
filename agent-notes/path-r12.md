@@ -132,3 +132,27 @@ when a movement takes a `BesideRoute`, take the collect point and turn from the 
 (side * (collectGap + wider), 0) in the standing foot's turning frame, with side the sign of the start's local
 x. Judge it by that turn. Until then it stays counted as `off the collect point` and is not judged. This is the
 only band movement affected.
+
+### DG-165: the collect point taken from the route
+
+`FootPathTests.routeCollects` rebuilds what the solver's `BesideRoute` collects at. That is the standing foot's
+frame at movement fraction t (the solver's `standAt`, through `footProgress`), the side the marks lie on (the
+sign of the start's local x, nil when the marks are on both sides), and each candidate collect knot from
+`CouplePoseSolver.besideRouteKnots`, with the turn there along the route.
+
+In `freeFootPassesTheCollectPointAtSpeed`, `nearCollect` now takes a point that moves with t. Where a movement
+turning 150 degrees or more on its own side misses that collect point by 5 mm or more, the route's knots are
+tried. The first one the foot passes within 5 mm supplies the point and the turn, and the movement goes to the
+branch that turn selects. New expectation: `offCollect == 0`.
+
+Measured (clean export of 28b309d plus FootPathTests and FeetMotionTests): `FEET-COLLECT-ROUTED tango.parada m1
+follower turn 172.550 on its own side, 30.504 along the route, near 0.599`. Then `FEET-COLLECT-BRUSH ... slowest
+0.323`, judged as a brush against 0.25. Totals: measured 397, resting 53 (worst 0.029), turning 16 (off the
+collect point 0, routed 1), pivoting 11, slow 0.
+
+Falsified: in the export the route lookup was switched off (the old collect measure). The test FAILS with
+`offCollect == 0` ("1 movements turning 150 degrees or more pass neither their collect point nor a route's"):
+measured 396, turning 16 (off the collect point 1, routed 0), so parada m1 is not judged again. With the lookup
+restored it passes.
+
+Gate, the same export: 277 tests, 277 passed, 0 failed, 0 skipped, 105 known issues.

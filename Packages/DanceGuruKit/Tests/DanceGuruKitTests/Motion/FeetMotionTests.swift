@@ -536,10 +536,16 @@ struct FeetMotionTests {
     /// DG-161: between the two the foot slows with the turn, as `FootPath`'s floor rises from 150 to 179
     /// degrees, and the same measure is checked. From 160 degrees it is under 0.15 (measured worst 0.131,
     /// tango.cruzada leader m3 and m4 at 163.7 degrees; under the single 0.35 floor 0.214 to 0.414). Under 160
-    /// it still brushes, at least 0.25 as above (measured 0.339 to 0.651, ballroom.tango.walks). A movement
-    /// whose foot does not pass within 5 mm of the collect point (tango.parada follower m1, 0.064 m: its turn
-    /// there is not the turn its path takes) is counted and not judged. The bounds are those measures with a
-    /// small margin, not a source; 150, 160, 179 are unsourced (agent-notes/path-r10.md, agent-notes/path-r12.md).
+    /// it still brushes, at least 0.25 as above (measured 0.339 to 0.651, ballroom.tango.walks). The bounds are
+    /// those measures with a small margin, not a source; 150, 160, 179 are unsourced (agent-notes/path-r10.md,
+    /// agent-notes/path-r12.md).
+    ///
+    /// DG-165: a foot that misses its own side's collect point by 5 mm or more may have been routed beside the
+    /// standing foot (DG-138, `FootPathTests.routeCollects`): it collects on its marks' side, in the standing foot's
+    /// frame as that foot turns. Where it passes such a route's collect knot within 5 mm, that knot and the turn
+    /// there along the route stand in for the collect point and its turn (tango.parada follower m1: 172.5 degrees
+    /// on its own side, 30.5 along the route, so a brush, slowest 0.323). A movement turning 150 degrees or more
+    /// that passes neither is not judged, and none may be left so.
     ///
     /// A pivot with the free foot collected beside the standing ankle is the other exception, ruled by the main
     /// session on 2026-12-05 from the research ruling "collect, pivot, then step out" (agent-notes/research-ballroom.md,
@@ -552,7 +558,7 @@ struct FeetMotionTests {
     @Test func freeFootPassesTheCollectPointAtSpeed() {
         var slow: [(String, Double)] = [], moving: [(String, Double)] = [], measured = 0, resting = 0, turning = 0
         var pivoting = 0, notResting: [(String, Double)] = []
-        var worstRest = 0.0, offCollect = 0, turningWrong: [(String, Double)] = []
+        var worstRest = 0.0, offCollect = 0, routed = 0, turningWrong: [(String, Double)] = []
         for track in tracks() where track.travel > 0.05 {
             let action = StyleAction.of(track.style)
             let span = action.footArrives - action.footStarts
@@ -561,8 +567,8 @@ struct FeetMotionTests {
             let speeds = zip(track.moving, track.moving.dropFirst()).map { StepValidator.distance($0, $1) }
             guard let peak = speeds.max(), peak > 0, hi > lo else { continue }
             let name = "\(track.stepID) m\(track.index) \(track.role)"
-            let collect = CouplePoseSolverTests.library.first { $0.id == track.stepID }
-                .flatMap { FootPathTests.collect($0, track.role, track.index, solver.dimensions) }
+            let step = CouplePoseSolverTests.library.first { $0.id == track.stepID }
+            let collect = step.flatMap { FootPathTests.collect($0, track.role, track.index, solver.dimensions) }
             if CouplePoseSolver.collectedThroughPivot(moving: track.moving, standing: track.standing,
                                                       standingYaw: track.standingYaw) {
                 // Collected through the pivot: the foot rests beside the standing ankle while it turns, then steps
@@ -576,55 +582,75 @@ struct FeetMotionTests {
             // The frames are too coarse to see a stop (a reversal inside one frame covers little ground whatever
             // the speed), so the four frames round the point nearest the collect point are sampled again 100
             // times each, and the ground the foot covers over the 0.01 of the movement centred on its closest
-            // approach is compared with its peak per frame. Also returns how far that approach misses the point.
-            func nearCollect(_ point: SIMD2<Double>) -> (share: Double, miss: Double)? {
-                guard let step = CouplePoseSolverTests.library.first(where: { $0.id == track.stepID }) else { return nil }
-                let k = track.moving.indices.min { StepValidator.distance(track.moving[$0], point)
-                    < StepValidator.distance(track.moving[$1], point) }!
+            // approach is compared with its peak per frame. Also returns how far that approach misses the point,
+            // which may move with the movement fraction (a route's collect knot turns with the standing foot).
+            func nearCollect(_ point: (Double) -> SIMD2<Double>) -> (share: Double, miss: Double)? {
+                guard let step else { return nil }
+                let k = track.moving.indices.min {
+                    StepValidator.distance(track.moving[$0], point(Double($0) / Double(Self.samples)))
+                        < StepValidator.distance(track.moving[$1], point(Double($1) / Double(Self.samples))) }!
                 let m = step.movements[track.index], seq = CouplePoseSolverTests.single(step)
                 let left = StepValidator.distance(track.moving[k], { let b = solver.pose(sequence: seq,
                     atBeat: m.startBeat + min(Double(k) / Double(Self.samples), 1 - 1e-6) * m.beats, role: track.role)
                     return SIMD2(b.leftFoot.x, -b.leftFoot.z) }()) < 1e-9
-                let fine = (0...400).map { j -> SIMD2<Double> in
+                let fine = (0...400).map { j -> (foot: SIMD2<Double>, point: SIMD2<Double>) in
                     let t = min(max((Double(k) - 2 + Double(j) / 100) / Double(Self.samples), 0), 1 - 1e-6)
                     let b = solver.pose(sequence: seq, atBeat: m.startBeat + t * m.beats, role: track.role)
                     let a = left ? b.leftFoot : b.rightFoot
-                    return SIMD2(a.x, -a.z)
+                    return (SIMD2(a.x, -a.z), point(t))
                 }
-                let c = fine.indices.min { StepValidator.distance(fine[$0], point)
-                    < StepValidator.distance(fine[$1], point) }!
+                let c = fine.indices.min { StepValidator.distance(fine[$0].foot, fine[$0].point)
+                    < StepValidator.distance(fine[$1].foot, fine[$1].point) }!
                 let window = max(c - 50, 0)..<min(c + 50, fine.count - 1)
-                let covered = window.map { StepValidator.distance(fine[$0 + 1], fine[$0]) }.reduce(0, +)
-                return (covered / (Double(window.count) / 100) / peak, StepValidator.distance(fine[c], point))
+                let covered = window.map { StepValidator.distance(fine[$0 + 1].foot, fine[$0].foot) }.reduce(0, +)
+                return (covered / (Double(window.count) / 100) / peak, StepValidator.distance(fine[c].foot, fine[c].point))
             }
-            if let collect, collect.turn >= 179, let near = nearCollect(collect.point)?.share {
+            // DG-165: a foot that misses its own side's collect point may have been routed beside the standing foot
+            // (DG-138); then the collect point and the turn are the route's, and it is judged by that turn.
+            var turn = collect?.turn ?? 0
+            var near = collect.flatMap { c in turn >= 150 ? nearCollect { _ in c.point } : nil }
+            if let n = near, n.miss >= 0.005, let step,
+               let route = FootPathTests.routeCollects(step, track.role, track.index, solver.dimensions) {
+                for knot in route.knots {
+                    guard let n = nearCollect({ CouplePoseSolver.fromLocal(knot.local, route.frame($0)) }), n.miss < 0.005
+                    else { continue }
+                    routed += 1
+                    print("FEET-COLLECT-ROUTED \(name) turn \(Self.f3(turn)) on its own side, \(Self.f3(knot.turn)) along the route, near \(Self.f3(n.share))")
+                    turn = knot.turn
+                    near = n
+                    break
+                }
+            }
+            if turn >= 179, let near = near?.share {
                 resting += 1
                 worstRest = max(worstRest, near)
                 if near >= 0.06 { moving.append((name, near)) }
                 continue
             }
-            if let collect, collect.turn >= 150, let near = nearCollect(collect.point) {
+            if turn >= 150, let near {
                 guard near.miss < 0.005 else { offCollect += 1; continue }
                 turning += 1
-                print("FEET-COLLECT-TURNING \(name) turn \(Self.f3(collect.turn)) near \(Self.f3(near.share))")
-                if collect.turn >= 160 ? near.share >= 0.15 : near.share < 0.25 {
-                    turningWrong.append(("\(name) turn \(Self.f3(collect.turn))", near.share))
+                print("FEET-COLLECT-TURNING \(name) turn \(Self.f3(turn)) near \(Self.f3(near.share))")
+                if turn >= 160 ? near.share >= 0.15 : near.share < 0.25 {
+                    turningWrong.append(("\(name) turn \(Self.f3(turn))", near.share))
                 }
                 continue
             }
             measured += 1
             let ratio = (speeds[lo..<hi].min() ?? 0) / peak
+            if near != nil { print("FEET-COLLECT-BRUSH \(name) turn \(Self.f3(turn)) slowest \(Self.f3(ratio))") }
             if ratio < 0.25 { slow.append((name, ratio)) }
         }
         slow.sort { $0.1 < $1.1 }
         moving.sort { $0.1 > $1.1 }
-        print("FEET-COLLECT measured \(measured), resting \(resting) (worst \(Self.f3(worstRest))), turning \(turning) (off the collect point \(offCollect)), pivoting \(pivoting), slow \(slow.count), worst "
+        print("FEET-COLLECT measured \(measured), resting \(resting) (worst \(Self.f3(worstRest))), turning \(turning) (off the collect point \(offCollect), routed \(routed)), pivoting \(pivoting), slow \(slow.count), worst "
               + slow.prefix(5).map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
         #expect(measured > 300)
         #expect(resting >= 50, "the hairpin movements are found, so their rest is checked")
         #expect(pivoting >= 11, "the pivots collected beside the standing foot are found, so their rest is checked")
         #expect(notResting.isEmpty, "\(notResting.count) collected pivots brush through or leave the ankle, \(notResting.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
         #expect(slow.count == 0, "\(slow.count) movements stop at the collect point, worst \(slow.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
+        #expect(offCollect == 0, "\(offCollect) movements turning 150 degrees or more pass neither their collect point nor a route's, so they are not judged")
         #expect(turning >= 15, "the movements turning 150 to 179 degrees are found, so their pace is checked")
         #expect(turningWrong.isEmpty, "\(turningWrong.count) movements turning 150 to 179 degrees do not slow with the turn, \(turningWrong.map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))")
         #expect(moving.isEmpty, "\(moving.count) movements turn straight back at the collect point without resting, worst \(moving.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
