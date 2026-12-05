@@ -2,6 +2,7 @@
 
 ## 2026-12-05 (round 12)
 
+- DG-161 (0e43604, 2dbfd75, path-r12) the foot's pace floor rises only where its path turns back: 0.35 below 150 degrees, a smoothstep to turnBackFloor 1.0 at 179 degrees, eased along each segment. Hairpin worst acceleration 9.55 to 2.01 mm per (0.01 beat)^2, slowest 0.019 to 0.007; FOOT-ACCEL 169 to 106. The 150 to 179 degree band is now checked in freeFootPassesTheCollectPointAtSpeed (16 movements), hairpin rest bound 0.35 to 0.06. Main falsified with the round 11 FootPath in a clean export of 2dbfd75: footRestsWhereItTurnsBack fails (slowest 0.019 against 0.015). Kit 276, 0 failed, 0 skipped, 105 known (path-r12).
 - DG-105 and DG-130 (b2154da, app-r12) MusicUITests 13 of 13 on an iPhone 17 iOS 26.5 simulator, run by main with a bare xcodebuild on a clean export. Falsified by main in the export: the record style menu ignoring a tap fails testRecordSheetOffersBallroomTango at "the menu shows the choice"; the every style toggle doing nothing (alone) fails testAllSongsToggleShowsASongOfAnotherStyle at "the toggle brings the Ballroom song in". The flip helper taps the knob, then retries.
 - DG-50 part (b2154da) testImportButtonShowsTheFilesPickerAndCancelReturns passes; falsified with the picker never presented (fails at "the Files picker is shown").
 - DG-84 closed with no change (content-r12): ocho milonguero's closest leg gap is 0.1004 m (beat 11.70) on the current rig, 0.2077 m in the closed hold; everyFigureClearsTheMarginOrIsExempt holds it over 0.072.
