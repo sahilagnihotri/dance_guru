@@ -224,3 +224,14 @@ DG-138 routes committed after the own feet table was handed over: regenerated, t
 suite on a clean export of ed7edad plus these files 267 tests, 0 failed, 0 skipped. Still DEFER(DG-138):
 tango.sacada follower 5 (legs 0.027 to 0.054 m on every route tried, margin 0.072) and tango.ocho.cortado
 follower 2 (hand written JSON, the figure needs moving into an authoring script before it can be routed).
+
+After path-r10's FootPath commit (569c516) the nine routed movements measure the same: 0.051, 0.051, 0.054, 0.055,
+0.061, 0.054, 0.061, 0.070, 0.051 (sacada follower 1 beat 2.56 instead of 2.55); kit 269 tests, 0 failed.
+
+tango.ocho.cortado moved into author_steps.py (beb4628, JSON byte identical; author_steps.py's dump now writes via
+and collect). Follower 2 routed with the plain lane: gap 0.064 m (was 0.000), legs 0.0609 m unchanged (the figure's
+existing exemption), pelvis rate 0.025 on the figure alone, no collect miss. Kit on a clean export of HEAD plus the
+change: 269 tests, 0 failed, 0 skipped. Falsified: HEAD's unrouted JSON with the row gone fails exactly
+`tango.ocho.cortado follower 2` (0.000 m at beat 4.51). Other shapes tried: lane 0.065 (0.065), crossing ahead of
+her right toe (0.055 but legs 0.0465), single or two points beside the ankle (crossed, 0.001).
+Still DEFER(DG-138): tango.sacada follower 5 (legs 0.027 to 0.054 m, margin 0.072).

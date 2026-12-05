@@ -35,9 +35,9 @@ ROUTES = {
     # (CouplePoseSolverTests.freeFootComesInBesideTheStandingFoot wants under 0.15); `beside` takes it past.
     "ballroom.tango.open.reverse.turn": {("follower", 2): {"beside": True}},
     "tango.sacada": {("follower", 1): {}},
-    # Not routed, DEFER(DG-138): tango.sacada follower 5, whose lane passes his right leg at 0.050 to 0.054 m
-    # (0.072 m margin) at every lane width and shape tried; tango.ocho.cortado follower 2, whose step JSON has no
-    # authoring script yet.
+    "tango.ocho.cortado": {("follower", 2): {}},
+    # Not routed, DEFER(DG-138): tango.sacada follower 5, whose lane passes his right leg at 0.027 to 0.054 m
+    # (0.072 m margin) at every lane width and shape tried.
 }
 
 

@@ -161,7 +161,6 @@ struct OwnFeetClearanceTests {
         "tango.media.luna follower 4": 0.000, // beat 5.24 free left lift 0.007
         "tango.media.luna follower 5": 0.000, // beat 6.54 free right lift 0.010
         "tango.media.luna follower 6": 0.003, // beat 7.61 free left lift 0.009
-        "tango.ocho.cortado follower 2": 0.000, // beat 4.51 free left lift 0.007
         "tango.ocho.milonguero follower 2": 0.000, // beat 3.24 free right lift 0.009
         "tango.ocho.milonguero follower 3": 0.001, // beat 4.67 free left lift 0.009
         "tango.ocho.milonguero follower 4": 0.001, // beat 6.67 free right lift 0.009
