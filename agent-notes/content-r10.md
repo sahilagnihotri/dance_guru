@@ -285,3 +285,22 @@ So the ballroom marks need either a ruling to accept a longer CBMP step with a l
 cross-short timing (collect, pivot, then step out), which is the remaining DG-138 solver work. Not touched:
 parada follower 4 and 5 and sanguchito (the sacada family's foot contact; no source says her own feet touch, so
 left as they are per the lead's rule).
+
+### Round 10 close: rulings and parada classified
+
+Lead rulings (2026-12-05): promenade follower 3 and walks follower 5 stay held (the follower level pins are
+deliberate, DG-117); partner legs in the lane stay held, no chart change without a source and no new exemptions;
+the ballroom marks go to the solver's collect, pivot, then step out timing (a later solver worker). All DG-138.
+
+tango.parada follower 4 and 5 (scripts/content/author_steps_sacada.py, parada): class **mark**, not route and not
+contact. On 4 she stands on her right facing 90 and steps her left "forward past his foot" (cue) to (0.06, 0.35)
+already turned to face him (180): in her standing foot's frame the mark is 0.184 m ahead and 0.046 m to the side
+with the foot turned 90 degrees, so its centreline lies across her standing toe. On 5 her right leaves from beside
+that mark and closes. The partner contact in this figure is his right against her right foot (teaching note 1),
+not her own feet, so the contact rule does not apply. Fix options, both later: land the left unturned and pivot
+after the weight arrives (the same collect, pivot, then step out timing), or a mark at least 0.295 m ahead, for
+which the sources give no distance. DEFER(DG-138).
+
+Round 10 totals for DG-138: 16 cross-room movements cleared (rock.turn 3, walks 3, promenade 1, ORT 1, sacada 1,
+ocho.cortado 1, side.step 2, tango.baldosa 1, milonga.baldosa 1, basic8 1, plus walks leader 5 shared with the
+promenade route), ocho.cortado and basic8 moved into author_steps.py.
