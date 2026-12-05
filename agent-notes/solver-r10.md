@@ -89,3 +89,24 @@ Falsified (export of 41db2fe plus my files):
 - restored: passes, 137 round, 0 kept, 0 moved, control 662 to 663 of 663.
 
 Full kit suite (export of 53022a1 plus my files): 264 tests, 0 failed, 0 skipped, 144 known issues.
+
+### DG-138 crosses: not started in code, and why it belongs with the content
+
+The solver poses one dancer at a time and never sees the partner, so a solver wide route (solver-r9's `crossLane`)
+cannot tell the five figures where the lane walks into the partner's foot (side.step 0.024 m, baldosa 0.010,
+basic8 0.003, cruzada 0.003, salida.cruzada 0.001) from the 26 where it is clear. Gating it per figure needs either
+a per movement flag in the step JSON or authored via points, and both are content (scripts/content, step JSON),
+not my paths. Making the solver partner aware (solve the partner at each sample of the plan and reject a lane that
+comes within 0.06 m) is possible through `posed(sequence:)`, which has both roles, but it doubles the work per kept
+plan and ties one dancer's path to the other's, a design change I did not want to start at the end of a round.
+
+Proposed split (needs the main session's call; DG-138):
+1. content: for each cross-room movement (23, solver-r9's class table), author the beside then across route as via
+   points with `collect` off, using solver-r9's lane geometry (lane at the collect gap on the start mark's side,
+   across level with the start or end mark once clear lengthwise), and check LegClearanceTests per figure. Start
+   with the figures the r9 lane cleared without touching the partner: rock.turn (leader 0, follower 0, 1), walks
+   (leader 1, 5, follower 1), promenade leader 3, ORT follower 2, ocho.cortado follower 2, sacada follower 1, 5.
+2. solver-r10 or its successor: take each cleared movement out of OwnFeetClearanceTests.throughToday in the same
+   commit as the content change (the table fails as an unrecorded known issue when one comes clear).
+3. cross-short (38) and the pivots (22) need the ruling's "collect beside the ankle, pivot, then step out" timing,
+   a solver change, after 1 and 2.
