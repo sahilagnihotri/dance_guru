@@ -402,3 +402,20 @@ timing mismatch had hidden: levelsMatchTheSyllabus and everyFigureDeclaresTheTur
 everyStepChangesWeight (m9 and m11, no weight steps by design), the landing test step 5 (DG-111, as rock.turn),
 travelCues m7 leader 0.33 ahead 0.46 side, m7 follower, m8 leader LF back 0.0 ahead 0.14 side, m8 follower RF fwd
 -0.01 ahead. Level: follower 0.084 m, leader 0.035. DEFER(DG-163)
+
+### DG-111 probe (script metrics only, nothing changed)
+
+Chart re-read, de Boer rock_turn.html (fetched 2026-12-05): man 3 "Transfer weight to RF, R side leading", 1/8
+between 2 and 3, facing DW against LOD; 4 "LF back, small step, turning shoulders strongly to R", backing DC; 5
+"RF back", commence to turn L, backing DC; 6 "LF to side & slightly fwd", 1/4 between 5 and 6, body turns less;
+7 "RF closes to LF, slightly behind". Lady 4 "RF fwd, small step, R side leading"; 5 "LF fwd"; 6 "RF to side &
+slightly back"; 7 "LF closes to RF, slightly in front". de Boer gives no CBMP on 5 (Dance Central does).
+Today: his 4 is 0.12 back from where his left was (0.367 behind his right), his 5 lands 0.04 behind and 0.12
+right of his left, her 5 is 0.445 long, her 6 0.564, her close 0.403.
+Grid (RT4 back 0 to 0.12 placed from his right, 0.06 to 0.14 to its left, her frame -55 / -75; RT5 back 0.12 to
+0.28, side 0.06 to 0.12, her frame -50 / -70; 216 cases, plus RT5 alone 36): her step 6 grows with his step 5's
+back distance whatever step 4 does: 0.564 at 0.04, 0.643 to 0.655 at 0.12, 0.72 at 0.20, 0.80 at 0.28; her close
+is 0.403 to 0.544 in every case. No case passes the landing test on 5 (0.05 m back, more back than to the side)
+with her step 6 under 0.6. Her step 6 is paired to his in the turned hold, so the quarter turn of the hold swings
+her right round; the fix is in how steps 6 and 7 are placed (about the couple's centre, as the ORT's closed finish
+does), not steps 3 and 4. DEFER(DG-111)
