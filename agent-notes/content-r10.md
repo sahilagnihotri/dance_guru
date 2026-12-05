@@ -255,3 +255,7 @@ Still held, DEFER(DG-138):
   follower 4 and 6, cruzada follower 2, salida.cruzada follower 5 and 7. basic8 leader 4 clears (0.103, legs
   0.0736) but basic8 is hand written JSON: needs moving into a script first, like the ocho cortado.
 - tango.sacada follower 5 (legs 0.027 to 0.054).
+- basic8 moved into author_steps.py (34fb614; same values, the file now in the script's layout, kit 270 of 270)
+  and leader 4 (count 5, his right closing on the inside) routed with the plain lane: gap 0.103 m, legs 0.0736 m.
+  Kit 270 tests, 0 failed, 0 skipped. Falsified: HEAD's unrouted basic8 with the row gone fails exactly
+  `tango.basic8 leader 4` (0.004 m at beat 8.65).

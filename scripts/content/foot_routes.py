@@ -40,6 +40,8 @@ ROUTES = {
     # His right closing forward to his left on 4 of the baldosa; `beside` for the same collect rule (0.223 m).
     "tango.baldosa": {("leader", 4): {"beside": True}},
     "milonga.baldosa": {("leader", 4): {"beside": True}},
+    # Count 5: his right closes from behind his left to beside it, on the inside (movement 4).
+    "tango.basic8": {("leader", 4): {}},
     "tango.sacada": {("follower", 1): {}},
     "tango.ocho.cortado": {("follower", 2): {}},
     # Not routed, DEFER(DG-138):
@@ -49,6 +51,7 @@ ROUTES = {
     #   clears it at 0.058 m but her drawn pelvis then moves 0.051 m against FeetMotionTests' pins of 0.038 and 0.041.
     # - side.step leader 2 (0.045 at best, under it) and 3, baldosa and basic8 leader 2, basic8 follower 4 and 6,
     #   cruzada follower 2, salida.cruzada follower 5 and 7: the lane walks into the partner's legs (0.001 to 0.024 m).
+    #   basic8 leader 2 is the same.
 }
 
 
