@@ -419,3 +419,15 @@ is 0.403 to 0.544 in every case. No case passes the landing test on 5 (0.05 m ba
 with her step 6 under 0.6. Her step 6 is paired to his in the turned hold, so the quarter turn of the hold swings
 her right round; the fix is in how steps 6 and 7 are placed (about the couple's centre, as the ORT's closed finish
 does), not steps 3 and 4. DEFER(DG-111)
+
+### DG-163 swivel end torso (joined hands, body-r12)
+
+de Boer outside_swivel.html (fetched 2026-12-05): man 2 "Pointing DW", "1/8 to L between 1-2, body turns less",
+commenced "body facing Wall"; lady 2 "Facing LOD", PP, no "body turns less". Script: OS_FBODY 0 (her body faces
+LOD with her feet in m9 and m10), OS2_TORSO -30 (his body between Wall and DW, a choice in that range). Bundled in
+an export of 6900267 with the timing row and exemption, HumanRigTests.joinedHandsMeetPalmToPalm out past his
+left shoulder: 0.008 m at (her -20 off her feet, his -20), 0.036 at (0, -20), 0.068 at (0, -30) and (0, -45).
+backArmsWrapRoundThePartner still fails: his right forearm at beat 12.06 (0.911 of her chest ellipse, the outside
+offset) and her left forearm at beat 14.19, already there before (0.442, 3 frames), now 0.278, 2 frames. No
+ballroom source found that gives the outside partner offset as a distance: sources describe the foot landing
+beside the partner's feet on offset tracks (ballroompages outside-partner glossary), not how far. DEFER(DG-163)

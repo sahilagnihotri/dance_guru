@@ -1006,7 +1006,7 @@ def outside_swivel(c, base=0.0):
            cue=("Hold, feel your partner swivel", "Close your left foot behind, no weight, swivel three eighths right"))
     # Swivel 2: his RF forward and across in PP, an eighth back to the left; her LF forward and across in PP.
     r2 = local(c.m["right"], base, OS2[0], OS2[1])
-    c.move(Q, r2, a=base, torso=base - 20, follower_angle=base + 45, follower_torso=base + 45 + OS_FBODY,
+    c.move(Q, r2, a=base, torso=base + OS2_TORSO, follower_angle=base + 45, follower_torso=base + 45 + OS_FBODY,
            follower_to=local(r2, base, OS2_F[0], OS2_F[1]),
            cue=("Right foot forward and across in promenade", "Left foot forward and across in promenade"),
            # Straight to its mark: with OS2's shorter step the collect point turned it back 162.6 degrees without
@@ -1029,8 +1029,8 @@ OS1_FTURN = -45
 # Outside swivel sizes, none sourced (the charts give directions only), see outside_swivel. OS7_CROSS: how far his
 # RF lands across his LF's line on the open finish; OS7_F: her LF from her RF (his right, ahead in his facing).
 # OS1_L: his LF from his RF (to his right, back); OS1_F: her RF from her LF (his right, back toward him, his facing).
-# OS1_CLOSE: her LF from her RF in her swivelled facing (her right, ahead). OS_FBODY: her body turns less than her
-# feet. OS2: his RF from where it was held (his right, ahead); OS2_F: her LF from his RF (his right, ahead), PP_L
+# OS1_CLOSE: her LF from her RF in her swivelled facing (her right, ahead). OS_FBODY: her body off
+# her feet, see below. OS2: his RF from where it was held (his right, ahead); OS2_F: her LF from his RF (his right, ahead), PP_L
 # as in promenade position. OS3: his LF from his RF (to his left,
 # ahead); OS3_F: her RF from her LF in her facing (her right, ahead). OS_PROM1 and OS_ACROSS as FIVE_PROM1 and
 # FIVE_ACROSS.
@@ -1043,7 +1043,15 @@ OS1_F = None
 # OS1_FPP: when OS1_F is None, her RF on swivel 1 from his LF (his right, ahead), the promenade's PP_R.
 OS1_FPP = PP_R
 OS1_CLOSE = (0.06, -0.08)
-OS_FBODY = -20
+# OS_FBODY and OS2_TORSO, the swivel's end in PP (m9 and m10). de Boer outside_swivel.html (fetched 2026-12-05):
+# man step 2 "Pointing DW", "1/8 to L between 1-2, body turns less", having commenced "body facing Wall"; lady step
+# 2 "Facing LOD", PP, with no "body turns less" for her. So her body faces LOD with her feet (base + 45, OS_FBODY
+# 0) and his body stays between Wall (base - 45) and DW (base): OS2_TORSO -30, a choice inside that range, not a
+# sourced number. The V between the bodies is then 75 degrees. At OS_FBODY -20 and OS2_TORSO -20 (a V of 45)
+# the joined hands came 0.008 m out past his left shoulder (HumanRigTests.joinedHandsMeetPalmToPalm wants 0.06);
+# at 0 and -20, 0.036; at 0 and -30, 0.068; at 0 and -45, 0.068 (agent-notes/content-r12.md, DG-163).
+OS_FBODY = 0
+OS2_TORSO = -30
 # OS2 ahead was 0.20: his stance after it was 0.535 m, the widest of any ballroom figure, and drawing his left up
 # from 0.5 m behind on the point (m11) bent the pelvis height's rate 0.333 m per beat (SolverPelvisRateTests
 # bounds ballroom at 0.12; agent-notes/solver-r12.md). Measured alone (agent-notes/content-r12.md, 2026-12-05):
