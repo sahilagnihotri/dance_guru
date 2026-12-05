@@ -601,12 +601,13 @@ struct CouplePoseSolverTests {
     ///
     /// DG-139: where the mark lies back along the way the foot came in, so the path turns through 179 degrees
     /// or more at the collect point, the foot slows right down there instead of reversing at speed, and where
-    /// it turns exactly straight back it comes to rest, as a real foot does (`FootPath.restFloor`). Between
+    /// it turns exactly straight back it comes to rest, as a real foot does (`FootPath.turnBackFloor`). Between
     /// 150 and 179 degrees it slows with the turn, and only the pass is checked. Speed is measured along the
     /// curve in 40 pieces over 0.004 of the movement either side of the collect point, as a share of the mean
     /// speed over the whole path. Both bounds are measures with room (agent-notes/path-r10.md): with
     /// `FootPath.restFloor` 0.35 (DG-161) the slowest brush is 0.408, the fastest hairpin 0.172 (0.289 at 0.25);
-    /// before DG-139 hairpins passed at 0.72 to 1.5 (1.497 at most here). 150 and 179 degrees are unsourced. Sixteen seeds, so the hairpins are always among the
+    /// with the hairpin floor of its own (`FootPath.turnBackFloor`, DG-161, 0e43604) the fastest hairpin is 0.0349,
+    /// so its bound is 0.05; before DG-139 hairpins passed at 0.72 to 1.5 (1.497 at most here). 150 and 179 degrees are unsourced. Sixteen seeds, so the hairpins are always among the
     /// paths checked.
     @Test func footPathBrushesThroughTheCollectPoint() {
         var checked = 0, hairpins = 0, slowestBrush = Double.infinity, fastestHairpin = 0.0
@@ -638,7 +639,7 @@ struct CouplePoseSolverTests {
                 } else if degrees >= 179 {
                     hairpins += 1
                     fastestHairpin = max(fastestHairpin, speed)
-                    #expect(speed < 0.2, "turns back at speed (seed \(seed), turn \(String(format: "%.1f", degrees)) degrees, speed \(String(format: "%.3f", speed)))")
+                    #expect(speed < 0.05, "turns back at speed (seed \(seed), turn \(String(format: "%.1f", degrees)) degrees, speed \(String(format: "%.3f", speed)))")
                 }
                 checked += 1
             }

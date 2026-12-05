@@ -132,3 +132,10 @@ plus 2 mm per beat, so left as is; smoothing it is a PoseDetail height curve que
 Also removed three own feet rows the DG-62 uncross (3fc53b0) cleared: milonga.baldosa, tango.baldosa and
 tango.basic8 leader 2 (80 to 77). Gate, clean export of 7ee6440 plus these files: 281 pass, 0 fail, 0 skip,
 89 known issues.
+
+### Hairpin bound after DG-161 (path-r12 request)
+
+footPathBrushesThroughTheCollectPoint: hairpin bound 0.2 to 0.05 (measures 0.0349 with `FootPath.turnBackFloor`
+1.0). Falsified in the export: turnBackFloor set to restFloor 0.35 gives 41 hairpins at 0.081 to 0.172, all fail.
+Doc comment now names turnBackFloor. The restFloor comments in CouplePoseSolver.swift (near 590, 711, 782) wait
+until body-r12 hands the solver back. path-r12's restFloor question (moved aside sets 21, 20, 18) is after DG-166.
