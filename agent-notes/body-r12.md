@@ -478,3 +478,18 @@ feet volume pitched by the rest pitch), full kit, 10 failures either shoe:
 - PoseDetailFootTests back steps: basic8 and salida.cruzada follower beat 10 land at -2.1 / -2.9 (reach cap),
   ORT follower 5.3 off flat.
 Not shod by default; sent to main per the guardrail.
+
+### DG-163 arms with the outside swivel (measured in an export, nothing on master: embrace held for main's bisect)
+
+Swivel JSON copied from DerivedData/content-r12-export. Reproduced: joined hands 0.008 m out (gate 0.06) at
+beat 14.90; follower left forearm 0.442 of his chest ellipse at 14.19 (3 frames); leader right 0.911 at 12.06.
+- Joined hands: geometric, not the pull. Exact nearest point in reach of both arms gives the same 0.008. The cramp
+  sits in movement 10 (and 9): her torso 25 against his -20, a 45 degree V, where movements 11 to 13 hold 110
+  (a 130 degree V); shoulders 0.62 m apart. With her torso 70 in movements 9 and 10, out 0.068, passes. Content.
+- Follower left forearm in promenade: her pole points along her own left, into him. Prototype clearElbow
+  (DerivedData/body-r12-pole-HumanRig.swift): keep a back arm's pole where its elbow and forearm clear 0.96 of
+  the partner's chest ellipse, else turn it in tenths toward the side of the partner the hand rests on, down
+  0.4. Follower: 0 inside, worst 0.975 (crosswalk, unchanged). No other kit failure from it.
+- Leader right at 12.06 (outside partner, her pelvis 0.237 m to his right, his shoulder in front of her chest):
+  arm nearly straight (shoulder to hand 0.45 of 0.49), no pole clears (best 0.915). Needs the back hand to slide
+  toward her left side, or a smaller outside offset.
