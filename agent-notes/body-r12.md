@@ -587,3 +587,16 @@ the rule, on the measured chests (f20a76d), his knuckles are 0.112 to 0.167 m pa
 4.13, 4 of 32 frames (the 9 main counted were across several checks on the old ellipse); with it, 0. Kit 306
 of 306, 0 skipped; app 286. Left under DG-96: his left hand below his shoulder, the cramped joined hands, her
 4.2 cm reach miss, for a sourced outside partner frame.
+
+### DG-176 the back hand slides round
+
+embrace's back arms go through slideRound: the pole cleared first; where no pole keeps the elbow and forearm
+out of the chest (backThrough 0.95, the test's bound, not from a source), the hand slides round the chest's
+middle toward the arm's own shoulder, 3 degrees at a time up to 60, same height and distance, within reach;
+the pole is cleared again at each step. In the ballroom hold her hand is then placed under his arm again.
+backArmsWrapRoundThePartner: 0 inside (40 before, the DG-176 known issue removed). Fixture
+backArmsGoRoundThePartner: 25 hands slid round, 0 still through, 5 slid as far as her reach allows and still
+through (her left arm, the leader turned -50 to -70 in place: 8.6 to 9.6 cm round, 0.66 to 0.90 of his
+ellipse), a known issue under DG-176. Ballroom hold knuckles at her spine 194 of 256; hands on the blade 3110
+of 3136, off the side 1. Falsified: slide switched off fails both tests (39 real frames, 25 fixture rows).
+Kit 306 of 306, 0 skipped; app 286.

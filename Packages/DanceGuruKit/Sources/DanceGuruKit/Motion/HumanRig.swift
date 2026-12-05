@@ -384,19 +384,57 @@ extension HumanRetarget {
         // In the open embrace her left hand rests on his upper arm, placed from his elbow, so his elbow
         // stays where the hold put it there, and her arm is not round his back.
         guard kind != .open else { return t }
-        t.leaderRight.pole = clearElbow(t.leaderRight, from: ls.right, rig: leaderRig, around: follower,
-                                        aroundRig: followerRig)
+        t.leaderRight = slideRound(t.leaderRight, from: ls.right, rig: leaderRig, around: follower,
+                                   aroundRig: followerRig)
         // In the ballroom hold her left hand sits under his right upper arm, not round his back: it goes
         // where his cleared arm now lies.
         if style == .ballroomTango {
             t.followerLeft = underHisArm(t.leaderRight, from: ls.right, leader: leader, follower: follower,
                                          leaderRig: leaderRig)
         } else {
-            t.followerLeft.pole = clearElbow(t.followerLeft, from: fs.left, rig: followerRig, around: leader,
-                                             aroundRig: leaderRig)
+            t.followerLeft = slideRound(t.followerLeft, from: fs.left, rig: followerRig, around: leader,
+                                        aroundRig: leaderRig)
         }
         return t
     }
+
+    /// A back arm that goes round the partner (DG-176): its pole cleared (`clearElbow`); where no pole keeps
+    /// the elbow and forearm out of the chest (`backThrough`), the hand slides round the partner's back toward
+    /// the arm's own shoulder, 3 degrees at a time about the partner's middle and up to 60, at the same
+    /// height and distance from the middle, until one does, never further than the arm reaches.
+    static func slideRound(_ arm: EmbraceTargets.Arm, from shoulder: SIMD3<Double>, rig: HumanRig,
+                           around body: BodyPose, aroundRig: HumanRig) -> EmbraceTargets.Arm {
+        func depth(_ a: EmbraceTargets.Arm) -> Double {
+            let r = twoBone(root: shoulder, target: a.hand, upper: rig.upperArm, lower: rig.forearm, pole: a.pole)
+            return (0...10).compactMap { chestDepth(r.joint + (r.end - r.joint) * (Double($0) / 10), of: body,
+                                                    rig: aroundRig) }.min() ?? .infinity
+        }
+        var out = arm
+        out.pole = clearElbow(arm, from: shoulder, rig: rig, around: body, aroundRig: aroundRig)
+        guard depth(out) < backThrough else { return out }
+        let centre = (body.leftHip + body.rightHip) / 2 + forward(yaw: body.torsoYaw) * aroundRig.chest.forward
+        func flat(_ v: SIMD3<Double>) -> SIMD3<Double> { SIMD3(v.x, 0, v.z) }
+        let sign: Double = simd_cross(flat(arm.hand - centre), flat(shoulder - centre)).y >= 0 ? 1 : -1
+        let reach = max(0.97 * (rig.upperArm + rig.forearm), simd_distance(arm.hand, shoulder))
+        var best = (arm: out, depth: depth(out))
+        for step in 1...20 {
+            let turn = simd_quatd(angle: sign * Double(step) * 3 * .pi / 180, axis: SIMD3(0, 1, 0))
+            var a = arm
+            a.hand = centre + turn.act(arm.hand - centre)
+            a.fingers = arm.fingers.map { turn.act($0) }
+            a.palm = arm.palm.map { turn.act($0) }
+            guard simd_distance(a.hand, shoulder) <= reach else { break }
+            a.pole = clearElbow(a, from: shoulder, rig: rig, around: body, aroundRig: aroundRig)
+            let d = depth(a)
+            if d >= backThrough { return a }
+            if d > best.depth { best = (a, d) }
+        }
+        return best.arm
+    }
+
+    /// Through the partner: deeper than this fraction of the chest ellipse (backArmsWrapRoundThePartner's
+    /// bound). Not from a source.
+    static let backThrough = 0.95
 
     /// How deep `p` lies in `body`'s chest, as a fraction of its rig's chest ellipse (`HumanRig.chest`, in
     /// the body's own frame): under 1 is inside. Nil outside the chest's height band, from 35 cm below the

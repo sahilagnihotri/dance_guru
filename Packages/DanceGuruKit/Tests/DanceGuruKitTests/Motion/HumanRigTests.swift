@@ -667,18 +667,20 @@ struct HumanRigTests {
         return out
     }
 
-    /// DG-163: a back arm's elbow goes round the partner. The fixture turns each partner of the close
+    /// DG-163 and DG-176: a back arm goes round the partner. The fixture turns each partner of the close
     /// embrace lesson's stance in place, 5 degrees at a time to 150 either way, as a promenade or a swivel
     /// turns her away; with the hold's own poles some of these put a forearm through the partner's chest
     /// (the fixture must find them, or it tests nothing). Wherever any pole, searched every 5 degrees round
-    /// the line from shoulder to hand, keeps the elbow and forearm outside the chest, `embrace`'s must. Where
-    /// none does, the hand itself has to move round, a known issue here (DEFER(DG-176)).
-    @Test func backElbowsGoRoundThePartner() throws {
+    /// the line from shoulder to hand, keeps the elbow and forearm out of the chest (`backThrough`), `embrace`
+    /// keeps the hand where the hold put it and its pole clears. Where none does, the hand slides round the
+    /// back toward the arm's own shoulder, at most 60 degrees about the chest's middle, at the same height
+    /// and distance from it and within reach, and clears.
+    @Test func backArmsGoRoundThePartner() throws {
         let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.lesson.embrace.close" })
         let seq = CouplePoseSolverTests.single(step)
         let l0 = fitted(solver.pose(sequence: seq, atBeat: 0, role: .leader), .leader)
         let f0 = fitted(solver.pose(sequence: seq, atBeat: 0, role: .follower), .follower)
-        var heldInside = 0, inside: [String] = [], noPole: [String] = [], checked = 0
+        var heldInside = 0, slid = 0, inside: [String] = [], atReach: [String] = [], checked = 0
         for who in [Role.follower, .leader] {
             for degrees in Swift.stride(from: -150.0, through: 150, by: 5) {
                 let l = who == .leader ? Self.turned(l0, by: degrees) : l0
@@ -690,28 +692,55 @@ struct HumanRigTests {
                 for (name, shoulder, rig, body, bodyRig, heldArm, arm) in [
                     ("leader right", ls.right, HumanRig.leader, f, HumanRig.follower, held.leaderRight, t.leaderRight),
                     ("follower left", fs.left, HumanRig.follower, l, HumanRig.leader, held.followerLeft, t.followerLeft)] {
-                    #expect(simd_distance(arm.hand, heldArm.hand) < 1e-9, "\(name): clearing the elbow moved the hand")
-                    func depth(_ pole: SIMD3<Double>) -> Double {
-                        let r = HumanRetarget.twoBone(root: shoulder, target: arm.hand, upper: rig.upperArm,
+                    let at = String(format: "%@ with the %@ turned %.0f", name, "\(who)", degrees)
+                    func depth(_ hand: SIMD3<Double>, _ pole: SIMD3<Double>) -> Double {
+                        let r = HumanRetarget.twoBone(root: shoulder, target: hand, upper: rig.upperArm,
                                                       lower: rig.forearm, pole: pole)
                         return (0...10).compactMap { HumanRetarget.chestDepth(r.joint + (r.end - r.joint) * (Double($0) / 10),
                                                                                of: body, rig: bodyRig) }.min() ?? 9
                     }
-                    let axis = simd_normalize(arm.hand - shoulder)
-                    let some = (0..<72).contains { depth(simd_quatd(angle: Double($0) * .pi / 36, axis: axis).act(heldArm.pole)) >= 0.95 }
-                    let at = String(format: "%@ with the %@ turned %.0f: %.3f", name, "\(who)", degrees, depth(arm.pole))
-                    if depth(heldArm.pole) < 0.95 { heldInside += 1 }
-                    if depth(arm.pole) < 0.95 { if some { inside.append(at) } else { noPole.append(at) } }
+                    let axis = simd_normalize(heldArm.hand - shoulder)
+                    let some = (0..<72).contains {
+                        depth(heldArm.hand, simd_quatd(angle: Double($0) * .pi / 36, axis: axis).act(heldArm.pole)) >= HumanRetarget.backThrough
+                    }
+                    if depth(heldArm.hand, heldArm.pole) < 0.95 { heldInside += 1 }
+                    if depth(arm.hand, arm.pole) < 0.95 {
+                        let row = String(format: "%@: %.3f", at, depth(arm.hand, arm.pole))
+                        // Slid round as far as the arm reaches, and still not out of the chest.
+                        let stuck = simd_distance(arm.hand, heldArm.hand) > 1e-9
+                        if stuck { atReach.append(row) } else { inside.append(row) }
+                    }
+                    if some {
+                        #expect(simd_distance(arm.hand, heldArm.hand) < 1e-9, "\(at): a pole clears, yet the hand moved")
+                    } else if simd_distance(arm.hand, heldArm.hand) > 1e-9 {
+                        slid += 1
+                        let c = Self.chestMiddle(body, bodyRig)
+                        func flat(_ v: SIMD3<Double>) -> SIMD3<Double> { simd_normalize(SIMD3(v.x, 0, v.z)) }
+                        let turnedBy = acos(min(1, simd_dot(flat(arm.hand - c), flat(heldArm.hand - c)))) * 180 / .pi
+                        #expect(turnedBy <= 60.001, "\(at): the hand slid \(turnedBy) degrees")
+                        #expect(simd_dot(flat(arm.hand - c), flat(shoulder - c)) > simd_dot(flat(heldArm.hand - c), flat(shoulder - c)),
+                                "\(at): the hand slid away from the shoulder")
+                        #expect(abs(simd_distance(SIMD2(arm.hand.x, arm.hand.z), SIMD2(c.x, c.z))
+                                    - simd_distance(SIMD2(heldArm.hand.x, heldArm.hand.z), SIMD2(c.x, c.z))) < 1e-9
+                                && abs(arm.hand.y - heldArm.hand.y) < 1e-9, "\(at): the hand left the back")
+                        #expect(simd_distance(arm.hand, shoulder) <= max(0.97 * (rig.upperArm + rig.forearm),
+                                                                         simd_distance(heldArm.hand, shoulder)) + 1e-9)
+                    }
                     checked += 1
                 }
             }
         }
-        print("BACK-ELBOWS \(checked) arms: \(heldInside) through the partner on the hold's own poles, \(inside.count) "
-              + "with embrace's where a pole clears, \(noPole.count) where none does")
+        print("BACK-ARMS \(checked) arms: \(heldInside) through the partner on the hold's own poles and hands, "
+              + "\(slid) hands slid round, \(inside.count) still through, \(atReach.count) slid as far as they reach and still through")
         #expect(heldInside >= 20, "the fixture puts too few forearms through the partner")
+        #expect(slid >= 5, "the fixture has too few arms no pole clears")
         #expect(inside.isEmpty, "\(inside)")
-        withKnownIssue("no pole clears: the hand has to slide round the partner, DG-176") {
-            #expect(noPole.isEmpty, "\(noPole)")
+        // Measured 2026-12-05: her left arm with the leader turned -50 to -70 in place. Her hand starts at the
+        // end of her reach (onBack put it there) and slides 8.6 to 9.6 cm round his back toward her shoulder
+        // before the next step would leave her reach, and her forearm is still 0.66 to 0.90 of his chest
+        // ellipse. DEFER(DG-176).
+        withKnownIssue("a hand slid as far round as the arm reaches still leaves the forearm in the partner, DG-176") {
+            #expect(atReach.isEmpty, "\(atReach)")
         }
     }
 
@@ -754,14 +783,8 @@ struct HumanRigTests {
         for (name, w) in worst.sorted(by: { $0.key < $1.key }) {
             print("EMBRACE \(name) forearm: closest \(String(format: "%.3f", w.0)) of the chest ellipse at \(w.1); inside in \(inside[name] ?? 0) of \(all.count)")
         }
-        // DG-177, measured 2026-12-05 with the chests measured on the meshes: his right forearm still dips
-        // into her chest in 39 frames, 38 of them in ballroom figures, and her left forearm in 1
-        // (tango.crosswalk), none deeper than 0.910 of the ellipse (1.4 cm). No pole clears them: the hand
-        // has to slide round, DEFER(DG-176). Any arm deeper than 0.9 fails outright.
         #expect(deep.isEmpty, "\(deep.prefix(10))")
-        withKnownIssue("a forearm dips into the partner where no pole clears it, DG-176") {
-            #expect(inside.isEmpty, "a forearm passes through the partner")
-        }
+        #expect(inside.isEmpty, "a forearm passes through the partner")
     }
 
     /// The leader's right hand rests on the follower's back and the follower's left on the leader's: never
