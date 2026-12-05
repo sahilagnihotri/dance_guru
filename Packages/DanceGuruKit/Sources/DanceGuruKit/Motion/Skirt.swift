@@ -30,6 +30,11 @@ public struct Skirt: Sendable {
     /// 0.1 to 0.9, shin 0.089, 0.110, 0.113, 0.111 from 0.1 to 0.5 (the calf behind the bone).
     public static let thighProfile: [(t: Double, r: Double)] = [(0, 0.136), (0.4, 0.134), (0.7, 0.108), (1, 0.08)]
     public static let shinProfile: [(t: Double, r: Double)] = [(0, 0.092), (0.2, 0.115), (1, 0.115)]
+    /// The leader's legs, measured the same way (HumanFigureTests.skirtCapsulesHoldHerLegs for the leader,
+    /// 2026-12-05): thigh 0.127, 0.128, 0.125, 0.118, 0.106, 0.099, 0.094, 0.091 from 0.1 to 0.9, shin 0.091,
+    /// 0.108, 0.113, 0.102 from 0.1 to 0.5.
+    public static let leaderThighProfile: [(t: Double, r: Double)] = [(0, 0.132), (0.4, 0.13), (0.7, 0.108), (1, 0.092)]
+    public static let leaderShinProfile: [(t: Double, r: Double)] = [(0, 0.095), (0.2, 0.115), (1, 0.115)]
     /// How far the march out from the ring's centre moves a vertex each try, metres; the last step is then
     /// halved six times, keeping the clear end, so a vertex settles within 0.3 mm of the nearest clear point.
     static let marchStep = 0.02
@@ -49,32 +54,44 @@ public struct Skirt: Sendable {
         public var hips: (left: SIMD3<Double>, right: SIMD3<Double>)
         public var knees: (left: SIMD3<Double>, right: SIMD3<Double>)
         public var ankles: (left: SIMD3<Double>, right: SIMD3<Double>)
+        /// Whose legs these are: the radii differ (`thighProfile`, `leaderThighProfile`).
+        public var role: Role
 
         public init(pelvis: SIMD3<Double>, hips: (left: SIMD3<Double>, right: SIMD3<Double>),
                     knees: (left: SIMD3<Double>, right: SIMD3<Double>),
-                    ankles: (left: SIMD3<Double>, right: SIMD3<Double>)) {
+                    ankles: (left: SIMD3<Double>, right: SIMD3<Double>), role: Role = .follower) {
             self.pelvis = pelvis
             self.hips = hips
             self.knees = knees
             self.ankles = ankles
+            self.role = role
         }
 
         /// The legs of a solved or refitted pose.
-        public init(_ pose: BodyPose) {
+        public init(_ pose: BodyPose, role: Role = .follower) {
             self.init(pelvis: pose.pelvis, hips: (pose.leftHip, pose.rightHip), knees: (pose.leftKnee, pose.rightKnee),
-                      ankles: (pose.leftFoot, pose.rightFoot))
+                      ankles: (pose.leftFoot, pose.rightFoot), role: role)
         }
 
         /// Each leg's bones with their radius profiles: left thigh, left shin, right thigh, right shin.
         var capsules: [(a: SIMD3<Double>, b: SIMD3<Double>, profile: [(t: Double, r: Double)])] {
-            [(hips.left, knees.left, Skirt.thighProfile), (knees.left, ankles.left, Skirt.shinProfile),
-             (hips.right, knees.right, Skirt.thighProfile), (knees.right, ankles.right, Skirt.shinProfile)]
+            let thigh = role == .leader ? Skirt.leaderThighProfile : Skirt.thighProfile
+            let shin = role == .leader ? Skirt.leaderShinProfile : Skirt.shinProfile
+            return [(hips.left, knees.left, thigh), (knees.left, ankles.left, shin),
+                    (hips.right, knees.right, thigh), (knees.right, ankles.right, shin)]
         }
     }
 
     /// Vertex positions, ring by ring from the waist, `segments` per ring; and outward normals.
     public var positions: [SIMD3<Double>]
     public var normals: [SIMD3<Double>]
+    /// Each ring's centre, waist first.
+    public var centres: [SIMD3<Double>]
+    /// Vertices left inside the partner's legs because no point on their line clears both dancers.
+    public var pinned: Int
+    /// The step a vertex takes in toward her centre when his leg presses it, metres; the last is then halved
+    /// six times.
+    public static let pressStep = 0.01
 
     /// The slit, for the dresses cut away on her right leg (DG-63): no cloth from `slitFromRing` down to the hem
     /// between these angles round the ring, which run from her left (0) through her front (pi / 2) to her right
@@ -102,7 +119,12 @@ public struct Skirt: Sendable {
 
     /// The skirt over `legs`. `length` is the waist to hem distance: fixed per dancer, so the hem rises as the
     /// knees bend instead of the cloth stretching.
-    public init(_ legs: Legs, length: Double) {
+    ///
+    /// With `partner` (DG-169) his legs press the cloth too: a vertex that would sit inside one of his legs
+    /// moves back in toward her centre until it clears him by `clearance`, but never into her own legs. Where
+    /// his leg comes so close to hers that no point on the vertex's line clears both, it stays against her
+    /// (`pinned`): the two bodies meet there and the cloth is caught between them.
+    public init(_ legs: Legs, partner: Legs? = nil, length: Double) {
         let up = SIMD3<Double>(0, 1, 0)
         let waist = legs.pelvis + up * Self.waistAbovePelvis
         // The ring's zero angle points along her left, so the seam turns with her hips, not with the world.
@@ -110,7 +132,8 @@ public struct Skirt: Sendable {
         across.y = 0
         let side = simd_length(across) > 1e-9 ? simd_normalize(across) : SIMD3<Double>(1, 0, 0)
         let front = simd_cross(side, up)
-        var positions: [SIMD3<Double>] = [], normals: [SIMD3<Double>] = []
+        var positions: [SIMD3<Double>] = [], normals: [SIMD3<Double>] = [], centres: [SIMD3<Double>] = []
+        var pinned = 0
         for r in 0..<Self.rings {
             let f = Double(r) / Double(Self.rings - 1)
             let y = waist.y - f * length
@@ -132,6 +155,7 @@ public struct Skirt: Sendable {
             var centre = waist + (between - waist) * s
             centre.y = y
             let radius = Self.waistRadius + (Self.hemRadius - Self.waistRadius) * f
+            centres.append(centre)
             for k in 0..<Self.segments {
                 let a = 2 * Double.pi * Double(k) / Double(Self.segments)
                 let out = side * cos(a) + front * sin(a)
@@ -146,6 +170,29 @@ public struct Skirt: Sendable {
                         if clear(mid) { reach = mid } else { inside = mid }
                     }
                 }
+                if let partner {
+                    func clearOfHim(_ reach: Double) -> Bool {
+                        Self.outside(centre + out * reach, partner).gap >= Self.clearance
+                    }
+                    if !clearOfHim(reach) {
+                        // In toward her centre, a step at a time, while the cloth stays clear of her.
+                        var at = reach, found = false
+                        while at - Self.pressStep >= 0, clear(at - Self.pressStep) {
+                            at -= Self.pressStep
+                            if clearOfHim(at) { found = true; break }
+                        }
+                        if found {
+                            var inside = at + Self.pressStep
+                            for _ in 0..<6 {
+                                let mid = (at + inside) / 2
+                                if clearOfHim(mid) && clear(mid) { at = mid } else { inside = mid }
+                            }
+                        } else {
+                            pinned += 1
+                        }
+                        reach = at
+                    }
+                }
                 let p = centre + out * reach
                 positions.append(p)
                 var n = p - centre
@@ -155,6 +202,8 @@ public struct Skirt: Sendable {
         }
         self.positions = positions
         self.normals = normals
+        self.centres = centres
+        self.pinned = pinned
     }
 
     /// The waist to hem length for a dancer whose legs stand in the bind pose with `thigh` from hip to knee.

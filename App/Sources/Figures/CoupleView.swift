@@ -107,6 +107,7 @@ final class CoupleScene {
         self.me = me
         self.leader = leader ?? Mannequin(highlighted: me == .leader)
         self.follower = follower ?? Mannequin(highlighted: me == .follower)
+        (self.follower as? HumanFigure)?.partner = self.leader as? HumanFigure
         root.addChild(self.leader.root)
         root.addChild(self.follower.root)
         root.addChild(camera)

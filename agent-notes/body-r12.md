@@ -406,3 +406,16 @@ Gates on a fresh export of 7bb566e plus the four files: kit 288 of 288, 0 skippe
 Not covered: the skirt against HIS legs (close and ballroom holds bring his thigh against hers), and the look.
 Renders: dress-60.png and basic8-side.png read as a flared knee length skirt; a ledge shows where the skirt's
 waist ring meets the painted bodice.
+
+### DG-169 skirt clears his legs too
+
+`Skirt(_:partner:length:)`: after clearing her legs, a vertex inside one of his legs steps in toward her ring
+centre (0.01 m, then six halvings) until 0.012 m clear of him, never into her legs; where no point on its line
+clears both (the bodies meet), it stays against her and counts in `pinned`. `Skirt.Legs` carries the role, and the
+leader's leg radii are measured from his mesh the same way (HumanFigureTests.skirtCapsulesHoldHerLegs, now for
+both roles): thigh 0.127 to 0.091, shin 0.091 to 0.113. The scene wires `follower.partner = leader`; he is posed
+before her each frame. Package clearsHisLegsWhereThereIsRoom (close embrace, tango walk, giro, ballroom walks,
+promenade, ORT, 1084 frames): every vertex inside him is caught between the bodies, 32366 of 468288 (6.9 percent).
+Falsified: without his legs, a vertex 0.128 m inside his leg with room (giro.left 3.15); app sceneSkirtClearsTheLeader
+(24 frames, 466 inside, all caught) fails with the scene wiring removed. Gates on a fresh export of 6de7ee1: kit
+289 of 289, 0 skipped; app 283 passed. Look still Sahil's (DG-154): where his leg presses, the cloth dents in.

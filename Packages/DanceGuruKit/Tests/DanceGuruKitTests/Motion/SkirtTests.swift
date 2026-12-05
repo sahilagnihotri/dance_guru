@@ -11,7 +11,10 @@ struct SkirtTests {
     let rig = HumanRig.for(.follower)
 
     /// The follower's drawn legs at `beat`: refitted to her rig and grounded with her partner, as the app draws them.
-    func legs(_ seq: PracticeSequence, _ beat: Double) -> Skirt.Legs {
+    func legs(_ seq: PracticeSequence, _ beat: Double) -> Skirt.Legs { both(seq, beat).her }
+
+    /// Both dancers' drawn legs at `beat`.
+    func both(_ seq: PracticeSequence, _ beat: Double) -> (her: Skirt.Legs, his: Skirt.Legs) {
         let d = solver.dimensions
         var pose: [Role: BodyPose] = [:]
         for role in Role.allCases {
@@ -26,7 +29,7 @@ struct SkirtTests {
                                     legs: legs(.leader), follower: pose[.follower]!,
                                     PoseDetail.at(sequence: seq, atBeat: beat, role: .follower), legs: legs(.follower),
                                     style: seq.style)
-        return Skirt.Legs(g.follower.pose)
+        return (Skirt.Legs(g.follower.pose), Skirt.Legs(g.leader.pose, role: .leader))
     }
 
     @Test func meshHasItsRingsAndFaces() {
@@ -82,5 +85,45 @@ struct SkirtTests {
         print("SKIRT \(frames) frames, closest to a leg \(worst.gap) m at \(worst.at)")
         #expect(frames > 200)
         #expect(worst.gap >= Skirt.clearance - 1e-9, "\(worst.gap) m at \(worst.at)")
+    }
+
+    /// DG-169: with his legs passed in, through close, ballroom and giro frames every 0.05 beat, no vertex is
+    /// inside her legs, and every vertex is clear of his legs unless no point further in on its line clears her
+    /// (the two bodies meet there and the cloth is caught between them, `pinned`).
+    @Test func clearsHisLegsWhereThereIsRoom() throws {
+        var frames = 0, vertices = 0, pinned = 0, caught = 0
+        var worstHer = Double.infinity, worstHim = (gap: Double.infinity, at: "")
+        for id in ["tango.lesson.embrace.close", "tango.walk", "tango.giro.left", "ballroom.tango.walks",
+                   "ballroom.tango.promenade", "ballroom.tango.open.reverse.turn"] {
+            let seq = PracticeSequence.single(try #require(Self.library.first { $0.id == id }))
+            var beat = 0.0
+            while beat <= seq.durationBeats {
+                let (her, his) = both(seq, beat)
+                let skirt = Skirt(her, partner: his, length: Skirt.length(thigh: rig.thigh))
+                pinned += skirt.pinned
+                for (i, p) in skirt.positions.enumerated() {
+                    worstHer = min(worstHer, Skirt.outside(p, her).gap)
+                    let him = Skirt.outside(p, his).gap
+                    vertices += 1
+                    guard him < Skirt.clearance - 1e-9 else { continue }
+                    let centre = skirt.centres[i / Skirt.segments]
+                    var ray = p - centre
+                    ray.y = 0
+                    let inward = p - simd_normalize(ray) * Skirt.pressStep
+                    if Skirt.outside(inward, her).gap >= Skirt.clearance && simd_length(ray) >= Skirt.pressStep {
+                        if him < worstHim.gap { worstHim = (him, "\(id) beat \(beat) vertex \(i)") }
+                    } else {
+                        caught += 1
+                    }
+                }
+                frames += 1
+                beat += 0.05
+            }
+        }
+        print("SKIRT-PARTNER \(frames) frames, \(vertices) vertices, \(caught) caught between the bodies (pinned \(pinned)), closest to her \(worstHer), worst inside him with room \(worstHim)")
+        #expect(frames > 500)
+        #expect(worstHer >= Skirt.clearance - 1e-9)
+        #expect(worstHim.gap == .infinity, "a vertex \(worstHim.gap) m from his leg with room to move in: \(worstHim.at)")
+        #expect(caught == pinned)
     }
 }

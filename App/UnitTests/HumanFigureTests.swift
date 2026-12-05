@@ -303,13 +303,40 @@ struct HumanFigureTests {
         #expect(!follow.skirt.isEnabled)
     }
 
-    /// The skirt keeps clear of capsules, not of the mesh, so the capsules must hold her real legs. In the
+    /// DG-169: in the scene the follower's skirt also keeps clear of the leader's legs. Through the close
+    /// embrace and the ballroom walks, every vertex inside his legs is one the skirt reports caught between the
+    /// two bodies (`Skirt.pinned`); without the partner wired in, the skirt runs through his legs.
+    @Test func sceneSkirtClearsTheLeader() async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true, outfit: Outfit(dress: .classic, shoes: .court))
+        let lead = try #require(scene.leader as? HumanFigure), follow = try #require(scene.follower as? HumanFigure)
+        #expect(follow.partner === lead)
+        var inside = 0, pinned = 0, frames = 0
+        for id in ["tango.lesson.embrace.close", "ballroom.tango.walks"] {
+            let step = try #require(StepCatalog.library.first { $0.id == id })
+            let sequence = PracticeSequence.single(step)
+            for i in 0..<12 {
+                scene.update(sequence: sequence, beat: sequence.durationBeats * Double(i) / 11, me: .leader,
+                             camera: .orbit, orbitDegrees: 0)
+                let shape = try #require(follow.skirtShape), his = try #require(lead.skirtLegs)
+                inside += shape.positions.filter { Skirt.outside($0, his).gap < Skirt.clearance - 1e-9 }.count
+                pinned += shape.pinned
+                frames += 1
+            }
+        }
+        print("SKIRT-SCENE \(frames) frames, \(inside) vertices inside his legs, \(pinned) caught")
+        #expect(frames == 24)
+        #expect(inside == pinned)
+    }
+
+    /// The skirt keeps clear of capsules, not of the mesh, so the capsules must hold the real legs, hers and,
+    /// since the skirt clears his too (DG-169), the leader's. In the
     /// bind pose each body vertex is given to the nearest bone (legs, arms, spine); along each thigh (10 to 90
     /// percent of the way from hip to knee) and the top half of each shin, in tenths, the farthest vertex from
     /// the bone's axis must be within the smallest radius `Skirt` gives that tenth (`thighProfile`,
     /// `shinProfile`, which were measured here).
-    @Test func skirtCapsulesHoldHerLegs() async throws {
-        let follow = try await figure(.follower)
+    @Test(arguments: [Role.follower, .leader])
+    func skirtCapsulesHoldHerLegs(role: Role) async throws {
+        let follow = try await figure(role)
         let contents = try #require(follow.model.model?.mesh.contents)
         var points: [SIMD3<Double>] = []
         for model in contents.models {
@@ -324,8 +351,10 @@ struct HumanFigureTests {
             bones.append(("\(a)", try rest(a), try rest(b)))
         }
         var report: [String] = [], failed = false
-        for (bone, profile, upTo) in [("thigh_l", Skirt.thighProfile, 0.9), ("thigh_r", Skirt.thighProfile, 0.9),
-                                      ("calf_l", Skirt.shinProfile, 0.5), ("calf_r", Skirt.shinProfile, 0.5)] {
+        let thigh = role == .leader ? Skirt.leaderThighProfile : Skirt.thighProfile
+        let shin = role == .leader ? Skirt.leaderShinProfile : Skirt.shinProfile
+        for (bone, profile, upTo) in [("thigh_l", thigh, 0.9), ("thigh_r", thigh, 0.9),
+                                      ("calf_l", shin, 0.5), ("calf_r", shin, 0.5)] {
             let me = try #require(bones.firstIndex { $0.name == bone })
             var band = [Double](repeating: 0, count: 10)
             for p in points {
@@ -346,7 +375,7 @@ struct HumanFigureTests {
             }
             report.append(line)
         }
-        print("SKIRT-CAPSULES points \(points.count): " + report.joined(separator: "; "))
+        print("SKIRT-CAPSULES \(role) points \(points.count): " + report.joined(separator: "; "))
         #expect(points.count > 1000)
         #expect(!failed, "\(report)")
     }

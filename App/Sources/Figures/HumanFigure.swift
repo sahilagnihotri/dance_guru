@@ -265,11 +265,21 @@ final class HumanFigure: DancerFigure {
     /// The skirt's vertices for the last `apply`, in the couple frame.
     private(set) var skirtShape: Skirt?
 
-    private func shapeSkirt() {
+    /// The partner whose legs the skirt also keeps clear of (DG-169). The scene poses him before her each
+    /// frame, so his joints are current when her skirt is built.
+    weak var partner: HumanFigure?
+
+    /// This figure's posed legs for the skirt, or nil before the first `apply`.
+    var skirtLegs: Skirt.Legs? {
+        guard lastPosition.count == index.count else { return nil }
         func at(_ joint: String) -> SIMD3<Double> { SIMD3<Double>(position(of: joint) ?? .zero) }
-        let legs = Skirt.Legs(pelvis: at("pelvis"), hips: (at("thigh_l"), at("thigh_r")),
-                              knees: (at("calf_l"), at("calf_r")), ankles: (at("foot_l"), at("foot_r")))
-        let shape = Skirt(legs, length: Skirt.length(thigh: rig.thigh))
+        return Skirt.Legs(pelvis: at("pelvis"), hips: (at("thigh_l"), at("thigh_r")), knees: (at("calf_l"), at("calf_r")),
+                          ankles: (at("foot_l"), at("foot_r")), role: role)
+    }
+
+    private func shapeSkirt() {
+        guard let legs = skirtLegs else { return }
+        let shape = Skirt(legs, partner: partner?.skirtLegs, length: Skirt.length(thigh: rig.thigh))
         skirtShape = shape
         var mesh = MeshDescriptor(name: "skirt")
         mesh.positions = MeshBuffer(shape.positions.map { SIMD3<Float>($0) })
