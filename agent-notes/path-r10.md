@@ -181,3 +181,28 @@ Test `FootPathTests.mediaLunaFootHasNoSpeedStep` (fine < 600 and fine < 1.2 x co
 beat). Falsified: with the old FootPath swapped in it FAILS (6146.34; 1126.32 to 6146.34); restored it passes
 (467.85, 476.57). Clean export of 8c6d4c2 plus the test: 270 tests, 270 passed, 0 failed, 0 skipped, 135 known
 issues.
+
+## DG-161 gentler hairpin stop (2026-12-05)
+
+### Step 1: the full suite with restFloor 100
+
+Clean export of c902acd (`DerivedData/path-r10-rf`) with `FootPath.restFloor = 100` (pace uniform in the curve
+parameter): 270 tests, 152 failure records, 0 skipped. FootPathTests pass (main's run: hairpins slowest 0.003,
+worst acceleration 1.59). What breaks:
+
+- `CouplePoseSolverTests.footPathBrushesThroughTheCollectPoint`: 133 records, every movement with a turn of 137
+  to 150 degrees at the collect point now nearly stops there (speed under 0.4 of the mean). Uniform pace in the
+  curve parameter slows the foot at every sharp bend, not only at a turn straight back.
+- `FeetMotionTests.freeFootPassesTheCollectPointAtSpeed`: 108 movements stop at the collect point, worst
+  ballroom.tango.side.step m2 follower 0.116.
+- `CouplePoseSolverTests.moveAsideEasesInAndOut`: fewer than the 19 movements DG-138 cleared are moved aside.
+- `FeetMotionTests.ballroomTangoHoldsItsLevel`: ballroom.tango.walks follower pelvis moves 0.046 m, pinned 0.041.
+- `OwnFeetClearanceTests.freeFootPassesBesideTheStandingFoot`, 15 rows: ballroom.tango.promenade follower 2
+  (0.044 m), rock.turn follower 6 (0.013), side.step follower 0, 2, 8 (0.030, 0.027, 0.013), walks leader 0
+  (0.042), walks follower 0, 4 (0.027, 0.044), tango.media.luna leader 0, 1, 2 (0.042, 0.043, 0.043),
+  ocho.cortado follower 0 (0.042), ochos.back follower 3 (0.013), ochos.forward follower 0 (0.041),
+  sanguchito leader 8 (0.007), vals.ochos.back follower 3 (0.013).
+
+Most of the own feet rows lose their move aside plan: `besidePlan` rejects a plan whose moved foot is slower than
+`besideSlowest` (0.4) of its fastest through the middle of its travel, and a foot paced this way is already that
+slow on its own.
