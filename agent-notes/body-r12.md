@@ -509,3 +509,18 @@ tango.sacada her left hand up to 5.9 cm short from beat 3.55 (DEFER(DG-174), ID 
 0 skipped; app 285 passed.
 Switching HumanRetarget.shoulders itself to the skeleton (tried in an export) fails 11 kit tests: the embrace's
 drawing tests were tuned on the estimate, so they do not measure what the app draws. Not done; reported.
+
+### DG-163 clearElbow on master
+
+embrace now wraps `held` and turns each back arm's pole (his right, her left) about the shoulder to hand line,
+least angle first in 10 degree steps, until the elbow and forearm stay outside 0.96 of the partner's chest
+ellipse (`chestDepth`). Not in the open embrace: her hand is placed on his upper arm from his elbow, and
+moving his elbow took her hand 5.4 cm off his arm (openEmbraceFollowerHandOnUpperArm on ballroom.tango.walks).
+The blend toward a side pole of the prototype cleared only 42 of the fixture's 75; the turn about the arm line
+clears every one any pole can.
+Kit backElbowsGoRoundThePartner: the close embrace lesson stance with each partner turned in place -150 to 150
+by 5, 244 arms; 75 go through the partner on the hold's own poles; 0 with embrace's where some pole (searched
+every 5 degrees) clears; 22 where none does, a known issue (the hand itself has to slide round, option (a)).
+Falsified: clearElbow returning the held pole fails it with 53 rows. Kit 304 of 304, 0 skipped; app 285.
+The 22 rows: her left arm with the leader turned -40 to -85 and her turned 140 to 150 or -150; his right arm
+with himself turned 115 to 150.

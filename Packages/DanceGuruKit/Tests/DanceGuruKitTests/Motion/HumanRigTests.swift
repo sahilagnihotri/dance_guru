@@ -656,6 +656,68 @@ struct HumanRigTests {
         #expect(mirror.leaderLeft.curl == 0 && mirror.followerRight.curl == 0)
     }
 
+    /// `b` turned `degrees` about the vertical through its pelvis, torso and feet with it.
+    static func turned(_ b: BodyPose, by degrees: Double) -> BodyPose {
+        let a = degrees * .pi / 180, c = b.pelvis
+        func r(_ p: SIMD3<Double>) -> SIMD3<Double> {
+            let d = p - c
+            return c + SIMD3(d.x * cos(a) + d.z * sin(a), d.y, -d.x * sin(a) + d.z * cos(a))
+        }
+        var out = b
+        out.leftHip = r(b.leftHip); out.rightHip = r(b.rightHip); out.leftKnee = r(b.leftKnee)
+        out.rightKnee = r(b.rightKnee); out.leftFoot = r(b.leftFoot); out.rightFoot = r(b.rightFoot)
+        out.torsoYaw += degrees; out.leftFootYaw += degrees; out.rightFootYaw += degrees
+        return out
+    }
+
+    /// DG-163: a back arm's elbow goes round the partner. The fixture turns each partner of the close
+    /// embrace lesson's stance in place, 5 degrees at a time to 150 either way, as a promenade or a swivel
+    /// turns her away; with the hold's own poles some of these put a forearm through the partner's chest
+    /// (the fixture must find them, or it tests nothing). Wherever any pole, searched every 5 degrees round
+    /// the line from shoulder to hand, keeps the elbow and forearm outside the chest, `embrace`'s must. Where
+    /// none does, the hand itself has to move round (DG-163 option (a)), a known issue here.
+    @Test func backElbowsGoRoundThePartner() throws {
+        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.lesson.embrace.close" })
+        let seq = CouplePoseSolverTests.single(step)
+        let l0 = fitted(solver.pose(sequence: seq, atBeat: 0, role: .leader), .leader)
+        let f0 = fitted(solver.pose(sequence: seq, atBeat: 0, role: .follower), .follower)
+        var heldInside = 0, inside: [String] = [], noPole: [String] = [], checked = 0
+        for who in [Role.follower, .leader] {
+            for degrees in Swift.stride(from: -150.0, through: 150, by: 5) {
+                let l = who == .leader ? Self.turned(l0, by: degrees) : l0
+                let f = who == .follower ? Self.turned(f0, by: degrees) : f0
+                let ls = HumanRetarget.shoulders(l, rig: .leader), fs = HumanRetarget.shoulders(f, rig: .follower)
+                let held = HumanRetarget.held(.close, leader: l, follower: f, leaderRig: .leader, followerRig: .follower,
+                                              leaderShoulders: nil, followerShoulders: nil, style: nil)
+                let t = HumanRetarget.embrace(.close, leader: l, follower: f)
+                for (name, shoulder, rig, body, bodyRig, heldArm, arm) in [
+                    ("leader right", ls.right, HumanRig.leader, f, HumanRig.follower, held.leaderRight, t.leaderRight),
+                    ("follower left", fs.left, HumanRig.follower, l, HumanRig.leader, held.followerLeft, t.followerLeft)] {
+                    #expect(simd_distance(arm.hand, heldArm.hand) < 1e-9, "\(name): clearing the elbow moved the hand")
+                    func depth(_ pole: SIMD3<Double>) -> Double {
+                        let r = HumanRetarget.twoBone(root: shoulder, target: arm.hand, upper: rig.upperArm,
+                                                      lower: rig.forearm, pole: pole)
+                        return (0...10).compactMap { HumanRetarget.chestDepth(r.joint + (r.end - r.joint) * (Double($0) / 10),
+                                                                               of: body, rig: bodyRig) }.min() ?? 9
+                    }
+                    let axis = simd_normalize(arm.hand - shoulder)
+                    let some = (0..<72).contains { depth(simd_quatd(angle: Double($0) * .pi / 36, axis: axis).act(heldArm.pole)) >= 0.95 }
+                    let at = String(format: "%@ with the %@ turned %.0f: %.3f", name, "\(who)", degrees, depth(arm.pole))
+                    if depth(heldArm.pole) < 0.95 { heldInside += 1 }
+                    if depth(arm.pole) < 0.95 { if some { inside.append(at) } else { noPole.append(at) } }
+                    checked += 1
+                }
+            }
+        }
+        print("BACK-ELBOWS \(checked) arms: \(heldInside) through the partner on the hold's own poles, \(inside.count) "
+              + "with embrace's where a pole clears, \(noPole.count) where none does")
+        #expect(heldInside >= 20, "the fixture puts too few forearms through the partner")
+        #expect(inside.isEmpty, "\(inside)")
+        withKnownIssue("no pole clears: the hand has to slide round the partner, DG-163 option (a)") {
+            #expect(noPole.isEmpty, "\(noPole)")
+        }
+    }
+
     /// Nothing passes through the partner: the back arm's elbow and forearm stay outside the partner's
     /// torso, and the hand lies on the back, palm in, fingers toward the spine.
     @Test func backArmsWrapRoundThePartner() throws {

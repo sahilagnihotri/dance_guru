@@ -342,10 +342,73 @@ extension HumanRetarget {
     ///
     /// `style` ballroom tango holds a close or V step in the ballroom frame (`ballroomHold`, DG-72) instead
     /// of the Argentine close embrace; nil or any other style keeps the Argentine hold.
+    ///
+    /// Each back arm's elbow then goes round the partner (`clearElbow`, DG-163): where the hold's own pole
+    /// would take the elbow or forearm into the partner's chest, the pole turns about the arm's line until
+    /// it does not. Not in the open embrace, where her hand is placed on his upper arm from his elbow.
     public static func embrace(_ kind: Embrace = .close, leader: BodyPose, follower: BodyPose,
                                leaderRig: HumanRig = .leader, followerRig: HumanRig = .follower,
                                leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil,
                                style: Style? = nil) -> EmbraceTargets {
+        var t = held(kind, leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
+                     leaderShoulders: leaderShoulders, followerShoulders: followerShoulders, style: style)
+        let ls = leaderShoulders ?? shoulders(leader, rig: leaderRig)
+        let fs = followerShoulders ?? shoulders(follower, rig: followerRig)
+        // In the open embrace her left hand rests on his upper arm, placed from his elbow, so his elbow
+        // stays where the hold put it there, and her arm is not round his back.
+        guard kind != .open else { return t }
+        t.leaderRight.pole = clearElbow(t.leaderRight, from: ls.right, rig: leaderRig, around: follower,
+                                        aroundRig: followerRig)
+        t.followerLeft.pole = clearElbow(t.followerLeft, from: fs.left, rig: followerRig, around: leader,
+                                         aroundRig: leaderRig)
+        return t
+    }
+
+    /// How deep `p` lies in `body`'s chest, as a fraction of the back's ellipse (`backHalfWidth` by
+    /// `backHalfDepth` round the hips' middle, in the body's own frame): under 1 is inside. Nil outside the
+    /// chest's height band, from 35 cm below the shoulders to 5 cm above.
+    static func chestDepth(_ p: SIMD3<Double>, of body: BodyPose, rig: HumanRig) -> Double? {
+        let fwd = forward(yaw: body.torsoYaw), right = simd_cross(fwd, SIMD3(0, 1, 0))
+        let centre = (body.leftHip + body.rightHip) / 2
+        guard p.y > centre.y + rig.shoulderHeight - 0.35, p.y < centre.y + rig.shoulderHeight + 0.05 else { return nil }
+        let d = p - centre
+        let x = simd_dot(d, right) / backHalfWidth, z = simd_dot(d, fwd) / backHalfDepth
+        return (x * x + z * z).squareRoot()
+    }
+
+    /// A back arm's pole that keeps its elbow and forearm out of the partner's chest (DG-163): the arm's own
+    /// pole where they already stay outside `backClear` of it, else the pole turned about the line from the
+    /// shoulder to the hand by the least angle, in 10 degree steps either way, that takes them out, or the
+    /// one that gets furthest out.
+    static func clearElbow(_ arm: EmbraceTargets.Arm, from shoulder: SIMD3<Double>, rig: HumanRig,
+                           around body: BodyPose, aroundRig: HumanRig) -> SIMD3<Double> {
+        func shallowest(_ pole: SIMD3<Double>) -> Double {
+            let r = twoBone(root: shoulder, target: arm.hand, upper: rig.upperArm, lower: rig.forearm, pole: pole)
+            return (0...10).compactMap { chestDepth(r.joint + (r.end - r.joint) * (Double($0) / 10), of: body,
+                                                    rig: aroundRig) }.min() ?? .infinity
+        }
+        var best = (pole: arm.pole, depth: shallowest(arm.pole))
+        guard best.depth < backClear else { return arm.pole }
+        let axis = simd_normalize(arm.hand - shoulder)
+        for step in 1...18 {
+            for sign in [1.0, -1.0] {
+                let pole = simd_quatd(angle: sign * Double(step) * .pi / 18, axis: axis).act(arm.pole)
+                let depth = shallowest(pole)
+                if depth >= backClear { return pole }
+                if depth > best.depth { best = (pole, depth) }
+            }
+        }
+        return best.pole
+    }
+
+    /// How far outside the partner's chest ellipse, as a fraction of it, a back arm's elbow and forearm
+    /// keep: a little inside 1 so a hand resting on the back still counts as outside. Chosen against
+    /// backArmsWrapRoundThePartner's 0.95, not from a source.
+    static let backClear = 0.96
+
+    static func held(_ kind: Embrace, leader: BodyPose, follower: BodyPose, leaderRig: HumanRig,
+                     followerRig: HumanRig, leaderShoulders: Shoulders?, followerShoulders: Shoulders?,
+                     style: Style?) -> EmbraceTargets {
         if style == .ballroomTango && kind != .open {
             return ballroomHold(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
                                 leaderShoulders: leaderShoulders, followerShoulders: followerShoulders)
