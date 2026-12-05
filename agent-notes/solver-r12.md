@@ -245,3 +245,31 @@ main for a FeetMotionTests exemption for a foot that waits for the pivot (that f
   (the straight draw passes the standing foot), so it is the same as no route.
 So the giro rows clear only with the foot held out while the standing foot pivots, and that puts the follower's
 waiting right leg 0.014 m from the leader's right shin in giro.left (beat 4.40). Not landed.
+
+## Ruling (b) and the giros (2026-12-05)
+
+main ruled (b) no: 0.014 m shin to thigh is legs passing through each other, and the 0.06 m rule stands outside the
+ballroom right thigh allowance. So the 11 giro, media luna and vals.turn rows clear by pivot first stay held. What a
+future layout would need for pivot first to land: her side and back marks moved out from his axis, or his feet moved
+out from hers, by at least the 0.046 m his right shin came short in giro.left (0.014 m against the 0.06 m rule).
+Not sent to content-r12: the giros were just reshaped to four steps for DG-60.
+
+## Over the toes route for the crosses (2026-12-05, export only, rejected)
+
+Tried: when the marks lie on two sides of the standing foot, route the free foot through a point 0.18 to 0.30 m ahead
+of the standing ankle and carry its sole over the standing foot's top (heel 0.05, ankle, ball 0.035, toe 0.02, as the
+3D measure draws it) plus 0.015 m, eased in and out over 0.15 of the progress; refused when the foot is over the
+standing foot as it leaves or lands. Prototype kept at DerivedData/solver-r12-overtoes.swift.
+- Uncapped: 44 rows clear (all 13 crosses' kind and the giros too), but 31 other failures: Argentine lift 0.087 m,
+  ballroom 0.076 m, partner legs (cruzada 0.031, giro.left 0.013, sacada 0.041, salida.cruzada 0.059, ORT 0.021),
+  11 boundary jumps, pelvis rate, grounded pitch jumps up to 13 degrees.
+- Lift capped at 0.05 m: 37 rows clear. Of the 13 crosses: parada 0 and 2, sacada 5 and 6, salida.cruzada 5,
+  basic8 follower 4, cruzada follower 2 (7). Still 28 other failures: feetLiftPerStyle (Argentine 0.049 m against
+  1.5 cm), partner legs (giro.left 0.004, cruzada 0.040, sacada 0.042, ocho.milonguero 0.044, back.corte 0.043,
+  ORT 0.035), freeFootComesInBeside (giro.right, media.luna, salida.cruzada, vals.turn), pelvis rate, grounded and
+  shown pitch jumps (8 and 12 degrees), ballroom pinned level.
+Why it cannot land: feetLiftPerStyle pins the Argentine moving ankle at 1.5 cm ("Brush through on every step",
+https://web.mit.edu/al24406/www/dance/7june.html), and the standing foot's ball is 3.5 cm high, so any route over the
+toes breaks a sourced rule. The Tango-L cross description (knee lined up in front of the knee) puts the foot in
+front of the toes, on the floor, which is the floor detour already tried and refused for the partner's legs. The
+crosses stay held under DG-138 unless the brush rule gets an exemption for the crossing beat.
