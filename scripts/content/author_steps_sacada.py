@@ -259,6 +259,14 @@ SANDWICH_OUT_VIA = (0.14, 0.18)
 # out of range), so it stays. His sandwich (leader 3, his left closing against the inside of her foot with his
 # right turned in across it) puts his feet round one of hers by design.
 SAND_L1, SAND_BACK = (0.0, 0.30), 0.30
+# Her chest's facing while her feet point across, from her back step on 2 until she steps over (degrees). At 230 the
+# 0.30 m back step took her left hand out of the open embrace's reach at beat 4 (the app's
+# HumanFigureTests.skeletonLandsOnThePose, 0.0323 m against 0.01; the hand target sat at 0.919 of her arm's reach
+# from the estimated shoulder, 0.852 before the longer step). 215 turns her chest 15 degrees further toward him:
+# 0.844 at beat 4, 0.849 at most from step 2 to the pasada, with no foot moved. Turning her back step toward him
+# instead (10 to 30 degrees) put her right through her left on 5 again and his thigh 0.055 m from hers. Measured
+# 2026-12-05 (agent-notes/content-r12.md).
+SAND_FT = 215
 
 
 def sanguchito():
@@ -274,7 +282,7 @@ def sanguchito():
     hr = 105                                  # his right toe turned in across her foot; his hips stay under his chest
     hl = w180(heading(I, L1) + HL_TURN)
     B = add(add(O, fw(45), -SANDWICH_BACK), rt(45), -SANDWICH_BACK_SIDE)    # his right steps back on a diagonal
-    ft = 230                                  # her chest stays turned toward him while her feet point across
+    ft = SAND_FT                              # her chest stays turned toward him while her feet point across
     ma = (180 + a) / 2
     f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=190, la=a, ra=ma, pivot=ma - 180)
     f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=ft, la=a, ra=a, pivot=a - ma)

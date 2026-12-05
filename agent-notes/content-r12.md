@@ -378,3 +378,13 @@ fails freeFootPassesTheCollectPointAtSpeed, and own feet leader 8 clears too. Ti
 outside_swivel_figure docstring. Still failing with it bundled (301 tests, 12 failures): timing table and margin
 (both land with bundling), HumanRig backArmsWrapRoundThePartner and joinedHandsMeetPalmToPalm, SolverPelvisRate
 0.333 m per beat, own feet leader 7, follower 9, 11, 14, staccato m1 leader 0.510, level pins. DEFER(DG-163)
+
+### Sanguchito hand reach (app HumanFigureTests.skeletonLandsOnThePose, after 2ceb14a)
+
+Her 0.30 m back step on 2 put her left hand 0.0323 m off its target at beat 4 (gate 0.01). Kit proxy, the hand
+target's distance from her estimated left shoulder over her arm's reach: 0.852 at 419f9da, 0.919 at 2ceb14a.
+Grid (back 0.28 / 0.30, back step turned 0 to 30 degrees toward him, her chest ft 215 / 230 / 245): turning
+the step toward him lowers it (0.65 to 0.84) but puts her right through her left on 5 again and legs to 0.055 to
+0.058 m. Her chest at 215 with no foot moved: 0.844 at beat 4, 0.849 at most from step 2 on. SAND_FT = 215.
+App HumanFigureTests 15 of 15 with it; with HEAD's JSON skeletonLandsOnThePose fails in both mirror modes. Kit
+302 of 302, 0 skipped.
