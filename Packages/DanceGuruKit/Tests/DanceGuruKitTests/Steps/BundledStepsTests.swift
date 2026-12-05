@@ -16,9 +16,17 @@ struct BundledStepsTests {
         }
     }
 
-    @Test func noAdvancedContentInReleaseOne() throws {
-        for step in try StepLibrary.loadBundled() {
-            #expect(step.level < .advanced, "\(step.id)")
+    /// Release 1 scope (documentation/plans/2026-11-30-tango-basics-design.md, changed 2026-12-05, DG-160): advanced
+    /// figures ship once they pass every suite, but Argentine advanced figures need the leg path extension
+    /// (boleos, ganchos) and still wait for it. The schema has no leg path field, so the rule is checked by dance:
+    /// advanced content only in ballroom, whose advanced figures (the five step) need no leg path. The rest of
+    /// "passes every suite" is the suite itself.
+    static let dancesWithAdvancedContent: Set<Dance> = [.ballroom]
+
+    @Test func advancedContentOnlyInDancesThatNeedNoLegPath() throws {
+        for step in try StepLibrary.loadBundled() where step.level >= .advanced {
+            #expect(Self.dancesWithAdvancedContent.contains(step.dance),
+                    "\(step.id) is advanced in \(step.dance), which waits for the leg path extension")
         }
     }
 

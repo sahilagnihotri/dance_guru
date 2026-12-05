@@ -1,6 +1,6 @@
 """Authoring aid for the ballroom (International) tango figures, DG-66.
 Usage: python3 scripts/content/author_steps_ballroom.py Packages/DanceGuruKit/Sources/DanceGuruKit/Resources/steps
-       [--advanced]  also writes the five step, which is not bundled yet (DG-160)
+       [--advanced]  also writes the five step, which is not bundled yet (DG-123)
 The JSON files are the source of truth; rerun this only when changing these figures, then run the DanceGuruKit tests.
 Facts and sources: agent-notes/ballroom-research.md.
 
@@ -979,9 +979,9 @@ def main():
     os.makedirs(out, exist_ok=True)
     # open_reverse_outside() is left out: its legs now clear, but four other checks fail, see the note above
     # OUT3_SIDE. DEFER(DG-96)
-    # five_step_figure() is advanced, and release 1 ships beginner and intermediate content only
-    # (BundledStepsTests.noAdvancedContentInReleaseOne). It is written only with --advanced, for measuring, until
-    # Sahil rules on DG-160. DEFER(DG-160)
+    # five_step_figure() is advanced. Release 1 may ship advanced ballroom figures once they pass every suite
+    # (DG-160, BundledStepsTests.advancedContentOnlyInDancesThatNeedNoLegPath). It is written only with --advanced,
+    # for measuring, until its remaining failures are fixed. DEFER(DG-123)
     figures = [walks_link(), closed_promenade(), side_step_rock(), walk_rock(), back_corte(), pause(), open_reverse()]
     if "--advanced" in sys.argv[2:]:
         figures.append(five_step_figure())
