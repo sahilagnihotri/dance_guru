@@ -362,18 +362,52 @@ public struct PoseDetail: Equatable, Sendable {
 // MARK: Grounding
 
 /// Where a foot touches the floor, measured from its ankle joint along the foot, in metres.
+///
+/// A shoe with a raised heel (DG-69) stands the foot on two points: the tip of its heel, `heel` high, under
+/// the bare heel, and the sole, `sole` thick, under the ball. The foot then rests heel up by `restPitch` and
+/// the ankle stands at `standHeight`, not `ankleHeight`. Every pitch the steps ask for (`PoseDetail`) is
+/// counted from that rest: a heel release lifts the heel tip off the floor, rolling about the sole under the
+/// ball, and a toe lead rolls back onto the heel tip. With no heel (the default) the two points are the bare
+/// heel and ball, and nothing changes.
 public struct FootShape: Equatable, Sendable {
+    /// The bare foot's ankle above the floor, standing flat.
     public var ankleHeight: Double
     /// Back from the ankle to where the heel meets the floor.
     public var heelBack: Double
     /// Forward from the ankle to the ball of the foot.
     public var ballForward: Double
+    /// The shoe's heel, from the floor to under the bare heel; 0 barefoot or flat.
+    public var heel: Double
+    /// The shoe's sole under the ball; 0 barefoot.
+    public var sole: Double
 
-    public init(ankleHeight: Double, heelBack: Double = 0.05, ballForward: Double = 0.14) {
+    public init(ankleHeight: Double, heelBack: Double = 0.05, ballForward: Double = 0.14, heel: Double = 0,
+                sole: Double = 0) {
         self.ankleHeight = ankleHeight
         self.heelBack = heelBack
         self.ballForward = ballForward
+        self.heel = heel
+        self.sole = sole
     }
+
+    /// How far the shoe holds the foot heel up, in degrees (negative, heel up, as `PoseDetail` pitches).
+    public var restPitch: Double {
+        let rise = heel - sole
+        guard rise > 0 else { return 0 }
+        return -asin(min(rise / (heelBack + ballForward), 1)) * 180 / .pi
+    }
+
+    /// The two points the foot stands on, from the ankle at `restPitch`: (along the foot's yaw, up). The heel
+    /// tip stands straight below the bare heel.
+    public var contacts: (heel: (along: Double, up: Double), ball: (along: Double, up: Double)) {
+        let r = restPitch * .pi / 180
+        let ball = (ballForward * cos(r) + ankleHeight * sin(r), ballForward * sin(r) - ankleHeight * cos(r))
+        let heelAlong = -heelBack * cos(r) + ankleHeight * sin(r)
+        return ((heelAlong, ball.1 - sole), (ball.0, ball.1 - sole))
+    }
+
+    /// The ankle's height standing on both points.
+    public var standHeight: Double { -contacts.ball.up }
 }
 
 extension PoseDetail {
@@ -475,7 +509,7 @@ extension PoseDetail {
     /// `thigh` and `shin` above an ankle at `foot.ankleHeight`, as `HumanRetarget.refit` scales it.
     public static func standingHeight(foot: FootShape, thigh: Double, shin: Double) -> Double {
         let d = BodyDimensions.default
-        return foot.ankleHeight + (d.pelvisHeight - d.ankleHeight) * (thigh + shin) / (d.thigh + d.shin)
+        return foot.standHeight + (d.pelvisHeight - d.ankleHeight) * (thigh + shin) / (d.thigh + d.shin)
     }
 
     /// The highest a hip above the floor point of `hip` can sit while a leg of `reach` gets to `ankle`.
@@ -622,17 +656,18 @@ extension PoseDetail {
         }
         let f = toes(yaw)
         // How far the foot is off the floor: 1 standing on it, 0 from 2 cm up.
-        let down = 1 - min(max((ankle.y - foot.ankleHeight) / 0.02, 0), 1)
+        let down = 1 - min(max((ankle.y - foot.standHeight) / 0.02, 0), 1)
+        let c = foot.contacts
         var shift = SIMD3<Double>.zero
         if pitch != 0 {
             // The contact point, from the ankle, before and after the roll.
-            let contact = pitch > 0 ? (-foot.heelBack, -foot.ankleHeight) : (foot.ballForward, -foot.ankleHeight)
-            let moved = turned(contact.0, contact.1)
-            shift = (f * (contact.0 - moved.along) + SIMD3(0, contact.1 - moved.up, 0)) * down
+            let contact = pitch > 0 ? c.heel : c.ball
+            let moved = turned(contact.along, contact.up)
+            shift = (f * (contact.along - moved.along) + SIMD3(0, contact.up - moved.up, 0)) * down
         }
         var out = ankle + shift
         // Neither the heel nor the ball goes through the floor.
-        let heel = turned(-foot.heelBack, -foot.ankleHeight), ball = turned(foot.ballForward, -foot.ankleHeight)
+        let heel = turned(c.heel.along, c.heel.up), ball = turned(c.ball.along, c.ball.up)
         out.y = max(out.y, -min(heel.up, ball.up), ankle.y)
         return out
     }

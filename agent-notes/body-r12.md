@@ -445,3 +445,16 @@ ball, 1 cm sole, both to be measured on her mesh first) the shod rest pitch is 2
 0.125 and 0.118 m. Plan: FootShape heel and sole, grounded rolls from the shod rest, refit by shod ankle height,
 ball joint bend for flat toes, procedural heel block per foot. Risks: ballroom heel room has about 8 degrees left
 (DG-117 level), OwnFeetClearance margin 0.001 m.
+
+### DG-69 steps 1 and 2: foot measured, FootShape heel (default 0)
+
+Her mesh foot (HumanFigureTests.footShapeFitsTheMesh): heel back 0.055, ball forward 0.138, toes 0.207 from the
+ankle, bind pose sole 2 to 7 mm below 0; his 0.054, 0.142, 0.216. FootShape defaults 0.05 and 0.14 hold within
+1 cm. FootShape gains heel and sole (default 0, unchanged math): restPitch = -asin((heel - sole) / 0.19),
+contacts (heel tip under the bare heel, sole under the ball), standHeight. roll pivots on those; grounding's
+standing height and "down" use standHeight. Sandal 7.5 cm with 1 cm sole (unsourced): rest -20.0 degrees, ankle
+0.125 m. FootShapeHeelTests: bare unchanged, stands on both points, pivot fixed and nothing below the floor
+from -40 to +25, grounded shod walk, giro and ballroom walks lowest point 0.0 with 232 flat stands. Falsified:
+contacts at pitch 0 (standHeight test fails), roll about bare points (pivot moves up to 0.043 m), heelBack
+default 0.03 (app foot fit fails). Gates on a fresh export of HEAD: kit 299 of 299, 0 skipped; app 284 run,
+only skeletonLandsOnThePose red (sanguchito hand miss 0.032, red at HEAD before this, reported to main).

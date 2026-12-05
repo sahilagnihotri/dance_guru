@@ -379,4 +379,40 @@ struct HumanFigureTests {
         #expect(points.count > 1000)
         #expect(!failed, "\(report)")
     }
+
+    /// The grounding stands each foot on its heel and ball (`FootShape`, DG-69): the default 0.05 m back and
+    /// 0.14 m forward of the ankle must match the bundled meshes' feet, measured on the bind pose, and the
+    /// bind pose sole must lie on the floor so a heel can stand under it.
+    @Test(arguments: [Role.follower, .leader])
+    func footShapeFitsTheMesh(role: Role) async throws {
+        let f = try await figure(role)
+        let contents = try #require(f.model.model?.mesh.contents)
+        var points: [SIMD3<Double>] = []
+        for model in contents.models {
+            for part in model.parts { points += part.positions.elements.map { SIMD3<Double>(HumanFigure.turn.act($0)) } }
+        }
+        func rest(_ j: String) throws -> SIMD3<Double> { SIMD3<Double>(try #require(f.restPosition(of: j))) }
+        let ankle = try rest("foot_l"), ball = try rest("ball_l")
+        var forward = ball - ankle
+        forward.y = 0
+        forward = simd_normalize(forward)
+        let across = SIMD3(-forward.z, 0, forward.x)
+        // The foot: below the ankle, within 0.3 m of it and 8 cm of its line.
+        let foot = points.filter { p in
+            var d = p - ankle
+            d.y = 0
+            return p.y < ankle.y + 0.01 && simd_length(d) < 0.3 && abs(simd_dot(p - ankle, across)) < 0.08
+        }
+        let along = foot.map { simd_dot($0 - ankle, forward) }
+        let heelBack = -(along.min() ?? 0), ballForward = simd_dot(ball - ankle, forward)
+        func lowest(near a: Double) -> Double {
+            foot.filter { abs(simd_dot($0 - ankle, forward) - a) < 0.015 }.map(\.y).min() ?? .infinity
+        }
+        let shape = FootShape(ankleHeight: ankle.y)
+        print("FOOT-SHAPE \(role) heel back \(heelBack), ball forward \(ballForward), toes \(along.max() ?? 0), under heel \(lowest(near: -heelBack + 0.015)), under ball \(lowest(near: ballForward))")
+        #expect(foot.count > 200)
+        #expect(abs(heelBack - shape.heelBack) < 0.01)
+        #expect(abs(ballForward - shape.ballForward) < 0.01)
+        #expect(abs(lowest(near: -heelBack + 0.015)) < 0.01 && abs(lowest(near: ballForward)) < 0.01)
+    }
 }
