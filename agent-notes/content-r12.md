@@ -230,3 +230,35 @@ line version has the same defect: her RF on 3, cued "Right foot forward in line 
 back (from (0.12, 0.55) to (0.099, 0.211), her facing 315); the cue test skips it because its pattern needs a comma,
 "across" or the end after "forward". Fixing either needs her steps 1 and 2 reshaped (her step 2 LF to carry her
 round in front of him), which changes the bundled in line figure and its held rows. Not bundled. DEFER(DG-96)
+
+### DG-163 outside swivel, round 2 (not bundled)
+
+Bundled on a clean export of 3fc53b0: 281 tests, 17 failures. Margin 0.0649 at beat 1.50 is the LF walk into the
+rock turn, the same movement and value as the exempt ballroom.tango.rock.turn (DG-143), so it needs that exemption
+extended, not a content change. Her torso on swivel step 1 turned an eighth with his CBMP (new OS1_FTURN = -45)
+clears PoseDetailHeadTests (turn out 45 at beat 12), handsRestOnThePartnersBack and ballroomHoldIsTheBallroomFrame
+(HumanRig + head filter: 2 failures left, from 5). Still failing:
+- backArmsWrapRoundThePartner: her left forearm in his chest at beat 14.19 (swivel step 2, PP), closest 0.442 of
+  the ellipse; OS_FBODY 0 makes it 0.286, -40 moves it to beat 15.61 at 0.343. His right forearm 0.911 at 12.06.
+- joinedHandsMeetPalmToPalm: hands 0.008 m out beyond his left shoulder (0.036 with OS_FBODY 0), needs 0.06.
+- Own feet, not in any held row: leader 7 (0.002, open finish RF forward across), leader 8 (0.000, swivel LF back
+  in CBMP), follower 9 (0.009, LF closes behind), 11 (0.000, point), 14 (0.000, closed promenade turn).
+- Pelvis level range: follower 0.153 m and leader 0.099 m (human figure); every other ballroom row is 0.062 or less.
+- SolverPelvisRateTests 0.333 m per beat (seed 5 leader beat 53.40); staccato m1 leader moving 0.510;
+  FeetMotionTests 150 to 179 band, m8 leader turn 160.9 degrees not slowing; level pins and rhythm table.
+None of these was shown to need an unsourced chart change; they are open, not blocked. DEFER(DG-163)
+
+### DG-111 rock turn step 5 in CBMP: shape found, own feet block it
+
+New RT4 and RT5 constants in rock_turn (defaults regenerate every JSON byte identical). Python grid over 1728
+combinations of step 4 (back 0.06 to 0.18, her pairing frame -55 to -10, his left from his right or from where it
+stood) and step 5 (his RF side -0.02 to 0.02 of his LF line, back 0.04 to 0.15, her pairing -50 to 10), checked on
+the chart tests' own measures for walk_rock and side_step_rock (her step 2 landing, rock under 0.25, her step 6
+under 0.6, his step 6 side and close at least 0.15). 816 pass with her LF on step 5 on or across her RF's line
+(CBMP); 118 also keep her step 5 under 0.58 m and his step 5 over 0.25 m. Probed (legs, own feet), e.g.
+RT4 (0.12, -25, from his right -0.10), RT5 (-0.02, 0.10, -30): legs unchanged (rock.turn 0.0649 at beat 1.50, step
+5 0.108; side.step 0.0923), validator clean, but new own feet crosses: rock.turn leader 5 and 6 (0.000) and follower
+5 (0.007) and 6 (0.000); side.step the same at 7 and 8. Every candidate adds 4 such rows per figure (best 0.000 to
+0.027). foot_routes cannot route them (the standing foot turns more than 22.5 degrees or a mark is inside it). A CBMP
+step puts the free foot on the standing foot's line, which is what OwnFeetClearanceTests flags, so closing DG-111
+needs main's ruling on whether CBMP rows may be held. DEFER(DG-111)

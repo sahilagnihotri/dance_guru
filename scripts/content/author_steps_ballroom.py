@@ -338,6 +338,13 @@ def closed_promenade_steps(c, base, l1, follower_to=None, route=None, across=Non
            cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
 
+# Rock turn steps 4 and 5 (DG-111 probes): RT4 (back, her pairing frame from base, his left from his right to the
+# side or None to step back from where the left is) and RT5 (his right from his left to his right, back, her
+# pairing frame from base). The values are the bundled ones, see the comments in rock_turn.
+RT4 = (0.12, -55, None)
+RT5 = (0.12, 0.04, -50)
+
+
 def rock_turn(c, base=0.0, track=None, via6_from_right=None, finish=True):
     """Rock turn from weight on the left: S QQ S QQ S, a quarter turn right then a quarter turn left.
 
@@ -375,8 +382,8 @@ def rock_turn(c, base=0.0, track=None, via6_from_right=None, finish=True):
     # ahead, 0.06 m to the side) after the -65 placement on step 2. DG-100 moved it to the -55 frame (0.05 m to
     # the side, 0.14 m ahead, still a small step forward) so that her right is nearer where the wider step 6
     # needs it.
-    l4 = add(c.m["left"], (-0.12, fw(a)))
-    c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20, pair_a=base - 55,
+    l4 = add(c.m["left"], (-RT4[0], fw(a))) if RT4[2] is None else add(c.m["right"], (RT4[2], rt(a)), (-RT4[0], fw(a)))
+    c.move(S, l4, a=a, torso=a - 20, follower_torso=a + 180 - 20, pair_a=base + RT4[1],
            cue=("Small step back with your left, shoulders turn right", "Small step forward with your right"))
     # DEFER(DG-111): step 5 is not in CBMP. Dance Central (rock turn) gives man "RF back in CBMP" and lady "LF fwd
     # in CBMP"; de Boer (rock_turn) gives only "RF back" and "LF fwd". His RF lands 0.12 m short of his LF line
@@ -392,7 +399,7 @@ def rock_turn(c, base=0.0, track=None, via6_from_right=None, finish=True):
     # back, and it leaves the follower's step 6 0.05 m shorter. Her left is paired in the -50 frame (it was -80):
     # still a forward step (0.43 m ahead, 0.11 m to the side), and it leaves her feet 0.54 m apart after step 6
     # instead of 0.65, so her right thigh clears his left shin and her close is 0.40 m, not 0.51.
-    c.move(Q, add(l4, (0.12, rt(a)), (-0.04, fw(a))), a=a, torso=a + 10, pair_a=base - 50,
+    c.move(Q, add(l4, (RT5[0], rt(a)), (-RT5[1], fw(a))), a=a, torso=a + 10, pair_a=base + RT5[2],
            cue=("Right foot back, start turning left", "Left foot forward, start turning left"))
     r = c.m["right"]
     # Step 6, man "LF to side & slightly fwd", lady "RF to side & slightly back", then step 7 "RF closes to LF,
@@ -957,7 +964,7 @@ def outside_swivel(c, base=0.0):
     a1 = base - 45
     r, fl = c.m["right"], c.f["left"]
     l1 = local(r, base, OS1_L[0], -OS1_L[1])
-    c.move(Q, l1, a=a1, torso=a1, follower_angle=base + 180, follower_torso=base + 180,
+    c.move(Q, l1, a=a1, torso=a1, follower_angle=base + 180, follower_torso=base + 180 + OS1_FTURN,
            follower_to=local(fl, base, OS1_F[0], -OS1_F[1]) if OS1_F is not None else local(l1, base, *OS1_FPP),
            cue=("Left foot back across your body, hold your right foot in front", "Right foot forward across your body, outside your partner"))
     # Swivel 1, second beat: he holds; she closes her LF slightly behind without weight and swivels 3/8 right on her RF.
@@ -980,6 +987,10 @@ def outside_swivel(c, base=0.0):
                            route=lambda c, k: (five_via(c, k, OS_VIA), OS_COLLECT.get(k)))
 
 
+# OS1_FTURN: her torso on swivel step 1 turned off her feet. -45 (her body with his CBMP turn of an eighth) cleared
+# PoseDetailHeadTests (turn out 45 at beat 12), handsRestOnThePartnersBack and ballroomHoldIsTheBallroomFrame on
+# 3fc53b0; 0 fails all three (agent-notes/content-r12.md).
+OS1_FTURN = -45
 # Outside swivel sizes, none sourced (the charts give directions only), see outside_swivel. OS7_CROSS: how far his
 # RF lands across his LF's line on the open finish; OS7_F: her LF from her RF (his right, ahead in his facing).
 # OS1_L: his LF from his RF (to his right, back); OS1_F: her RF from her LF (his right, back toward him, his facing).
