@@ -8,12 +8,55 @@ import Foundation
 /// collect point and each via point at speed instead of stopping there (DG-108 rank 1: "Brush through on
 /// every step", https://web.mit.edu/al24406/www/dance/7june.html). With `collect` nil (`Movement.collect`
 /// false for the role) the curve skips the collect point. Two knots give a straight stroke.
+///
+/// Where the curve turns straight back on itself (a hairpin: the mark lies back along the way the foot came in,
+/// as in the side and box steps), the foot comes to rest at the turn before it sets off again, as a real foot
+/// does, instead of reversing at speed (DG-139). The pace is the arc length with a floor under the curve's
+/// own speed (`restFloor`): where the curve moves well above the floor the two agree to within a few percent,
+/// at a sharp bend the foot slows, and at a turn straight back, where the centripetal curve's own speed falls
+/// to zero, the foot's does too, smoothly. The foot follows the curve itself, not straight chords between
+/// samples of it, and its pace is a smooth function of the clock, so its velocity never steps (DG-157).
 struct FootPath: Sendable {
-    /// Points along the curve and the arc length up to each.
-    let samples: [SIMD2<Double>]
-    let arc: [Double]
-    /// Curve samples per knot to knot segment. The foot moves along straight chords between them.
+    /// One knot to knot piece of the curve: its four control points and their centripetal parameters
+    /// (Barry and Goldman: each step is the square root of the chord), the end ones mirrored from their
+    /// neighbours.
+    private struct Segment: Sendable {
+        var p0, p1, p2, p3: SIMD2<Double>
+        var t0, t1, t2, t3: Double
+        func at(_ t: Double) -> (point: SIMD2<Double>, velocity: SIMD2<Double>) {
+            FootPath.catmullRom(p0, p1, p2, p3, t0, t1, t2, t3, min(max(t, t1), t2))
+        }
+        /// The point alone, for the foot's position: the same pyramid without the derivative.
+        func point(_ t: Double) -> SIMD2<Double> {
+            let t = min(max(t, t1), t2)
+            let a1 = (p0 * (t1 - t) + p1 * (t - t0)) / (t1 - t0)
+            let a2 = (p1 * (t2 - t) + p2 * (t - t1)) / (t2 - t1)
+            let a3 = (p2 * (t3 - t) + p3 * (t - t2)) / (t3 - t2)
+            let b1 = (a1 * (t2 - t) + a2 * (t - t0)) / (t2 - t0)
+            let b2 = (a2 * (t3 - t) + a3 * (t - t1)) / (t3 - t1)
+            return (b1 * (t2 - t) + b2 * (t - t1)) / (t2 - t1)
+        }
+    }
+    private let start: SIMD2<Double>, end: SIMD2<Double>
+    private let segments: [Segment]
+    /// Table of the curve parameter and the paced distance along it, with the pace density at each entry;
+    /// `perSegment` entries per segment after the first.
+    private let tau: [Double]
+    private let sigma: [Double]
+    private let density: [Double]
+    /// Length of the curve.
+    let length: Double
+
+    /// Table entries per knot to knot segment: 16, 24 and 48 give the same paths to within 0.1 percent of the
+    /// worst acceleration (agent-notes/path-r10.md).
     static let perSegment = 24
+    /// The floor under the curve's own speed in the pace, as a share of its mean speed: the pace density is
+    /// the square root of the sum of the two squared. Below it the foot slows with the curve, so at a turn
+    /// straight back it rests. Unsourced tuning (agent-notes/path-r10.md): smaller makes the stop at a hairpin
+    /// sharper; larger slows the foot through every sharp bend, and at 0.35 and 0.5 that moved where the free
+    /// foot is when the standing foot turns enough that the move aside no longer kept the own feet gap in
+    /// ballroom.tango.side.step follower 2 and tango.sanguchito leader 8 (OwnFeetClearanceTests).
+    static let restFloor = 0.25
 
     init(start: SIMD2<Double>, collect: SIMD2<Double>?, via: [SIMD2<Double>], end: SIMD2<Double>) {
         var knots = [start]
@@ -21,64 +64,97 @@ struct FootPath: Sendable {
             knots.append(v)
         }
         if StepValidator.distance(end, knots[knots.count - 1]) > 1e-6 || knots.count == 1 { knots.append(end) }
-
-        var samples = [knots[0]]
-        if knots.count == 2 {
-            samples.append(knots[1])
-        } else {
-            let n = knots.count
-            // Phantom end knots mirror the neighbour, so the curve leaves and lands without a hook.
-            func point(_ i: Int) -> SIMD2<Double> {
-                if i < 0 { return 2 * knots[0] - knots[1] }
-                if i >= n { return 2 * knots[n - 1] - knots[n - 2] }
-                return knots[i]
-            }
-            for i in 0..<(n - 1) {
-                let p0 = point(i - 1), p1 = point(i), p2 = point(i + 1), p3 = point(i + 2)
-                for k in 1...Self.perSegment {
-                    samples.append(Self.catmullRom(p0, p1, p2, p3, Double(k) / Double(Self.perSegment)))
-                }
+        self.start = knots[0]
+        self.end = knots[knots.count - 1]
+        let n = knots.count
+        if n == 2 {
+            segments = []; tau = []; sigma = []; density = []
+            length = StepValidator.distance(knots[0], knots[1])
+            return
+        }
+        func knot(_ j: Int) -> SIMD2<Double> {
+            if j < 0 { return 2 * knots[0] - knots[1] }
+            if j >= n { return 2 * knots[n - 1] - knots[n - 2] }
+            return knots[j]
+        }
+        var segments: [Segment] = [], t1 = 0.0
+        for i in 0..<(n - 1) {
+            let p0 = knot(i - 1), p1 = knot(i), p2 = knot(i + 1), p3 = knot(i + 2)
+            let t2 = t1 + Self.step(p1, p2)
+            segments.append(Segment(p0: p0, p1: p1, p2: p2, p3: p3, t0: t1 - Self.step(p0, p1), t1: t1, t2: t2,
+                                    t3: t2 + Self.step(p2, p3)))
+            t1 = t2
+        }
+        // The curve's own speed on a fine grid, then its arc length and mean speed.
+        var tau: [Double] = [], speed: [Double] = []
+        for (i, g) in segments.enumerated() {
+            for k in (i == 0 ? 0 : 1)...Self.perSegment {
+                let p = g.t1 + (g.t2 - g.t1) * Double(k) / Double(Self.perSegment)
+                tau.append(p)
+                let d = g.at(p).velocity
+                speed.append((d * d).sum().squareRoot())
             }
         }
-        var arc = [0.0]
-        for i in 1..<samples.count { arc.append(arc[i - 1] + StepValidator.distance(samples[i], samples[i - 1])) }
-        self.samples = samples
-        self.arc = arc
+        var arc = 0.0
+        for k in 1..<tau.count { arc += (tau[k] - tau[k - 1]) * (speed[k] + speed[k - 1]) / 2 }
+        let floor = Self.restFloor * arc / max(t1, 1e-12)
+        let density = speed.map { ($0 * $0 + floor * floor).squareRoot() }
+        var sigma = [0.0]
+        for k in 1..<tau.count { sigma.append(sigma[k - 1] + (tau[k] - tau[k - 1]) * (density[k] + density[k - 1]) / 2) }
+        self.segments = segments
+        self.tau = tau
+        self.sigma = sigma
+        self.density = density
+        length = arc
     }
-
-    /// Length of the curve.
-    var length: Double { arc[arc.count - 1] }
 
     /// The foot's floor point at movement fraction `t`.
     func position(_ t: Double) -> SIMD2<Double> {
-        let t = min(max(t, 0), 1)
-        let total = length
-        guard total > 1e-12 else { return samples[samples.count - 1] }
-        let target = CouplePoseSolver.smoothstep(t) * total
-        var lo = 0, hi = arc.count - 1
+        if t <= 0 { return start }
+        if t >= 1 { return end }
+        let e = CouplePoseSolver.smoothstep(t)
+        if segments.isEmpty { return start + (end - start) * e }
+        let total = sigma[sigma.count - 1]
+        guard total > 1e-12 else { return end }
+        let target = e * total
+        var lo = 0, hi = sigma.count - 1
         while hi - lo > 1 {
             let mid = (lo + hi) / 2
-            if arc[mid] <= target { lo = mid } else { hi = mid }
+            if sigma[mid] <= target { lo = mid } else { hi = mid }
         }
-        let span = arc[hi] - arc[lo]
-        let u = span > 1e-12 ? (target - arc[lo]) / span : 0
-        return samples[lo] + (samples[hi] - samples[lo]) * u
+        let segment = segments[min(lo / Self.perSegment, segments.count - 1)]
+        // Cubic Hermite for the curve parameter against the paced distance, with slopes 1 / density at the
+        // entries, so the parameter, and with it the foot's velocity, changes smoothly across entries.
+        let h = sigma[hi] - sigma[lo]
+        guard h > 1e-15 else { return segment.point(tau[lo]) }
+        let s = (target - sigma[lo]) / h
+        let s2 = s * s, s3 = s2 * s
+        let p = (2 * s3 - 3 * s2 + 1) * tau[lo] + (s3 - 2 * s2 + s) * h / density[lo]
+            + (-2 * s3 + 3 * s2) * tau[hi] + (s3 - s2) * h / density[hi]
+        return segment.point(p)
     }
 
-    /// Centripetal Catmull Rom (Barry and Goldman's pyramid, alpha 0.5) between `p1` and `p2`: it
-    /// passes through every knot and neither cusps nor loops inside a segment.
+    /// Knot spacing for the centripetal curve: the square root of the chord.
+    static func step(_ a: SIMD2<Double>, _ b: SIMD2<Double>) -> Double {
+        max(StepValidator.distance(a, b).squareRoot(), 1e-6)
+    }
+
+    /// Centripetal Catmull Rom (Barry and Goldman's pyramid, alpha 0.5) between `p1` and `p2` at parameter `t`
+    /// in `t1...t2`, and its derivative: it passes through every knot, neither cusps nor loops inside a segment,
+    /// and its derivative is continuous across knots. Where the curve turns straight back at a knot its
+    /// derivative there is zero.
     static func catmullRom(_ p0: SIMD2<Double>, _ p1: SIMD2<Double>, _ p2: SIMD2<Double>, _ p3: SIMD2<Double>,
-                           _ u: Double) -> SIMD2<Double> {
-        func knot(_ a: SIMD2<Double>, _ b: SIMD2<Double>) -> Double {
-            max(StepValidator.distance(a, b).squareRoot(), 1e-6)
-        }
-        let t0 = 0.0, t1 = t0 + knot(p0, p1), t2 = t1 + knot(p1, p2), t3 = t2 + knot(p2, p3)
-        let t = t1 + (t2 - t1) * u
-        let a1 = p0 * ((t1 - t) / (t1 - t0)) + p1 * ((t - t0) / (t1 - t0))
-        let a2 = p1 * ((t2 - t) / (t2 - t1)) + p2 * ((t - t1) / (t2 - t1))
-        let a3 = p2 * ((t3 - t) / (t3 - t2)) + p3 * ((t - t2) / (t3 - t2))
-        let b1 = a1 * ((t2 - t) / (t2 - t0)) + a2 * ((t - t0) / (t2 - t0))
-        let b2 = a2 * ((t3 - t) / (t3 - t1)) + a3 * ((t - t1) / (t3 - t1))
-        return b1 * ((t2 - t) / (t2 - t1)) + b2 * ((t - t1) / (t2 - t1))
+                           _ t0: Double, _ t1: Double, _ t2: Double, _ t3: Double, _ t: Double)
+        -> (point: SIMD2<Double>, velocity: SIMD2<Double>) {
+        let a1 = (p0 * (t1 - t) + p1 * (t - t0)) / (t1 - t0), d1 = (p1 - p0) / (t1 - t0)
+        let a2 = (p1 * (t2 - t) + p2 * (t - t1)) / (t2 - t1), d2 = (p2 - p1) / (t2 - t1)
+        let a3 = (p2 * (t3 - t) + p3 * (t - t2)) / (t3 - t2), d3 = (p3 - p2) / (t3 - t2)
+        let b1 = (a1 * (t2 - t) + a2 * (t - t0)) / (t2 - t0)
+        let e1 = (a2 - a1) / (t2 - t0) + (d1 * (t2 - t) + d2 * (t - t0)) / (t2 - t0)
+        let b2 = (a2 * (t3 - t) + a3 * (t - t1)) / (t3 - t1)
+        let e2 = (a3 - a2) / (t3 - t1) + (d2 * (t3 - t) + d3 * (t - t1)) / (t3 - t1)
+        let c = (b1 * (t2 - t) + b2 * (t - t1)) / (t2 - t1)
+        let dc = (b2 - b1) / (t2 - t1) + (e1 * (t2 - t) + e2 * (t - t1)) / (t2 - t1)
+        return (c, dc)
     }
 }
