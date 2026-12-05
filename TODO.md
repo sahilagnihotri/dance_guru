@@ -186,6 +186,7 @@ Sahil ran the app and asked for a better embrace, clothes, hair, more steps, smo
 ## P1: Project 1, Tango basics
 
 - [ ] DG-40 Teacher confirmation for vals.box and milonga.traspie.side (vals box teaching, close versus cross behind), with DG-4. The validator still requires every step to start and end with the leader's weight on the left.
+- [ ] DG-168 Shipped bug: ballroom.tango.open.reverse.turn follower step 3 is cued "Right foot forward in line with your partner" but her right foot moves 0.255 m backwards ((0.12, 0.55) to (0.099, 0.211), facing 315). travelCuesMoveTheFootThatWay misses it: its regex needs ",", " across" or the end after "forward". Fix: reshape her steps 1 and 2 per de Boer so step 2 carries her round in front of him, and widen the regex in the same commit (content-r12 round 12).
 - [ ] DG-166 Own feet crosses (69 DG-138 rows): no floor route clears them inside the other rules (agent-notes/solver-r12.md). Sources say crossed feet lock with the front heel lifted, so the crossing foot should go on its ball over the standing foot and the own feet measure become 3D. solver-r12 round 12.
 - [ ] DG-167 Ballroom hold: her feet stand 6 cm to his right; sources say only "slightly to the right" (Finch, Sears), no number.
 - [ ] DG-164 Lowering FootPath.restFloor below 0.35 would make brushes faster (slowest brush 0.593 at 0.15 against 0.408), but the solver's move aside set changes unpredictably (21 at 0.35, 20 at 0.15, 18 at 0.25; at 0.25 moveAsideEasesInAndOut fails). A solver question (agent-notes/path-r12.md).
