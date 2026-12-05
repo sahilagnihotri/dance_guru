@@ -614,3 +614,12 @@ Export with HumanRetarget.shoulders returning skeletonShoulders (both rigs have 
 - leanCarriesTheShouldersForward: the real shoulders rise a little as she leans (the clavicle sits behind the
   spine), where the estimate dropped them; the forward part passes.
 Not changed in the tree.
+
+Correction to the cause of the two joined hold failures above: the probe export already placed the hold from
+the skeleton's shoulders, so "placed from the estimate" is not it. Measured at the cramped frames: the real
+shoulders across the open side sit 4 to 12 cm further apart than the estimate (her real right shoulder up to
+10.6 cm off it; tango.parada beat 4.19: 0.618 m real against 0.500 estimated), so keeping both wrists within
+holdReach pulls the hold in further. Least out beyond his left shoulder, by holdReach: 0.90 gives 0.023
+(parada 4.19), 0.95 gives 0.046, 0.97 gives 0.056; content-r12's sacada passes from 0.95 (0.073), parada
+fails at every one. No reach fraction under 1 keeps the parada hold 6 cm out with the real shoulders; it
+needs the partners nearer in that frame, or a ruling on the 0.06 floor. Not changed in the tree.
