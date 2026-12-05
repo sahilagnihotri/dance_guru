@@ -1,5 +1,6 @@
 """Authoring aid for the ballroom (International) tango figures, DG-66.
 Usage: python3 scripts/content/author_steps_ballroom.py Packages/DanceGuruKit/Sources/DanceGuruKit/Resources/steps
+       [--advanced]  also writes the five step, which is not bundled yet (DG-160)
 The JSON files are the source of truth; rerun this only when changing these figures, then run the DanceGuruKit tests.
 Facts and sources: agent-notes/ballroom-research.md.
 
@@ -304,18 +305,36 @@ def link_and_promenade(c):
     c.move(Q, local(l1, 0, 0.18, -0.08), torso=-15, follower_angle=90, follower_torso=110, pp=True,
            cue=("Right foot to the side and a little back, turn your body right to open",
                 "Start turning right into promenade, left foot to the side and a little back"))
-    l, r = c.m["left"], c.m["right"]
-    c.move(S, add(l, (0.30, LOD)), torso=-20, follower_angle=90, follower_torso=110, pp=True,
+    closed_promenade_steps(c, 0, add(c.m["left"], (0.30, LOD)))
+
+
+def closed_promenade_steps(c, base, l1, follower_to=None, route=None, across=None):
+    """The closed promenade (S Q Q S) from promenade position with the leader's feet facing `base`: his left to
+    the side in PP to l1, right forward and across, left to the side and a little forward as the follower turns
+    a quarter left to face him, right closes. Every placement is the one the walks and the closed promenade
+    figure have always used, turned by `base` (0 for them, so their JSON is unchanged). `route(c, k)` gives step
+    k's (via, collect), or None for the solver's own route. `across`, when given, places step 2's right from his
+    left (to his right, ahead) instead of 0.25 m along the line of dance."""
+    r = route or (lambda c, k: (None, None))
+    lod = fw(base + 45)
+    v, k = r(c, 0)
+    c.move(S, l1, a=base, torso=base - 20, follower_angle=base + 90, follower_torso=base + 110, pp=True,
+           follower_to=follower_to, via=v, collect=k,
            cue=("Left foot to the side in promenade, travelling forward and to your left",
                 "Right foot to the side in promenade, travelling with your partner"))
     l = c.m["left"]
-    c.move(Q, add(l, (0.25, LOD)), torso=-20, follower_angle=90, follower_torso=110, pp=True,
+    v, k = r(c, 1)
+    c.move(Q, add(l, (0.25, lod)) if across is None else local(l, base, *across), a=base, torso=base - 20,
+           follower_angle=base + 90, follower_torso=base + 110, pp=True, via=v, collect=k,
            cue=("Right foot forward and across in promenade", "Left foot forward and across in promenade"))
-    r = c.m["right"]
-    c.move(Q, add(r, (-0.20, (1, 0)), (0.04, (0, 1))),
+    r_ = c.m["right"]
+    v, k = r(c, 2)
+    c.move(Q, add(r_, (-0.20, rt(base)), (0.04, fw(base))), a=float(base), via=v, collect=k,
            cue=("Left foot to the side and a little forward, square up", "Turn a quarter left to face your partner, right foot to the side"))
     l = c.m["left"]
-    c.move(S, (l[0] + 0.12, l[1] - CLOSE_BACK), cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
+    v, k = r(c, 3)
+    c.move(S, local(l, base, 0.12, -CLOSE_BACK), a=float(base), via=v, collect=k,
+           cue=("Close your right foot to your left, flat", "Close your left foot to your right, flat"))
 
 
 def rock_turn(c, base=0.0, track=None, via6_from_right=None):
@@ -639,6 +658,136 @@ def open_reverse_outside():
                 turned=270)
 
 
+def five_step(c):
+    """Five step, Q Q Q Q S, then the closed promenade, S Q Q S: a quarter turn to the left in all (DG-123).
+
+    Chart: de Boer, http://dance.djurredeboer.nl/standard/tango/five_step.html (fetched 2026-12-04, a Gold figure,
+    agent-notes/content-r9.md). Man: 1 LF fwd in CBMP, commence to turn L, facing DW, Q; 2 RF to side and slightly
+    back, 1/4 between 1 and 2, backing DW against LOD, Q; 3 LF back in CBMP, OP, Q; 4 RF back and slightly
+    rightward, Q; 5 place LF to side in PP without weight, body turn to R, facing DW of new LOD, S. Lady: 1 RF back
+    in CBMP; 2 LF side and slightly fwd; 3 RF fwd in CBMP, OP; 4 LF fwd and slightly leftward; 5 RF to side in PP
+    without weight, 1/4 R, body turns less. Angles are the figure's own, his DW as 0, so backing DW against LOD is
+    facing 90, and DW of the new LOD is 90 too: his feet do not turn after step 2. Her 1/4 R on 5 brings her to
+    promenade, a quarter left of his facing (180), so she faces 270 on 2 to 4: she turns the quarter with him on 2.
+
+    Step 5 leaves both free feet placed without weight, so the closed promenade follows in the same figure: a
+    library figure has to end in the closed hold (the walks figure ends the same way). Its first step puts the
+    weight onto the pointed foot as it travels on.
+
+    Where this departs from the chart, for the own feet rule (OwnFeetClearanceTests: a low free foot's centreline
+    at least 0.045 m from the standing foot's) and the partners' leg rules, all measured on 2026-12-05 against the
+    solver at 05a5cbf and recorded in agent-notes/content-r10.md:
+    - Step 1 lands FIVE_STEP1 to the side of the standing foot's line, not on it (CBMP): on the line, a 0.21 m step
+      lands the left heel over the right toe (gap 0.000), and the 0.30 m that clears it puts his left beside her
+      left, which then has no way round it on step 2 (legs 0.050 m).
+    - Step 2 pairs her left with his right in a frame FIVE_PAIR2 turned only part way, not the full quarter: in the
+      turned closed hold her left had to pass between his left foot and her own right (own feet 0.000, legs 0.050).
+      So after step 2 she stands a little round to his right, which step 3 takes on into outside partner.
+    - Step 3 her right lands outside him but to her right of her left foot's line, so it is not in CBMP.
+    - The closed promenade's forward and across step lands FIVE_ACROSS from his left (ahead 0.32 m, 0.06 m across)
+      rather than 0.25 m along the line of dance, so his right heel is past his left toe as it crosses.
+    - Every via point in FIVE_VIA is a clearance route, not a sourced one."""
+    # 1 Q: LF forward, commence to turn left; she steps RF back. See the docstring for why not on the line.
+    r, fl = c.m["right"], c.f["left"]
+    l1 = frame_point(0, side_of(r, 0) + FIVE_STEP1[1], ahead_of(r, 0) + FIVE_STEP1[0])
+    f1 = frame_point(180, side_of(fl, 180) - FIVE_STEP1[1], ahead_of(fl, 180) - FIVE_STEP1[0])
+    c.move(Q, l1, a=0, torso=20, follower_angle=180, follower_torso=200, follower_to=f1,
+           via=five_via(c, 0), collect=FIVE_COLLECT.get(0),
+           cue=("Left foot forward, start turning left", "Right foot back, start turning left"))
+    # 2 Q: RF to side and slightly back, a quarter turn between 1 and 2; she places LF to the side, paired with his
+    # right in the FIVE_PAIR2 frame.
+    r2 = local(l1, FIVE_PAIR2, FIVE_SIDE2[0], -FIVE_SIDE2[1])
+    c.move(Q, r2, a=90, torso=90, follower_angle=270, follower_torso=270, follower_to=local(r2, FIVE_PAIR2, OX, D),
+           via=five_via(c, 1), collect=FIVE_COLLECT.get(1),
+           cue=("Right foot to the side and a little back, turning a quarter left", "Left foot to the side, turning a quarter left"))
+    # 3 Q: LF back in CBMP, on his right foot's line. She steps RF forward outside him, FIVE_OP further to his
+    # right than the closed hold pairs it.
+    l3 = frame_point(90, side_of(r2, 90), ahead_of(r2, 90) - FIVE_BACK[0])
+    c.move(Q, l3, a=90, torso=90 + FIVE_TORSO3, follower_angle=270, follower_torso=270 + FIVE_TORSO3,
+           follower_to=local(l3, 90, OX + FIVE_OP, D), via=five_via(c, 2), collect=FIVE_COLLECT.get(2),
+           cue=("Left foot back across your body, your partner outside on your right", "Right foot forward, outside your partner"))
+    # 4 Q: RF back and slightly rightward; she steps LF forward and slightly leftward, FIVE_F4 further to his right
+    # than promenade position puts it from his right (PP_L), so on 5 she only turns on it.
+    r4 = local(l3, 90, FIVE_BACK[2], -FIVE_BACK[1])
+    c.move(Q, r4, a=90, torso=90, follower_angle=270, follower_torso=270,
+           follower_to=local(r4, 90, PP_L[0] + FIVE_F4, PP_L[1]),
+           via=five_via(c, 3), collect=FIVE_COLLECT.get(3),
+           cue=("Right foot back and a little to the right", "Left foot forward and a little to the left"))
+    # 5 S: LF to the side in promenade without weight, body turns right; she turns a quarter right on her left and
+    # places her RF to her side without weight, a little forward, in her new facing (180).
+    fl = c.f["left"]
+    c.move(S, local(r4, 90, -FIVE_POINT[0], FIVE_POINT[1]), a=90, weight=False, torso=75,
+           follower_angle=180, follower_torso=200, follower_to=local(fl, 180, FIVE_FPOINT[0], FIVE_FPOINT[1]),
+           via=five_via(c, 4), collect=FIVE_COLLECT.get(4),
+           cue=("Point your left foot to the side in promenade, no weight, turn your body right",
+                "Turn a quarter right into promenade, point your right foot to the side, no weight"))
+    # The closed promenade: his left travels on from where it was placed and takes the weight; her right travels on
+    # with it.
+    closed_promenade_steps(c, 90, add(c.m["left"], (FIVE_PROM1, fw(135))),
+                           follower_to=add(c.f["right"], (FIVE_PROM1, fw(135))),
+                           route=lambda c, k: (five_via(c, 5 + k), FIVE_COLLECT.get(5 + k)), across=FIVE_ACROSS)
+
+
+# Five step sizes. None is sourced: the chart gives directions, not distances, and the stride sizes are of the
+# same order as WALK. FIVE_STEP1: step 1's length ankle to ankle and how far to the side of the standing foot's line
+# (his left of it, her right of hers). FIVE_PAIR2: the couple frame her left is paired with his right in on step 2
+# (0 is the start's, 90 the full quarter). FIVE_SIDE2: his step 2 from his left in that frame (to his right, back).
+# FIVE_BACK: step 3's back step from his right along his facing, then step 4's back step from his left and how far
+# it goes to his right. A CBMP step on the standing foot's line has to be at least 0.295 m long ankle to ankle for
+# its heel to clear the standing toe by 0.045 m (a foot is 0.25 m heel to toe on this measure). FIVE_OP: how far
+# outside the closed hold her right lands on 3. FIVE_TORSO3: both torsos turned off the feet on 3 while she is
+# outside. FIVE_F4: see step 4. FIVE_POINT: his left on 5 from his right (to his left, ahead); FIVE_FPOINT: her right
+# from her left in her new facing (to her right, ahead). FIVE_PROM1: how far the pointed feet travel on along the
+# line of dance as they take the weight. FIVE_ACROSS: the closed promenade's step 2, see the docstring. FIVE_VIA
+# and FIVE_COLLECT: foot routes by movement index (Movement.via and Movement.collect, see five_via), each a
+# clearance adjustment measured against the rules above, not a sourced route.
+FIVE_STEP1 = (0.21, -0.05)
+FIVE_PAIR2, FIVE_SIDE2 = 30, (0.25, 0.05)
+FIVE_BACK = (0.30, 0.30, 0.08)
+FIVE_OP = 0.15
+FIVE_TORSO3 = -20
+FIVE_F4 = 0.11
+FIVE_POINT = (0.25, 0.0)
+FIVE_FPOINT = (0.25, 0.05)
+FIVE_PROM1 = 0.12
+FIVE_ACROSS = (-0.06, 0.32)
+_NO_COLLECT = {"leader": False, "follower": False}
+FIVE_VIA = {
+    1: {"follower": [(-0.14, 0.12)]},
+    2: {"leader": [(-0.08, -0.27)]},
+    3: {"leader": [(0.08, 0.27), (0.08, -0.27)], "follower": [(-0.10, -0.32), (-0.15, 0.0)]},
+    6: {"leader": [(0.08, 0.32)], "follower": [(-0.12, 0.0), (-0.08, 0.32)]},
+    7: {"leader": [(0.08, -0.30), (-0.10, -0.30)], "follower": [(0.14, -0.24), (0.16, 0.15)]},
+}
+FIVE_COLLECT = {1: _NO_COLLECT, 2: _NO_COLLECT, 3: _NO_COLLECT, 6: _NO_COLLECT, 7: _NO_COLLECT}
+
+
+def five_via(c, i):
+    """FIVE_VIA[i] as floor points: each role's via points are written (to the right, ahead) of that role's
+    standing foot as the movement starts, in that foot's facing."""
+    if i not in FIVE_VIA:
+        return None
+    out = {}
+    for role, pts in FIVE_VIA[i].items():
+        feet, ang, w = (c.m, c.ma, c.mw) if role == "leader" else (c.f, c.fa, c.fw)
+        out[role] = [local(feet[w], ang[w], sx, sy) for sx, sy in pts]
+    return out
+
+
+def five_step_figure():
+    c = Couple()
+    five_step(c)
+    notes = [
+        "The five step is quick, quick, quick, quick, slow, then the closed promenade, slow, quick, quick, slow. It is a Gold figure in de Boer's tango charts.",
+        "The leader goes forward with the left and turns a quarter left, back with the left across the body with the follower outside on the right, back with the right, and points the left to the side in promenade without weight as the body turns right.",
+        "The follower mirrors it, and on the last quick turns a quarter right into promenade, pointing the right foot without weight.",
+        SEQUENCE_NOTE,
+        "Here the closed promenade follows so that the figure ends in the closed hold. Its first step takes the weight onto the pointed foot as it travels on.",
+        "Choices made, not from the chart: the first step lands just beside the line of the standing foot rather than across it, the follower stands a little round to the leader's right after the second step, her third step is outside but not across her body, and the step lengths are estimates.",
+    ]
+    return step("ballroom.tango.five.step", "advanced", "Five step and closed promenade", notes, c, turned=90)
+
+
 WALK_NOTES = [
     "Ballroom tango is staccato: each foot arrives sharply on its count and the body travels smoothly between, with no rise and fall and no sway.",
     "A slow takes two beats and a quick one. Forward walks lead with the heel, backward walks go ball then heel.",
@@ -823,7 +972,13 @@ def main():
     os.makedirs(out, exist_ok=True)
     # open_reverse_outside() is left out: its legs now clear, but four other checks fail, see the note above
     # OUT3_SIDE. DEFER(DG-96)
-    for s in [walks_link(), closed_promenade(), side_step_rock(), walk_rock(), back_corte(), pause(), open_reverse()]:
+    # five_step_figure() is advanced, and release 1 ships beginner and intermediate content only
+    # (BundledStepsTests.noAdvancedContentInReleaseOne). It is written only with --advanced, for measuring, until
+    # Sahil rules on DG-160. DEFER(DG-160)
+    figures = [walks_link(), closed_promenade(), side_step_rock(), walk_rock(), back_corte(), pause(), open_reverse()]
+    if "--advanced" in sys.argv[2:]:
+        figures.append(five_step_figure())
+    for s in figures:
         with open(os.path.join(out, s["id"] + ".json"), "w") as fh:
             fh.write(dump(s))
         print(s["id"], sum(m["beats"] for m in s["movements"]), "beats")

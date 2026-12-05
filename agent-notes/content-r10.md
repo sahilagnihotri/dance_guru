@@ -1,0 +1,100 @@
+# content-r10 notes
+
+## content-r10 2026-12-05
+
+### DG-123 (a) five step plus closed promenade
+
+Figure `ballroom.tango.five.step`, level advanced, Q Q Q Q S then S Q Q S (12 beats, 6 counts), ends turned 90
+(a quarter left), authored by `five_step()` in scripts/content/author_steps_ballroom.py. Chart: de Boer five step
+(http://dance.djurredeboer.nl/standard/tango/five_step.html, Gold), as recorded in agent-notes/content-r9.md
+(66b1c06). The chart's step 5 places the free feet without weight, so the closed promenade follows inside the
+same figure (a library figure must end in the closed hold); its first step takes the weight onto the placed foot.
+The follower's facing on steps 2 to 4 (270) is derived from the chart: her 1/4 R on 5 must bring her to
+promenade, a quarter left of his 90.
+
+The closed promenade part of `link_and_promenade` is now `closed_promenade_steps(c, base, ...)`, turned by
+`base`. The walks and closed promenade JSON regenerate byte for byte (checked with git status after the run).
+
+Measuring method: a clean export of HEAD 05a5cbf in DerivedData/content-r10-probe (the shared tree did not build:
+a sibling's uncommitted FootAngleTests.swift edit, `cannot convert value of type 'String' to expected argument
+type 'Comment?'`), with a scratch probe test (not committed) that prints, per movement and role, the
+OwnFeetClearanceTests worst gap and the ClearanceMarginTests minimum, over variants written as
+ballroom.tango.five.step.vN.
+
+What failed first, and what changed it (own feet gap, partner legs minimum):
+- The first draft on the open reverse turn's steps 1 and 2: 13 movements under 0.045 (most 0.000 to 0.014),
+  legs 0.027 m. Every CBMP step on the standing foot's line failed, the same rows the ORT, promenade and walks
+  hold as DG-138 known issues.
+- A CBMP step on the line lands its heel over the standing toe unless it is at least 0.295 m ankle to ankle
+  (foot 0.25 m heel to toe on the test's measure, plus 0.045). With step 1 at 0.30 m on the line, own feet passed
+  on step 1 but his left then lands beside her left, and her step 2 left has no way round it: legs 0.050 m at
+  best (beat 1.30, his left shin to her left shin), own feet 0.000 on her step 2 when routed round.
+- Step 1 0.21 m and 0.05 m beside the line (his left of it, her right of hers): step 1 own feet 0.050 both,
+  legs to 0.071. Her step 2 in the fully turned closed hold still trapped (0.000).
+- Her step 2 left paired with his right in a frame turned 30 degrees, not 90 (FIVE_PAIR2): she stands a little
+  round to his right after step 2, and step 3 takes that on into outside partner. Legs 0.107 m.
+- Via points (FIVE_VIA, collect off where listed) for the remaining crosses; the closed promenade's forward and
+  across step lands 0.32 m ahead and 0.06 m across (FIVE_ACROSS) instead of 0.25 m along the line of dance, so
+  his right heel is past his left toe when it crosses.
+
+Final, on the probe: every movement and role at or over 0.045 (lowest: leader step 2 0.046, follower step 5 and
+the closed promenade's step 3 0.049, step 1 both 0.050), partner legs 0.1067 m at beat 3.40 (leader right shin
+to follower right shin). StepValidator issues none. The low own feet values sit close to the bound, so a change
+to FootPath or the solver's move aside (path-r10, solver-r10 this round) can push them under; rerun after those land.
+
+Departures from the chart, also in the figure's teaching notes and the script docstring:
+- step 1 lands 0.05 m beside the standing foot's line, not on it (CBMP);
+- after step 2 she stands a little round to his right, not square in front;
+- her step 3 is outside him but not across her own body (not CBMP);
+- the closed promenade's step 2 is more forward and less across than the walks figure's;
+- every stride length and via point is unsourced.
+
+Not bundled. Lead ruling (TODO.md DG-160, 2026-12-05): release 1 keeps no advanced content
+(BundledStepsTests.noAdvancedContentInReleaseOne stays), so `main()` writes the five step only with `--advanced`,
+for measuring (DEFER(DG-160)). The bundled JSON is unchanged: every ballroom file regenerates identical to HEAD.
+
+The closed promenade (task item b) needed no new figure: `ballroom.tango.promenade` (beginner, PreBronze) is
+already bundled; this round only turned its steps into `closed_promenade_steps` so the five step reuses them.
+
+Full kit suite on the probe with the five step bundled and registered (2026-12-05, 263 tests, 49.5 s): beyond the
+registration rows, it still fails these, so it is NOT ready to bundle even once DG-160 allows it (DG-123):
+- HumanRigTests: embraceHandsReachTheirTargets and ...EveryKind (close 6, v 6, open 5 arms over 3 cm),
+  backArmsWrapRoundThePartner ("a forearm passes through the partner"), joinedHandsComeInOnlyToKeepTheArmsInReach
+  ("an arm reaches past the hold at ballroom.tango.five.step beat 7.74"), joinedHandsMeetPalmToPalm (his fingers
+  do not lean out at beats 1.55 and 1.94, hers do not lean in at 1.94; `out > 0.06` fails). These come from her
+  standing round to his right after step 2 and outside on 3 (FIVE_PAIR2, FIVE_OP), the same family of failures
+  the ORT lady outside hit (DG-96).
+- CouplePoseSolverTests.freeFootComesInBesideTheStandingFoot: four steps with the collect point skipped come no
+  nearer than 0.15 m (leader travel 0.35 closest 0.176, 0.57 closest 0.255, 0.44 closest 0.187; follower travel
+  0.68 closest 0.185). The 0.68 m follower step is also over the 0.6 m quick reach the ORT test holds.
+- FeetMotionTests.ballroomTangoHoldsItsLevel needs rows: measured follower 0.050, leader 0.048.
+Passing on it: own feet (every movement), LegClearance, ClearanceMargin (0.107 m), staccato, StepValidator, the
+registered BallroomFigureTests rows, BallroomChaining (advanced then differs from intermediate).
+The test registration that was run is kept as a patch in DerivedData/content-r10-test-registration.diff
+(not committed): BallroomFigureTests timing, net turn 90, level advanced, and a `withoutWeight` exemption for the
+charted step 5; BundledStepsTests allowing the one id.
+
+Next, for whoever picks this up (DG-123): the conflict is between the own feet rule, which wants CBMP steps long
+or off the line, and the closed hold, which wants her square in front on step 2. A solver change that routes
+CBMP steps beside the standing foot (the DG-138 ruling, solver-r10) would let step 1 go back on the line at
+0.21 m and step 2 back into the turned closed hold (the ORT's own geometry), which removes the arm and collect
+failures above. solver-r10's note (ff76875, agent-notes/solver-r10.md) says the opposite way round is planned:
+the DG-138 crosses get per figure via routes in content, not a solver lane. So the likelier fix is in this
+script. No route can put step 1 on the line at the ORT's 0.21 m (the landing mark itself puts his left heel over
+his right toe); on the line it needs 0.295 m or more, and then a step 2 that keeps her square in front without
+trapping her left behind his left foot, which this round did not find. Re-measure with `--advanced` after
+path-r10 lands, since the lowest own feet values are within 1 to 5 mm of the bound.
+
+### DG-123 (c) chain rules: not done
+
+`BallroomChaining` (Sources/DanceGuruKit/Sequence/SequenceGenerator.swift) only matters for the five step once it
+is bundled, and the Dance Central precede and follow lists were not fetched this round (a fetch agent's reports
+did not arrive). Left for DG-123.
+
+### Gate for the commit
+
+The commit changes no bundled file: every ballroom JSON regenerates identical to HEAD (git diff --quiet on the
+steps folder). Full kit suite on a clean export of 05a5cbf plus this script (DerivedData/content-r10-probe; the
+shared tree did not build because of a sibling's uncommitted test edit): 262 tests, 0 failed, 0 skipped, 143
+known issues, the same as round 9's gate. No test was added, so there is nothing to falsify; the five step's
+suite results above are from the same probe with it bundled and registered.
