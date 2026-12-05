@@ -98,3 +98,18 @@ steps folder). Full kit suite on a clean export of 05a5cbf plus this script (Der
 shared tree did not build because of a sibling's uncommitted test edit): 262 tests, 0 failed, 0 skipped, 143
 known issues, the same as round 9's gate. No test was added, so there is nothing to falsify; the five step's
 suite results above are from the same probe with it bundled and registered.
+
+### After the lead's level ruling (2026-12-05)
+
+- Closed promenade: already bundled as `ballroom.tango.promenade`, level beginner (PreBronze maps to beginner, as
+  for the other PreBronze figures), already registered in BallroomFigureTests. No change needed.
+- Five step: stays advanced and out of the bundle; written only by `--advanced` (DEFER(DG-160)). Tests cannot run
+  on it from there: the kit test target loads only bundled resources, and giving it a second resource folder
+  means a Package.swift change. That would not help yet anyway, because with it bundled HumanRig,
+  freeFootComesInBesideTheStandingFoot and the reach check fail (above). The registration patch is
+  DerivedData/content-r10-test-registration.diff, to apply once it passes. DEFER(DG-123)
+- Chain rules: the charted follow (a promenade figure after the five step) is inside the figure, which ends with
+  the closed promenade in the closed hold, so BallroomChaining needs no rule for it. The figures that may come
+  before it were not fetched verbatim. DEFER(DG-123)
+- solver-r10 confirmed no DG-138 solver change this round; the crosses are content via routes, which is how the
+  five step clears own feet now.
