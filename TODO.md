@@ -5,7 +5,7 @@ Live version: none (nothing built yet)
 
 ## 2026-12-05: round 12 running
 
-Main so far: MusicUITests 13 of 13 and falsified (DG-105, DG-130 closed, DG-50 narrowed to a real pick); DG-84 closed with no change; ORT chain rule a5dae00 (DG-163 part); solver-r12 9f3ceb7 cleared 4 DG-138 rows (97 to 93). Ruling to content-r12: ORT lady outside and the outside swivel may add throughToday rows only where they mirror a held lady in line ORT row exactly.
+Main gate on a clean export of 11e9f42: DanceGuruKit 281 of 281, 0 skipped, 92 known issues (109 at round 11). MusicUITests 13 of 13 and falsified (DG-105, DG-130 closed, DG-50 narrowed to a real pick); DG-84 closed with no change; ORT chain rule a5dae00 (DG-163 part); solver-r12 9f3ceb7 cleared 4 DG-138 rows (97 to 93). Ruling to content-r12: ORT lady outside and the outside swivel may add throughToday rows only where they mirror a held lady in line ORT row exactly.
 
 Sahil: "finish all remaining issues that are left". Round 12 takes every item code can close: five workers (rows in tasks.md). solver-r12: DG-138 and DG-41. path-r12: DG-161. body-r12: DG-117, DG-120, DG-125, DG-72, DG-28. content-r12: DG-163, DG-96, DG-111, DG-62, DG-60, DG-40, DG-84. app-r12: DG-50, DG-105, DG-130. Queued for round 13 (needs the solver free): DG-70 engine for gancho, then DG-65, DG-79, DG-126. Not code: device checks, teacher questions, DG-3 recordings, DG-133 and DG-22 (Sahil's accounts), skirt and heel meshes (DG-38, 68, 69, 78 need a mesh asset), DG-73 redesign (Sahil: later), project 2 to 4.
 
