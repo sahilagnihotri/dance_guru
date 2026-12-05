@@ -2,6 +2,10 @@
 
 ## 2026-12-05
 
+- Round 11 (three Agent workers), main gate on a clean export of e9968cc: DanceGuruKit 273 of 273, 0 skipped, 109 known issues; app 280 of 280, PracticeUITests 3 of 3.
+- DG-123 (772d43e, 9bfeed3, 8625af7, 0cbd6a2; app 7a500df, 5ffd887) the ballroom five step (de Boer, Gold) ships as advanced: advancedContentOnlyInDancesThatNeedNoLegPath replaces the release 1 rule (falsified with tango.sacada advanced); hands, routes and torsos fixed in the script; leader m1 driven by the solver's beside route; follower m7 held under DG-138 like the promenade's identical step; the app offers Advanced for ballroom only (unit and UI tests, main falsified the UI test). More figures are DG-163.
+- DG-162 app suite rerun after round 10: 278 of 278 on My Mac, ui-test.sh self tests 30 of 30, 0 skipped (app-r11).
+- DG-138 part (0397e60, e9968cc): the free foot collects beside a pivoting standing foot (11 rows) and rests through a collected pivot by geometry (11 rows); main falsified the beside route.
 - DG-160 ruled by Sahil: advanced content may ship in release 1 once it passes every suite (design doc Release 1 scope updated).
 - Round 10 (four Agent workers), main gate on a clean export of 8c91fbc: DanceGuruKit 270 of 270, 0 skipped, 128 known issues; one falsification per worker by main.
 - DG-119 (a2e09ff) ballroom torso takes the floor's share of each key span with a 0.25 span ease at the keys: 78 ruling checks, 0 over 0.10 (was 28, worst 0.266), worst anywhere 0.048, no overshoot. ballroomTorsoTurnsWithTheBody is two sided and plain; main falsified (follow off: 28 apart).
