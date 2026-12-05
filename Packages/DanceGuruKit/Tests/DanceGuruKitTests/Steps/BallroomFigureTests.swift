@@ -315,6 +315,64 @@ struct BallroomFigureTests {
         #expect(checked >= 30, "only \(checked) travel cues found")
     }
 
+    /// Where a forward or back cue's foot lands (DG-168): ahead of the standing foot for "forward", behind it for
+    /// "back", by at least 0.05 m and more along than to the side, measured in the facing the foot lands in. This
+    /// is the chart's own reading of a step as a placing of the foot ("LF fwd", "RF back"), and it catches a step
+    /// that travels the right way but lands short of or beside the standing foot, which
+    /// `travelCuesMoveTheFootThatWay` does not. Two cue forms are left out, each for a chart reason:
+    /// - "across" ("Left foot forward across your body", de Boer back_corte.html lady step 2, "LF fwd in CBMP"):
+    ///   CBMP places the foot across the front of the body, onto the standing foot's line, so it lands as much to
+    ///   the side as ahead;
+    /// - "in promenade" ("Right foot forward and across in promenade", de Boer closed_promenade.html, "RF fwd and
+    ///   across in PP and CBMP"): the step travels along the promenade line, not the dancer's facing, which
+    ///   `travelCuesMoveTheFootThatWay` measures.
+    @Test func forwardAndBackCuesLandThatWayOfTheStandingFoot() throws {
+        let travel = #/^(?:(?:Small step|Walk) (?<dir1>forward|back) with your (?<foot1>left|right)|(?<foot2>Left|Right) foot (?<dir2>forward|back)\b)/#
+        let known: [String: String] = [
+            // DEFER(DG-111): rock turn step 5, his RF back lands 0.04 m forward of his LF and 0.12 m to the side,
+            // her LF forward 0.053 m ahead and 0.094 m to the side; the chart has a full step (CBMP, de Boer
+            // rock_turn.html step 5). The side step ends with the same rock turn.
+            "ballroom.tango.rock.turn 5 leader": "DG-111", "ballroom.tango.rock.turn 5 follower": "DG-111",
+            "ballroom.tango.side.step 7 leader": "DG-111", "ballroom.tango.side.step 7 follower": "DG-111",
+            // DEFER(DG-172): five step her step 3 "Right foot forward, outside your partner" lands 0.089 m ahead of
+            // her LF and 0.147 m to the side; a possible CBMP outside partner defect.
+            "ballroom.tango.five.step 2 follower": "DG-172",
+            // DEFER(DG-168): the in line open reverse turn, her steps 3 and 4 (agent-notes/content-r12.md).
+            "ballroom.tango.open.reverse.turn 2 follower": "DG-168", "ballroom.tango.open.reverse.turn 3 follower": "DG-168",
+        ]
+        var checked = 0, seen: Set<String> = []
+        for id in Self.timing.keys {
+            let step = try Self.bundled(id)
+            var before = step.start
+            for (i, m) in step.movements.enumerated() {
+                for role in [Role.leader, .follower] {
+                    let text = m.cue.text(for: role)
+                    guard let match = text.firstMatch(of: travel), !text.contains("across"), !text.contains("in promenade")
+                    else { continue }
+                    let left = String(match.foot1 ?? match.foot2 ?? "").lowercased() == "left"
+                    let back = (match.dir1 ?? match.dir2) == "back"
+                    let standing = left ? before.pose(for: role).right : before.pose(for: role).left
+                    let to = left ? m.end.pose(for: role).left : m.end.pose(for: role).right
+                    let d = to.pos - standing.pos, a = to.angle * .pi / 180
+                    let ahead = -d.x * sin(a) + d.y * cos(a), side = d.x * cos(a) + d.y * sin(a)
+                    let along = back ? -ahead : ahead
+                    let key = "\(id) \(i) \(role)"
+                    let message: Comment = "\(key): \"\(text)\" lands \(ahead) ahead of the standing foot, \(side) to the side"
+                    if let item = known[key] {
+                        seen.insert(key)
+                        withKnownIssue("\(item)") { #expect(along >= 0.05 && along > abs(side), message) }
+                    } else {
+                        #expect(along >= 0.05 && along > abs(side), message)
+                    }
+                    checked += 1
+                }
+                before = m.end
+            }
+        }
+        #expect(seen == Set(known.keys), "known issues not reached: \(Set(known.keys).subtracting(seen))")
+        #expect(checked >= 30, "only \(checked) landing cues found")
+    }
+
     /// Back corte: the leader walks back left, back right, and the follower walks forward, then the closed
     /// finish. Step 2's right foot goes back in CBMP: back past the left foot and onto its line, not out to the
     /// leader's right of it. The three eighths turn is pinned by backCorteTurnsThreeEighthsLeftIntoTheClosedFinish.
