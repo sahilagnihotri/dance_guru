@@ -548,6 +548,36 @@ def milonga_traspie_back():
     ]
     return step("milonga.traspie.back", "milonga", "intermediate", "Traspié back", "close", notes, moves)
 
+def ocho_cortado():
+    """The ocho cortado, moved here from hand written JSON (8231dc0) so its foot routes can be authored (DG-138).
+    The poses are written out as they were, whole numbers kept whole, so the JSON regenerates byte identical."""
+    def f(x, y, a):
+        return {"pos": [x, y], "angle": a}
+
+    def p(l, r, w, torso, pivot=0):
+        return {"left": l, "right": r, "weight": w, "torso": torso, "pivot": pivot}
+
+    start = {"leader": p(f(-0.06, 0, 0), f(0.06, 0, 0), "left", 0),
+             "follower": p(f(0.06, 0.35, 180), f(-0.06, 0.35, 180), "right", 180)}
+    return step("tango.ocho.cortado", "tango", "intermediate", "Ocho cortado", "open",
+        ["A cut ocho: the follower starts a forward ocho, the leader stops it, and the follower turns back square before the couple walks on and closes.",
+         "The cut is the pause and reversal on count 2. The follower's chest stays toward the leader while the hips pivot, as in a normal ocho.",
+         "Choice made: this is the most commonly taught outline, a forward ocho step, a stop that squares the couple, then a walk and close. Teachers differ on the exact feet and on what follows the cut, so a teacher should check it."],
+        [(2, p(f(-0.06, 0, 0), f(0.06, -0.3, 0), "right", -15),
+          p(f(-0.1, 0.05, 135), f(-0.06, 0.35, 135), "left", 180, -45),
+          "Step back with your right, turning your chest to the right", "Pivot and step forward with your left"),
+         (2, p(f(-0.06, 0, 0), f(0.06, -0.3, 0), "left", 0),
+          p(f(-0.1, 0.05, 180), f(-0.06, 0.35, 180), "right", 180, 45),
+          "Stop the ocho: change weight onto your left and bring your chest back to the middle",
+          "Pivot to face your partner and change weight onto your right"),
+         (2, p(f(-0.06, 0, 0), f(0.06, 0.3, 0), "right", 0),
+          p(f(0.06, 0.65, 180), f(-0.06, 0.35, 180), "left", 180),
+          "Walk forward with your right", "Walk back with your left"),
+         (2, p(f(-0.06, 0.3, 0), f(0.06, 0.3, 0), "left", 0),
+          p(f(0.06, 0.65, 180), f(-0.06, 0.65, 180), "right", 180),
+          "Close your left foot to your right and change weight", "Close your right foot to your left and change weight")],
+        start=start)
+
 steps = [
     ("tango", walk("tango.walk", "tango", 2, 0.35, "Walk and close")),
     ("tango", pause("tango.pause", "tango", 2)),
@@ -598,6 +628,7 @@ steps = [
                    "Choice made: she circles at the distance of the hold, 0.355 m from his standing foot to the middle of her feet. The only figure a source gives is 0.15 to 0.30 m foot to foot in close embrace; at 0.30 m her legs pass 0.023 m from his right leg in this app's figures. The app's leg clearance rule and the hold set this radius, not a source.",
                    "Close embrace couples often turn only half or three quarters of the way; this figure goes all the way round."],
                   steps_per_turn=8, beats=[1, 2, 3, 3, 1, 2, 3, 2, 1], radius=None, first="back")),
+    ("tango", ocho_cortado()),
 ]
 
 def dump(obj):
@@ -622,7 +653,8 @@ def dump(obj):
             f'    {{"start_beat": {p(m["start_beat"])}, "beats": {p(m["beats"])},',
             f'     "leader":   {p(m["leader"])},',
             f'     "follower": {p(m["follower"])},',
-            f'     "cue": {p(m["cue"])}}}']))
+            f'     "cue": {p(m["cue"])}'] + [f'     "{k}": {p(m[k])}' for k in ["via", "collect"] if k in m]
+        ).replace("\n     \"via\"", ",\n     \"via\"").replace("\n     \"collect\"", ",\n     \"collect\"") + "}")
     lines.append(",\n".join(ms))
     lines.append("  ]")
     lines.append("}")
