@@ -879,8 +879,8 @@ public struct CouplePoseSolver: Sendable {
     ///   needs the foot round the standing heel or toe, and is left as it is;
     /// - the route keeps `footGap` everywhere, the ankles `ankleGap` apart (FeetMotionTests, round the foot);
     /// - the foot keeps moving through the middle of its travel, its slowest over the middle 60 percent at least
-    ///   `besideRouteSlowest` of its fastest (FeetMotionTests, at speed). A foot that only turns with the pivot and
-    ///   then stands still beside the standing foot fails this, and keeps today's way;
+    ///   `besideRouteSlowest` of its fastest (FeetMotionTests, at speed), unless it stays collected beside the
+    ///   standing foot through its pivot (`collectedThroughPivot`), where it is meant to rest;
     /// - a staccato (ballroom) foot, whose route runs on a partly eased clock (`besideRouteEase`), moves for at most
     ///   `besideRouteMovingMost` of the movement (FeetMotionTests, staccato).
     static func besideRoute(moveFrom: FootPlacement, moveTo: FootPlacement, collectGap: Double,
@@ -908,8 +908,11 @@ public struct CouplePoseSolver: Sendable {
             if StepValidator.distance(points[k].pos, a.pos) < ankleGap { return nil }
         }
         let speeds = zip(points, points.dropFirst()).map { StepValidator.distance($0.pos, $1.pos) }
+        let standing = us.map(stand)
+        let collected = collectedThroughPivot(moving: points.map(\.pos), standing: standing.map(\.pos),
+                                              standingYaw: standing.map(\.yaw))
         guard let peak = speeds.max(), peak > 0,
-              (speeds[(n / 5)..<(4 * n / 5)].min() ?? 0) / peak >= besideRouteSlowest else { return nil }
+              collected || (speeds[(n / 5)..<(4 * n / 5)].min() ?? 0) / peak >= besideRouteSlowest else { return nil }
         // A staccato foot moves faster than a fifth of its peak for at most `besideRouteMovingMost` of the movement.
         let moving = Double(speeds.filter { $0 > 0.2 * peak }.count) / Double(speeds.count) * span
         if span < 1, moving > besideRouteMovingMost { return nil }
@@ -923,6 +926,34 @@ public struct CouplePoseSolver: Sendable {
     /// FeetMotionTests holds every brushing foot to, with a little room, since the poses it measures pass the leg's
     /// reach as well. Unsourced: at 0.3 tango.ochos.forward follower 1 (0.279) kept today's way.
     static let besideRouteSlowest = 0.27
+
+    /// Whether a free foot stays collected beside its standing foot while that foot pivots, so it is meant to rest
+    /// there rather than brush through (main session's ruling, 2026-12-05, from the research ruling "collect, pivot,
+    /// then step out", agent-notes/research-ballroom.md, DG-138): the standing foot turns at least `collectedTurn`
+    /// degrees while the free ankle is within `collectedWithin` of the standing ankle, and the free foot travels
+    /// less than `collectedShare` as far against the standing foot as it does over the floor, so most of its travel
+    /// is the pivot carrying it. Read off sampled tracks: the free ankle, the standing ankle and the standing foot's
+    /// yaw at the same moments. FeetMotionTests exempts such a movement from passing its collect point at speed and
+    /// checks that it rests instead; `besideRoute` lets its route through without the speed guard.
+    static func collectedThroughPivot(moving: [SIMD2<Double>], standing: [SIMD2<Double>], standingYaw: [Double]) -> Bool {
+        guard moving.count > 1, moving.count == standing.count, standing.count == standingYaw.count else { return false }
+        func local(_ k: Int) -> SIMD2<Double> { toLocal(moving[k], (standing[k], standingYaw[k])) }
+        var turnNear = 0.0, against = 0.0, over = 0.0
+        for k in 1..<moving.count {
+            if StepValidator.distance(moving[k], standing[k]) <= collectedWithin {
+                turnNear += abs(wrap(standingYaw[k] - standingYaw[k - 1]))
+            }
+            against += StepValidator.distance(local(k), local(k - 1))
+            over += StepValidator.distance(moving[k], moving[k - 1])
+        }
+        return turnNear >= collectedTurn && over > 0 && against < collectedShare * over
+    }
+    /// The bounds of `collectedThroughPivot`. Unsourced, measured on 2026-12-05 over the bundled steps
+    /// (agent-notes/solver-r11.md): 0.125 m is the collect gap (0.08) and half the 0.09 m foot box. The movements it
+    /// takes (tango.giro.right and tango.media.luna leader pivots) turn 45 and 60 degrees within it and travel 0.43
+    /// to 0.52 as far against the standing foot as over the floor; every other movement that turns 30 degrees or
+    /// more within it travels 0.86 or more as far.
+    static let collectedWithin = 0.125, collectedTurn = 30.0, collectedShare = 0.7
     /// The most of its movement a rerouted staccato (ballroom) foot may move for, faster than a fifth of its peak:
     /// FeetMotionTests' 0.5 with a little room. Unsourced, like that bound.
     static let besideRouteMovingMost = 0.48

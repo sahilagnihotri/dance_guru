@@ -533,8 +533,18 @@ struct FeetMotionTests {
     /// worst 0.258; before DG-139 they reversed at speed, all at 0.5 or more, worst 0.812).
     /// Between the two it slows with the turn and is not checked (16 movements). 150, 179 and 0.35 are
     /// unsourced; the counts are from agent-notes/path-r10.md.
+    ///
+    /// A pivot with the free foot collected beside the standing ankle is the other exception, ruled by the main
+    /// session on 2026-12-05 from the research ruling "collect, pivot, then step out" (agent-notes/research-ballroom.md,
+    /// DG-138): the foot is meant to rest there while the standing foot turns, so it is not held to brushing
+    /// through. Chosen by geometry, never by name (`CouplePoseSolver.collectedThroughPivot`: the standing foot turns
+    /// 30 degrees or more while the free ankle is within 0.125 m, and the free foot travels under 0.7 as far against
+    /// the standing foot as over the floor), and checked the other way: such a foot stays within 0.125 m of the
+    /// standing ankle throughout and rests, its slowest through the middle under 0.25 of its peak (11 movements,
+    /// tango.giro.right and tango.media.luna leader pivots, agent-notes/solver-r11.md).
     @Test func freeFootPassesTheCollectPointAtSpeed() {
         var slow: [(String, Double)] = [], moving: [(String, Double)] = [], measured = 0, resting = 0, turning = 0
+        var pivoting = 0, notResting: [(String, Double)] = []
         var worstRest = 0.0
         for track in tracks() where track.travel > 0.05 {
             let action = StyleAction.of(track.style)
@@ -546,6 +556,16 @@ struct FeetMotionTests {
             let name = "\(track.stepID) m\(track.index) \(track.role)"
             let collect = CouplePoseSolverTests.library.first { $0.id == track.stepID }
                 .flatMap { FootPathTests.collect($0, track.role, track.index, solver.dimensions) }
+            if CouplePoseSolver.collectedThroughPivot(moving: track.moving, standing: track.standing,
+                                                      standingYaw: track.standingYaw) {
+                // Collected through the pivot: the foot rests beside the standing ankle while it turns, then steps
+                // (main session's ruling, 2026-12-05). So it must stay beside and must rest, not brush through.
+                pivoting += 1
+                let ratio = (speeds[lo..<hi].min() ?? 0) / peak
+                let widest = zip(track.moving, track.standing).map { StepValidator.distance($0, $1) }.max() ?? 0
+                if ratio >= 0.25 || widest > CouplePoseSolver.collectedWithin + 1e-9 { notResting.append((name, ratio)) }
+                continue
+            }
             if let collect, collect.turn >= 179, let step = CouplePoseSolverTests.library.first(where: { $0.id == track.stepID }) {
                 // The frames are too coarse to see a stop (a reversal inside one frame covers little ground
                 // whatever the speed), so the four frames round the point nearest the collect point are
@@ -583,10 +603,12 @@ struct FeetMotionTests {
         }
         slow.sort { $0.1 < $1.1 }
         moving.sort { $0.1 > $1.1 }
-        print("FEET-COLLECT measured \(measured), resting \(resting) (worst \(Self.f3(worstRest))), turning \(turning), slow \(slow.count), worst "
+        print("FEET-COLLECT measured \(measured), resting \(resting) (worst \(Self.f3(worstRest))), turning \(turning), pivoting \(pivoting), slow \(slow.count), worst "
               + slow.prefix(5).map { "\($0.0) \(Self.f3($0.1))" }.joined(separator: ", "))
         #expect(measured > 300)
         #expect(resting >= 50, "the hairpin movements are found, so their rest is checked")
+        #expect(pivoting >= 11, "the pivots collected beside the standing foot are found, so their rest is checked")
+        #expect(notResting.isEmpty, "\(notResting.count) collected pivots brush through or leave the ankle, \(notResting.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
         #expect(slow.count == 0, "\(slow.count) movements stop at the collect point, worst \(slow.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
         #expect(moving.isEmpty, "\(moving.count) movements turn straight back at the collect point without resting, worst \(moving.first.map { "\($0.0) \(Self.f3($0.1))" } ?? "")")
     }

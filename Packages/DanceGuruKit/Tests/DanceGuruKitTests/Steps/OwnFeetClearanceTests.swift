@@ -77,7 +77,8 @@ struct OwnFeetClearanceTests {
     /// the centreline gap measured after the solver's move aside (DG-138, 2026-12-04). They come from the solver's swing
     /// path and from charted crosses, pivots and closes, not from an authored via: see agent-notes/content-r5.md.
     /// Round 11 took out the 11 whose marks lie on one side of the standing foot and that the solver now routes
-    /// in beside the standing ankle and out again (`CouplePoseSolver.BesideRoute`, agent-notes/solver-r11.md).
+    /// in beside the standing ankle and out again (`CouplePoseSolver.BesideRoute`, agent-notes/solver-r11.md), then
+    /// the 11 leader pivots whose free foot stays collected beside the standing ankle while it turns.
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 1": 0.008, // beat 2.73 free right lift 0.003
         "ballroom.tango.back.corte leader 2": 0.000, // beat 3.58 free left lift 0.021
@@ -131,14 +132,6 @@ struct OwnFeetClearanceTests {
         "tango.giro.left follower 5": 0.000, // beat 10.37 free right lift 0.005
         "tango.giro.left follower 6": 0.000, // beat 13.15 free left lift 0.010
         "tango.giro.left follower 7": 0.000, // beat 14.19 free right lift 0.006
-        "tango.giro.right leader 0": 0.000, // beat 0.69 free right lift 0.009
-        "tango.giro.right leader 1": 0.000, // beat 2.98 free right lift 0.010
-        "tango.giro.right leader 2": 0.000, // beat 4.47 free right lift 0.007
-        "tango.giro.right leader 3": 0.000, // beat 6.97 free right lift 0.010
-        "tango.giro.right leader 4": 0.000, // beat 8.46 free right lift 0.007
-        "tango.giro.right leader 5": 0.000, // beat 10.52 free right lift 0.007
-        "tango.giro.right leader 6": 0.000, // beat 12.58 free right lift 0.008
-        "tango.giro.right leader 7": 0.000, // beat 14.26 free right lift 0.007
         "tango.giro.right follower 1": 0.000, // beat 3.13 free right lift 0.010
         "tango.giro.right follower 2": 0.000, // beat 4.42 free left lift 0.006
         "tango.giro.right follower 3": 0.000, // beat 7.18 free right lift 0.010
@@ -147,9 +140,6 @@ struct OwnFeetClearanceTests {
         "tango.giro.right follower 6": 0.000, // beat 12.42 free left lift 0.006
         "tango.giro.right follower 7": 0.000, // beat 14.59 free right lift 0.010
         "tango.giro.right follower 8": 0.003, // beat 15.54 free left lift 0.010
-        "tango.media.luna leader 3": 0.000, // beat 4.49 free right lift 0.010
-        "tango.media.luna leader 4": 0.000, // beat 5.20 free right lift 0.006
-        "tango.media.luna leader 5": 0.000, // beat 6.18 free right lift 0.005
         "tango.media.luna follower 0": 0.000, // beat 0.25 free left lift 0.007
         "tango.media.luna follower 1": 0.000, // beat 1.20 free right lift 0.006
         "tango.media.luna follower 2": 0.000, // beat 2.98 free left lift 0.010
@@ -206,7 +196,7 @@ struct OwnFeetClearanceTests {
                     seen.insert(k)
                     let message: Comment = "\(k): free \(w.free) foot \(Self.f(w.gap)) m from the standing foot at beat \(Self.f(w.beat, 2)), sole \(Self.f(w.lift)) m up"
                     if Self.throughToday[k] != nil {
-                        // DEFER(DG-138): the 107 movements held here, one TODO item for the whole table.
+                        // DEFER(DG-138): the 97 movements held here, one TODO item for the whole table.
                         withKnownIssue("\(k) passes through the standing foot from its marks") {
                             #expect(w.gap >= Self.minimumGap, message)
                         }

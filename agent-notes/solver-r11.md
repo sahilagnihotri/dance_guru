@@ -121,3 +121,43 @@ Test SolverBesideRouteTests.staccatoFootKeepsItsHoldOnTheRoute (leader m1's mark
 moving 0.52. Restored: passes.
 
 Full kit suite on the export without the five step: 273 tests, 0 failed, 0 skipped, 117 known issues.
+
+### Collected pivots rest (main's ruling, 2026-12-05, DG-138)
+
+Ruling: a free foot collected beside the standing ankle while the standing foot pivots is meant to rest there
+("collect, pivot, then step out"); exempt such movements from freeFootPassesTheCollectPointAtSpeed by geometry,
+assert they rest, let the beside route through without the speed guard, clear the 16 pivot rows.
+
+Measured on 6faeb4e with besideRouteSlowest 0 (probe, not committed): for each track, the standing foot's turn
+summed over samples where the free ankle is within r of the standing ankle, and the free foot's travel in the
+standing foot's moving frame over its travel on the floor ("share").
+
+| rows | turn within 0.12 m | share | at speed ratio |
+|---|---|---|---|
+| tango.giro.right leader 0 to 7 | 44.4 to 45.0 | 0.516 | 0.096 |
+| tango.media.luna leader 3 to 5 | 59.8 to 60.0 | 0.434 | 0.080 to 0.084 |
+| tango.ochos.back, vals.ochos.back follower 1, 2; tango.ochos.forward follower 2 | 0.0 | 0.58 to 0.60 | 0.214 to 0.226 |
+| every other track turning 30 or more within 0.12 m | 32.5 to 60.0 | 0.86 to 1.74 | 0.308 to 0.656 |
+| brushing tracks, most turn within 0.12 m | 29.2 (ballroom.tango.walks follower 3) | | |
+
+So the criterion `CouplePoseSolver.collectedThroughPivot` is: turn at least 30 degrees while within 0.125 m, and
+share under 0.7. It takes exactly the 11 giro.right and media.luna leader rows. The 5 ochos rows are not collected
+pivots: the Argentine standing foot finishes its pivot (pivotEnds 0.3) before the free foot comes within reach, so
+nothing turns while it is collected, and their ratios (0.214 to 0.226) stay under the 0.27 guard. They stay held,
+DEFER(DG-138), with the other 86.
+
+FeetMotionTests.freeFootPassesTheCollectPointAtSpeed now skips a collected pivot and instead requires it to rest
+(slowest through the middle under 0.25 of its peak) and to stay within 0.125 m of the standing ankle throughout, and
+requires at least 11 such movements to be found. besideRoute skips its speed guard for a route that is a collected
+pivot; besideRouteSlowest itself stays 0.27, so the ochos and the 16 slow brushing movements found in item 1 are
+still refused.
+
+Falsified on 6faeb4e. (a) Solver exemption switched off (`false && collected`), new test: the 11 OwnFeetClearance
+rows fail as unexpected (0.000 m) and `pivoting >= 11` fails. Restored. (b) HEAD's at-speed test with the new
+solver: fails, "11 movements stop at the collect point, worst tango.media.luna m5 leader 0.080". Restored.
+
+Full kit suite with the change on 6faeb4e: 273 tests, 0 failed, 0 skipped, 106 known issues (117 before). On
+8625af7 (five step bundled, DEFER count 97 with its follower m7 row): 273 tests, 0 failed, 0 skipped, 109 known.
+The same three suites (OwnFeetClearance, FeetMotion, SolverPelvisRate) on clean 8625af7 carry 120 known issues.
+Pelvis rate: tango 0.2398, milonga 0.0376, vals 0.0120 unchanged; ballroomTango 0.1177 on 8625af7 with or without
+this change (0.0970 before the bundle), so that rise is the five step's, within its bound.
