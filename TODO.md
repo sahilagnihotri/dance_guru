@@ -3,6 +3,10 @@
 Last Updated: 2026-12-05
 Live version: none (nothing built yet)
 
+## 2026-12-05: round 12 running
+
+Sahil: "finish all remaining issues that are left". Round 12 takes every item code can close: five workers (rows in tasks.md). solver-r12: DG-138 and DG-41. path-r12: DG-161. body-r12: DG-117, DG-120, DG-125, DG-72, DG-28. content-r12: DG-163, DG-96, DG-111, DG-62, DG-60, DG-40, DG-84. app-r12: DG-50, DG-105, DG-130. Queued for round 13 (needs the solver free): DG-70 engine for gancho, then DG-65, DG-79, DG-126. Not code: device checks, teacher questions, DG-3 recordings, DG-133 and DG-22 (Sahil's accounts), skirt and heel meshes (DG-38, 68, 69, 78 need a mesh asset), DG-73 redesign (Sahil: later), project 2 to 4.
+
 ## 2026-12-05: round 11 closed
 
 Sahil ruled DG-160 yes: advanced content may ship in release 1 once it passes every suite (design doc updated). Three Opus workers, all finished. Main gate on a clean export of e9968cc: DanceGuruKit 273 of 273, 0 skipped, 109 known issues (128 at round 10). App: DanceGuruTests on My Mac 278 of 278 at 20d0965 and 280 of 280 at 8625af7, 0 skipped (app-r11); ui-test.sh self tests 30 of 30; PracticeUITests 3 of 3 on an iPhone 17 iOS 26.5 simulator, run by main with a bare xcodebuild on a clean export (ui-test.sh cannot create a simulator inside the sandbox). Main falsified: the beside route off (exactly the 11 cleared movements fail), the five step level set to intermediate (levelsMatchTheSyllabus fails, and PracticeUITests fails on "ballroom offers Advanced").
