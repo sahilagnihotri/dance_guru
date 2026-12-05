@@ -234,3 +234,49 @@ Order: change 2 first (alone it changes nothing visible, the gates prove the all
 with the level re-pinned. Expected outcome: walks F near walks L (target 2 cm, DG-117). If the sink alone cannot
 reach that without knees through the partner at 0.045, the remaining gap is reach on long strides, and the honest
 close is to pin it as a known limit.
+
+### DG-117 design addendum: couple distance and strides (main's second brief, 2026-12-05)
+
+Extra sources (quoted in agent-notes/distance-research.md and in the comments above `OX, D` and `WALK` in
+scripts/content/author_steps_ballroom.py; Dance Central reread today):
+- Distance: "the pelvis, thighs, arms, and hands of male and female partners remain in contact" (Yoshida et al.
+  2022, https://frontiersin.org/articles/10.3389/fspor.2022.941042/full); "their knees and thighs are touching"
+  (Hilton, rounddancing.net guest/hilton/tango.html); "The man has the woman well between his knees" (Blackford,
+  guest/blackford/dancingtango.html); "Lady's R thigh touches Man's R thigh", "Lady's RF and Man's RF are on the
+  same track, toe to toe" (Dance Central). Derived contact distance between pelvis centres on this rig: about
+  0.248 m (ANSUR waist depths, distance-research.md); the content uses D 0.32 m.
+- Strides: "tango is danced more compact and small and reduces the stride -- no big steps" (Blackford). No number.
+  WALK is already 0.30 m (0.31 of the leader's leg). Dance Central's "Longer strides: extend and stretch the leg"
+  is about how to take a longer stride, not a rule; Blackford is the only source on size, and it supports shorter.
+- "from the waist to the knees" (Sears): not on any Sears page I read (tangogostop, frame, position). position.html
+  has contact "from the knees on up"; I cite that instead. Unconfirmed as worded.
+
+Change 3, closer ballroom couple (content, content-r12's file; I send main the exact edit):
+- scripts/content/author_steps_ballroom.py: `OX, D = 0.06, 0.32` becomes `OX, D = 0.06, 0.29`, then regenerate the
+  ballroom steps with the script. Update the D comment: the 0.06 m rule binds no longer for right thigh to right
+  thigh (Change 2); measured 2026-12-04, D 0.30 brought the legs to 0.046 m (promenade link) and 0.047 m (rock
+  turn close), D 0.28 to 0.027 and 0.031 m.
+- First, measure which bone pair binds in those two frames. If it is right thigh to right thigh, Change 2 covers it
+  and D can go to 0.28 to 0.29. If it is another pair (the promenade link likely binds his right leg on her left),
+  D stops where that pair keeps 0.06, and the remaining gap is recorded. The allowance stays right to right in the
+  closed hold, as main specified; promenade gets no allowance.
+- Tests that would falsify it:
+  h. `ballroomHoldIsTheBallroomFrame` (HumanRigTests, mine): raise the "knuckles at her spine" pin from 50 of 256
+     to the new measurement less 10 percent. Falsify: D back to 0.32 drops the count to 69 and fails.
+  i. A content test in the ballroom step tests (content-r12's): every ballroom closed-hold start pose has pelvis
+     centres within 0.29 + 0.01 m. Falsify: D 0.32 fails it.
+  j. `partnersLegsNeverMeet` with Change 2's per-pair floors passes for every ballroom step (the gate).
+
+Change 4, shorter ballroom strides (content-r12's file; only if Change 1 and 3 leave walks F more than 2 cm over
+walks L):
+- `WALK = 0.30` becomes `WALK = 0.27`, comment citing Blackford ("reduces the stride -- no big steps"), 0.28 of
+  the leader's leg, unsourced as a number. The five step and rock turn strides derive from WALK where the script
+  uses it; any that do not stay as they are.
+- Tests that would falsify it:
+  k. `ballroomTangoHoldsItsLevel` walks F pinned at its new value plus 5 mm. Falsify: WALK 0.30 back, and the row
+     rises over the pin.
+  l. The existing stride bounds in the ballroom step tests: keep the lower bound under 0.27 so a stride that is too
+     short still fails.
+
+Order overall: 2 (allowance), 1 (sink), 3 (distance), measuring after each; 4 only if needed. Changes 3 and 4 go
+to main as exact edits for content-r12, since step content comes from scripts/content only.
