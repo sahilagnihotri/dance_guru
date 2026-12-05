@@ -114,7 +114,6 @@ struct OwnFeetClearanceTests {
         // three crosses; added, not fixed, with the DG-138 crosses (agent-notes/content-r9.md).
         "milonga.baldosa leader 2": 0.001, // beat 2.63 free right lift 0.009
         "milonga.baldosa leader 3": 0.002, // beat 3.71 free left lift 0.008
-        "milonga.baldosa leader 4": 0.000, // beat 4.45 free right lift 0.010
         "tango.baldosa leader 2": 0.001, // beat 5.25 free right lift 0.009
         "tango.baldosa leader 3": 0.000, // beat 6.59 free left lift 0.008
         "tango.basic8 leader 2": 0.001, // beat 5.25 free right lift 0.009

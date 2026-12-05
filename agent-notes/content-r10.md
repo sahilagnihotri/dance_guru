@@ -235,3 +235,23 @@ change: 269 tests, 0 failed, 0 skipped. Falsified: HEAD's unrouted JSON with the
 `tango.ocho.cortado follower 2` (0.000 m at beat 4.51). Other shapes tried: lane 0.065 (0.065), crossing ahead of
 her right toe (0.055 but legs 0.0465), single or two points beside the ankle (crossed, 0.001).
 Still DEFER(DG-138): tango.sacada follower 5 (legs 0.027 to 0.054 m, margin 0.072).
+
+### DG-138 rest of cross-room (2026-12-05)
+
+Cross-room list from DerivedData/solver-r9-cross.txt (23, plus milonga.baldosa 2 and 4 which share the tango
+baldosa's geometry). Cleared this round, each one commit with its rows: side.step leader 0 (lane, gap 0.058) and 1
+(lane with `beside`, 0.046; the plain lane missed the collect rule, 0.212); tango.baldosa leader 4 and milonga.baldosa
+leader 4 (`beside`, 0.066; plain lane 0.109 but collect 0.223). Legs unchanged (side step 0.092, baldosa 0.093).
+Kit on a clean export of f5b57f9 plus all three: 270 tests, 0 failed, 0 skipped. Falsified together: the same
+export with the three figures' routes removed fails exactly those four rows (0.000 to 0.005 m).
+
+Still held, DEFER(DG-138):
+- promenade follower 3, walks follower 5 (her left across in the closed promenade): lane 0.038 to 0.040 m; one point
+  (0.30 behind, 0.03 right) clears at 0.058 m but FeetMotionTests.ballroomTangoHoldsItsLevel then fails, her drawn
+  pelvis 0.051 m against pins of 0.038 and 0.041 (path-r10's file, not edited). Needs a ruling on the pin or a
+  route that keeps her level.
+- side.step leader 2 (0.045 at best, fails) and leader 3 (legs 0.023 to 0.024 m).
+- partner's legs in the lane (0.001 to 0.012 m): tango.baldosa, milonga.baldosa and basic8 leader 2, basic8
+  follower 4 and 6, cruzada follower 2, salida.cruzada follower 5 and 7. basic8 leader 4 clears (0.103, legs
+  0.0736) but basic8 is hand written JSON: needs moving into a script first, like the ocho cortado.
+- tango.sacada follower 5 (legs 0.027 to 0.054).

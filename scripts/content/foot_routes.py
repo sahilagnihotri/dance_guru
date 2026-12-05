@@ -39,6 +39,7 @@ ROUTES = {
     "ballroom.tango.side.step": {("leader", 0): {}, ("leader", 1): {"beside": True}},
     # His right closing forward to his left on 4 of the baldosa; `beside` for the same collect rule (0.223 m).
     "tango.baldosa": {("leader", 4): {"beside": True}},
+    "milonga.baldosa": {("leader", 4): {"beside": True}},
     "tango.sacada": {("follower", 1): {}},
     "tango.ocho.cortado": {("follower", 2): {}},
     # Not routed, DEFER(DG-138):
