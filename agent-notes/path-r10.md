@@ -156,3 +156,5 @@ Again on a clean export of a93f790 (solver-r10's join of `around`) plus this cha
 rewrite (REST_BOUND 0.35): 268 tests, 268 passed, 0 failed, 0 skipped, 144 known issues (75.1 s).
 Commit gate, clean export of aad7e32 plus FootPath, FootPathTests, the CouplePoseSolverTests function and the
 FeetMotionTests function as committed: 269 tests, 269 passed, 0 failed, 0 skipped, 144 known issues (88.2 s).
+Pushed as 569c516, on top of content-r10's 8433f6e, which landed after the gate above. Clean export of 569c516
+itself: 269 tests, 269 passed, 0 failed, 0 skipped, 135 known issues (8433f6e cleared nine own feet entries).
