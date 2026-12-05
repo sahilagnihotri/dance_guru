@@ -342,3 +342,15 @@ than the 2 cm sink that already put their legs at 0.020 m. Option (a) as a cap t
 Routes left, none mine: shorter strides (change 4: WALK 0.27 in an export makes author_steps_ballroom.py fail,
 "ballroom.tango.walks leader 1: no beside then across route", so content must adapt foot_routes), or more
 offset between the partners so flexed knees clear (content's OX), then a sink.
+
+### Ballroom pelvis rate 0.1177 (five step leader m3): geometric, no edit
+
+SolverPelvisRateTests reads `solver.pose` (no grounding), so PoseDetail plays no part. Fresh export of 304c5cf,
+seed 4 leader, five step placed at beat 24, movement 3 (one beat quick), every 0.01 beat: the trailing right leg
+is at full stretch 0.30 m behind (right hip 0.867, pelvis 0.892). When the staccato foot sets off at t 0.2 (beat
+27.2) the reach limited height turns from falling (-0.19 m per beat) to rising (+0.50 by 27.35). The worst second
+difference, 0.1177 at 27.32, falls 0.12 beat after the foot sets off, not at the set off itself, so it is the
+curvature of sqrt(reach^2 - d^2) near full reach as the foot closes in, not a corner. The standing cap's softMin is
+not involved (0.89 is far under 0.95). Smoothing it would need a slower foot in a sourced staccato window or a
+time filter the stateless solver does not have. Recommendation: leave it; the 0.12 bound already sits 2 percent
+over the measurement, so there is nothing to tighten.
