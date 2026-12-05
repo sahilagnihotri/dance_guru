@@ -1,6 +1,6 @@
 ---
 name: followups-workflow-2026-12-04
-description: "2026-12-04 movement rounds 1 to 9 closed (1978a8b), next free ID DG-161, round 10 running"
+description: "2026-12-04 movement rounds 1 to 9 closed (1978a8b), next free ID DG-162, round 10 running"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,7 @@ metadata:
   modified: 2026-12-04T23:30:00.000Z
 ---
 
-Round 9 closed at 1978a8b. On 2026-12-05 round 10 was dispatched as four Agent workers (tasks.md R10-1 to R10-4: solver-r10, path-r10, motion-r10, content-r10). The next free TODO ID is DG-161 (DG-160 is the advanced release scope question).
+Round 9 closed at 1978a8b. On 2026-12-05 round 10 was dispatched as four Agent workers (tasks.md R10-1 to R10-4: solver-r10, path-r10, motion-r10, content-r10). The next free TODO ID is DG-162 (DG-160 advanced release scope, DG-161 gentler hairpin stop).
 
 Last gates (round 9): kit 262 of 262 with 0 skipped and 143 known issues, Store 18, Audio 69, app 278 on My Mac, ui-test.sh 30. Main falsified DG-121. Earlier closes: rounds 1 to 3 80aa4b7, 4 and 5 f1d1719, 6 9c7760d, 7 3965dfc, 8 298d411, DG-155 16cbf0d.
 
