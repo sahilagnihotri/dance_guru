@@ -24,6 +24,30 @@ public struct HumanRig: Equatable, Sendable {
     /// own chain (`HumanRetarget.skeletonShoulders`), as the app poses it.
     public var spine: Spine? = nil
 
+    /// The chest's cross-section, where the model has been measured (DG-177): an ellipse `halfWidth` across
+    /// and `halfDepth` front to back, its middle `forward` metres ahead of the hip joints' middle, in the
+    /// body's own frame. Hands rest on its back (`HumanRetarget.onBack`) and arms must keep out of it
+    /// (`chestDepth`). The default is the round guess both rigs used before.
+    public var chest = Chest(halfWidth: 0.17, halfDepth: 0.11, forward: 0)
+
+    public struct Chest: Equatable, Sendable {
+        public var halfWidth: Double
+        public var halfDepth: Double
+        public var forward: Double
+
+        public init(halfWidth: Double, halfDepth: Double, forward: Double) {
+            self.halfWidth = halfWidth
+            self.halfDepth = halfDepth
+            self.forward = forward
+        }
+
+        /// From the torso's widest point either side and its furthest points behind and ahead of the hip
+        /// joints' middle.
+        public init(halfWidth: Double, back: Double, front: Double) {
+            self.init(halfWidth: halfWidth, halfDepth: (back + front) / 2, forward: (front - back) / 2)
+        }
+    }
+
     /// The skeleton's bind pose offsets up the spine to the shoulders, in metres, facing yaw 0 (forward is
     /// -z): from the middle of the hip joints to the pelvis joint, on up spine_01, spine_02 and spine_03, and
     /// from spine_03 to each upper arm root. `HumanRetarget.solve` turns each by its bone, as HumanFigure's
@@ -106,6 +130,8 @@ public struct HumanRig: Equatable, Sendable {
                           pelvis: SIMD3(0, 0.94910, 0.04300),
                           spine: (SIMD3(0, 1.07200, 0.00690), SIMD3(0, 1.17780, -0.00390), SIMD3(0, 1.31090, -0.00690)),
                           shoulders: (SIMD3(-0.21201, 1.45550, 0.06540), SIMD3(0.21201, 1.45550, 0.06540)))
+        // Measured 2026-12-05 on the bind pose mesh (HumanFigureTests.packageChestMatchesTheMesh).
+        rig.chest = Chest(halfWidth: 0.2205, halfDepth: 0.1444, forward: 0.0169)
         return rig
     }()
     /// `HumanFollower.usdz` (Quaternius Superhero_Female_FullBody).
@@ -117,6 +143,7 @@ public struct HumanRig: Equatable, Sendable {
                           pelvis: SIMD3(0, 0.93180, 0.04570),
                           spine: (SIMD3(0, 1.05460, 0.01510), SIMD3(0, 1.16420, 0.00230), SIMD3(0, 1.29060, 0.00170)),
                           shoulders: (SIMD3(-0.15160, 1.41810, 0.05430), SIMD3(0.15160, 1.41810, 0.05430)))
+        rig.chest = Chest(halfWidth: 0.1538, halfDepth: 0.1354, forward: 0.0566)
         return rig
     }()
 
@@ -359,20 +386,27 @@ extension HumanRetarget {
         guard kind != .open else { return t }
         t.leaderRight.pole = clearElbow(t.leaderRight, from: ls.right, rig: leaderRig, around: follower,
                                         aroundRig: followerRig)
-        t.followerLeft.pole = clearElbow(t.followerLeft, from: fs.left, rig: followerRig, around: leader,
-                                         aroundRig: leaderRig)
+        // In the ballroom hold her left hand sits under his right upper arm, not round his back: it goes
+        // where his cleared arm now lies.
+        if style == .ballroomTango {
+            t.followerLeft = underHisArm(t.leaderRight, from: ls.right, leader: leader, follower: follower,
+                                         leaderRig: leaderRig)
+        } else {
+            t.followerLeft.pole = clearElbow(t.followerLeft, from: fs.left, rig: followerRig, around: leader,
+                                             aroundRig: leaderRig)
+        }
         return t
     }
 
-    /// How deep `p` lies in `body`'s chest, as a fraction of the back's ellipse (`backHalfWidth` by
-    /// `backHalfDepth` round the hips' middle, in the body's own frame): under 1 is inside. Nil outside the
-    /// chest's height band, from 35 cm below the shoulders to 5 cm above.
+    /// How deep `p` lies in `body`'s chest, as a fraction of its rig's chest ellipse (`HumanRig.chest`, in
+    /// the body's own frame): under 1 is inside. Nil outside the chest's height band, from 35 cm below the
+    /// shoulders to 5 cm above.
     static func chestDepth(_ p: SIMD3<Double>, of body: BodyPose, rig: HumanRig) -> Double? {
         let fwd = forward(yaw: body.torsoYaw), right = simd_cross(fwd, SIMD3(0, 1, 0))
         let centre = (body.leftHip + body.rightHip) / 2
         guard p.y > centre.y + rig.shoulderHeight - 0.35, p.y < centre.y + rig.shoulderHeight + 0.05 else { return nil }
         let d = p - centre
-        let x = simd_dot(d, right) / backHalfWidth, z = simd_dot(d, fwd) / backHalfDepth
+        let x = simd_dot(d, right) / rig.chest.halfWidth, z = (simd_dot(d, fwd) - rig.chest.forward) / rig.chest.halfDepth
         return (x * x + z * z).squareRoot()
     }
 
@@ -531,23 +565,30 @@ extension HumanRetarget {
         fingers = simd_length(fingers) > 1e-6 ? simd_normalize(fingers) : back.fingers
         let leaderRight = EmbraceTargets.Arm(hand: back.wrist, pole: lRight * 1.2 - up * 0.15 + lf * 0.1,
                                              fingers: fingers, palm: palm)
-        // Her left hand tucked under his right upper arm near the armpit: on the underside of the bone,
-        // palm up against it, fingers toward his back. Where his upper arm lies comes from the same two-bone
-        // solve the figure uses.
-        let elbow = twoBone(root: ls.right, target: leaderRight.hand, upper: leaderRig.upperArm,
+        let followerLeft = underHisArm(leaderRight, from: ls.right, leader: leader, follower: follower,
+                                       leaderRig: leaderRig)
+        return EmbraceTargets(leaderLeft: leaderLeft, leaderRight: leaderRight, followerLeft: followerLeft,
+                              followerRight: followerRight)
+    }
+
+    /// Her left hand in the ballroom hold, tucked under his right upper arm near the armpit: on the
+    /// underside of the bone, palm up against it, fingers toward his back. Where his upper arm lies comes
+    /// from the same two-bone solve the figure uses, so it follows his right arm's pole.
+    static func underHisArm(_ leaderRight: EmbraceTargets.Arm, from shoulder: SIMD3<Double>, leader: BodyPose,
+                            follower: BodyPose, leaderRig: HumanRig) -> EmbraceTargets.Arm {
+        let up = SIMD3<Double>(0, 1, 0)
+        let lf = forward(yaw: leader.torsoYaw), ff = forward(yaw: follower.torsoYaw), fRight = simd_cross(ff, up)
+        let elbow = twoBone(root: shoulder, target: leaderRight.hand, upper: leaderRig.upperArm,
                             lower: leaderRig.forearm, pole: leaderRight.pole).joint
-        let along = simd_normalize(elbow - ls.right)
-        let point = ls.right + along * (leaderRig.upperArm * ballroomUpperArmFraction)
+        let along = simd_normalize(elbow - shoulder)
+        let point = shoulder + along * (leaderRig.upperArm * ballroomUpperArmFraction)
         var under = -up - along * simd_dot(-up, along)
         under = simd_length(under) > 1e-6 ? simd_normalize(under) : -lf
         let wrist = point + under * (upperArmRadius + handThickness)
         var tuck = -lf - under * simd_dot(-lf, under)
         tuck = simd_length(tuck) > 1e-6 ? simd_normalize(tuck) : along
         // Her elbow lies over his forearm, out to her left and a little down.
-        let followerLeft = EmbraceTargets.Arm(hand: wrist, pole: -fRight * 1.0 - up * 0.3 + ff * 0.1,
-                                              fingers: tuck, palm: -under)
-        return EmbraceTargets(leaderLeft: leaderLeft, leaderRight: leaderRight, followerLeft: followerLeft,
-                              followerRight: followerRight)
+        return EmbraceTargets.Arm(hand: wrist, pole: -fRight * 1.0 - up * 0.3 + ff * 0.1, fingers: tuck, palm: -under)
     }
 
     /// Ballroom hold drawing values (DG-72): the joined palms `ballroomHandsAbove` metres above his left
@@ -647,9 +688,6 @@ extension HumanRetarget {
     /// How far the holding fingers and thumbs close (`EmbraceTargets.Arm.curl` and `.thumb`).
     static let holdCurl = 0.95, holdLeaderThumb = 0.8, holdFollowerThumb = 1.0
 
-    /// The back's surface at chest height, as an ellipse round the spine, measured in degrees from the
-    /// middle of the back (positive toward the dancer's right).
-    static let backHalfWidth = 0.17, backHalfDepth = 0.11
     /// Wrist centre to palm surface.
     static let handThickness = 0.03
 
@@ -680,13 +718,14 @@ extension HumanRetarget {
                                reach: Double, slideOnly: Void)
         -> (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>, miss: Double) {
         let f = forward(yaw: b.torsoYaw), right = simd_cross(f, SIMD3(0, 1, 0))
-        let centre = (b.leftHip + b.rightHip) / 2 + SIMD3(0, rig.shoulderHeight - below, 0)
+        let centre = (b.leftHip + b.rightHip) / 2 + SIMD3(0, rig.shoulderHeight - below, 0) + f * rig.chest.forward
+        let w = rig.chest.halfWidth, d = rig.chest.halfDepth
         func rest(_ degrees: Double) -> (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>) {
             let a = degrees * .pi / 180
-            let surface = centre - f * (backHalfDepth * cos(a)) + right * (backHalfWidth * sin(a))
-            let outward = simd_normalize(-f * (cos(a) / backHalfDepth) + right * (sin(a) / backHalfWidth))
+            let surface = centre - f * (d * cos(a)) + right * (w * sin(a))
+            let outward = simd_normalize(-f * (cos(a) / d) + right * (sin(a) / w))
             // Along the surface toward the middle of the back.
-            let along = f * (backHalfDepth * sin(a)) + right * (backHalfWidth * cos(a))
+            let along = f * (d * sin(a)) + right * (w * cos(a))
             let fingers = simd_normalize(degrees > 0 ? -along : along)
             let lean = leanRotation(b)
             return (leaned(surface + outward * handThickness, b, rig: rig), lean.act(fingers), lean.act(-outward))

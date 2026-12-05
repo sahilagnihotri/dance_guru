@@ -452,4 +452,45 @@ struct HumanFigureTests {
         #expect(checked > 100)
         #expect(worst.0 < 0.002, "package shoulders \(worst.0) m off the skeleton's at \(worst.1)")
     }
+
+    /// The package's chest ellipse (`HumanRig.chest`, DG-177) is this model's torso: measured on the bind
+    /// pose over the band `chestDepth` checks (35 cm below the shoulder line to 5 cm above), the mesh's
+    /// widest point either side and its furthest behind and ahead of the hip joints' middle, arms left out.
+    @Test(arguments: [Role.leader, .follower])
+    func packageChestMatchesTheMesh(role: Role) async throws {
+        let f = try await figure(role)
+        let contents = try #require(f.model.model?.mesh.contents)
+        var points: [SIMD3<Double>] = []
+        for model in contents.models {
+            for part in model.parts { points += part.positions.elements.map { SIMD3<Double>(HumanFigure.turn.act($0)) } }
+        }
+        func rest(_ j: String) throws -> SIMD3<Double> { SIMD3<Double>(try #require(f.restPosition(of: j))) }
+        let mid = (try rest("thigh_l") + rest("thigh_r")) / 2
+        let rig = HumanRig.for(role), line = mid.y + rig.shoulderHeight
+        var bones: [(name: String, a: SIMD3<Double>, b: SIMD3<Double>)] = []
+        for (a, b) in [("pelvis", "spine_01"), ("spine_01", "spine_02"), ("spine_02", "spine_03"), ("spine_03", "neck_01"),
+                       ("clavicle_l", "upperarm_l"), ("clavicle_r", "upperarm_r"), ("upperarm_l", "lowerarm_l"),
+                       ("lowerarm_l", "hand_l"), ("upperarm_r", "lowerarm_r"), ("lowerarm_r", "hand_r")] {
+            bones.append((a, try rest(a), try rest(b)))
+        }
+        var torso: [SIMD3<Double>] = []
+        for p in points where p.y > line - 0.35 && p.y < line + 0.05 {
+            let near = bones.min { simd_length(p - Skirt.closest(p, $0.a, $0.b).0) < simd_length(p - Skirt.closest(p, $1.a, $1.b).0) }!
+            if !near.name.hasPrefix("upperarm"), !near.name.hasPrefix("lowerarm") { torso.append(p) }
+        }
+        let measured = HumanRig.Chest(halfWidth: torso.map { abs($0.x - mid.x) }.max() ?? 0,
+                                      back: torso.map { $0.z - mid.z }.max() ?? 0,
+                                      front: torso.map { mid.z - $0.z }.max() ?? 0)
+        let pinned = rig.chest
+        // The deepest any torso vertex lies in the pinned ellipse, as `chestDepth` measures (forward is -z).
+        let deepest = torso.map { p -> Double in
+            let x = (p.x - mid.x) / pinned.halfWidth, z = ((mid.z - p.z) - pinned.forward) / pinned.halfDepth
+            return (x * x + z * z).squareRoot()
+        }.max() ?? 0
+        print("CHEST \(role) \(torso.count) torso points: measured \(measured), pinned \(pinned), outermost at \(deepest) of it")
+        #expect(torso.count > 300)
+        #expect(abs(measured.halfWidth - pinned.halfWidth) < 0.002, "\(role) half width \(measured.halfWidth)")
+        #expect(abs(measured.halfDepth - pinned.halfDepth) < 0.002, "\(role) half depth \(measured.halfDepth)")
+        #expect(abs(measured.forward - pinned.forward) < 0.002, "\(role) forward \(measured.forward)")
+    }
 }

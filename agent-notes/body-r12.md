@@ -559,3 +559,22 @@ Left with the rule, on the ORT outside export: his left hand 0.005 to 0.041 m be
 to 4.1 (all her torso turns), the joined hands cramped (-0.005 m out), her left hand up to 4.2 cm short of
 its target from the skeleton shoulders at beats 3.35 to 3.8. Those follow from her standing square 0.34 m to
 his right; a source for the ballroom outside partner frame (CBMP, torsos turned) would settle the content.
+
+### DG-177 chest ellipse measured on the meshes, ballroom style in the back arm test
+
+Bind pose torso sections (arms left out) over chestDepth's band, 35 cm below the shoulder line to 5 cm above:
+follower widest 0.154 either side, back at most 0.079 m behind the hip joints' middle, front 0.192 ahead (her
+chest); leader 0.220, 0.127, 0.161. The shared round guess was 0.17 by 0.11 centred on the hip middle: 3 cm
+too deep behind her back, so a hand resting on her back counted as inside. HumanRig.Chest per rig, pinned by
+the app's packageChestMatchesTheMesh to 2 mm (falsified: her forward moved 1 cm fails it). onBack and
+chestDepth use it. The ellipse spans the extents, so diagonal points (the shoulder blades) stand out to 1.26
+(her) and 1.30 (him) of it: it is a bound on width and depth, not a hull.
+Tests that measured "her back" from the hip middle now measure from her chest middle (openEmbrace blade,
+open figures, hands on the back); hands on the blade went from 2996 to 3111 of 3136, off the side 0.
+In the ballroom hold her left hand is placed under his upper arm from his elbow, so after his elbow is
+cleared it is placed again (underHisArm); clearing moved it to 0.044 of his upper arm otherwise.
+backArmsWrapRoundThePartner now draws ballroom figures in the ballroom hold. On the old ellipse it fails (105
+frames inside, worst 0.753 walks). On the measured one: 39 of his right arm and 1 of hers inside 0.95, none
+under 0.910; those are a known issue for DG-176, and anything deeper than 0.9 fails. Ballroom hold: knuckles
+at her spine in 196 of 256 (was 70). Fixture no-pole rows 27 (were 22), retagged DG-176.
+Kit 305 of 305, 0 skipped; app 286.
