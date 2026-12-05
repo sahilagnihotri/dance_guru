@@ -15,7 +15,7 @@ DerivedData/content-r12-grid.py writes variants of a figure (ids suffixed .vN) f
 Measured on the current rig (ProbeR12 over the bundled library): tango.ocho.milonguero 0.1004 m at beat 11.70,
 leader right shin to follower right shin; the closed hold (tango.pause) 0.2077 m. The 0.060 m of DG-84 was the old
 rig's closed hold floor. ClearanceMarginTests.everyFigureClearsTheMarginOrIsExempt already holds the figure over
-0.072 m, so nothing to change. Recommend closing DG-84.
+0.072 m, so nothing to change. Closed by main with no change (665be34).
 Other minima from the same run: ocho.cortado 0.0609 (exempt), rock.turn 0.0649 (exempt), basic8 and
 salida.cruzada 0.0736, sanguchito 0.0757, ochos.forward 0.0769, five.step 0.0783, open.reverse.turn 0.0788.
 
@@ -174,3 +174,32 @@ OwnFeetClearanceTests with the 8 stale rows dropped (export only): 276 tests, 0 
 Falsified in the export: old eight step giro JSON with the new GiroAxisTests: 22 issues (8 travelling steps, 45
 degree turns, counts 1 to 8, 16 counts); new JSON with the giro.right exemption removed: everyFigureClearsTheMargin
 fails "tango.giro.right 0.0662" (ClearanceMarginTests' own minimum, pinned at that).
+
+### DG-62 / DG-138: his feet crossed on count 3 of the basic eight and baldosas
+
+solver-r12's finding, checked: with his count 2 left at x -0.42, his count 3 right at -0.48 landed 0.06 m to the
+left of it, so a leader walking outside his partner crossed his feet. The sources (basic8-rebote.md round 5,
+research-argentine.md ruling k) give the side step left on 2, then the right forward outside her right on 3, one
+foot width out, and say he steps "a little further" than she does; none gives the width. So the fix is a wider
+count 2, B8_LEFT2 in author_steps.py, shared by basic8, tango.baldosa and milonga.baldosa.
+Measured (ProbeR12, export of 4e7b63c; HumanRig and pelvis from the filtered suite):
+| B8_LEFT2 | feet apart on 3 | basic8 legs | baldosa legs | leader 2 own feet | other |
+| -0.42 | -0.06 (crossed) | 0.0736 | 0.0767 | 0.000 held | |
+| -0.52 | 0.04 | 0.0736 | 0.0935 to 0.0972 | clear | baldosa leader 3 0.001 straight |
+| -0.55 | 0.07 | | | clear | his right forearm through her, milonga.baldosa beat 1.94 |
+| -0.58 | 0.10 | 0.0736 | 0.0971 | clear | forearm as above; milonga pelvis 0.051 (bound 0.042) |
+Baldosa count 4 (leader 3): his left now starts outside his right and crosses in front of it into her track
+(Dance Central's "left forward into her track", so the cross is the chart's, not a defect). Straight it passes his
+right at 0.001 m; the default lane fixes that but bends the milonga baldosa's pelvis rate 0.087 m per beat (seed
+3 leader beat 7.14, figure placed at 4.0); two points, (0.0, -0.07) and (0.25, -0.05) in his right foot's frame,
+clear both (filtered suite 70 tests, 0 failed).
+Chosen: -0.52. Rows that clear: tango.basic8 leader 2, tango.baldosa leader 2, milonga.baldosa leader 2.
+Test: Basic8ReboteTests count 2 bound changed from "less than one track" to "at most two tracks past her right
+foot", and a new check that his count 3 right is at least 0.04 m right of his left.
+End drift: the basic eight ends 0.65 m forward and 0.24 m to his left of its start (middle of his feet). No source
+found for the sideways end, so Basic8ReboteTests now pins both at the measured values with a comment saying the
+drift is unsourced.
+Gate: clean export of 11e9f42 plus the three JSON, Basic8ReboteTests, and OwnFeetClearanceTests with the three
+leader 2 rows dropped (export only): 281 tests, 0 failed, 0 skipped, 89 known. Falsified in the export: HEAD's
+basic8 JSON fails "count 3: his right is -0.06 m to the right of his left, his feet cross"; the new JSON with
+counts 7 and 8 moved 0.06 m right fails "the basic eight ends 0.18 m to his left" (and the validator's end shape).

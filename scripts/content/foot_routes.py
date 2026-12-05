@@ -42,8 +42,12 @@ ROUTES = {
     # alone stayed 0.212 m from it (freeFootComesInBesideTheStandingFoot); `beside` brings it in.
     "ballroom.tango.side.step": {("leader", 0): {}, ("leader", 1): {"beside": True}},
     # His right closing forward to his left on 4 of the baldosa; `beside` for the same collect rule (0.223 m).
-    "tango.baldosa": {("leader", 4): {"beside": True}},
-    "milonga.baldosa": {("leader", 4): {"beside": True}},
+    # Count 4 (movement 3): his left comes from the count 2 mark (B8_LEFT2), outside his count 3 right, forward
+    # and across in front of it into her track. Straight it passes his right at 0.001 m; the lane's sideways moves
+    # bent the milonga baldosa's pelvis height rate 0.087 m per beat (bound 0.042, one beat per step), so two
+    # points: beside the right ankle on the outside, then level with its toe (0.071 and 0.05 m out).
+    "tango.baldosa": {("leader", 3): {"points": [(0.0, -0.07), (0.25, -0.05)]}, ("leader", 4): {"beside": True}},
+    "milonga.baldosa": {("leader", 3): {"points": [(0.0, -0.07), (0.25, -0.05)]}, ("leader", 4): {"beside": True}},
     # Count 5: his right closes from behind his left to beside it, on the inside (movement 4). Count 4 (movement
     # 3): with his count 3 right one track out (DG-62) his left lands on the right's line, so it passes on the
     # inside lane (0.001 m centreline to centreline straight, clear with the lane; legs 0.0736 m either way).
