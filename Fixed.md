@@ -2,6 +2,10 @@
 
 ## 2026-12-07 (round 13)
 
+- Sanguchito chest 215 to 220 (1185dc7, content-r13, research R7): 225 (square) misses her hand target by 0.019 m against the 1 cm gate; 220 misses by 0.005, 5 deg short of square; falsified (225 fails skeletonLandsOnThePose).
+- Joined hold test on the sourced R9 reading (3360c9f, content-r13): hands between the bodies on the open side, outside both chests, at her shoulder height; the unsourced 0.06 floor printed only; falsified three ways; found DG-178.
+- Own feet test grounds on rig.legs (4100e40) and collectGap cites ANSUR II ankle breadth (27c181b), solver-r13.
+- Main gate on a clean export of ca5ce1a: kit 307 of 307, 0 skipped, 93 known (DG-178 added).
 - DG-69 part (e6280df, body-r13): sourced sole, his heel and knee bend in heels (research R6). Main gate 307 of 307, 0 skipped, 92 known; body-r13 app 286 of 286.
 ## 2026-12-05 (round 12)
 
