@@ -116,10 +116,8 @@ struct OwnFeetClearanceTests {
         func posed(_ r: Role) -> BodyPose {
             HumanRetarget.refit(solver.pose(sequence: seq, atBeat: beat, role: r), to: .for(r), solverAnkleHeight: d.ankleHeight)
         }
-        func legs(_ r: Role) -> PoseDetail.Legs {
-            let rig = HumanRig.for(r)
-            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
-        }
+        // The rig's own legs, so a shod rig is measured with its shod foot (DG-69, e6280df).
+        func legs(_ r: Role) -> PoseDetail.Legs { HumanRig.for(r).legs }
         let g = PoseDetail.grounded(leader: posed(.leader), PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
                                     legs: legs(.leader), follower: posed(.follower),
                                     PoseDetail.at(sequence: seq, atBeat: beat, role: .follower), legs: legs(.follower))
