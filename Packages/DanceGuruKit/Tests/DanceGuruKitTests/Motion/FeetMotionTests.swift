@@ -89,7 +89,7 @@ struct FeetMotionTests {
                 return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
             }
             let rig = HumanRig.for(role)
-            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+            return rig.legs
         }
         for step in CouplePoseSolverTests.library where styles.contains(step.style) {
             let seq = CouplePoseSolverTests.single(step)
@@ -146,7 +146,7 @@ struct FeetMotionTests {
                 return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
             }
             let rig = HumanRig.for(role)
-            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+            return rig.legs
         }
         var pitch = (0.0, 0.0, ""), pelvis = (0.0, 0.0, ""), raised = 0
         for seed in 1...7 {
@@ -207,7 +207,7 @@ struct FeetMotionTests {
                 return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
             }
             let rig = HumanRig.for(role)
-            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+            return rig.legs
         }
         func dot(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> Double { (a * b).sum() }
         // The knee's offset from the line from hip to ankle.
@@ -274,7 +274,7 @@ struct FeetMotionTests {
                 return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
             }
             let rig = HumanRig.for(role)
-            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+            return rig.legs
         }
         var worst = (0.0, 0.0, ""), raised = 0
         for seed in 1...7 {
@@ -332,7 +332,7 @@ struct FeetMotionTests {
                     return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
                 }
                 let rig = HumanRig.for(role)
-                return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+                return rig.legs
             }
             for step in CouplePoseSolverTests.library where step.style == .ballroomTango {
                 let seq = CouplePoseSolverTests.single(step)
@@ -360,7 +360,7 @@ struct FeetMotionTests {
                             for foot in Foot.allCases {
                                 let key = "\(step.id) mv\(index) \(drawn) \(role) \(foot)"
                                 let ankle = foot == .left ? pose[role]!.leftFoot : pose[role]!.rightFoot
-                                guard ankle.y - legs(role).foot.ankleHeight < 0.005 else {
+                                guard ankle.y - legs(role).foot.standHeight < 0.005 else {
                                     high[key] = nil; ball[key] = nil
                                     continue
                                 }

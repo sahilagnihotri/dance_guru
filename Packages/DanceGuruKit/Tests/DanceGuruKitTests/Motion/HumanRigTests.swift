@@ -67,7 +67,7 @@ struct HumanRigTests {
         for (label, lead, follow, _) in couples() {
             for (role, b) in [(Role.leader, lead), (.follower, follow)] {
                 let f = fitted(b, role)
-                let lift = SIMD3(0, HumanRig.for(role).ankleHeight - solver.dimensions.ankleHeight, 0)
+                let lift = SIMD3(0, HumanRig.for(role).standHeight - solver.dimensions.ankleHeight, 0)
                 #expect(simd_distance(f.leftFoot, b.leftFoot + lift) < 0.01, "\(role) left ankle at \(label)")
                 #expect(simd_distance(f.rightFoot, b.rightFoot + lift) < 0.01, "\(role) right ankle at \(label)")
             }

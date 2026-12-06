@@ -153,7 +153,7 @@ struct PoseDetailFootTests {
         }
         func legs(_ r: Role) -> PoseDetail.Legs {
             let rig = HumanRig.for(r)
-            return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+            return rig.legs
         }
         let g = PoseDetail.grounded(leader: pose[.leader]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
                                     legs: legs(.leader), follower: pose[.follower]!,
@@ -275,8 +275,7 @@ struct PoseDetailFootTests {
                     flat[role] = HumanRetarget.refit(solver.pose(sequence: seq, atBeat: beat, role: role), to: rig,
                                                      solverAnkleHeight: solver.dimensions.ankleHeight)
                     detail[role] = PoseDetail.at(sequence: seq, atBeat: beat, role: role)
-                    legs[role] = PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh,
-                                                 shin: rig.shin)
+                    legs[role] = rig.legs
                 }
                 let couple = PoseDetail.grounded(leader: flat[.leader]!, detail[.leader]!, legs: legs[.leader]!,
                                                  follower: flat[.follower]!, detail[.follower]!, legs: legs[.follower]!,
@@ -298,7 +297,7 @@ struct PoseDetailFootTests {
                         let c = Self.contact(ankle: after, yaw: yaw, pitch: g.detail.pitch(side), foot: shape)
                         let low = min(c.heel.y, c.ball.y)
                         if low < worstFloor.0 { worstFloor = (low, "\(at) \(side)") }
-                        if before.y < shape.ankleHeight + 1e-6 && g.detail.pitch(side) < -5 {
+                        if before.y < shape.standHeight + 1e-6 && g.detail.pitch(side) < -5 {
                             released += 1
                             let flatBall = Self.contact(ankle: before, yaw: yaw, pitch: 0, foot: shape).ball
                             let slide = simd_distance(flatBall, c.ball)

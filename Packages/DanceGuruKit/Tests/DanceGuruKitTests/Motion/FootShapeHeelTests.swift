@@ -8,8 +8,8 @@ import Testing
 @Suite("Foot shape: raised heel")
 struct FootShapeHeelTests {
     /// Her tango sandal: a 7.5 cm heel (Tango-L, 2007: 7.5 to 8.5 cm best for stability, "most wear an 8cm
-    /// heel", https://mailman.mit.edu/pipermail/tango-l/2007-October/005372.html). The 1 cm sole is NOT FROM A
-    /// SOURCE. Her foot as measured on her mesh (HumanFigureTests.footShapeFitsHerMesh).
+    /// heel", https://mailman.mit.edu/pipermail/tango-l/2007-October/005372.html) on a 3 mm sole (R6,
+    /// `HumanRig.shoeSole`). Her foot as measured on her mesh (HumanFigureTests.footShapeFitsHerMesh).
     static let sandal = FootShape(ankleHeight: HumanRig.follower.ankleHeight, heel: HumanRig.sandalHeel,
                                   sole: HumanRig.shoeSole)
 
@@ -38,7 +38,7 @@ struct FootShapeHeelTests {
         let p = Self.points(foot, ankle: ankle, yaw: 30, pitch: 0)
         print("HEEL sandal rest pitch \(foot.restPitch), stands \(foot.standHeight), heel tip \(p.heel), ball \(p.ball)")
         #expect(abs(p.heel.y) < 1e-9 && abs(p.ball.y) < 1e-9)
-        #expect(abs(foot.restPitch - -asin(0.065 / 0.19) * 180 / .pi) < 1e-9)
+        #expect(abs(foot.restPitch - -asin((HumanRig.sandalHeel - HumanRig.shoeSole) / 0.19) * 180 / .pi) < 1e-9)
         #expect(foot.standHeight > foot.ankleHeight + 0.04)
         #expect(simd_distance(p.heel, p.ball) > 0.1)
     }
@@ -110,5 +110,57 @@ struct FootShapeHeelTests {
         #expect(abs(shod.rightFoot.y - Self.sandal.standHeight) < 1e-9)
         #expect(shod.pelvis.y > bare.pelvis.y + 0.02)
         print("HEEL refit pelvis bare \(bare.pelvis.y), shod \(shod.pelvis.y)")
+    }
+
+    /// In heels the knees bend a little more (R6, DG-69): by Titchenal 2015's midstance figures, 1.06 degrees
+    /// in a 3.8 cm heel and 3.92 in an 8.3 cm heel over flat, straight lines between. Every leg of a shod
+    /// refit bends that much more than the same refit with no extra bend, and the hips come down only by
+    /// what that bend takes off the leg, so each dancer still stands taller than barefoot (Opila 1988: the
+    /// alignment at the hip does not change in heels). Barefoot nothing changes.
+    @Test func heelsBendTheKneesBySource() throws {
+        #expect(HumanRig.kneeBend(heel: 0) == 0)
+        #expect(abs(HumanRig.kneeBend(heel: 0.038) - 1.06) < 1e-9)
+        #expect(abs(HumanRig.kneeBend(heel: 0.083) - 3.92) < 1e-9)
+        let sandal = HumanRig.kneeBend(heel: HumanRig.sandalHeel), his = HumanRig.kneeBend(heel: HumanRig.leaderHeel)
+        #expect(sandal > 1.06 && sandal < 3.92 && his > 0 && his < 1.06)
+        func flexion(_ hip: SIMD3<Double>, _ knee: SIMD3<Double>, _ ankle: SIMD3<Double>) -> Double {
+            let a = simd_normalize(knee - hip), b = simd_normalize(ankle - knee)
+            return acos(min(max(simd_dot(a, b), -1), 1)) * 180 / .pi
+        }
+        let solver = CouplePoseSolver(), d = solver.dimensions
+        var legs = 0, least = 99.0, most = 0.0, drop = (low: 9.0, high: 0.0), taller = 9.0
+        for id in ["tango.walk", "tango.ochos.forward", "ballroom.tango.walks"] {
+            let step = try #require(CouplePoseSolverTests.library.first { $0.id == id })
+            let seq = CouplePoseSolverTests.single(step)
+            var beat = 0.0
+            while beat < seq.durationBeats {
+                for (role, heel) in [(Role.follower, HumanRig.sandalHeel), (.leader, HumanRig.leaderHeel)] {
+                    let b = solver.pose(sequence: seq, atBeat: beat, role: role)
+                    let rig = HumanRig.for(role).wearing(heel: heel)
+                    let bent = HumanRetarget.refit(b, to: rig, solverAnkleHeight: d.ankleHeight)
+                    let plain = HumanRetarget.refit(b, to: rig, solverAnkleHeight: d.ankleHeight, kneeBend: 0)
+                    let bare = HumanRetarget.refit(b, to: .for(role), solverAnkleHeight: d.ankleHeight)
+                    #expect(bare == HumanRetarget.refit(b, to: .for(role), solverAnkleHeight: d.ankleHeight, kneeBend: 0))
+                    let extra = HumanRig.kneeBend(heel: heel)
+                    for (x, y) in [((bent.leftHip, bent.leftKnee, bent.leftFoot), (plain.leftHip, plain.leftKnee, plain.leftFoot)),
+                                   ((bent.rightHip, bent.rightKnee, bent.rightFoot), (plain.rightHip, plain.rightKnee, plain.rightFoot))] {
+                        let more = flexion(x.0, x.1, x.2) - flexion(y.0, y.1, y.2)
+                        least = min(least, more - extra)
+                        most = max(most, more - extra)
+                        #expect(abs(more - extra) < 0.01, "\(id) \(role) beat \(beat): knee bends \(more) more, source \(extra)")
+                        legs += 1
+                    }
+                    let down = plain.pelvis.y - bent.pelvis.y
+                    drop = (min(drop.low, down), max(drop.high, down))
+                    taller = min(taller, bent.pelvis.y - bare.pelvis.y)
+                }
+                beat += 0.25
+            }
+        }
+        print("HEEL knee bend sandal \(sandal) deg, his \(his) deg; \(legs) legs bend \(least) to \(most) deg past the "
+            + "source; hips come down \(drop.low) to \(drop.high) m, still at least \(taller) m over barefoot")
+        #expect(legs > 100)
+        #expect(drop.low >= 0, "a hip rises when the knee bends more")
+        #expect(taller > 0, "shod she stands lower than barefoot")
     }
 }

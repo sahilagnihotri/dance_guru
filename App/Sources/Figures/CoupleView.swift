@@ -204,11 +204,8 @@ extension CoupleScene {
     static func grounded(_ lead: BodyPose, _ leadDetail: PoseDetail, legs leadRig: HumanRig, _ follow: BodyPose,
                          _ followDetail: PoseDetail, legs followRig: HumanRig, style: Style? = nil)
         -> (leader: (pose: BodyPose, detail: PoseDetail), follower: (pose: BodyPose, detail: PoseDetail)) {
-        func legs(_ rig: HumanRig) -> PoseDetail.Legs {
-            PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
-        }
-        return PoseDetail.grounded(leader: lead, leadDetail, legs: legs(leadRig), follower: follow, followDetail,
-                                   legs: legs(followRig), style: style)
+        PoseDetail.grounded(leader: lead, leadDetail, legs: leadRig.legs, follower: follow, followDetail,
+                            legs: followRig.legs, style: style)
     }
 }
 

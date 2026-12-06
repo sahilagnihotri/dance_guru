@@ -23,7 +23,7 @@ struct SkirtTests {
         }
         func legs(_ role: Role) -> PoseDetail.Legs {
             let r = HumanRig.for(role)
-            return PoseDetail.Legs(foot: FootShape(ankleHeight: r.ankleHeight), thigh: r.thigh, shin: r.shin)
+            return r.legs
         }
         let g = PoseDetail.grounded(leader: pose[.leader]!, PoseDetail.at(sequence: seq, atBeat: beat, role: .leader),
                                     legs: legs(.leader), follower: pose[.follower]!,

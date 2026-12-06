@@ -148,7 +148,7 @@ struct LegClearanceTests {
                 }
                 func legs(_ role: Role) -> PoseDetail.Legs {
                     let rig = HumanRig.for(role)
-                    return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+                    return rig.legs
                 }
                 let g = PoseDetail.grounded(
                     leader: posed(.leader), PoseDetail.at(sequence: seq, atBeat: beat, role: .leader), legs: legs(.leader),

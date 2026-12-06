@@ -87,6 +87,8 @@ public struct HumanRig: Equatable, Sendable {
     public var foot: FootShape { FootShape(ankleHeight: ankleHeight, heel: heel, sole: sole) }
     /// The ankle's height standing in these shoes: where `HumanRetarget.refit` puts the ankles.
     public var standHeight: Double { foot.standHeight }
+    /// These legs, in these shoes, as the grounding sees them.
+    public var legs: PoseDetail.Legs { PoseDetail.Legs(foot: foot, thigh: thigh, shin: shin) }
 
     /// This rig in shoes with a `heel` and a `sole`.
     public func wearing(heel: Double, sole: Double = HumanRig.shoeSole) -> HumanRig {
@@ -96,6 +98,9 @@ public struct HumanRig: Equatable, Sendable {
         return out
     }
 
+    /// His dance shoe's heel: men's tango shoes have a heel "between 2 and 3 cm" (shop.salsanueva.fr); Regina
+    /// and Very Fine list 2.5 cm (agent-notes/research-r13.md, R6).
+    public static let leaderHeel = 0.025
     /// Her tango sandal's heel: 7.5 to 8.5 cm was best for stability and "most wear an 8cm heel" (Tango-L,
     /// October 2007, https://mailman.mit.edu/pipermail/tango-l/2007-October/005372.html); 7 to 8 cm
     /// (https://tangonaut.com/en/know-how/how-to-choose-the-right-heel-height-for-tango-shoes).
@@ -103,8 +108,29 @@ public struct HumanRig: Equatable, Sendable {
     /// Her court shoe's heel: 2.5 inches, the usual ballroom height
     /// (https://www.capezio.com/pages/shop-ballroom-shoe-heel-height-guide).
     public static let courtHeel = 0.064
-    /// The sole under the ball of a heeled shoe. NOT FROM A SOURCE: a drawing value.
-    public static let shoeSole = 0.01
+    /// The sole under the ball of a heeled shoe: "The average pair of dance shoes has a layer of suede about
+    /// 2-3mm thick" (https://latindanceshoes.com.au/why-do-dance-shoes-have-suede-soles/) and Very Fine's
+    /// "3 mm bottom sole" (R6). Partly sourced: no maker gives the whole sole stack under the ball.
+    public static let shoeSole = 0.003
+
+    /// How many degrees more the knees bend in a heel of `heel` metres than barefoot, from Titchenal et al.
+    /// 2015 (J Orthop Res 33(3):405-411, unloaded walking, table 2, midstance knee flexion: 8.80 degrees
+    /// flat, 9.86 in a 3.8 cm heel, 12.72 in an 8.3 cm heel;
+    /// https://braceworks.ca/wp-content/uploads/2015/08/nihms640028.pdf), straight lines between those
+    /// heights and held past the last.
+    /// Weitkunat et al. 2016 measured +2.4 degrees standing in a 9 cm heel, so standing bends a little less
+    /// than midstance; the walking figures are used because the dancers are moving. Opila 1988 found the
+    /// body's alignment at the hip does not change in heels, so she really stands taller by nearly the
+    /// whole rise of the shoe: this bend takes back only 1 to 3 mm of it and must not be raised to hide it.
+    public static func kneeBend(heel: Double) -> Double {
+        let table: [(heel: Double, bend: Double)] = [(0, 0), (0.038, 9.86 - 8.80), (0.083, 12.72 - 8.80)]
+        guard heel > 0 else { return 0 }
+        for i in 1..<table.count where heel <= table[i].heel {
+            let a = table[i - 1], b = table[i]
+            return a.bend + (b.bend - a.bend) * (heel - a.heel) / (b.heel - a.heel)
+        }
+        return table.last!.bend
+    }
 
     public init(thigh: Double, shin: Double, hipHalfWidth: Double, ankleHeight: Double, shoulderHeight: Double,
                 shoulderHalfWidth: Double, upperArm: Double, forearm: Double, leanPivot: Double, palm: Double = 0.1) {
@@ -248,10 +274,11 @@ extension HumanRetarget {
     /// spread to the model's width, and each knee
     /// is solved again for the model's thigh and shin, bending the way the solver bent it. The feet stay on
     /// the step's marks: where the model's legs are too short to reach, that hip sinks until they do, and the
-    /// other comes down with it so the hips stay within `hipDrop` of level.
+    /// other comes down with it so the hips stay within `hipDrop` of level. In heels each knee bends
+    /// `HumanRig.kneeBend` degrees more (DG-69).
     public static func refit(_ b: BodyPose, to rig: HumanRig, solverAnkleHeight: Double,
                              solverLeg: Double = BodyDimensions.default.thigh + BodyDimensions.default.shin,
-                             hipDrop: Double = BodyDimensions.default.hipDrop) -> BodyPose {
+                             hipDrop: Double = BodyDimensions.default.hipDrop, kneeBend: Double? = nil) -> BodyPose {
         let lift = SIMD3<Double>(0, rig.standHeight - solverAnkleHeight, 0)
         let scale = (rig.thigh + rig.shin) / solverLeg
         var mid = (b.leftHip + b.rightHip) / 2
@@ -265,17 +292,48 @@ extension HumanRetarget {
         across = simd_normalize(across)
         // A model with shorter legs than the solver's sinks just enough for both feet to reach their marks.
         let reach = 0.998 * (rig.thigh + rig.shin)
+        // In heels the knee bends a little more than barefoot (`HumanRig.kneeBend`, DG-69): the hip comes
+        // down by what that extra bend takes off the hip to ankle distance, with the ankle where it was.
+        // `kneeBend` overrides the degrees, for measuring.
+        let bend = (kneeBend ?? HumanRig.kneeBend(heel: rig.heel)) * .pi / 180
         func height(_ hip: SIMD3<Double>, _ ankle: SIMD3<Double>, solved: Double) -> Double {
             let flat = simd_length(SIMD2(hip.x - ankle.x, hip.z - ankle.z))
             let tallest = ankle.y + max(0, reach * reach - flat * flat).squareRoot()
             return min(rig.standHeight + (solved - solverAnkleHeight) * scale, tallest)
         }
+        // The hip joints stay their width apart when one sits lower than the other.
         let w = rig.hipHalfWidth
-        let (leftY, rightY) = CouplePoseSolver.levelled(
+        func spread(_ leftY: Double, _ rightY: Double) -> Double {
+            max(0, w * w - (rightY - leftY) * (rightY - leftY) / 4).squareRoot()
+        }
+        // The hip to ankle distance that bends the knee `bend` more than it bends from `hip` at height `y`.
+        func shorter(_ hip: SIMD3<Double>, _ ankle: SIMD3<Double>, _ y: Double) -> Double {
+            let t = rig.thigh, s = rig.shin
+            let d = min(simd_distance(SIMD3(hip.x, y, hip.z), ankle), t + s)
+            let knee = acos(min(max((d * d - t * t - s * s) / (2 * t * s), -1), 1))
+            return (t * t + s * s + 2 * t * s * cos(knee + bend)).squareRoot()
+        }
+        // The height over the floor point of `hip` at which the leg is `length` long to `ankle`.
+        func at(_ hip: SIMD3<Double>, _ ankle: SIMD3<Double>, _ length: Double) -> Double {
+            let flat = simd_length(SIMD2(hip.x - ankle.x, hip.z - ankle.z))
+            return ankle.y + max(0, length * length - flat * flat).squareRoot()
+        }
+        var (leftY, rightY) = CouplePoseSolver.levelled(
             height(mid - across * w, b.leftFoot + lift, solved: b.leftHip.y),
             height(mid + across * w, b.rightFoot + lift, solved: b.rightHip.y), drop: hipDrop * scale)
-        // The hip joints stay their width apart when one sits lower than the other.
-        let half = max(0, w * w - (rightY - leftY) * (rightY - leftY) / 4).squareRoot()
+        if bend > 0 {
+            // Each hip then comes down by its own leg's extra bend, after the levelling, so every knee bends
+            // the full amount; a few rounds, as the hips' spread moves a little with their heights.
+            let plain = spread(leftY, rightY)
+            let legs = (left: shorter(mid - across * plain, b.leftFoot + lift, leftY),
+                        right: shorter(mid + across * plain, b.rightFoot + lift, rightY))
+            for _ in 0..<4 {
+                let h = spread(leftY, rightY)
+                (leftY, rightY) = (at(mid - across * h, b.leftFoot + lift, legs.left),
+                                   at(mid + across * h, b.rightFoot + lift, legs.right))
+            }
+        }
+        let half = spread(leftY, rightY)
         let leftHip = mid - across * half + SIMD3(0, leftY, 0), rightHip = mid + across * half + SIMD3(0, rightY, 0)
         mid = (leftHip + rightHip) / 2
 
