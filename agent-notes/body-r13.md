@@ -58,3 +58,26 @@ assume bare default rigs):
     follower beat 11.05 right foot.
 - Solver (own feet, solver-r13's routes; 2 to 4 mm): OwnFeetClearance new rows five.step F1 0.002, ocho.cortado
   F0 0.004, ochos.forward F0 0.004, sacada F1 0.003 into the standing foot.
+
+### 2026-12-07 R5 / DG-96 outside partner frame (in the tree, waiting for a ruling)
+
+HumanRetarget.closedPositionUpperBody turns only her chest (torsoYaw), ballroom tango, not the open embrace;
+SequenceEmbrace blends it with the hold; the app calls it in CoupleScene.human after grounding. Two readings
+of "upper bodies facing each other" measured on OutsideReverseTurnHoldTests' fixture (64 frames) and the
+bundled ballroom figures (ballroomHoldIsTheBallroomFrame, 256 frames):
+- (A) chests square (her yaw opposite his, turned right only): fixture turns up to 20.5 deg, 7 frames still
+  miss reach by over 1 cm (9 with no turn), beats 3.30 to 4.06; bundled figures turn up to 23.5 deg (ORT 5.4,
+  back.corte, rock.turn end), knuckles worst 0.059 past her spine (bound 0.06). Hold test passes.
+- (B) her chest pointed at his middle with the 0.06 m floor plan side offset (unsourced): fixture all reach,
+  turns up to 41 deg; bundled walks turn 45 deg because the solver keeps the hips' world offset fixed while
+  both chests rotate. Hold test passes.
+- Both leave for the bundling (known issue DG-96): his left hand under his shoulder 7 or 8 frames (beats 3.3
+  to 4.2) and the joined palms over 0.22 m above her shoulder in 18 frames (up to 0.336): her shoulder drops up
+  to 0.23 m below his as she steps outside.
+- Recommended (A); the tree holds (A).
+
+### 2026-12-07 R8 skirt, hem and waist
+
+Skirt.hemBelowKnee 0.08 to 0.19 (Parla 70 cm on ANSUR II female means, 0.169 m, times 1.118). waistRadius 0.15
+kept, now cited (861 mm, 0.153 scaled). hemRadius 0.30 and clearance stay unsourced. hemHangsLevelBelowTheKnees
+now holds the hem 0.13 to 0.25 m below the knee (the sourced range scaled). Slit waits for main's ruling.
