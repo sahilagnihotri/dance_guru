@@ -46,3 +46,21 @@ the skeleton's shoulder, worst miss in the sanguchito (gate 1 cm): 225 0.019 m (
 Gates (export DerivedData/content-r13-d of 0d350cb with the script and JSON): kit 307 tests, 0 failures, 0 skipped;
 app unit suite (DanceGuruTests, slot) exit 0. Falsified: with 225 in the same export the app's
 HumanFigureTests.skeletonLandsOnThePose fails in both mirror modes (exit 65); back to 220 it passes (exit 0).
+
+## 2026-12-07: item 1 test falsified (not committed, waits on main's ruling)
+
+SacadaFamilyTests.holdSitsBetweenThemOnTheOpenSide (copy in DerivedData/content-r13-probe/SacadaFamilyTests.r9.swift)
+on 1185dc7 (sanguchito chest 220): parada and sacada pass; sanguchito fails, his left wrist 0.747 deep in her chest
+ellipse at beat 4.97 (0.708 at 215, 0.787 at 225). Falsified in the export: the hold put inside his chest (his
+shoulder middle, 0.1 m down) fails the chest check in all three figures; the hold put 0.2 m out past his right
+shoulder at her shoulder height (closed side, outside both chests) fails only the open side check (-0.41 m).
+
+## 2026-12-07: item 4 (DG-163) bundling run, stopped with the list
+
+Export DerivedData/content-r13-e of 1185dc7, OS2 unchanged (-0.15, 0.08), handover rows in BallroomFigureTests:
+307 tests, 8 failures, 0 skipped. Arms and SolverPelvisRateTests pass. Failing: level pins missing (leader 0.035,
+follower 0.084), staccato swivel m1 leader 0.510 (rock.turn leader 1 has 0.52), margin 0.0649 at beat 1.50 (the
+rock turn's LF walk pair), own feet leader 7 0.040 into (beat 10.96), follower 9 0.017 (13.63), follower 11 0.033
+(15.49), follower 14 0.028 (19.47). OS2 reading asked of main: the app has no promenade link; the closed
+promenade's "RF forward and across" lands 0.25 m from his LF and travels 0.737 m (0.584 in the five step); in the
+swivel his LF is 0.30 m behind the held RF, so 0.25 from the LF would be a step back. DEFER(DG-163)
