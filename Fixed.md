@@ -1,5 +1,8 @@
 # Fixed
 
+## 2026-12-07 (round 13)
+
+- DG-69 part (e6280df, body-r13): sourced sole, his heel and knee bend in heels (research R6). Main gate 307 of 307, 0 skipped, 92 known; body-r13 app 286 of 286.
 ## 2026-12-05 (round 12)
 
 - DG-176 part (b09e3fd) and DG-96 spine rule (f1a5299), body-r12: falsified by switching the slide off (39 real frames and 25 fixture rows) and with the outside ORT fixture without the rule. Main gate 306 of 306, 0 skipped, 92 known; app unit suite exit 0 on b09e3fd.
