@@ -137,3 +137,15 @@ allowance has nothing to act on yet (see above); waiting for main's answer.
 Next for DG-138 is content: the list above, row by row against the chart. Once a row's marks sit on one side of the
 standing foot in their own frames, the existing route takes it with no solver change. After any marks change, rerun
 the R13 probe (DerivedData/solver-r13-a/Packages/DanceGuruKit/Tests/DanceGuruKitTests/Probe).
+
+### Main's rulings on the above (2026-12-07)
+
+- Cruzada allowance: not written. A rule that skips no sample cannot be falsified; it waits until content puts a
+  lifted locked foot on the crossed mark, if ever.
+- In line route: stays unlanded (partner legs hard); diff kept at DerivedData/solver-r13-inline-route.diff.
+- The giro, media luna and vals.turn crosses go to content-r13 as pivots short of a straight back step
+  (fredosaurus: "Step straight back" for the back cross step; R1).
+- Queued for re-measure when content lands the pivots and the shod content: the 4 new shod rows from body-r13's
+  probe (notes 32c3d7f; her sandal 7.5 cm, his heel 2.5 cm, on rig.legs): ballroom five.step follower 1 0.002 m,
+  ocho.cortado follower 0 0.004, ochos.forward follower 0 0.004, sacada follower 1 0.003. Check them shod with the
+  route as it stands then, and rerun the R13 probe over the held table.
