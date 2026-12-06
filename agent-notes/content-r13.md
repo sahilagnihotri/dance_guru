@@ -64,3 +64,22 @@ rock turn's LF walk pair), own feet leader 7 0.040 into (beat 10.96), follower 9
 (15.49), follower 14 0.028 (19.47). OS2 reading asked of main: the app has no promenade link; the closed
 promenade's "RF forward and across" lands 0.25 m from his LF and travels 0.737 m (0.584 in the five step); in the
 swivel his LF is 0.30 m behind the held RF, so 0.25 from the LF would be a step back. DEFER(DG-163)
+
+## 2026-12-07: item 1 landed, the shared R9 reading (main's final version, merged with body-r13's)
+
+SacadaFamilyTests.holdSitsBetweenThemOnTheOpenSide replaces holdStaysOutBeyondHisShoulder. P is the middle of the
+two palm middles. (a) open side of the chest centre line > 0; (b) wrists and palm middles chest depth >= 1 in both
+chests; (c) palms 0 to 0.22 m above her right shoulder; (d) P 0 to 1 of the way from his left shoulder to her right.
+(d) reads the skeleton's shoulders: with the estimate it is -0.16 (sacada) and 1.25 (sanguchito) on HEAD; with the
+skeleton's 0.14 to 0.42 (sacada), 0.18 to 0.61 (parada), 0.11 to 0.9996 (sanguchito, thin). Sanguchito beat 4.97
+(b) 0.747 held as withKnownIssue DEFER(DG-178), keyed to beats 4.8 to 5.2 only. The old measure, beyond his left
+shoulder, printed only: parada 0.097, sacada 0.052, sanguchito 0.197.
+Kit on an export of f7f07af with the test: 307 tests, 0 failures, 0 skipped. Falsified (each run in the export,
+then restored): A, the hold in his chest: (b) fails in all three; B, the hold 0.2 m past his right shoulder (closed
+side): (a) fails in all three (-0.41) and the DG-178 known issue goes unrecorded; D, the hold moved 0.7 of the way
+along the shoulder line: (d) fails in all three (parada and sacada on (d) alone).
+
+## 2026-12-07: DG-111 ruling (main): HEAD stays, the grid above is the record
+
+Main: the true CBMP step 5 costs a 0.87 m quick for her (Blackford "no big steps"), 5.9 to 6.8 cm bob (Moore,
+DeChenne "virtually no rise and fall") and 8 new own feet crossings; the 0.6 m bound does not rise. DEFER(DG-111)
