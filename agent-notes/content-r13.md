@@ -1,0 +1,48 @@
+# content-r13 notes (round 13, 2026-12-07)
+
+## 2026-12-07: item 1 (R9, DG-175) measured, no content change yet
+
+Probe on 0d350cb (scratch, DerivedData/content-r13-probe/ProbeR13Embrace.swift): closest distance between the two
+rigs' chest ellipses (HumanRig.chest, DG-177), every 0.05 beat. The plain hold at beat 0: 0.002 m. tango.parada
+beats 3.5 to 4.2: 0.026 to 0.064 m. tango.ochos.forward 3.6 to 4.1: 0.023 to 0.026 m. The sourced open embrace gap
+is about 4 to 6 inches, 0.10 to 0.15 m (tangotopics.com/topics-dictionary/open-embrace/), 0.11 to 0.17 scaled. So
+both windows are already nearer than the source: bringing the partners nearer would move away from R9. What cramps
+the joined hold is her lateral offset round his right side (open side shoulders 0.618 m apart, body-r12), not the
+chest gap. Hold beyond his skeleton left shoulder: parada least 0.023 at beat 4.00, ochos.forward 0.023 at 3.95
+(estimated shoulders: 0.104 and 0.065).
+
+R9 reading (open side, outside both chests, at her shoulder height), hold placed from the skeleton's shoulders:
+open side of the line between the chest centres by at least parada 0.365, ochos.forward 0.303, sacada 0.180,
+sanguchito 0.099, ochos.back 0.368, giro.left 0.452, cruzada 0.270 m. Least chest ellipse depth of either wrist in
+either chest: sanguchito 0.99 (beat 5.00), every other figure 1.44 or more. "In front of both chest centres" dips to
+-0.13 (sanguchito beat 9.3), so it is not asserted.
+
+With the drawn (estimated shoulder) hold, the test written for R9 (SacadaFamilyTests.holdSitsBetweenThemOnTheOpenSide):
+parada open side 0.414, depth 2.00, 0.042 to 0.060 m above her right shoulder; sacada 0.213, 1.48; sanguchito
+0.084, depth 0.708 at beat 4.97: his left wrist inside HER chest ellipse in the sandwich (his torso 45, hers 215),
+the hold pulled in toward her right shoulder. 0.787 with her chest at 225. Sent to main for a ruling (the fix is in
+HumanRig.joinedHands, body-r13's file).
+
+## 2026-12-07: item 2 (R2, DG-111) grid, nothing changed
+
+Scratch grid (DerivedData/content-r13-probe/rtgrid.py and ProbeR13Rock.swift, data in rtv/metrics.tsv and
+rtv/swift.tsv): RT5 side 0, -0.03, -0.06, -0.09 (across), back 0.12 to 0.30, her frame -45 to -75, finish centre
+mix none, 0.15, 0.30 (content-r12's patch). HEAD control reproduces legs 0.0649 and level L 0.034 F 0.054.
+- On his LF's line a back step needs 0.30 to clear heel over toe. Back 0.30 on or near the line (side 0 to -0.06)
+  with her frame -55 to -75: his left thigh 0.000 to 0.046 m from her left thigh on step 6 (beat 9.2).
+- Her step 6 (BallroomFigureTests, under 0.6 m, no source) is 0.67 to 0.87 m in every CBMP row; the finish centre
+  shortens it only by giving up his visible close (0.06 to 0.10, test 0.15) and side (0.13 to 0.21, test 0.15).
+Full kit on the best row RT5 = (-0.09, 0.30, -45), HEAD finish (export DerivedData/content-r13-c): 307 tests, 19
+failures, 0 skipped. Landing test on step 5 passes. Fails: level rock turn L 0.059 F 0.068, side step L 0.059 F
+0.067 (pins 0.038 / 0.059 / 0.037 / 0.060); her step 6 0.871; new own feet rows rock turn leader 5 (0.036 into),
+leader 6 (0.025), follower 5 (0.023), follower 6 (0.033) and the same in the side step; side step rock 6 0.000;
+side step legs 0.0731 against 0.082. Sent to main for a ruling. DEFER(DG-111)
+
+## 2026-12-07: item 3 (R7) sanguchito chest 220
+
+R7 asks 225 (square to him). Kit HumanRigTests.armsReachTheirTargetsFromTheSkeletonsShoulders, her left hand from
+the skeleton's shoulder, worst miss in the sanguchito (gate 1 cm): 225 0.019 m (beats 3.75 to 4.05), 222.5 0.013,
+221 0.008, 220 0.005. 220 taken: 5 degrees short of square, room for the app skeleton's 2 mm.
+Gates (export DerivedData/content-r13-d of 0d350cb with the script and JSON): kit 307 tests, 0 failures, 0 skipped;
+app unit suite (DanceGuruTests, slot) exit 0. Falsified: with 225 in the same export the app's
+HumanFigureTests.skeletonLandsOnThePose fails in both mirror modes (exit 65); back to 220 it passes (exit 0).

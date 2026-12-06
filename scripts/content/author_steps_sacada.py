@@ -271,7 +271,15 @@ SAND_L1, SAND_BACK = (0.0, 0.30), 0.30
 # 0.844 at beat 4, 0.849 at most from step 2 to the pasada, with no foot moved. Turning her back step toward him
 # instead (10 to 30 degrees) put her right through her left on 5 again and his thigh 0.055 m from hers. Measured
 # 2026-12-05 (agent-notes/content-r12.md).
-SAND_FT = 215
+# Round 13 (R7, agent-notes/research-r13.md): the sources put her chest square to his, 225 (his torso 45 in the
+# sandwich, her feet at 270). "Follower dissociates more and keeps chest toward the leader as much as possible"
+# (fredosaurus.com/?p=28); "about 45° is often enough to step to his side"
+# (yangningyuan.blogspot.com/2012/06/disassociation-and-gear-effect.html). At 225 and 222.5 her left hand misses
+# its target from the skeleton's shoulder by 0.019 and 0.013 m at beats 3.75 to 4.05
+# (HumanRigTests.armsReachTheirTargetsFromTheSkeletonsShoulders, the 1 cm of the app's skeletonLandsOnThePose);
+# 221 misses by 0.008, 220 by 0.005. 220 is the nearest passing value with room for the app skeleton's 2 mm
+# (measured 2026-12-07, agent-notes/content-r13.md): 5 degrees short of square.
+SAND_FT = 220
 
 
 def sanguchito():
