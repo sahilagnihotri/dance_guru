@@ -83,3 +83,10 @@ along the shoulder line: (d) fails in all three (parada and sacada on (d) alone)
 
 Main: the true CBMP step 5 costs a 0.87 m quick for her (Blackford "no big steps"), 5.9 to 6.8 cm bob (Moore,
 DeChenne "virtually no rise and fall") and 8 new own feet crossings; the 0.6 m bound does not rise. DEFER(DG-111)
+
+## 2026-12-07: DG-163 ruling (main): the swivel stays unbundled
+
+OS2 stays 0.08, marked unsourced with the R4 check in its comment. Of the 8 failures of the bundling run, the
+staccato row and the 0.0649 margin row would be acceptable (same LF walk shin pair as the rock turn); the follower
+level 0.084 (highest of any ballroom figure) and the four own feet rows (leader 7, follower 9, 11, 14) are not.
+Those are the swivel's blockers. DEFER(DG-163)

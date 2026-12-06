@@ -1057,6 +1057,10 @@ OS2_TORSO = -30
 # bounds ballroom at 0.12; agent-notes/solver-r12.md). Measured alone (agent-notes/content-r12.md, 2026-12-05):
 # 0.20 gives 0.201 to 0.333 by route, 0.12 gives 0.144 to 0.217, 0.10 gives 0.127 to 0.152, 0.08 gives 0.116 with
 # any route, the lane kept (a route forward first came 0.167 m from his ankle, CouplePoseSolverTests wants 0.15). The chart gives "fwd and across" without a size.
+# Unsourced. de Boer's note 1 ("Steps 2-3 are steps 2-3 of the Promenade Link") was checked in round 13 (R4,
+# agent-notes/content-r13.md) and fixes no length here: the app's same step, the closed promenade's "RF forward
+# and across", lands 0.25 m from his LF and travels 0.737 m from behind, but in the swivel his LF is already 0.30 m
+# behind the held RF, so its landing would be a step back and its travel a stride 3 to 4 times this one.
 OS2 = (-0.15, 0.08)
 OS2_F = PP_L
 OS3 = (0.18, 0.08)
