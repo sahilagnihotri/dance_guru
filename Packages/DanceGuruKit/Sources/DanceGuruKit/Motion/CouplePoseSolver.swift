@@ -13,7 +13,15 @@ public struct BodyDimensions: Equatable, Sendable {
     public var ankleHeight: Double
     /// Half the distance between the hip joints.
     public var hipHalfWidth: Double
-    /// How far beside the standing foot the moving foot passes when it collects.
+    /// How far beside the standing foot the moving foot passes when it collects, centreline to centreline. Sourced
+    /// as about one ankle breadth (DG-138, round 13 ruling R1, agent-notes/research-r13.md): every tango source has
+    /// the feet collect touching or close ("Collection is the bringing together of the two feet, side by side",
+    /// https://www.argentinetangosoutheast.co.uk/tango-lexicon.html; "Pivots should be made with the ankles close
+    /// together", https://fredosaurus.com/tango/giro/), and feet side by side with their inner ankles touching have
+    /// centrelines about one ankle breadth apart. ANSUR II bimalleolar breadth (https://www.openlab.psu.edu/ansur2/):
+    /// women 67.0 mm, men 74.8 mm; scaled to the rig as agent-notes/distance-research.md scales the hold (follower
+    /// x1.118, leader x1.082): 0.075 m and 0.081 m. The default 0.08 is within 5 mm of both, so one value serves
+    /// both roles.
     public var collectGap: Double
     /// How much lower one hip joint may sit than the other. When a wide stance means a leg cannot reach
     /// from a level pelvis, that leg's hip drops first, up to this much, so the standing leg stays nearly
