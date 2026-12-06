@@ -1,7 +1,11 @@
 # TODO
 
-Last Updated: 2026-12-05
+Last Updated: 2026-12-07
 Live version: none (nothing built yet)
+
+## 2026-12-07: round 13 running
+
+Sahil: "lets fix these as well": DG-69 heels, DG-163 and DG-96 outside swivel and lady outside ORT, DG-111 rock turn step 5, DG-117 ballroom stride and level, DG-175 skeleton shoulders, and source the unsourced values (sanguchito chest 215 deg, swivel OS2 0.08 m and his -30 deg torso, shoe sole 0.01, skirt sizes). DG-4 and DG-138: "use internet for these ... do proper research" for the 73 held own feet rows. Plan: a research workflow first (sourced values with citations, adversarially checked, into documentation/research/2026-12-07-round13-research.json and agent-notes/research-r13.md), then content, body and solver workers apply only sourced values; main gates and falsifies each.
 
 ## 2026-12-05: round 12 closed
 

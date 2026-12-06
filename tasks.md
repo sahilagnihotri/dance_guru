@@ -1,11 +1,12 @@
 # tasks.md: dispatch state
 
-Last Updated: 2026-12-05
+Last Updated: 2026-12-07
 
 ## CURRENT
 
 | ID | Goal | Owned paths | Owner | Status | Closes |
 |----|------|-------------|-------|--------|--------|
+| R13-R | Research workflow: sourced values for DG-4/138 own feet marks, DG-69, DG-96, DG-111, DG-117, DG-163, DG-175 and the unsourced values | documentation/research/2026-12-07-round13-research.json, agent-notes/research-r13.md (main writes) | main (workflow) | in-progress | DG-4 part, DG-138 inputs |
 | R12-S | Own feet routes (all tried and rejected, DG-138), DG-70, DG-164, DG-171, DG-41 | (released) | solver-r12 (Opus) | verified: 4edc263, adbde33, fc937ca, f093ce6 (main falsified DG-41 with the old solver) | DG-70, DG-164, DG-171, DG-41 |
 | R12-P | Pace floor at turn backs (DG-161), routed collect test (DG-165) | (released) | path-r12 (Opus) | verified: 0e43604, 2dbfd75, 7567a26; main falsified with the round 11 FootPath | DG-161, DG-165 |
 | R12-B | Skirt, heel kit side, skeleton reach gate, clearElbow, chest ellipses, spine rule, hand slide; DG-175 measured | (released) | body-r12 (Opus) | verified: 6de7ee1, 419f9da, d76cc5c, 3c5df46, fa52c17, 92b2237, 8612cbf, f20a76d, f1a5299, b09e3fd | DG-38, DG-68, DG-169, DG-170, DG-173 part, DG-177, DG-176 part |
