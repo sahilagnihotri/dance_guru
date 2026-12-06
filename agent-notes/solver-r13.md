@@ -126,3 +126,14 @@ to main.
 no sole (both default 0 on the rigs) the two are the same value (FootShape is Equatable on ankle height, heel back,
 ball forward, heel, sole, all equal). Run on an export of e6280df with the file: 3 tests, 73 known issues, "462
 movements, 73 held; closest clear 0.001 m outside at tango.baldosa leader 2 beat 5.37", the same line as before.
+
+### Handover (solver-r13, 2026-12-07)
+
+Landed: 4100e40 (own feet test on rig.legs), 27c181b (collectGap cited as one ankle breadth, these notes). Gate on a
+clean export of bebe317 with both: 307 tests, 0 failures, 0 skipped, 92 known issues. throughToday unchanged at 73.
+Not landed: the in line pass beside route (DerivedData/solver-r13-inline-route.diff). It clears back.corte leader 2
+and side.step leader 3 but breaks partner legs (0.041 m) and the side step's level pin and margin. The cruzada
+allowance has nothing to act on yet (see above); waiting for main's answer.
+Next for DG-138 is content: the list above, row by row against the chart. Once a row's marks sit on one side of the
+standing foot in their own frames, the existing route takes it with no solver change. After any marks change, rerun
+the R13 probe (DerivedData/solver-r13-a/Packages/DanceGuruKit/Tests/DanceGuruKitTests/Probe).
