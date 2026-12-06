@@ -51,7 +51,8 @@ Full results, with every quote and the fact checker's verdict per claim: `docume
 - Slit: 35 to 40 cm long from the hem, front left, a 2 cm wide overlap opening (Korfiati).
 - Waist: ANSUR II waist circumference 861 mm, radius 0.137 m, 0.153 scaled: the app's 0.15 is now sourced.
 - Hem radius, clearance 0.012: no source. A-line or flared skirts are recommended (Red Daisy blog), sheath and body-con discouraged.
-- **R8 ruling:** hem 0.19 m below the knee (sourced range 0.12 to 0.22), slit 0.35 to 0.40 m from the hem at the front left, waist 0.15 cited; hem radius and clearance stay unsourced and say so.
+- **R8 ruling:** hem 0.19 m below the knee (sourced range 0.12 to 0.22), slit 0.35 to 0.40 m from the hem, waist 0.15 cited; hem radius and clearance stay unsourced and say so.
+- **R8 correction (main, 2026-12-07, after body-r13 asked):** the slit goes on the RIGHT side (Tango With Love listing: "Side slit 14 in on the right side", 0.356 m), drawn as a seam that opens where her right leg pushes it. Korfiati's front left is one pattern's choice; the length is what two sources agree on. DG-63's intent stays: the render gates assert her right thigh shows in a stride from a real figure frame, both thighs covered standing, and a sewn shut slit fails the stride gate.
 
 ## R9. Open embrace (DG-175)
 
