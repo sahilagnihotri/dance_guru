@@ -175,3 +175,9 @@ Probe ProbeR13Embrace on HEAD f7f07af. Chest gap is the closest approach of the 
   change beyond a value. It would clear ocho.cortado and sanguchito; it does nothing for the giros, basic8 and
   salida.cruzada.
 No pin edited, nothing committed but these notes.
+
+## 2026-12-07: final ruling (main), worker released
+
+(2): the shod Argentine rows are held under DG-69. DEFER(DG-69). The open figures danced at the close distance,
+about 0.10 m short of the sourced open embrace gap, are filed as DG-179: a re-author together with the lean model.
+DEFER(DG-179)
