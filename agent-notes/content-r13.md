@@ -136,3 +136,20 @@ pitches the own feet volume by restPitch. Applied to HEAD f7f07af, export h.
     joined palms (HumanRigTests), bundledStepsHaveNoIssues. So 2 to 3 cm more room at her end is what the shod
     legs ask. No source gives it, and the close embrace and the giro axis are pinned at today's hold
     (HOLD_RADIUS 0.355). A per figure re-author at +2 to 3 cm would be a fitted, unsourced number.
+
+## 2026-12-07: handover (content-r13)
+
+Landed: 1185dc7 (sanguchito 220, item 3), 3360c9f (joined hold test on the R9 reading, item 1), ca5ce1a (OS2
+unsourced, item 4). Notes: f7f07af, c7da926, 1e57c40. Nothing pushed by this worker.
+Held, each with numbers above:
+- DG-111: rock turn CBMP step 5, HEAD kept.
+- DG-163: outside swivel stays unbundled.
+- DG-138: giro, media luna and vals.turn pivots. Geometry blocks them; needs main's ruling on her marks off the hold
+  circle or her chest following her hips. The touching and in-line rows wait for a source.
+- DG-69: shod content. Ballroom strides cannot shorten below 0.30. Argentine rows need 2 to 3 cm more hold distance,
+  which is unsourced; rulings (a), (b) or (c) were sent to main.
+- DG-178: sanguchito beats 4.8 to 5.2 joined wrist in her chest (body-r13's joinedHands).
+Watch: the sanguchito's (d) reading reaches 0.9996 with skeleton shoulders, so recheck it after body-r13's shoulder
+switch (DG-175).
+Probes, not committed, in DerivedData/content-r13-probe/: shod.patch, shift.py, author_steps.straight.py, fals.py,
+fails.py.
