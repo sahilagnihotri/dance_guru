@@ -1,12 +1,14 @@
 ---
 name: followups-workflow-2026-12-04
-description: "Movement rounds 1 to 12 closed (round 12 on 2026-12-05 at 37ec6b4), nothing running, next free ID DG-178"
+description: "Round 13 open (2026-12-07, pushed a3b28a1): body-r13 mid DG-175 with uncommitted edits; next free ID DG-180"
 metadata:
   node_type: memory
   type: project
   originSessionId: 2be8c606-9d9b-4a28-8755-71ea01fdd644
-  modified: 2026-12-05T18:00:00.000Z
+  modified: 2026-12-07T12:00:00.000Z
 ---
+
+ROUND 13 OPEN on 2026-12-07 (Sahil pasted the round 12 leftovers plus "use internet for DG-4 own-foot marks"). Rulings R1 to R9 with sources in agent-notes/research-r13.md; per-item state in TODO.md "2026-12-07: round 13 running" and tasks.md (R13-S, R13-C released, R13-B). Pushed to a3b28a1. Last full gate: ca5ce1a kit 307 of 307, 0 skipped, 93 known. Ungated: body-r13 commits cb5852a (skirt), 0cc4b4d. body-r13 had UNCOMMITTED edits in HumanRetarget.swift, HumanRig.swift, SequenceEmbrace.swift, HumanRigTests.swift, OutsideReverseTurnHoldTests.swift, CoupleView.swift (the DG-175 real shoulders switch plus DG-178 joinedHands push); its queue after that: R5 (A) for DG-96, R3 knee try, two shod body failures (DerivedData/body-r13-shod.patch), handover in agent-notes/body-r13.md. If DG-178 clears, drop the withKnownIssue in SacadaFamilyTests.holdSitsBetweenThemOnTheOpenSide. Then the round close: kit, app unit, UI suites, Fixed.md, push, report. Next free ID DG-180.
 
 Round 12 closed on 2026-12-05 (Sahil: "finish all remaining issues that are left"). Five Agent workers (solver-r12, path-r12, body-r12, content-r12, app-r12), all released. Main gate on b09e3fd: kit 306 of 306, 0 skipped, 92 known; app unit suite and all ten UI suites passed (exit 0). Next free ID DG-178. Nothing is dispatched.
 
