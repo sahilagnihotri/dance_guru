@@ -104,10 +104,14 @@ now holds the hem 0.13 to 0.25 m below the knee (the sourced range scaled). Slit
 - Hem radius 0.30 and clearance 0.012 remain unsourced.
 - FootAngleTests: bare default rigs give the same legs, so the change cannot be falsified until a rig is shod.
 
-### Shod probe recipe (for anyone to rerun)
+### Shod probe recipe (for anyone to rerun; current at 2026-12-07)
 
-1. `git archive HEAD | tar -x -C DerivedData/<you>-shod`.
-2. In that export's HumanRig.swift, append `.wearing(heel: HumanRig.leaderHeel)` to `static let leader = HumanRig(...)`
-   and `.wearing(heel: HumanRig.sandalHeel)` to `static let follower = HumanRig(...)`.
-3. Run the kit there; ignore heelsBendTheKneesBySource and refitStandsTheAnklesInTheShoes (they assume bare
-   default rigs). Every other test grounds on rig.legs now (FootAngleTests, OwnFeetClearanceTests included).
+Only the two default rigs change, in one file: Packages/DanceGuruKit/Sources/DanceGuruKit/Motion/HumanRig.swift,
+`HumanRig.leader` gets `.wearing(heel: HumanRig.leaderHeel)` (2.5 cm) and `HumanRig.follower` gets
+`.wearing(heel: HumanRig.sandalHeel)` (7.5 cm), each on the `HumanRig(...)` initialiser line. The same change as a
+patch: DerivedData/body-r13-shod.patch (checked to apply to HEAD de9969c and to the DG-175 tree).
+
+1. `git archive HEAD | tar -x -C DerivedData/<you>-shod`
+2. `patch -p1 -d DerivedData/<you>-shod < DerivedData/body-r13-shod.patch`
+3. Run the kit there. Ignore heelsBendTheKneesBySource and refitStandsTheAnklesInTheShoes: they assume bare
+   default rigs. Every other test grounds on rig.legs now (FootAngleTests 0cc4b4d, OwnFeetClearanceTests 4100e40).
