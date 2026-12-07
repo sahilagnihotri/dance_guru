@@ -153,3 +153,25 @@ Watch: the sanguchito's (d) reading reaches 0.9996 with skeleton shoulders, so r
 switch (DG-175).
 Probes, not committed, in DerivedData/content-r13-probe/: shod.patch, shift.py, author_steps.straight.py, fals.py,
 fails.py.
+
+## 2026-12-07: item 7 (DG-69, hold distance from the R9 chest gap): stopped before any edit, the premise does not hold
+
+Probe ProbeR13Embrace on HEAD f7f07af. Chest gap is the closest approach of the two chest ellipses, flat, each
+0.05 beats:
+- At rest the hold is the close embrace. tango.pause, weightchange, lesson.embrace.close and walk: 0.002 m (chests
+  touching, as close embrace is defined). Only tango.lesson.embrace.open stands apart: 0.201 m.
+- The failing shod rows by embrace:
+  - close: giro.left (gap 0.000 to 0.024), giro.right (0.000 to 0.019), basic8 (0.000 to 0.053),
+    salida.cruzada (0.000 to 0.053);
+  - open: ocho.cortado (0.000 to 0.007), sanguchito (0.000 to 0.021).
+  - Other open figures: parada 0.000 to 0.064, ochos.forward 0.000 to 0.026, sacada 0.000 to 0.056, ochos.back
+    0.000 to 0.110.
+- The R9 band (4 to 6 inches, 0.10 to 0.15 m) is the open embrace gap. It cannot set HOLD_RADIUS, which is the
+  close embrace hold that 36 of 44 Argentine figures stand in, gap 0.002 by definition. The four close rows,
+  including the worst one (giro.right 0.050), get no sourced room from it.
+- For the 8 open figures the source asks about 0.10 to 0.11 m more at their closest, not 2 to 3 cm. The app dances
+  them "in open arms at the close distance" by design: Embrace.leanRoom leans only from 0.47 m apart
+  (SequenceEmbrace.swift). Bringing them to the band means re-authoring the open family and the lean, a design
+  change beyond a value. It would clear ocho.cortado and sanguchito; it does nothing for the giros, basic8 and
+  salida.cruzada.
+No pin edited, nothing committed but these notes.
