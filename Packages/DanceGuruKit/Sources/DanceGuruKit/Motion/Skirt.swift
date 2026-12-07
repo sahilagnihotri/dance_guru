@@ -14,16 +14,23 @@ import simd
 ///
 /// The leg radii are measured from the bundled follower's mesh in its bind pose (HumanFigureTests
 /// skirtCapsulesHoldHerLegs, 2026-12-05: the farthest body vertex from each bone in tenths along it). The
-/// other sizes are NOT FROM A SOURCE: drawing values for a knee length flared tango skirt. How it looks is
-/// Sahil's check on screen (DG-154).
+/// hem's length and the waist are sourced (R8 in agent-notes/research-r13.md, below); the hem radius and the
+/// clearance are NOT FROM A SOURCE: no source gives a hanging hem radius, so they are drawing values for a
+/// flared tango skirt. How it looks is Sahil's check on screen (DG-154).
 public struct Skirt: Sendable {
     /// Rings from the waist to the hem, and vertices round each ring.
     public static let rings = 12, segments = 36
     /// Waist height over the pelvis joint, metres.
     public static let waistAbovePelvis = 0.10
-    /// The hem's drop below the knee joints in the bind pose, metres.
-    public static let hemBelowKnee = 0.08
-    /// Radius at the waist and at the hem, metres.
+    /// The hem's drop below the knee joints in the bind pose, metres: a tango skirt is 70 cm from the waist
+    /// (Parla Tango Wear, two midi skirts) to 75 cm (Korfiati's tango skirt pattern), which on the ANSUR II
+    /// female means (waist height at the navel 980 mm, knee at mid patella 449 mm; the public CSV,
+    /// https://tools.openlab.psu.edu/publicData/ANSUR_II_FEMALE_Public.csv) puts the hem 0.12 to 0.22 m below
+    /// the knee across the sources; the 70 cm skirt's 0.169 m, scaled by 1.118 to the follower rig, is 0.19 m.
+    /// The knee joint is taken at mid patella height, which no source gives the ratio for.
+    public static let hemBelowKnee = 0.19
+    /// Radius at the waist and at the hem, metres. The waist: the ANSUR II female mean waist circumference,
+    /// 861 mm (same CSV), as a circle is 0.137 m, 0.153 m scaled to the rig. The hem's is a drawing value.
     public static let waistRadius = 0.15, hemRadius = 0.30
     /// Leg radii along each bone, (fraction from its top joint, metres), straight lines between: the measured
     /// farthest vertex in each tenth was thigh 0.132, 0.133, 0.129, 0.123, 0.115, 0.105, 0.088, 0.075 from
@@ -89,25 +96,31 @@ public struct Skirt: Sendable {
     public var centres: [SIMD3<Double>]
     /// Vertices left inside the partner's legs because no point on their line clears both dancers.
     public var pinned: Int
+    /// Each ring's slit opening, as angles round it (`slitAngle`), or nil where the seam is closed.
+    public var openings: [ClosedRange<Double>?]
     /// The step a vertex takes in toward her centre when his leg presses it, metres; the last is then halved
     /// six times.
     public static let pressStep = 0.01
 
-    /// The slit, for the dresses cut away on her right leg (DG-63): no cloth from `slitFromRing` down to the hem
-    /// between these angles round the ring, which run from her left (0) through her front (pi / 2) to her right
-    /// (pi). Drawing values, unsourced: wide enough that her right thigh shows from in front.
-    public static let slitAngles = 0.25 * Double.pi...1.10 * Double.pi
-    public static let slitFromRing = 2
+    /// The slit, for the slit dresses (DG-63, R8 in agent-notes/research-r13.md): a seam on her right side
+    /// (angle pi round the ring, which runs from her left (0) through her front (pi / 2) to her right (pi)),
+    /// "Side slit 14 in on the right side" (Tango With Love), open from the hem up `slitLength`. It is sewn
+    /// as a closed seam; where her right leg pushes out through the cloth inside it, its edges part round the
+    /// leg, so her right thigh shows as she steps and stays covered as she stands.
+    public static let slitAngle = Double.pi
+    /// The slit's length from the hem, metres: 35 to 40 cm (Korfiati's tango skirt pattern: the slit's top 35 to
+    /// 40 cm below the waist on a 75 cm skirt; Tango With Love: 14 in, 0.356 m). The middle of that range.
+    public static let slitLength = 0.375
 
-    /// Triangles, outside faces then the same faces wound the other way so the inside shows from below. With
-    /// `slit` the faces in the slit are left out.
-    public static func indices(slit: Bool) -> [UInt32] {
+    /// Triangles, outside faces then the same faces wound the other way so the inside shows from below. Each
+    /// ring's last vertex and its first both sit on the seam at `slitAngle`, so the column of faces between
+    /// them is the seam: it has no width while the seam is closed and is the opening where the slit parts, so
+    /// it is never drawn.
+    public static func indices() -> [UInt32] {
         var out: [UInt32] = []
         for r in 0..<(rings - 1) {
-            for s in 0..<segments {
-                let mid = 2 * Double.pi * (Double(s) + 0.5) / Double(segments)
-                if slit, r >= slitFromRing, slitAngles.contains(mid) { continue }
-                let a = UInt32(r * segments + s), b = UInt32(r * segments + (s + 1) % segments)
+            for s in 0..<(segments - 1) {
+                let a = UInt32(r * segments + s), b = UInt32(r * segments + s + 1)
                 let c = a + UInt32(segments), d = b + UInt32(segments)
                 out += [a, c, b, b, c, d]
             }
@@ -124,7 +137,10 @@ public struct Skirt: Sendable {
     /// moves back in toward her centre until it clears him by `clearance`, but never into her own legs. Where
     /// his leg comes so close to hers that no point on the vertex's line clears both, it stays against her
     /// (`pinned`): the two bodies meet there and the cloth is caught between them.
-    public init(_ legs: Legs, partner: Legs? = nil, length: Double) {
+    ///
+    /// With `slit` the seam may part (`slitAngle`, `slitLength`); without it the skirt is whole. `openings`
+    /// holds each ring's opening, from the front edge round to the back edge, or nil where it is closed.
+    public init(_ legs: Legs, partner: Legs? = nil, length: Double, slit: Bool = false) {
         let up = SIMD3<Double>(0, 1, 0)
         let waist = legs.pelvis + up * Self.waistAbovePelvis
         // The ring's zero angle points along her left, so the seam turns with her hips, not with the world.
@@ -134,6 +150,7 @@ public struct Skirt: Sendable {
         let front = simd_cross(side, up)
         var positions: [SIMD3<Double>] = [], normals: [SIMD3<Double>] = [], centres: [SIMD3<Double>] = []
         var pinned = 0
+        var openings: [ClosedRange<Double>?] = []
         for r in 0..<Self.rings {
             let f = Double(r) / Double(Self.rings - 1)
             let y = waist.y - f * length
@@ -156,8 +173,36 @@ public struct Skirt: Sendable {
             centre.y = y
             let radius = Self.waistRadius + (Self.hemRadius - Self.waistRadius) * f
             centres.append(centre)
+            // The slit parts where her right leg would push the cloth inside it out: the run of directions round
+            // her right half whose point at the ring's radius sits within `clearance` of her right thigh or shin.
+            var opening: ClosedRange<Double>? = nil
+            if slit, (1 - f) * length <= Self.slitLength + 1e-9 {
+                var pushed: [Double] = []
+                for i in 0...180 {
+                    let a = Self.slitAngle - Double.pi / 2 + Double.pi * Double(i) / 180
+                    let o = Self.outside(centre + (side * cos(a) + front * sin(a)) * radius, legs)
+                    if o.gap < Self.clearance, o.segment >= 2 { pushed.append(a) }
+                }
+                if let lo = pushed.min(), let hi = pushed.max() {
+                    opening = min(lo, Self.slitAngle)...max(hi, Self.slitAngle)
+                }
+                // A slit opens from its top down, so it is never narrower than the ring above it.
+                if let above = openings.last ?? nil {
+                    opening = min(opening?.lowerBound ?? above.lowerBound, above.lowerBound)...max(opening?.upperBound ?? above.upperBound, above.upperBound)
+                }
+            }
+            openings.append(opening)
             for k in 0..<Self.segments {
-                let a = 2 * Double.pi * Double(k) / Double(Self.segments)
+                // Round from the seam; where the seam has parted, the cloth that lay over the opening gathers at
+                // its edges, the front panel's at the opening's front edge and the back panel's at its back.
+                var a = Self.slitAngle + 2 * Double.pi * Double(k) / Double(Self.segments - 1)
+                if let o = opening {
+                    if a - Self.slitAngle > 2 * Double.pi - (Self.slitAngle - o.lowerBound) {
+                        a = o.lowerBound + 2 * Double.pi
+                    } else if a - Self.slitAngle < o.upperBound - Self.slitAngle {
+                        a = o.upperBound
+                    }
+                }
                 let out = side * cos(a) + front * sin(a)
                 func clear(_ reach: Double) -> Bool { Self.outside(centre + out * reach, legs).gap >= Self.clearance }
                 // Out from the centre until clear of every leg (at most 1 m, far past any leg), then back in.
@@ -204,6 +249,7 @@ public struct Skirt: Sendable {
         self.normals = normals
         self.centres = centres
         self.pinned = pinned
+        self.openings = openings
     }
 
     /// The waist to hem length for a dancer whose legs stand in the bind pose with `thigh` from hip to knee.

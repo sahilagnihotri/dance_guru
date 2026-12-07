@@ -158,45 +158,26 @@ struct FigureRenderTests {
         #expect(colours(image) > 20, "the figures are in the picture")
     }
 
-    /// Her dress is cut away on her right leg and falls below the knee on her left (DG-63). Standing, seen
-    /// from in front with the leader hidden, the band of the picture between her hips and her knees shows a
-    /// bare thigh on her right (the left of the picture) and red cloth on her left.
-    @Test func dressShowsHerRightLegAndCoversHerLeft() async throws {
-        let scene = await CoupleScene.make(me: .leader, human: true)
-        let step = try #require(StepCatalog.library.first { $0.id == "tango.pause" })
-        scene.update(sequence: .single(step), beat: 0, me: .leader, camera: .orbit, orbitDegrees: 0)
-        scene.leader.root.isEnabled = false
-        let size = 512
-        let picture = try render(scene, size: size)
-        try save(picture, "dress-check")
-        let with = rgba(picture)
-        scene.follower.root.isEnabled = false
-        let without = try rgba(render(scene, size: size))
-        // Her pixels, by row and column.
-        // Her lit pixels, as cloth (red) or skin. Pixels in deep shadow say nothing and are left out.
-        var hers = [(x: Int, y: Int, red: Bool)]()
-        for y in 0..<size {
-            for x in 0..<size {
-                let i = (y * size + x) * 4
-                guard (0..<3).contains(where: { abs(Int(with[i + $0]) - Int(without[i + $0])) > 24 }) else { continue }
-                let r = Int(with[i]), g = Int(with[i + 1]), b = Int(with[i + 2])
-                let red = r > 25 && 10 * r > 18 * g && 10 * r > 18 * b
-                if red || (r > 60 && r > g && g > b) { hers.append((x, y, red)) }
-            }
+    /// The slit (R8, DG-63): a seam on her right side that parts where her right leg pushes through it. In
+    /// the stride at tango.parada beat 4, her right leg forward round his foot, seen from in front with the
+    /// leader hidden, her right leg is on the right of the picture, and the band 70 to 85 percent of the way
+    /// down it (her right thigh and knee) shows skin through the parted slit; in the classic dress, the same
+    /// skirt with its seam held shut, that band is cloth. Measured 2026-12-07: the slit dress covers 0.77,
+    /// 0.47 and 0.52 of the three rows of that band, the classic 0.99 to 1.00.
+    @Test func slitShowsHerRightThighInAStride() async throws {
+        var covered: [Dress: Double] = [:]
+        for dress in [Dress.slit, .classic] {
+            let scene = await CoupleScene.make(me: .leader, human: true, outfit: Outfit(dress: dress, shoes: .court))
+            let view = try await coverage(scene, degrees: 0, dress: dress, shoes: .court, bareDress: nil,
+                                          bareShoes: .court, name: "slit-stride-\(dress.rawValue)", step: "tango.parada",
+                                          beat: 4)
+            let band = view.share(rows: 0.70...0.85, columns: 0.5...1)
+            print("SLIT-RENDER \(dress.rawValue): her right leg band covered \(band.share) of \(band.count) pixels")
+            #expect(band.count > 500, "her right leg is in the picture")
+            covered[dress] = band.share
         }
-        let top = try #require(hers.map(\.y).min()), bottom = try #require(hers.map(\.y).max())
-        let height = Double(bottom - top)
-        #expect(height > 200, "she fills a fair part of the picture")
-        // The camera looks down a little, so her thighs above the knee lie 66 to 78 percent of the way down.
-        let band = hers.filter { Double($0.y - top) > 0.66 * height && Double($0.y - top) < 0.78 * height }
-        let middle = Double(band.map(\.x).reduce(0, +)) / Double(max(band.count, 1))
-        let herRight = band.filter { Double($0.x) < middle }, herLeft = band.filter { Double($0.x) >= middle }
-        let bareRight = Double(herRight.filter { !$0.red }.count) / Double(max(herRight.count, 1))
-        let bareLeft = Double(herLeft.filter { !$0.red }.count) / Double(max(herLeft.count, 1))
-        print("DRESS thigh band: her right \(herRight.count) pixels, bare \(bareRight); her left \(herLeft.count) pixels, bare \(bareLeft)")
-        #expect(herRight.count > 100 && herLeft.count > 100)
-        #expect(bareRight > 0.5, "her right thigh shows through the cut away hem")
-        #expect(bareLeft < 0.2, "her left thigh is covered")
+        #expect(try #require(covered[.slit]) < 0.8, "her right thigh shows through the slit in the stride")
+        #expect(try #require(covered[.classic]) > 0.95, "the shut seam covers her right leg")
     }
 
     // MARK: Outfits (DG-67)
@@ -244,11 +225,13 @@ struct FigureRenderTests {
 
     /// Renders the follower alone from `degrees` wearing `dress` and `shoes`, then with `bareDress` and
     /// `bareShoes` instead, then without her.
+    /// Standing (tango.pause beat 0) unless `step` and `beat` say otherwise.
     func coverage(_ scene: CoupleScene, degrees: Double, dress: Dress?, shoes: Shoes?, bareDress: Dress?,
-                  bareShoes: Shoes?, name: String) async throws -> Coverage {
+                  bareShoes: Shoes?, name: String, step id: String = "tango.pause",
+                  beat: Double = 0) async throws -> Coverage {
         let follower = try #require(scene.follower as? HumanFigure)
-        let step = try #require(StepCatalog.library.first { $0.id == "tango.pause" })
-        scene.update(sequence: .single(step), beat: 0, me: .leader, camera: .orbit, orbitDegrees: degrees)
+        let step = try #require(StepCatalog.library.first { $0.id == id })
+        scene.update(sequence: .single(step), beat: beat, me: .leader, camera: .orbit, orbitDegrees: degrees)
         scene.leader.root.isEnabled = false
         // The scene's one light comes from in front and to her left, and the offscreen renderer has no
         // environment light, so seen from behind she is nearly black and cloth cannot be told from skin.
@@ -310,10 +293,8 @@ struct FigureRenderTests {
         print("OUTFIT \(dress.rawValue): right thigh \(right), left thigh \(left), upper back \(upperBack), colour \(colour)")
         #expect(right.count > 100 && left.count > 100 && upperBack.count > 100)
         #expect(left.share > 0.8, "\(dress.title) covers her left thigh")
-        switch dress {
-        case .classic: #expect(right.share > 0.8, "the classic dress covers her right thigh")
-        case .slit, .openBack, .blackVelvet: #expect(right.share < 0.5, "\(dress.title) shows her right thigh")
-        }
+        // Standing, the slit's seam is shut (R8): every cut covers her right thigh too.
+        #expect(right.share > 0.8, "\(dress.title) covers her right thigh standing")
         if dress == .openBack {
             #expect(upperBack.share < 0.3, "the open back shows her back")
         } else {

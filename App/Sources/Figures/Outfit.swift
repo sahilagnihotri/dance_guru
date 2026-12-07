@@ -5,9 +5,9 @@ import ImageIO
 
 /// The follower's dress, chosen in Settings (DG-67). Painted on her body, so each is a cut and a cloth.
 enum Dress: String, CaseIterable, Identifiable, Sendable {
-    /// The first dress: strapless, from the top of the chest to just below the knee.
+    /// The first dress: strapless, from the top of the chest to below the knee.
     case classic
-    /// Red satin with thin straps, cut away high on her right leg (DG-63).
+    /// Red satin with thin straps, slit on her right side so her right thigh shows as she steps (DG-63, R8).
     case slit
     /// The slit dress with the back open to the waist.
     case openBack

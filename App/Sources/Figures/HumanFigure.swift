@@ -279,12 +279,13 @@ final class HumanFigure: DancerFigure {
 
     private func shapeSkirt() {
         guard let legs = skirtLegs else { return }
-        let shape = Skirt(legs, partner: partner?.skirtLegs, length: Skirt.length(thigh: rig.thigh))
+        let shape = Skirt(legs, partner: partner?.skirtLegs, length: Skirt.length(thigh: rig.thigh),
+                          slit: (outfit?.dress ?? .classic) != .classic)
         skirtShape = shape
         var mesh = MeshDescriptor(name: "skirt")
         mesh.positions = MeshBuffer(shape.positions.map { SIMD3<Float>($0) })
         mesh.normals = MeshBuffer(shape.normals.map { SIMD3<Float>($0) })
-        mesh.primitives = .triangles(Skirt.indices(slit: (outfit?.dress ?? .classic) != .classic))
+        mesh.primitives = .triangles(Skirt.indices())
         do {
             skirt.model?.mesh = try MeshResource.generate(from: [mesh])
         } catch {

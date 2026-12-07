@@ -37,17 +37,79 @@ struct SkirtTests {
         let skirt = Skirt(legs(seq, 0), length: Skirt.length(thigh: rig.thigh))
         #expect(skirt.positions.count == Skirt.rings * Skirt.segments)
         #expect(skirt.normals.count == skirt.positions.count)
-        let whole = Skirt.indices(slit: false), slit = Skirt.indices(slit: true)
-        #expect(whole.count == 2 * 6 * (Skirt.rings - 1) * Skirt.segments)
-        #expect(whole.allSatisfy { Int($0) < skirt.positions.count })
-        // The slit leaves out a run of faces on her right, from the third ring down.
-        let open = (whole.count - slit.count) / 12
-        print("SKIRT slit leaves out \(open) faces")
-        #expect(open > 0 && open % (Skirt.rings - 1 - Skirt.slitFromRing) == 0)
+        let faces = Skirt.indices()
+        // Every column but the seam, each face both ways round.
+        #expect(faces.count == 2 * 6 * (Skirt.rings - 1) * (Skirt.segments - 1))
+        #expect(faces.allSatisfy { Int($0) < skirt.positions.count })
     }
 
-    /// Standing still the hem is a level ring of `hemRadius` about the point between her feet, just below her
-    /// knees, and the waist ring sits over the pelvis.
+    /// The share of her right and left thighs, from the slit's top down to the knee, that lies in the slit's
+    /// opening: sample points all round each thigh's surface, each taken at the nearest ring and bare if its
+    /// direction from that ring's centre falls inside the ring's opening.
+    static func bare(_ skirt: Skirt, _ l: Skirt.Legs, length: Double) -> (right: Double, left: Double) {
+        let up = SIMD3<Double>(0, 1, 0)
+        var across = l.hips.left - l.hips.right
+        across.y = 0
+        let side = simd_normalize(across), front = simd_cross(side, up)
+        let waist = skirt.centres[0].y, top = waist - length + Skirt.slitLength
+        func share(_ hip: SIMD3<Double>, _ knee: SIMD3<Double>) -> Double {
+            let axis = simd_normalize(knee - hip)
+            var a = simd_cross(axis, up)
+            if simd_length(a) < 1e-6 { a = side }
+            a = simd_normalize(a)
+            let b = simd_cross(axis, a)
+            var n = 0, open = 0
+            for i in 0...40 {
+                let t = Double(i) / 40, c = hip + (knee - hip) * t
+                for k in 0..<36 {
+                    let th = 2 * Double.pi * Double(k) / 36
+                    let p = c + (a * cos(th) + b * sin(th)) * Skirt.radius(Skirt.thighProfile, t)
+                    guard p.y <= top else { continue }
+                    n += 1
+                    let r = (0..<Skirt.rings).min { abs(skirt.centres[$0].y - p.y) < abs(skirt.centres[$1].y - p.y) }!
+                    guard let o = skirt.openings[r] else { continue }
+                    let d = p - skirt.centres[r]
+                    var ang = atan2(simd_dot(d, front), simd_dot(d, side))
+                    if ang < 0 { ang += 2 * Double.pi }
+                    if o.contains(ang) { open += 1 }
+                }
+            }
+            return n == 0 ? 0 : Double(open) / Double(n)
+        }
+        return (share(l.hips.right, l.knees.right), share(l.hips.left, l.knees.left))
+    }
+
+    /// The stride (R8, DG-63): at tango.parada beat 4, her right leg stepped forward round his foot (the right
+    /// ankle 0.37 m ahead of the left, measured), her right thigh shows through the slit's parted edges. The
+    /// gate, a quarter of the thigh's surface below the slit's top bare, is set from that pose: measured
+    /// 2026-12-07 at 0.486; the most in the library, every 0.25 beat, was 0.541 (tango.giro.right beat 6). Sewn
+    /// shut (`slit: false`, the edges held together) the same pose shows nothing and fails the gate.
+    @Test func slitShowsHerRightThighInAStride() throws {
+        let seq = PracticeSequence.single(try #require(Self.library.first { $0.id == "tango.parada" }))
+        let l = legs(seq, 4), length = Skirt.length(thigh: rig.thigh)
+        let open = Self.bare(Skirt(l, length: length, slit: true), l, length: length)
+        let shut = Self.bare(Skirt(l, length: length, slit: false), l, length: length)
+        print("SLIT stride tango.parada beat 4: right thigh \(open.right) bare, left \(open.left); sewn shut \(shut.right)")
+        #expect(open.right > Self.strideShows, "her right thigh does not show in the stride")
+        #expect(shut.right <= Self.strideShows, "the sewn shut slit shows her thigh")
+    }
+
+    /// The share of her right thigh below the slit's top that must be bare in the stride.
+    static let strideShows = 0.25
+
+    /// Standing (tango.pause beat 0) the seam stays closed: neither thigh shows.
+    @Test func slitStaysShutStanding() throws {
+        let seq = PracticeSequence.single(try #require(Self.library.first { $0.id == "tango.pause" }))
+        let l = legs(seq, 0), length = Skirt.length(thigh: rig.thigh)
+        let skirt = Skirt(l, length: length, slit: true)
+        let b = Self.bare(skirt, l, length: length)
+        print("SLIT standing: right \(b.right), left \(b.left), open rings \(skirt.openings.compactMap { $0 }.count)")
+        #expect(b.right == 0 && b.left == 0)
+    }
+
+    /// Standing still the hem is a level ring of `hemRadius` about the point between her feet, and the waist ring
+    /// sits over the pelvis. The hem falls where tango skirts do (R8): 0.12 to 0.22 m below the knee on the
+    /// ANSUR II female means, 0.13 to 0.25 m scaled to her rig.
     @Test func hemHangsLevelBelowTheKnees() throws {
         let seq = PracticeSequence.single(try #require(Self.library.first { $0.id == "tango.pause" }))
         let l = legs(seq, 0)
@@ -55,10 +117,11 @@ struct SkirtTests {
         let hem = Array(skirt.positions.suffix(Skirt.segments))
         let centre = hem.reduce(SIMD3<Double>(), +) / Double(hem.count)
         let radii = hem.map { simd_length(SIMD2($0.x - centre.x, $0.z - centre.z)) }
-        print("SKIRT hem radius \(radii.min()!) to \(radii.max()!), height \(centre.y), knees \(l.knees.left.y)")
+        let below = min(l.knees.left.y, l.knees.right.y) - centre.y
+        print("SKIRT hem radius \(radii.min()!) to \(radii.max()!), height \(centre.y), knees \(l.knees.left.y), \(below) m below the lower knee")
         #expect(abs(radii.min()! - Skirt.hemRadius) < 0.01 && abs(radii.max()! - Skirt.hemRadius) < 0.01)
         #expect(hem.allSatisfy { abs($0.y - centre.y) < 1e-9 })
-        #expect(centre.y < min(l.knees.left.y, l.knees.right.y) - 0.03)
+        #expect(below >= 0.13 && below <= 0.25, "hem \(below) m below the knee")
         let waist = Array(skirt.positions.prefix(Skirt.segments))
         let w = waist.reduce(SIMD3<Double>(), +) / Double(waist.count)
         #expect(simd_length(SIMD2(w.x - l.pelvis.x, w.z - l.pelvis.z)) < 0.01)
