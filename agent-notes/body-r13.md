@@ -81,3 +81,33 @@ bundled ballroom figures (ballroomHoldIsTheBallroomFrame, 256 frames):
 Skirt.hemBelowKnee 0.08 to 0.19 (Parla 70 cm on ANSUR II female means, 0.169 m, times 1.118). waistRadius 0.15
 kept, now cited (861 mm, 0.153 scaled). hemRadius 0.30 and clearance stay unsourced. hemHangsLevelBelowTheKnees
 now holds the hem 0.13 to 0.25 m below the knee (the sourced range scaled). Slit waits for main's ruling.
+
+### 2026-12-07 R8 skirt landed (cb5852a), FootAngleTests on rig.legs (0cc4b4d)
+
+- Slit per main's ruling (a): right side seam (Skirt.slitAngle pi), 0.375 m from the hem (Korfiati 35 to 40 cm,
+  Tango With Love 14 in on the right side). Each ring in the slit opens over the run of directions round her
+  right half where her right thigh or shin would push the cloth (within clearance at the ring radius), joined
+  with the seam and never narrower than the ring above; the cloth over the opening gathers at its two edges.
+  Every ring's first and last vertex sit on the seam, and that column is never drawn.
+- Kit: tango.parada beat 4 (her right ankle 0.37 m ahead of the left) right thigh 0.486 bare below the slit top,
+  left 0.050; library most 0.541 (tango.giro.right beat 6). Gate 0.25. Standing (tango.pause 0) 0 and 0, no ring
+  open. Sewn shut (slit: false) 0.
+- App: FigureRenderTests.slitShowsHerRightThighInAStride, parada beat 4 front view, band rows 0.70 to 0.85 and
+  picture columns 0.5 to 1 (her right leg): slit dress covered 0.577 (so 42 percent bare), classic 0.999. Gates
+  slit < 0.8, classic > 0.95. dressCoversWhatItsCutSays now asks every dress to cover her right thigh standing
+  (slit 0.994).
+- Falsified: opening forced nil, kit stride and app stride gates fail; opening forced open standing, kit standing
+  and app dressCoversWhatItsCutSays fail. Hem 0.08 fails the new hem range (0.086 below the knee).
+- Gates on HEAD dcc674e plus these files: kit 309 tests, 0 failed, 0 skipped; app 286 of 286 in 40 suites.
+- For the screen check (DG-154): the stride render shows a thin light line down the closed part of the seam,
+  probably the gathered faces' inside; the hem now falls near the ankle in deep knee bends (parada).
+- Hem radius 0.30 and clearance 0.012 remain unsourced.
+- FootAngleTests: bare default rigs give the same legs, so the change cannot be falsified until a rig is shod.
+
+### Shod probe recipe (for anyone to rerun)
+
+1. `git archive HEAD | tar -x -C DerivedData/<you>-shod`.
+2. In that export's HumanRig.swift, append `.wearing(heel: HumanRig.leaderHeel)` to `static let leader = HumanRig(...)`
+   and `.wearing(heel: HumanRig.sandalHeel)` to `static let follower = HumanRig(...)`.
+3. Run the kit there; ignore heelsBendTheKneesBySource and refitStandsTheAnklesInTheShoes (they assume bare
+   default rigs). Every other test grounds on rig.legs now (FootAngleTests, OwnFeetClearanceTests included).
