@@ -12,8 +12,8 @@ struct FootAngleTests {
         guard drawn == .human else {
             return PoseDetail.Legs(foot: FootShape(ankleHeight: d.ankleHeight), thigh: d.thigh, shin: d.shin)
         }
-        let rig = HumanRig.for(role)
-        return PoseDetail.Legs(foot: FootShape(ankleHeight: rig.ankleHeight), thigh: rig.thigh, shin: rig.shin)
+        // The rig's own legs, so a shod rig is measured in its shoes.
+        return HumanRig.for(role).legs
     }
 
     /// Every ballroom figure on its own, both roles, mannequin and human, after the pair grounding, every
