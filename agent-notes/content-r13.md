@@ -90,3 +90,23 @@ OS2 stays 0.08, marked unsourced with the R4 check in its comment. Of the 8 fail
 staccato row and the 0.0649 margin row would be acceptable (same LF walk shin pair as the rock turn); the follower
 level 0.084 (highest of any ballroom figure) and the four own feet rows (leader 7, follower 9, 11, 14) are not.
 Those are the swivel's blockers. DEFER(DG-163)
+
+## 2026-12-07: item 5 (R1, molinete pivots in the giros, media luna, vals.turn): measured, not landed. DEFER(DG-138)
+
+Tried a post-process (copy at DerivedData/content-r13-probe/author_steps.straight.py, not committed). After each of
+her travelling steps, the standing foot points along the step line: along it for a forward step, against it for a
+back step, square to it for a side step. The moving foot lands parallel. Marks and her chest are unchanged. Every end
+mark then reads (0, +-0.419) or (+-0.586, 0) in the standing foot's frame, so the steps are straight. But:
+- Pivots needed. giro.left: -56.7, -176.6, +176.6, +3.4 (giro.right mirrors). vals.turn: 96, -36, -54, 144, 126,
+  -36, -54, 144. media.luna: 106, -24, -36, 0, 36, 24, -106. Pivots of 144 to 177 degrees before a side or back step
+  are not a molinete.
+- Cause. Her feet stay on the hold circle and each step carries a foot 180 degrees round him, so the chord of the
+  side step runs from in front of him to behind him. It is 93 degrees off the forward chord.
+- Media luna alone (export g, HEAD f7f07af plus the change to media.luna only): kit 307 tests, 40 failures, 0
+  skipped. All 40 come from HumanRetargetTests' hips and chest invariant: "hips face away from the chest" and "left
+  hip on the right" at tango.media.luna follower beats 3.10 to 3.35, its slow forward step (hips 226 against chest
+  360, 134 apart).
+- The solver's "33 degrees short" reading would make every giro step straight BACK, which contradicts the forward
+  and side cues. Not taken.
+A fix needs geometry rather than pivots: her marks off the hold circle (GiroAxisTests pins her standing foot on it,
+DG-42), or her chest turning with her hips (body). That needs main's ruling.
