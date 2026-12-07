@@ -110,3 +110,29 @@ mark then reads (0, +-0.419) or (+-0.586, 0) in the standing foot's frame, so th
   and side cues. Not taken.
 A fix needs geometry rather than pivots: her marks off the hold circle (GiroAxisTests pins her standing foot on it,
 DG-42), or her chest turning with her hips (body). That needs main's ruling.
+
+## 2026-12-07: item 6 (DG-69, shod follower content): measured, nothing landed. DEFER(DG-69)
+
+Shod overlay: DerivedData/content-r13-probe/shod.patch, body-r13's probe (export body-r13-c) reduced to three hunks.
+It dresses the default rigs in the sandal (7.5 cm) and his 2.5 cm heel, has FootAngleTests read rig.legs, and
+pitches the own feet volume by restPitch. Applied to HEAD f7f07af, export h.
+- Baseline shod kit: 307 tests, 10 failing tests, 0 skipped. The list matches body-r13's notes at 32c3d7f: partner
+  legs giro.left 0.059, giro.right 0.050, ocho.cortado 0.058; exempt pins giro.right 0.0505 and ocho.cortado
+  0.0576; under 0.072: basic8 and salida.cruzada 0.0609, giro.left 0.0586, sanguchito 0.0710; ballroom follower
+  level rows over their pins (five.step 0.079 against 0.062, and so on); and the body and solver rows.
+- Ballroom level rows, strides: WALK (0.30 m, unsourced, R3 "stride stays 0.30") cannot shorten. At 0.295, 0.29,
+  0.28 and 0.26 the generator stops: "ballroom.tango.walks leader 1: no beside then across route" (a CBMP step
+  needs at least 0.295 m for the heel to clear the standing toe). No content route exists for these rows: they
+  need a pin ruling or a body change.
+- Argentine rows, spacing probe (shift.py: every follower mark of tango, milonga and vals moved dy farther from
+  him along the line between their centres; a sensitivity probe, not a fix):
+  - dy 0.01: giro.right 0.0599 (still under the 0.06 floor), giro.left 0.064, ocho.cortado 0.065; basic8 and
+    salida.cruzada 0.0707, under 0.072; sanguchito clears.
+  - dy 0.02: every partner legs row and every exempt pin clears (giro.right 0.069, ocho.cortado 0.069); one is
+    left under the margin, giro.left 0.0683.
+  - dy 0.03, full shod kit: clears the three clearance tests (partnersLegsNeverMeet, exemptFiguresHoldTheirMeasuredGap,
+    figureKeepsRoomForTheFootPathChange). It breaks 18 others: crosswalk exact tracks, GiroAxisTests constant
+    distance, media luna and salida cruzada figure tests, parada and sanguchito sandwich geometry, arm reach and
+    joined palms (HumanRigTests), bundledStepsHaveNoIssues. So 2 to 3 cm more room at her end is what the shod
+    legs ask. No source gives it, and the close embrace and the giro axis are pinned at today's hold
+    (HOLD_RADIUS 0.355). A per figure re-author at +2 to 3 cm would be a fitted, unsourced number.
