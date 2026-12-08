@@ -58,3 +58,29 @@ Every other row needs no clamp. (My first message to main measured toward his ax
   - HumanRigTests.handsRestOnThePartnersBack giro.right beats 6.97 to 7.23. Body arms.
   - FeetMotionTests.freeFootPassesTheCollectPointAtSpeed media.luna m0 follower 0.254. Solver.
 Nothing landed: JSON waits on body-r14's clamp and solver-r14's collect order.
+
+## Main's rulings (2026-12-08)
+
+- Pivots: the measured ones with collectGap 0.08 stand, not T3's round figures. Measured against T3: giro.left
+  -67.7, +194.4, +187.7, -7.6 (T3 entry -45 to -57, then +180, +180, 0, 0); giro.right mirrored -53.3, -194.4, +14.4,
+  +7.7; vals.turn per cycle +154.9 back, -64.9 side, -83.5 forward, +173.5 side (T3 135, 135, -45, -45, entry +125.5);
+  media luna +124.7, -42.2, -54.6 and back +54.6, +42.2 (T3 150, 150, -30, -30). Unsourced: the vals.turn and media
+  luna counter pivots (Fredosaurus gives those steps no pivot), and every pivot amount in degrees (main's geometry).
+- Frames: the start is judged in the start frame, before the pivot (collect then pivot, as besideRoute reads it).
+  T2's "read in the end frame" was wrong for back steps. Main corrects research-r14.md.
+- Chest target 180 + phi clamped to 105 from the feet is accepted. Off square: giro.left F0 52.7, media luna F2 47.1
+  (also vals.turn F2 and F6 52.9). Sourced as allowed: Fredosaurus "chest facing the leader as much as possible",
+  Octavio and Ines "you do not need to face each other all the time".
+- Media luna F3 (the right's "back" step lands on its own mark, no travel) is a pre-existing authoring question for
+  DG-4. The chart stays as it is without a source.
+- Landing: nothing partial. Each figure lands when its export is green on HEAD plus the body (clamp-r14, T4 clamp)
+  and solver (solver-r14, collect before pivot) commits it needs. Patch handed to both: DerivedData/giro-r14.patch
+  (JSON for the four figures plus GiroStraightStepTests; applies to HEAD) and DerivedData/giro-r14-generator.diff
+  (author_steps.py, against the working copy that holds content-r14's hunks).
+
+Still held after straight steps, with causes:
+- giro.left F2 and giro.right F1 (the back crosses after the +-188 to 194 deg pivots): read in the start frame the
+  start is on its own side and the end lies in line behind the heel. Not taken yet. Recheck after solver-r14's T6
+  in-line rule and its collect order.
+- giro.right F4 and media luna F6 (the closes): the exit pivot to face him, +53 and -125, runs on the standing right
+  while the left closes. Recheck after the solver's collect order.
