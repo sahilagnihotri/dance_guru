@@ -10,14 +10,14 @@ The 512 px stride renders from slitShowsHerRightThighInAStride, zoomed: DerivedD
   light blue, sRGB about (124, 197, 234), the axis mark's colour (Mannequin.axisColour 0.35, 0.75, 0.95): the
   balance axis drawn from her pelvis to the floor (FigureGeometry.axis), seen between her legs through the
   parted slit. Decisive checks: the same line shows in the bare render with no skirt at all; with
-  showMarks false it is gone. Axis colour pixels in the lower half: 82 in parada beat 4 front with marks,
+  showMarks false it is gone. Main ruled (2026-12-08) this is the teaching overlay working as meant: no fix. Axis colour pixels in the lower half: 82 in parada beat 4 front with marks,
   0 without; 0 in every other view.
 - No crack or light line along the shut seam: standing (tango.pause 0) from her right (the 270 degree view,
   the seam faces the camera) the cloth is smooth. Standing, no ring is open (0 rings), stride 6 rings open.
 - A small tab sticks out at the front of her leg just below the knee in the standing side views, in the
   classic dress too (look-skirt-classic-tango.pause-0.0-otherside-nomarks.png), so it is not the slit. Likely
   cause: the shin capsule uses the calf radius 0.115 m all round the bone (Skirt.shinProfile), so the front
-  of the shin pushes the cloth out like the calf does. Not changed here: DG-180.
+  of the shin pushes the cloth out like the calf does. Not changed here (body-r14 owns the figure code): DEFER(DG-180).
 
 ## Hem in deep knee bends
 
@@ -68,3 +68,15 @@ below the knee, waist 0.15, slit 0.375 stand).
   gather at the vertex above.
 - After renders: DerivedData/look-r14/after/. In the stride front view the cloth over her back leg now
   ends above her left ankle instead of running down the back leg like a trouser leg.
+
+## Coverage gates after the cap (no slit or stride gate touched)
+
+- App stride band, her right leg: slit 0.577 covered before (body-r13), 0.546 after; gate < 0.8 unchanged.
+  Classic 0.999 before and after; gate > 0.95 unchanged.
+- dressCoversWhatItsCutSays standing: every dress 0.98 to 0.99 on both thighs, as before; gate > 0.8 unchanged.
+- Kit slitShowsHerRightThighInAStride 0.486 before and after (it reads the openings, which the cap does not move).
+- The one bound changed is hemHangsLevelBelowTheKnees: it asked for an exactly level hem, which held only
+  because the ring was level by construction, that is from the stretched cloth. Standing with the cap the
+  front rises up to 14 mm over her bent knees (18 of 36 hem points stay on the ring); the test now bounds the
+  rise under 0.02 m with a third of the hem on the ring. The hem's drop below the knee (0.196 m, gate 0.13 to
+  0.25) is measured at the ring.
