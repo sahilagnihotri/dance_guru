@@ -247,12 +247,15 @@ struct PoseDetailFootTests {
         var ball: SIMD3<Double>
     }
 
+    /// Where the heel and the ball stand with the foot pitched by `pitch` degrees past its shoe's rest: the
+    /// shoe's own contact points (`FootShape.contacts`: heel tip and sole under the ball, at `restPitch`)
+    /// turned about the ankle. Barefoot these are the bare heel and ball, `ankleHeight` below the ankle.
     static func contact(ankle: SIMD3<Double>, yaw: Double, pitch: Double, foot: FootShape) -> Contact {
-        let f = PoseDetail.toes(yaw), r = pitch * .pi / 180, h = foot.ankleHeight
-        func at(_ along: Double) -> SIMD3<Double> {
-            ankle + f * (along * cos(r) + h * sin(r)) + SIMD3(0, along * sin(r) - h * cos(r), 0)
+        let f = PoseDetail.toes(yaw), r = pitch * .pi / 180, c = foot.contacts
+        func at(_ p: (along: Double, up: Double)) -> SIMD3<Double> {
+            ankle + f * (p.along * cos(r) - p.up * sin(r)) + SIMD3(0, p.along * sin(r) + p.up * cos(r), 0)
         }
-        return Contact(heel: at(-foot.heelBack), ball: at(foot.ballForward))
+        return Contact(heel: at(c.heel), ball: at(c.ball))
     }
 
     /// The app rolls each pitched foot about its heel or ball: nothing goes through the floor, a foot
