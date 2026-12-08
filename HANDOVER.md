@@ -1,4 +1,6 @@
-# Handover: round 13 (2026-12-07)
+# Handover: round 13 (closed 2026-12-08)
+
+**Round 13 is closed.** The uncommitted batch landed as 38039a3 and ea9e409, and shod fixes as 9dd6b50 and d68c5e6. Gate on ea9e409: kit 315 of 315, 0 skipped, 93 known; app 286 of 286; UI suites exit 0. Nothing is running and the tree is clean. What is left needs a design round (DG-138 own feet marks, DG-179 open embrace distance, with DG-69 Argentine spacing in heels and DG-96 heights) or Sahil (deploys, device and screen checks). The sections below are the history of how the round resumed.
 
 Say "read HANDOVER.md and continue" in a new session. This file is the starting point. TODO.md, tasks.md and
 the agent notes hold the detail.

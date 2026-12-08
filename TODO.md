@@ -3,7 +3,7 @@
 Last Updated: 2026-12-08
 Live version: none (nothing built yet)
 
-## 2026-12-07: round 13 running
+## 2026-12-08: round 13 closed
 
 Resumed 2026-12-08: DG-175 and DG-178 closed (38039a3), DG-96 R5 landed (ea9e409), DG-69 shod body fixes (9dd6b50, d68c5e6), DG-117 knee try rejected. Main gate ea9e409: kit 315 of 315, 0 skipped, 93 known; app 286 of 286.
 
