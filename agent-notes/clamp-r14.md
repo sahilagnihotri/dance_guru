@@ -1,0 +1,53 @@
+# clamp-r14 notes (round 14, 2026-12-08)
+
+DG-138 body side, ruling T4 (agent-notes/research-r14.md): chest to pelvis dissociation clamp.
+
+## Where the pelvis comes from
+
+Her pelvis yaw is not in HumanRetarget or PoseDetail: CouplePoseSolver.solved derives it (hipYaw, the mean of the
+moving foot and the standing foot's yaw, line about 383) and places the hips across it. HumanRetarget.solve only
+reads the hip line back. So the clamp goes in at the solver, as `Dissociation.limited(hips:chest:)` (new file
+Motion/Dissociation.swift) called where hipYaw is made, before the hips and the "hips back under a leaning chest"
+offset are placed.
+
+## HEAD measurement (DerivedData/clamp-r14-1 before the clamp, probe ProbeClampR14, 128 samples per step)
+
+Worst flat pelvis to chest yaw split, follower: tango.sacada -85.8 (beat 4.16), tango.sanguchito -79.9 (9.04),
+tango.parada -76.9 (4.02); ochos.back, ochos.forward, ocho.cortado, vals.ochos.back 45.0; ballroom promenade 40.5,
+walks 40.0, five step 37.2, open reverse 35.0; giro.right 32.2, giro.left 21.3, media.luna 20.4, vals.turn 12.2.
+Every other follower figure 0 to 31. Leader: tango.sacada -74.8, sanguchito -42.2, ballroom five step -35.5.
+So on HEAD three follower figures pass 60. (content-r13's 134 for the media luna was a probe of straight step
+content, not HEAD.)
+
+## Reading of the ruling
+
+Implemented: below a 60 deg twist nothing changes (the ochos' 45 stays as the feet give it). Past 60 the pelvis
+turns toward the chest by the excess, at most 45 (unsourced amount), then the chest comes back to within 60 of the
+pelvis (Myers 2008). Both limits rounded over 10 deg (unsourced tuning) so no yaw rate jumps (DG-41); the rounding
+never lets a limit be passed. The 45 is measured from where the feet put the pelvis, which is the existing
+derivation; T4's text says "from the standing foot", and giro-r14's 45 + 60 = 105 arithmetic reads it the same.
+
+## Clamp on HEAD (DerivedData/clamp-r14-1, HEAD 764ceda plus the clamp and the new test)
+
+Kit: 317 tests, 0 failures, 0 skipped, 93 known issues (HEAD alone: 316, 0, 0, 93). Own feet 73 held, unchanged.
+Worst follower pelvis to chest after: sacada -57.5, sanguchito -57.5, parada -57.5 (the soft cap); every other
+follower figure as on HEAD (ochos 45 kept). Leader sacada -74.8 to -57.5 (the clamp is in the solver, both roles).
+New test HumanRetargetTests.chestTurnsAtMostSixtyFromThePelvis (literal 60, Myers 2008). Falsified: with
+Dissociation.chestFromPelvis = 180 it fails, 85.78 deg at tango.sacada beat 4.157; restored, passes. The 90 deg
+invariant test is unchanged and passes.
+
+## On giro-r14's content (giro-r14-1 JSON: giro.left, giro.right, media.luna, plus GiroStraightStepTests)
+
+Baseline, current HEAD plus that content, no clamp (DerivedData/clamp-r14-2): 317 tests, 82 failures, 0 skipped,
+the same 82 giro-r14 reported. With the clamp (clamp-r14-4): 318 tests, 25 failures, 0 skipped.
+Cleared: pelvisAndChestFaceTheRightWay 28, mirrorKeepsLeftOnTheLeft 28, handsRestOnThePartnersBack 2 to 1.
+Left: partnersLegsNeverMeet giro.left 0.013 at 4.15 (was 0.010) and media.luna 0.006 at 2.30 (solver collect
+order); ClearanceMargin 1 (the same two); handsRestOnThePartnersBack giro.right 6.97; freeFootPassesTheCollectPoint
+media.luna m0 0.254; OwnFeet 10 "known issue not recorded" (held rows that now clear, the content's gain);
+GiroStraightStepTests vals.turn 10 (HEAD JSON, content's preview).
+Worst follower split with the clamp: giro.left 58.8, giro.right -59.0, media.luna -58.8.
+
+giro.left F1 legs are not a T4 case: the split there is 53, under the cap, so the clamp leaves the pelvis alone.
+Variant tried and rejected (clamp-r14-5): the pelvis always turns up to 45 toward the chest. giro.left legs come to
+0.0615 (under the 0.072 margin still), but ochos.forward legs fall to 0.041 and sanguchito to 0.052, the ochos lose
+their 45 deg dissociation, and the ballroom level, pelvis rate and pitch tests break: 39 failures.
