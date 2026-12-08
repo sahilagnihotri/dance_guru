@@ -81,3 +81,22 @@ the +173.5 pivot runs over frames 1 to 30 (pivotEnds 0.3); her free foot is 0.16
 1, 0.140 at 15, 0.126 at 19, 0.080 at 31, 0.072 at 35, then steps out to 0.381. So about 120 deg of the pivot turn
 with the foot not yet collected: a real fault, which the test catches by its own words. latePivot (solver) returns
 nil here. Asked main whether to prototype a late pivot for these or hand it to the solver. vals.turn not landed.
+
+## giro.left with the pelvis key, export DerivedData/giro2-r14-4 (HEAD e6ebd5f, after hand2-r14's f18e1b3)
+
+DancerPose.pelvisTowardChest (optional, per pose, JSON pelvis_toward_chest): the pelvis turns from where the feet put
+it toward the chest by that much whatever the twist, at most Dissociation.pelvisTowardChest (45), eased with the
+weight shift between poses (CouplePoseSolver.solved passes it to Dissociation.limited as `toward`). Only
+tango.giro.left follower 1 sets it (45). Her chest there is square on him (hand2-r14's GIRO_CHEST 90 cap), her feet
+on the step line at 306.7, and the solved pelvis at -10.9: 42.5 toward him (the soft caps round 2.5 off the 45).
+His free right at (0.07, 0.10) at her side-step landings.
+Kit: 327 tests, 0 failures, 131 known issues, 0 skipped. Own feet 64 held (HEAD 67: giro.left follower 0, 1, 3 out,
+none added, no leader row). Legs and the exemption: giro.left 0.0629 at 6.35, his right thigh to her right thigh,
+pinned 0.0629 (main's ruling). The FeetMotion collected pivot test passes on HEAD's version for giro.left (pivoting
+11; her m1 is not taken as a collected pivot with this content), so the pivot window edit goes with vals.turn.
+Falsified (export DerivedData/giro2-r14-5):
+- pelvis key switched off in the solver (toward 0): herHipsFaceHim... fails (pelvis 0.0 from the feet), partner
+  legs fail (giro.left 0.031 at 4.30), the exemption pin fails (0.0305). Restored: pass.
+- HEAD's giro.left JSON: herFeetFollowTheStepLine fails 5 issues (steps 0.23 across, side steps 0.47 off square),
+  the hips test fails (key nil), own feet: exactly the 3 removed rows fail as real issues (follower 0 0.024, 1 0.027,
+  3 0.028). Restored: pass.
