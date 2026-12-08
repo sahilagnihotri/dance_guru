@@ -225,3 +225,7 @@ Result: the direction (more vertical movement in high heels) has one source whos
 directly, and no source gives a size. A shod pin would still be the measured value, not a sourced one. Nothing found
 that sources a number; per main, the ballroom follower level rows stay held under DG-69. If main wants the Annoni
 direction checked, the full text needs a library copy (Sahil).
+- Follow-up on main's word (the repository records return 403 to automated fetches; not retried): Annoni 2014 on
+  other indexes. Semantic Scholar (api, DOI lookup) lists it as CLOSED with the abstract "elided by the publisher";
+  PubMed esearch finds no record; OpenAlex has no abstract and no repository full text (oa_status closed). So the
+  abstract still could not be read first hand anywhere reachable, and the snippet quote above stays unverified.
