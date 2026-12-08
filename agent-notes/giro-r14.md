@@ -156,3 +156,14 @@ giro.right hands row (export DerivedData/giro-r14-4 = clamp-r14-6 copy, F3 torso
 - F3 chest 90 from the feet (44.3 off square): 3 frames fail, beats 6.71, 6.97, 7.23.
 A chest nearer the feet makes it worse, and nearer square than 105 the clamp does not allow. So no content fix exists
 inside the rulings; it needs an arm rule (body) or a ruling.
+
+## giro.right hands row on HEAD with the T4 clamp (9a96831), export DerivedData/giro-r14-5
+
+handsRestOnThePartnersBack, her left hand forward of his chest (limit 0.035), with the F3 landing torso varied. The
+hand is on his back (-0.064) through beat 6.45 every time; only beats 6.71 to 7.23 move:
+- F3 chest 105 from the feet (as authored, -150.7): 6.71 0.012, 6.97 0.048 (fails, body torso -145.8), 7.23 0.014.
+- F3 chest authored square (-180; the clamp holds it at -150.7 at 6.97): 6.71 -0.049, 6.97 0.0352 (fails by 0.2 mm),
+  7.23 0.003.
+- F3 chest 90 from the feet (earlier, on clamp-r14-6): 3 frames fail.
+No chest angle the clamp allows clears it, so it goes to body-r14 (the arm target for her back hand when her chest is
+turned off him).
