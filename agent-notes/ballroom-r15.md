@@ -83,3 +83,19 @@ Measured (filtered kit: partner legs, own feet, margins, level, grounding):
   Moore's "skim to beside the supporting foot, then lift slightly and place" (T9). DEFER(DG-184)
 - back.corte L2 and side.step L3 stay held: the side branches gave back.corte 0.041 (shins, hard 0.06); the 0.06
   beyond knot gave side.step leader level 0.071 (pin 0.037) and legs 0.073 (under margin plus 0.01).
+
+### DG-69 heels rows (queued by main), 2026-12-08
+
+Exports: ballroom-r15-h1 (HEAD 1e4b582 plus content-r13-probe/shod.patch), ballroom-r15-h2 (same, bare).
+- Shod follower level lows (human, every sample): five.step 0.909 at beat 9.20 (range 0.075), rock.turn 9.98 (0.065),
+  side.step 11.98 (0.066), ORT 2.40 (0.061), back.corte 3.24 (0.025); highs 0.984 with the feet closed at the start.
+- Solver ballroom pelvis cap 1.5 cm lower (probe): every level range unchanged to the mm, partner legs 0.030 to 0.047
+  on five ballroom figures. Rejected. The level is set by the refit and grounding, not the solver cap or the marks
+  (with heels-r15's finding that FIVE_BACK shorter changes nothing). Not reachable from my files.
+- ORT shod legs after 873c3e9: 0.057 at beat 1.60, his right shin to her right thigh (bare 0.066 static pinch).
+  L2_OFFSET (-0.03, -0.04): shod legs 0.065 but his level 0.018 shod and 0.019 bare (pin 0.014); (-0.03, 0.0): bare
+  legs 0.064 at 1.60, level 0.019. Her cross 0.03: shod legs 0.054 at 1.30 and ORT F0 0.016 into the foot. None lands.
+  DEFER(DG-69)
+- five.step F1 shod (0.002 into the foot at beat 1.60): FIVE_VIA[1] follower (-0.17, 0.12) clears it, 0.004 shod at
+  1.62 and 0.005 bare at 1.01; five.step legs 0.083 shod, 0.085 bare. Falsified by the shod run at (-0.14, 0.12): 0.002
+  into the foot.
