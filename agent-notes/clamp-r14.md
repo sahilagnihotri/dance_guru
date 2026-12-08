@@ -88,3 +88,23 @@ so I have no per test count.
 -45.7, pelvis -87.8 (turned 42 toward the chest), chest -146.2 (33.8 off square to his 0.1), split -58.4. The
 clamp acts there; its rounding puts the chest about 4.5 deg further off square than giro-r14's hard 105 authoring
 (29.3). The row failed at 29.3 without the clamp too, so the hand is the arms' (body-r14) or a ruling, not the clamp.
+
+## Item 2: her back hand when her chest is off square (giro.right beat 6.97), measured, no fix landed
+
+Export DerivedData/clamp-r14-10 (HEAD 51232d7 plus giro-r14.patch via patch -p1), probe ProbeBackHand, his frame
+from his chest middle (HumanRigTests.chestMiddle, unleaned), "front" = along his facing (the test's behindLeader):
+- 6.60 to 7.30: her left shoulder sits 0.458 to 0.509 m in front of his chest middle plane, 0.15 to 0.19 m to his
+  right, 1.29 to 1.37 m up; her arm reaches 0.489 straight, 0.474 at the 0.97 drawing limit. Her hand reaches
+  his side seam at 6.60 and 7.30 (front 0.000); between them onBack runs out of reach and the hand comes off his back
+  toward her shoulder, front up to 0.048 at 6.95 (limit 0.035). The held target is the final one (slideRound does
+  not move it).
+- Geometry: with her shoulder 0.509 in front, any point 0.035 or less in front is at least 0.474 away, already the
+  whole 0.97 reach, before any sideways or height offset. On his flank surface (0.24 to his right, 0.09 from her
+  shoulder sideways) the least front is about 0.044. A full straight arm (0.489) gives at best about 0.035 on the
+  surface. So no hand target rule can pass the 0.035 gate there; only her shoulder coming nearer (body position,
+  or a shoulder girdle reach that the rig does not model) or a longer reach can.
+- Tried in the export: a give that slides the hand off his back sideways at constant depth instead of toward her
+  shoulder (HumanRetarget.offTheBack). It never applies here (her shoulder is deeper than the reach), so nothing
+  changed. Not kept.
+- Her chest yaw is not the lever: giro-r14 measured 0.0352 with her chest authored square, so the hand misses even
+  facing him; the shoulder's depth comes from where her body stands at the F3 landing.
