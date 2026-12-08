@@ -177,3 +177,10 @@ DerivedData/giro-r14-ownfeet-giro.right.patch (F2, F3), -media.luna.patch (F0, F
 (F0, F1, F2, F3, F5, F6, F7). Each landing also extends the round 14 sentence in the list's doc comment. Before
 removing a row, recheck it on the landing export under the floor slide measure (d6039f5): giro.right F2 and F3 were
 rechecked on 2a964cc; media luna and vals.turn rows were last measured before d6039f5.
+
+clamp-r14 on the giro.right hands row (6.97): a reach limit, not an arm rule. At 6.95 her left shoulder is 0.509 m in
+front of his chest's middle plane and 0.15 m to his right. Her arm reaches 0.474 at the drawing limit and 0.489
+straight, so a hand at 0.035 or less in front of him is out of reach; on his flank the best is about 0.044. The
+lever is how far in front of him her body stands at the F3 landing: about 1.5 cm nearer (shoulder 0.495, or under
+0.48 at the drawing limit). Not run. Her F3 landing mark is her right's hold mark, fixed by T1 and GiroAxisTests,
+so this needs main's ruling.
