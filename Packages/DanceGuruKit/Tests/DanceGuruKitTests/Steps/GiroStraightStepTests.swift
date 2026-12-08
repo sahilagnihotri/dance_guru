@@ -67,15 +67,20 @@ struct GiroStraightStepTests {
     /// DG-181: in the media luna her forward left (movement 2) goes through the collect point beside her standing
     /// right (R1), as her feet stand before the pivot and then after it, and steps out from there along the step line
     /// (T2). The route is authored on the floor, because the solver's own route held the free foot in the turning
-    /// standing foot's frame and swung it through his feet (legs 0.006 m; agent-notes/luna-r15.md).
-    @Test func mediaLunaForwardStepPassesTheCollectPoint() throws {
+    /// standing foot's frame and swung it through his feet (legs 0.006 m; agent-notes/luna-r15.md). Her forward right
+    /// coming back (movement 5) takes the same route beside her standing left: the solver's own passed 0.004 m into her
+    /// standing foot in her sandal (DG-69).
+    @Test(arguments: [(2, Foot.left), (5, Foot.right)])
+    func mediaLunaForwardStepPassesTheCollectPoint(index: Int, free: Foot) throws {
         let step = try #require(try StepLibrary.loadBundled().first { $0.id == "tango.media.luna" })
-        let before = step.movements[1].follower, m = step.movements[2]
-        #expect(m.follower.weight == .left && before.weight == .right)
-        let via = try #require(m.via?.follower, "tango.media.luna follower 2 has no authored route")
+        let standing: Foot = free == .left ? .right : .left
+        let before = step.movements[index - 1].follower, m = step.movements[index]
+        #expect(m.follower.weight == free && before.weight == standing)
+        let via = try #require(m.via?.follower, "tango.media.luna follower \(index) has no authored route")
         #expect(m.collect?.follower == false)
-        let stand = before.right.pos
-        let expected = [before.right.angle, m.follower.right.angle].map { stand - Self.right($0) * Self.gap }
+        let stand = before.placement(standing).pos, side = free == .left ? -1.0 : 1.0
+        let expected = [before.placement(standing).angle, m.follower.placement(standing).angle]
+            .map { stand + Self.right($0) * Self.gap * side }
         #expect(via.count == 2)
         for (v, e) in zip(via, expected) {
             #expect(((v - e) * (v - e)).sum().squareRoot() < 0.002, "via \(v) is not the collect point \(e)")

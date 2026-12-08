@@ -456,14 +456,17 @@ def media_luna(straight=False):
         # her feet stand before the pivot, on to the collect point as they stand after it, then out to the mark. Legs
         # 0.092 m. The pivot keeps the solver's timing (done by 0.3 of the movement, before the foot is in), as in the
         # figure before straight steps: via points leave CouplePoseSolver.collectedPivot out (agent-notes/luna-r15.md).
-        before, after = moves[1][2], moves[2][2]
-        stand = before["right"]["pos"]
-        via = []
-        for a in (before["right"]["angle"], after["right"]["angle"]):
-            t = math.radians(a)  # her left side is minus her right (cos a, sin a)
-            via.append([r3(stand[0] - COLLECT_GAP * math.cos(t)), r3(stand[1] - COLLECT_GAP * math.sin(t))])
-        s["movements"][2]["via"] = {"follower": via}
-        s["movements"][2]["collect"] = {"follower": False}
+        # Her forward right coming back (movement 5) takes the same route beside her standing left: left to the solver
+        # it passes 0.004 m into her standing foot in her sandal (DG-69, agent-notes/luna-r15.md).
+        for i, standing, side in ((2, "right", -1), (5, "left", 1)):
+            before, after = moves[i - 1][2], moves[i][2]
+            stand = before[standing]["pos"]
+            via = []
+            for a in (before[standing]["angle"], after[standing]["angle"]):
+                t = math.radians(a)  # her right side is (cos a, sin a), her left minus it
+                via.append([r3(stand[0] + side * COLLECT_GAP * math.cos(t)), r3(stand[1] + side * COLLECT_GAP * math.sin(t))])
+            s["movements"][i]["via"] = {"follower": via}
+            s["movements"][i]["collect"] = {"follower": False}
     return s
 
 def ocho_milonguero(ochos=4, stride=0.25, cross=0.06):

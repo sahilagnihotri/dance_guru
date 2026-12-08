@@ -177,3 +177,10 @@ route as movement 2, mirrored (collect points beside her standing left before an
 unchanged (0.0918 bare, 0.0726 shod). Bare kit 0 failures. mediaLunaForwardStepPassesTheCollectPoint takes both
 movements; on HEAD's JSON movement 5 fails (no route). Patch DerivedData/luna-r15-f5.patch (against ee4d788 era
 author_steps.py, needs a rebase onto the giro commit).
+
+## 2026-12-08: media luna F5 shod landed
+
+Rebuilt on 9782da9 (the first F5 patch was diffed across heels-r15's ee4d788 and would have reverted it; redone by
+hand in export luna-r15-12, only tango.media.luna.json regenerates differently). Bare kit 329 tests, 0 failures,
+0 skipped. Shod (luna-r15-13): own feet rows failing are cortado F0, sacada F1, sacada F5 only; media luna F5 clear.
+App unit suite exit 0. Falsified: movement 5's case fails on the old JSON (no authored route).
