@@ -11,12 +11,12 @@ import Testing
 /// the mark lies one collect gap to the free foot's side and ahead (forward) or behind (back), or square to that side
 /// (side). Before round 14 both feet pointed at him (180 + phi), which made every step a cross in her own frame.
 /// The pivot each pose records is the turn of her feet since the last pose, so its sign follows the turn (T3).
-/// The giros to the right and to the left are re-authored. tango.media.luna and vals.turn keep their feet pointed at
-/// him: with straight steps his standing left shin comes 0.013 m from her left shin in the media luna, and the vals
-/// turn waits for its pivots to end with the free foot collected (agent-notes/giro2-r14.md). DEFER(DG-181)
+/// The giros to the right and to the left and the vals turn are re-authored. tango.media.luna keeps its feet pointed at
+/// him: with straight steps his standing left shin comes 0.013 m from her left shin, under the 0.06 m rule, at marks
+/// the rulings keep (agent-notes/giro2-r14.md). DEFER(DG-181)
 @Suite("Giro straight steps")
 struct GiroStraightStepTests {
-    static let figures = ["tango.giro.right", "tango.giro.left"]
+    static let figures = ["tango.giro.right", "tango.giro.left", "vals.turn"]
     static let gap = BodyDimensions.default.collectGap
 
     static func forward(_ a: Double) -> SIMD2<Double> { SIMD2(-sin(a * .pi / 180), cos(a * .pi / 180)) }

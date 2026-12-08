@@ -262,14 +262,10 @@ struct OwnFeetClearanceTests {
         "tango.sanguchito follower 7": 0.010, // beat 10.83 sole 0.009 up, free foot pitched -8.4, deepest 0.100 along it
         // vals.ochos.back (DG-40, content-r9) is tango.ochos.back's marks on the ones of each bar, so it holds the
         // same three crosses; added, not fixed, with the DG-138 crosses (agent-notes/content-r9.md).
-        "vals.turn follower 0": 0.033, // beat 0.50 sole 0.010 up, free foot pitched 0.0, deepest 0.062 along it
-        "vals.turn follower 1": 0.033, // beat 1.64 sole 0.007 up, free foot pitched 0.0, deepest -0.044 along it
-        "vals.turn follower 2": 0.031, // beat 5.02 sole 0.007 up, free foot pitched -14.6, deepest 0.088 along it
-        "vals.turn follower 3": 0.032, // beat 6.97 sole 0.007 up, free foot pitched 6.0, deepest -0.044 along it
+        // DG-181: straight steps took out vals.turn follower 0 to 3 and 5 to 7, with his free foot collected behind him
+        // (ruling U4) and her pivots turning only once her free foot is in (`CouplePoseSolver.collectedPivot`,
+        // agent-notes/giro2-r14.md).
         "vals.turn follower 4": 0.031, // beat 9.67 sole 0.007 up, free foot pitched -14.5, deepest 0.088 along it
-        "vals.turn follower 5": 0.032, // beat 10.64 sole 0.007 up, free foot pitched 6.1, deepest -0.044 along it
-        "vals.turn follower 6": 0.031, // beat 14.02 sole 0.007 up, free foot pitched -14.6, deepest 0.088 along it
-        "vals.turn follower 7": 0.032, // beat 15.64 sole 0.007 up, free foot pitched 6.1, deepest -0.044 along it
     ]
 
     @Test func freeFootPassesBesideTheStandingFoot() {

@@ -136,11 +136,12 @@ struct HumanRetargetTests {
     /// pose, plain and mirrored, at 128 beats across each bundled step.
     @Test func chestTurnsAtMostSixtyFromThePelvis() throws {
         // The giro alone may bring her chest square on him, up to the 90 deg invariant (U2: "chest facing the leader
-        // as much as possible", https://fredosaurus.com/tango/giro/); every other figure keeps the 60.
+        // as much as possible", https://fredosaurus.com/tango/giro/); every other figure keeps the 60. The vals turn
+        // is the same molinete danced to vals (its first teaching note), so it counts as a giro here.
         var worst = -Double.infinity, worstAt = "", checked = 0
         for step in CouplePoseSolverTests.library {
             if let cap = step.chestFromPelvis {
-                #expect(step.id.contains(".giro.") && cap <= 90, "\(step.id) declares a chest to pelvis cap of \(cap)")
+                #expect((step.id.contains(".giro.") || step.id == "vals.turn") && cap <= 90, "\(step.id) declares a chest to pelvis cap of \(cap)")
             }
             let limit = step.chestFromPelvis ?? 60
             let seq = CouplePoseSolverTests.single(step)

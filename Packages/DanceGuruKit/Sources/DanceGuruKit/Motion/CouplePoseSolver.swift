@@ -62,6 +62,9 @@ public struct StyleAction: Equatable, Sendable {
     /// The movement fraction by which the standing foot has done its pivot, turning from t 0 while it
     /// carries all the weight; nil turns it with the weight shift instead.
     public var pivotEnds: Double?
+    /// The movement fraction at which that pivot starts: 0 unless the free foot is still coming in to the standing
+    /// ankle when it would start (`CouplePoseSolver.collectedPivot`).
+    public var pivotStarts = 0.0
 
     public init(footStarts: Double = 0, footArrives: Double = 1, footLift: Double? = nil, pivotEnds: Double? = nil) {
         self.footStarts = footStarts
@@ -249,7 +252,7 @@ public struct CouplePoseSolver: Sendable {
     func solved(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
                 body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0,
                 via: [SIMD2<Double>] = [], collect: Bool = true, freeLeg: FreeLeg? = nil, style: Style? = nil,
-                chestFromPelvis: Double = Dissociation.chestFromPelvis)
+                chestFromPelvis: Double = Dissociation.chestFromPelvis, collectedPivot: Bool = true)
         -> (pose: BodyPose, aside: SIMD2<Double>, routed: Bool) {
         let d = dimensions
         var action = StyleAction.of(style)
@@ -269,9 +272,16 @@ public struct CouplePoseSolver: Sendable {
                                                            natural: moving == .right ? 1 : -1) {
             action.pivotEnds = late
         }
+        // DG-181: a pivot the free foot rides collected beside the standing ankle turns only once that foot is in
+        // (`collectedPivot`).
+        if collectedPivot, via.isEmpty, collect, action.pivotEnds != nil,
+           let window = self.collectedPivot(from: from, to: to, freeLeg: freeLeg, style: style, action: action) {
+            action.pivotStarts = window.starts
+            action.pivotEnds = window.ends
+        }
         let standPos = Self.lerp(standFrom.pos, standTo.pos, shift)
         // The pivot is done while this foot still carries the weight, before the shift starts (DG-108 rank 8).
-        let turned = action.pivotEnds.map { Self.smoothstep(t / $0) } ?? shift
+        let turned = action.pivotEnds.map { Self.smoothstep((t - action.pivotStarts) / ($0 - action.pivotStarts)) } ?? shift
         let standYaw = Self.lerp(standFrom.angle, standTo.angle, turned)
 
         // Moving foot: past the standing foot and through any via points to its mark, lifting on the way.
@@ -295,7 +305,7 @@ public struct CouplePoseSolver: Sendable {
                 let s = action.footArrives > action.footStarts
                     ? action.footStarts + u * (action.footArrives - action.footStarts) : action.footArrives
                 let sh = Self.smoothstep((s - Self.weightStarts) / (Self.weightArrives - Self.weightStarts))
-                let tu = action.pivotEnds.map { Self.smoothstep(s / $0) } ?? sh
+                let tu = action.pivotEnds.map { Self.smoothstep((s - action.pivotStarts) / ($0 - action.pivotStarts)) } ?? sh
                 return (Self.lerp(standFrom.pos, standTo.pos, sh), Self.lerp(standFrom.angle, standTo.angle, tu))
             }
             let freeAt = { (u: Double) -> (pos: SIMD2<Double>, yaw: Double) in
@@ -897,7 +907,7 @@ public struct CouplePoseSolver: Sendable {
                           moveFrom: FootPlacement, moveTo: FootPlacement, standFrom: FootPlacement, standTo: FootPlacement,
                           standPos: SIMD2<Double>, via: [SIMD2<Double>]) -> [Double] {
         var key: [Double] = [side, collectGap, collect ? 1 : 0, action.footStarts, action.footArrives,
-                             action.pivotEnds ?? -1, action.pivotEnds == nil ? 1 : 0,
+                             action.pivotEnds ?? -1, action.pivotEnds == nil ? 1 : 0, action.pivotStarts,
                              moveFrom.pos.x, moveFrom.pos.y, moveFrom.angle, moveTo.pos.x, moveTo.pos.y, moveTo.angle,
                              standFrom.pos.x, standFrom.pos.y, standFrom.angle,
                              standTo.pos.x, standTo.pos.y, standTo.angle, standPos.x, standPos.y]
@@ -1162,6 +1172,67 @@ public struct CouplePoseSolver: Sendable {
         }
         return late
     }
+    /// DG-181, round 14 (R1: collect, then pivot; "Followers should keep their feet and legs together as they pivot",
+    /// https://fredosaurus.com/tango/front-ocho/): the movement fractions between which the standing foot pivots when
+    /// its free foot rides the pivot collected beside it (`collectedThroughPivot`, as FeetMotionTests judges it) but
+    /// with today's timing is still coming in when the turn starts, or nil to keep the timing. The pivot then starts
+    /// at the first sample where the free ankle is inside `collectedWithin` less `collectedPivotMargin`, and ends while
+    /// it is still inside and in time for FeetMotionTests.pivotsWhileTheFootCarriesTheWeight (90 percent of the turn
+    /// before a tenth of the weight has left, by `collectedPivotDoneBy`). The foot is not first brought fully to the
+    /// collect point: solver-r14 measured that a full collect before any turn put her collect point against his legs
+    /// (agent-notes/solver-r14.md). Read off `collectedPivotSamples` + 1 poses of the movement solved with today's
+    /// timing; kept per movement, like `latePivots`. Measured on 2026-12-08: vals.turn follower m3 and m7 (her +173.5
+    /// pivot) only (agent-notes/giro2-r14.md).
+    func collectedPivot(from: DancerPose, to: DancerPose, freeLeg: FreeLeg?, style: Style?, action: StyleAction)
+        -> (starts: Double, ends: Double)? {
+        let moving = from.weight.other
+        let standFrom = from.placement(from.weight), standTo = to.placement(from.weight)
+        guard let ends = action.pivotEnds, abs(Self.wrap(standTo.angle - standFrom.angle)) > Self.collectedTurn,
+              StepValidator.distance(standFrom.pos, standTo.pos) <= Self.stillMetres else { return nil }
+        let a = from.placement(moving), b = to.placement(moving)
+        let key = [ends, dimensions.collectGap, action.footStarts, action.footArrives, action.footLift ?? -1,
+                   moving == .left ? 0 : 1, a.pos.x, a.pos.y, a.angle, b.pos.x, b.pos.y, b.angle,
+                   standFrom.pos.x, standFrom.pos.y, standFrom.angle, standTo.pos.x, standTo.pos.y, standTo.angle]
+        if let kept = Self.collectedPivots.withLock({ $0[key] }) { return kept }
+        let n = Self.collectedPivotSamples
+        var free: [SIMD2<Double>] = [], stand: [SIMD2<Double>] = [], yaw: [Double] = []
+        for k in 0...n {
+            let p = solved(from: from, to: to, t: Double(k) / Double(n), offset: .zero, freeLeg: freeLeg, style: style,
+                           collectedPivot: false).pose
+            let (f, s, y) = moving == .left ? (p.leftFoot, p.rightFoot, p.rightFootYaw)
+                                            : (p.rightFoot, p.leftFoot, p.leftFootYaw)
+            free.append(SIMD2(f.x, -f.z))
+            stand.append(SIMD2(s.x, -s.z))
+            yaw.append(y)
+        }
+        let gap = (0...n).map { StepValidator.distance(free[$0], stand[$0]) }
+        var window: (starts: Double, ends: Double)?
+        let turning = (1...n).filter { abs(Self.wrap(yaw[$0] - yaw[$0 - 1])) > 0.01 }
+        let inside = Self.collectedWithin - Self.collectedPivotMargin
+        if Self.collectedThroughPivot(moving: free, standing: stand, standingYaw: yaw),
+           turning.contains(where: { max(gap[$0 - 1], gap[$0]) > Self.collectedWithin }),
+           let first = gap.firstIndex(where: { $0 <= inside }) {
+            var last = first
+            while last < n, gap[last + 1] <= inside { last += 1 }
+            let starts = Double(first) / Double(n)
+            let latest = starts + (Self.collectedPivotDoneBy - starts) / Self.collectedPivotShare
+            let end = min(Double(last) / Double(n), latest)
+            if end - starts >= Self.collectedPivotShortest { window = (starts, end) }
+        }
+        Self.collectedPivots.withLock { kept in
+            if kept.count >= Self.besidePlansKept { kept.removeAll(keepingCapacity: true) }
+            kept[key] = .some(window)
+        }
+        return window
+    }
+    /// The bounds of `collectedPivot`. Unsourced. 100 samples match FeetMotionTests' tracks. The margin keeps the
+    /// foot clearly inside `collectedWithin` while it turns. 0.42 is the first of those samples at which a tenth of
+    /// the weight has left (weightStarts 0.3, weightArrives 0.9), and a smoothstep has 90 percent of its turn at 0.804
+    /// of its window, so 0.82 leaves room. A window under 0.1 of the movement would turn faster than any pivot today.
+    static let collectedPivotSamples = 100, collectedPivotMargin = 0.005, collectedPivotDoneBy = 0.42,
+               collectedPivotShare = 0.82, collectedPivotShortest = 0.1
+    static let collectedPivots = Mutex<[[Double]: (starts: Double, ends: Double)?]>([:])
+
     /// The latest a pivot may end (`latePivot`): FeetMotionTests.pivotsWhileTheFootCarriesTheWeight asks for 90
     /// percent of the turn before a tenth of the weight has left, at t 0.42; a smoothstep ending at 0.5 has 94
     /// percent by then.

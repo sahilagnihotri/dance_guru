@@ -82,8 +82,13 @@ struct ClearanceMarginTests {
     /// side-step landings and her hips toward him at the first (ruling U1: Wikipedia molinete, "foot stays behind the
     /// body"; tangoe14 giro teaching notes; agent-notes/giro2-r14.md). It does not move with his free foot (0.0629 to
     /// 0.0645 over nine places), and the marks are T1's.
+    ///
+    /// DG-181 also adds the vals turn (0.0644 m at beat 3.85, his standing left shin to her left shin in her first side
+    /// step), measured 2026-12-08 with straight steps and his free right collected behind his standing left at her
+    /// side-step landings (ruling U4: Wikipedia molinete; Fredosaurus leader footwork; agent-notes/giro2-r14.md). His
+    /// free foot cannot move his standing shin, and the marks are T1's.
     static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649, "tango.ocho.cortado": 0.0612,
-                                           "tango.giro.right": 0.0662, "tango.giro.left": 0.0629]
+                                           "tango.giro.right": 0.0662, "tango.giro.left": 0.0629, "vals.turn": 0.0644]
 
     @Test func exemptFiguresHoldTheirMeasuredGap() throws {
         for (id, pinned) in Self.exempt.sorted(by: { $0.key < $1.key }) {

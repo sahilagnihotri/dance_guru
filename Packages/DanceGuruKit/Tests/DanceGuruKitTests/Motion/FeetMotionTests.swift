@@ -557,6 +557,10 @@ struct FeetMotionTests {
     /// the standing foot as over the floor), and checked the other way: such a foot stays within 0.125 m of the
     /// standing ankle throughout and rests, its slowest through the middle under 0.25 of its peak (11 movements,
     /// tango.giro.right and tango.media.luna leader pivots, agent-notes/solver-r11.md).
+    /// The least turn of the standing foot between two frames (of `samples` per movement) that counts as pivoting,
+    /// degrees: above rounding, so a standing foot that does not turn has no pivot window. Unsourced.
+    static let turning = 0.01
+
     @Test func freeFootPassesTheCollectPointAtSpeed() {
         var slow: [(String, Double)] = [], moving: [(String, Double)] = [], measured = 0, resting = 0, turning = 0
         var pivoting = 0, notResting: [(String, Double)] = []
@@ -577,7 +581,13 @@ struct FeetMotionTests {
                 // (main session's ruling, 2026-12-05). So it must stay beside and must rest, not brush through.
                 pivoting += 1
                 let ratio = (speeds[lo..<hi].min() ?? 0) / peak
-                let widest = zip(track.moving, track.standing).map { StepValidator.distance($0, $1) }.max() ?? 0
+                // Widest over the pivot window only, the frames where the standing foot turns: the foot must stay
+                // collected while the turn carries it, and may then step out to its mark once the turn is done, as her
+                // straight steps in the giro do (collect, pivot, then step out: R1, rulings T2 and T3,
+                // agent-notes/giro2-r14.md). Over the whole movement it would count that step as leaving the ankle.
+                let widest = track.moving.indices.dropFirst().filter {
+                    abs(CouplePoseSolver.wrap(track.standingYaw[$0] - track.standingYaw[$0 - 1])) > Self.turning
+                }.flatMap { [$0 - 1, $0] }.map { StepValidator.distance(track.moving[$0], track.standing[$0]) }.max() ?? 0
                 if ratio >= 0.25 || widest > CouplePoseSolver.collectedWithin + 1e-9 { notResting.append((name, ratio)) }
                 continue
             }
