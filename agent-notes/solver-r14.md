@@ -123,3 +123,7 @@ route passes every besideRoute check), then steps out. Same export: legs media.l
 issues. So resting collected beside her standing ankle puts her free shin where his right shin is: the clash is
 where her collect point lies against his feet, not the sweep while extended. Not landed. What would clear it is
 layout (her standing marks further from his feet in media.luna F2 and vals.turn F6) or a ruling.
+
+Main's rulings (2026-12-08): the cruzada entry (cruzada F2, salida.cruzada F5, basic8 F4) is parked as DEFER(DG-182).
+Collect before pivot rejected and recorded; media luna and vals.turn go under DG-181. moveAsideEasesInAndOut lower
+bound 59 to 58 for content-r14's DG-179 content (approved by main; 59 on HEAD, so green either side).

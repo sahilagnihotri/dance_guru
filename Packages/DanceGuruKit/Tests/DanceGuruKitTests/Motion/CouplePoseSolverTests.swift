@@ -284,8 +284,9 @@ struct CouplePoseSolverTests {
         // DG-164: a movement near the line between the two may pass beside by the move aside at one
         // `FootPath.restFloor` and by its `BesideRoute` at another (tango.media.luna leader 0 to 2 at 0.25,
         // ballroom.tango.rock.turn leader 2 at 0.35), so the two are counted together. 59 on 2026-12-05 at every
-        // floor tried (0.15, 0.25, 0.35; agent-notes/solver-r12.md).
-        #expect(beside.count >= 59, "\(beside.count) movements pass beside the standing foot, by a move aside or a route")
+        // floor tried (0.15, 0.25, 0.35; agent-notes/solver-r12.md). 58 (59 until round 14: ochos.forward follower 0
+        // now routes, sanguchito leader 8 no longer passes near).
+        #expect(beside.count >= 58, "\(beside.count) movements pass beside the standing foot, by a move aside or a route")
         #expect(worst.acc <= Self.asideAccelerationMost,
                 "the move aside adds \(String(format: "%.2f", worst.acc * 1000)) mm per (0.01 beat)^2 at \(worst.at)")
         #expect(worstOnset.share <= Self.asideOnsetSpeedMost,

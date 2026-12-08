@@ -1051,7 +1051,8 @@ public struct CouplePoseSolver: Sendable {
     /// enough that its toe keeps `footGap` from that heel (`crossBehind`), and goes on to its mark, sliding on the
     /// floor (`BesideRoute.onFloor`, lift 0). The route's checks (`checked`) all still apply. Only legato feet (the
     /// Argentine styles); a staccato ballroom cross is T9's. A front cross is not taken this way: into the cruzada the
-    /// foot crosses in front, which no floor route clears (agent-notes/solver-r14.md).
+    /// foot crosses in front, which no floor route clears (agent-notes/solver-r14.md). DEFER(DG-182): the cruzada
+    /// entry (cruzada follower 2, salida.cruzada follower 5, basic8 follower 4) stays held.
     static func crossRoute(start: SIMD2<Double>, end: SIMD2<Double>, natural: Double, collectGap: Double, span: Double,
                            startYaw: Double, endYaw: Double, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> BesideRoute? {
         func side(_ p: SIMD2<Double>) -> Double { besideRouteSide(p, natural: natural, collectGap: collectGap) }
