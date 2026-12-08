@@ -261,3 +261,5 @@ Gates: the kit suite with pass, fail, skip and known issue counts after each com
 - T2 wording: a back step's start is on its own side when read in the START frame, before the pivot, which is how collect then pivot and besideRoute judge it. In the end frame it lies across. Side step starts lie in line behind the heel or ahead of the toe.
 - T4 landing order: giro-r14 lands with the chest to hips at most 90 (the existing invariant), and re-authors to the 60 plus 45 clamp once body-r14 lands it.
 - Own feet test (solver-r14 item 0): feet on the floor were skipped. 18 rows go in up to 0.032 m at floor level, all already held. The test now measures both feet on the floor too.
+- T13 overridden (main, 2026-12-08): the ocho cortado stays OPEN at beat 2. Fredosaurus says it "can be done in either open or close embrace", so open is sourced too, and opening clears its margin (0.1309) and the DG-143 exemption. Close remains a valid variant.
+- T14 applied as option (a): the open figures stand upright at OPEN_APART 0.48 (each partner on their own axis). Today's lean model leaned 2.5 to 3.5 deg there and cut the drawn chest gap to 0.078 to 0.100, out of the band.
