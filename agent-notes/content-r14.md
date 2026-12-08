@@ -66,3 +66,27 @@ Same generator at OPEN_APART 0.60 (full 10 deg lean from today's leanRoom), draw
 over each figure (settled poses): parada 0.156, sacada 0.157, sanguchito 0.150, ocho.cortado 0.142, ochos.forward
 0.151, ochos.back and vals.ochos.back 0.181 mid step. So with today's full lean the band's middle (0.127) sits near
 0.56 to 0.57 apart, not 0.60. Not landed: the distance waits on body-r14's lean model.
+
+## 2026-12-08: rulings applied (lean (a), Q1 to Q4, T12, T13), emulated upright at the open distance
+
+Main ruled (a): OPEN_APART stays 0.480 and the figures stand upright there (body-r14 moves leanFrom past 0.48).
+Emulated in DerivedData/content-r14-4 (leanFrom 0.60, leanFull 0.63; body-r14's real change still to come).
+- Chest measure in OpenEmbraceDistanceTests: seven rings of HumanRig.chest, 0.30 m below the shoulders to the
+  shoulders, each turned by HumanRetarget.leaned, compared ring with ring at the same height, negative when one ring
+  reaches inside the other. This reads the ochos.back mid step peak at 0.141 (the 0.173 earlier was the flat hip level
+  ellipse), so T12's 0.15 holds with no re-timing.
+- Settled gaps upright (band 0.1016 to 0.1524): parada 0.124, 0.113, 0.113, 0.113; sacada 0.111, 0.123, held, 0.127,
+  0.125; sanguchito 0.117, held, held, 0.131, 0.131; ochos.forward 0.103, 0.103; ochos.back and vals.ochos.back 0.119,
+  0.119; lesson.embrace.open 0.127 (now 0.48 apart, scripts/content/author_lesson_open.py, note cites R9 and Tango-L).
+- Held (main's Q2), withKnownIssue DEFER(DG-179): sacada movement 2 (his sacada step, chests overlap 0.018 m),
+  sanguchito movement 2 (his weight on the outside of her left foot, 0.091 m), sanguchito movement 3 (inside, 0.053 m).
+- Per frame, open part: parada least 0.039 at beat 3.05 (her ocho step on a chord in front of him); sacada least
+  -0.024 at 5.50 (held window); sanguchito least 0.043 at 5.75; ochos.forward 0.099 to 0.106; ochos.back 0.119 to 0.141.
+- Sanguchito movement 4 stands 0.52 apart: her chest is turned 40 deg from facing him, so at 0.48 the chests read
+  0.091; 0.52 reads 0.131. Movement 1 at 0.51 was tried (lifts movement 2 to 0.091 only), not kept.
+- ocho.cortado: upright at the open distance, opening by her ocho step adds an own feet row (follower 1, 0.019 m
+  into, beat 3.18); opening by his back step (0.40 m) puts the legs 0.046 m apart (beat 4.20). Back to its HEAD marks,
+  labelled close (T13), DG-143 exemption kept; sent to main for a re-ruling.
+- CouplePoseSolverTests.moveAsideEasesInAndOut counts 58 against 59: ochos.forward follower 0 now routed instead
+  of moved aside, sanguchito leader 8 no longer passes near; asked main about the bound (file not mine).
+- author_steps.py is handed to giro-r14; my hunks wait in DerivedData/content-r14-author_steps.patch.
