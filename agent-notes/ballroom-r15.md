@@ -114,3 +114,17 @@ Exports: ballroom-r15-h1 (HEAD 1e4b582 plus content-r13-probe/shod.patch), ballr
   - Promenade L0, L1, F0, F1 never reach it: their marks are not on two sides of the standing foot, so they take the
     beside route and stay at 0.021, 0.029, 0.031, 0.024 into the foot. A forward cross route does not reach them.
     Their fault is elsewhere (the promenade turn or the link marks), not a missing cross. Held. DEFER(DG-190)
+- DG-69 ocho.cortado F0 shod own feet (bounded try, exports ballroom-r15-c1 shod, c2 bare, HEAD 355b6b0).
+  Bare 0.004 clear at beat 0.70, shod 0.004 into at 0.71. At 0.71 her standing right has pivoted to 135 while her
+  free left is still at yaw 167 (32 deg behind, the plain lerp of its own marks), 0.078 m from the standing ankle. No
+  BesideRoute is taken: today's 2D way already keeps exactly footGap (0.0460), so besideRoute returns at its first
+  guard, and restedPivot is never reached. The 22 deg shod rest pitch on both feet costs the 8 mm.
+  - restedPivot without its collectedThroughPivot guard: F0 unchanged; giro.left F0, ochos.back/forward F0,
+    vals.ochos.back F0 come in 0.006 to 0.018 into. Rejected.
+  - Collect knot 0.01 wider for a pivot over 22.5: F0 unchanged (no route). Rejected.
+  - Route trigger footGap + 0.01 for a standing pivot over 22.5 deg: F0 clears to 0.033 shod; media.luna F5 and
+    sacada F5 shod rows clear too; but media.luna legs 0.037 (margin) and vals.turn legs 0.004 (pin 0.0644).
+    Capped at 50 deg: same two regressions. Also gated on the free foot lagging the pivot by over 20 deg at the
+    closest point: media.luna legs back, F0 0.033, but vals.turn legs 0.004 remain (small 45 deg moves, lag 23.8
+    and 35.7, whose routes cost the legs). Lag 34.1 for cortado F0 sits inside that band, so no threshold
+    separates them without fitting. Held; not landed.
