@@ -134,14 +134,19 @@ struct HumanRetargetTests {
     /// (https://chs.uky.edu/sites/default/files/2023-12/Myers_2008_Role%20of%20upper%20torso%20and%20pelvis%20during%20golf%20swing.pdf).
     /// Read flat, as yaws: the pelvis faces square to her hip line, the chest the pose's torso yaw. Every follower
     /// pose, plain and mirrored, at 128 beats across each bundled step.
+    /// The figures the giro's sources cover: both giros, the media luna (half a giro) and the vals turn (the molinete
+    /// danced to vals). Main's ruling, 2026-12-08: an explicit list, so no other figure can take the 90 by its name.
+    static let giroFamily: Set<String> = ["tango.giro.left", "tango.giro.right", "tango.media.luna", "vals.turn"]
+
     @Test func chestTurnsAtMostSixtyFromThePelvis() throws {
-        // The giro alone may bring her chest square on him, up to the 90 deg invariant (U2: "chest facing the leader
-        // as much as possible", https://fredosaurus.com/tango/giro/); every other figure keeps the 60. The vals turn
-        // is the same molinete danced to vals (its first teaching note), so it counts as a giro here.
+        // Only the giro family may bring her chest square on him, up to the 90 deg invariant (U2: "Followers must
+        // dissociate, keeping their chest facing the leader as much as possible", https://fredosaurus.com/tango/giro/;
+        // the giro asks a "high degree of dissociation",
+        // https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html). Every other figure keeps the 60.
         var worst = -Double.infinity, worstAt = "", checked = 0
         for step in CouplePoseSolverTests.library {
             if let cap = step.chestFromPelvis {
-                #expect((step.id.contains(".giro.") || step.id == "vals.turn") && cap <= 90, "\(step.id) declares a chest to pelvis cap of \(cap)")
+                #expect(Self.giroFamily.contains(step.id) && cap <= 90, "\(step.id) declares a chest to pelvis cap of \(cap)")
             }
             let limit = step.chestFromPelvis ?? 60
             let seq = CouplePoseSolverTests.single(step)

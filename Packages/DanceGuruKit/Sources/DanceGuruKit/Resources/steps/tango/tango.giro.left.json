@@ -7,7 +7,6 @@
   "name": "Giro to the left",
   "embrace": "close",
   "reviewed": false,
-  "chest_from_pelvis": 90.0,
   "teaching_notes": [
     "The follower walks around the leader in the molinete cycle: forward, side, back, side. Her left foot crosses in front of her, her right opens to the side, her left crosses behind her, her right opens to the side again.",
     "The leader turns in place on his left foot, his axis, and keeps the follower in front. She circles his standing foot, not the middle of the couple, and stays the same distance from it all the way round.",
@@ -24,7 +23,7 @@
   "movements": [
     {"start_beat": 0, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 90.0}, "right": {"pos": [-0.06, 0.12], "angle": 90.0}, "weight": "left", "torso": 90.0, "pivot": 90.0},
-     "follower": {"left": {"pos": [-0.41, 0.12], "angle": 112.298}, "right": {"pos": [-0.06, 0.35], "angle": 112.298}, "weight": "left", "torso": 247.298, "pivot": -67.702},
+     "follower": {"left": {"pos": [-0.41, 0.12], "angle": 112.298}, "right": {"pos": [-0.06, 0.35], "angle": 112.298}, "weight": "left", "torso": 217.298, "pivot": -67.702},
      "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Forward around your partner with your left"}},
     {"start_beat": 2, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 180.0}, "right": {"pos": [-0.13, 0.1], "angle": 180.0}, "weight": "left", "torso": 180.0, "pivot": 90.0},

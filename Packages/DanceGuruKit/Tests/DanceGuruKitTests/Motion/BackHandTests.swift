@@ -13,10 +13,13 @@ struct BackHandTests {
     /// in front of his chest, and her hand came off his back, 0.048 m in front of his chest (the 0.035 gate is
     /// handsRestOnThePartnersBack's). Her arm must not straighten to get there: a straight arm round his side was
     /// a7c45c1's stopgap, which this replaces.
-    @Test func giroSquareChestKeepsHerHandOnHisBack() throws {
+    /// Every figure of the giro family is held to the same, whether it takes the 90 or keeps the 60
+    /// (HumanRetargetTests.giroFamily); giro.right is the one that takes it.
+    @Test(arguments: HumanRetargetTests.giroFamily.sorted())
+    func giroSquareChestKeepsHerHandOnHisBack(id: String) throws {
         let rig = HumanRigTests()
-        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.giro.right" })
-        #expect(step.chestFromPelvis == 90)
+        let step = try #require(CouplePoseSolverTests.library.first { $0.id == id })
+        #expect(id != "tango.giro.right" || step.chestFromPelvis == 90)
         let seq = CouplePoseSolverTests.single(step)
         let reach = HumanRig.follower.upperArm + HumanRig.follower.forearm
         var worst = -Double.infinity, worstAt = 0.0, longest = 0.0, checked = 0
@@ -32,8 +35,8 @@ struct BackHandTests {
             longest = max(longest, simd_distance(shoulder, t.followerLeft.hand) / reach)
             checked += 1
         }
-        print(String(format: "BACK-HAND giro.right worst %.4f m in front at beat %.3f, arm at most %.3f of reach",
-                     worst, worstAt, longest))
+        print(String(format: "BACK-HAND %@ worst %.4f m in front at beat %.3f, arm at most %.3f of reach",
+                     id, worst, worstAt, longest))
         #expect(checked == 128)
         #expect(worst < 0.035, "her hand \(worst) m in front of his chest at beat \(worstAt)")
         #expect(longest <= 0.97 + 1e-6, "her arm straightened to \(longest) of its reach")

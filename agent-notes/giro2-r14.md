@@ -136,3 +136,30 @@ suite on DerivedData/giro2-r14-8 (HEAD 208aa3c plus the same files): exit 0.
 Still held under DG-181: tango.media.luna. With straight steps and his free foot collected behind him at any
 offset tried, the worst is his STANDING left shin to her left shin, 0.0129 m at beat 2.55 (straight steps alone
 0.0057 at 2.30, his right shin). His free foot cannot move it and the marks are T1's; no lever in the rulings.
+
+## 2026-12-08: the 90 chest cap, measured on giro.left and vals.turn
+
+Main's ruling: an explicit giro family list replaces the ".giro." guard, and a figure takes the 90 only where it
+is measured to help. Measured on the same HEAD (c77e3ee) with the cap (export 11) and without it (export 12):
+
+| figure | legs, 90 / 60 | her back hand worst, 90 / 60 | her arm at most, of reach, 90 / 60 |
+|---|---|---|---|
+| tango.giro.left | 0.0629 / 0.0629 | -0.0640 / -0.0640 m | 0.945 / 0.887 |
+| vals.turn | 0.0644 / 0.0644 | -0.0640 / -0.0640 m | 0.907 / 0.883 |
+
+The cap changes nothing on the legs or the hand, and straightens her arm, so both keep the 60 (giro(square_chest=False)).
+Only giro.right takes it (its hand is 0.0364 m in front without it, over the 0.035 gate). giro.left's hips key still
+works at 60: GIRO-HIPS F1 pelvis -10.9, chest 0, herHipsFaceHim passes.
+
+Tests: HumanRetargetTests.giroFamily (giro.left, giro.right, media.luna, vals.turn), citing Fredosaurus giro and
+Yang. BackHandTests now runs over all four family figures and pins giro.right's 90; media.luna, uncapped, is
+-0.0640 m, arm 0.852.
+
+Falsified (export 14, from export 13's tests): ochos.forward declaring 90 fails "tango.ochos.forward declares a
+chest to pelvis cap of 90.0"; giro.right without its key fails both the 90 pin and the hand gate (0.0364 m).
+
+Gate export 13 (HEAD c77e3ee): kit 327 tests, 0 failures, 114 known issues, 0 skipped; own feet 55 held. App unit
+suite on export 13: exit 0.
+
+Gate export 15 (HEAD 93474e7, after content2-r14's T11): kit 327 tests, 0 failures, 110 known issues, 0 skipped; own
+feet 53 held.

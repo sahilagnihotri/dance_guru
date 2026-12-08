@@ -177,7 +177,10 @@ PELVIS_FROM_FOOT, CHEST_FROM_PELVIS = 45.0, 60.0
 # limit: "Followers must dissociate, keeping their chest facing the leader as much as possible"
 # (https://fredosaurus.com/tango/giro/), and the giro asks a "high degree of dissociation"
 # (https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html). T4's 60 is a golf figure. The step carries it as
-# "chest_from_pelvis" (Step.chestFromPelvis) so the solver's clamp allows it too. Only the straight-step giro uses it.
+# "chest_from_pelvis" (Step.chestFromPelvis) so the solver's clamp allows it too. Only giro.right uses it: on giro.left
+# and vals.turn it changed neither the partner legs (0.0629, 0.0644) nor her back hand (0.064 m behind his chest
+# either way), it only straightened her arm (0.887 to 0.945, 0.883 to 0.907 of reach), so they keep the 60
+# (agent-notes/giro2-r14.md, 2026-12-08).
 GIRO_CHEST = 90.0
 # DG-181, rulings U1, U3 and U4 (agent-notes/research-r14.md, round 14 leads research). In the molinete the leader
 # stands on one leg (Tangology) and his free foot "stays behind the body"
@@ -256,7 +259,7 @@ def straight_steps(start, moves, kinds, turns, chest_from_pelvis=CHEST_FROM_PELV
     return out
 
 def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=None, far_side_room=0.0, direction="left",
-         straight=False, his_collect=False, hips_at=()):
+         straight=False, his_collect=False, hips_at=(), square_chest=True):
     """Follower walks once around the leader, counterclockwise (to the leader's left) or, with
     `direction="right"`, clockwise (to the leader's right, the closed side of the embrace).
     The leader stays on his left foot (x -0.06) and turns on it, the right foot following; that standing
@@ -354,11 +357,10 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=N
     moves.append((lengths[-1], L, F, "Finish facing your partner, weight still on your left",
                   "Close your left foot to your right without weight"))
     if straight:
-        moves = straight_steps(FOLL0, moves, kinds + [None], [sign] * len(moves), chest_from_pelvis=GIRO_CHEST,
-                               hips_at=hips_at)
+        moves = straight_steps(FOLL0, moves, kinds + [None], [sign] * len(moves), chest_from_pelvis=GIRO_CHEST if square_chest else CHEST_FROM_PELVIS, hips_at=hips_at)
     assert straight or not (his_collect or hips_at)
     s = step(idv, style, "intermediate", name, "close", notes, moves)
-    if straight:
+    if straight and square_chest:
         s["chest_from_pelvis"] = GIRO_CHEST
     return s
 
@@ -813,7 +815,7 @@ steps = [
                     "Choice made: she circles at the distance of the hold, 0.355 m from his standing foot to the middle of her feet. The only figure a source gives is 0.15 to 0.30 m foot to foot in close embrace; at 0.30 m her legs pass 0.040 m from his right leg in this app's figures, under the app's 0.06 m rule. The app's leg clearance rule and the hold set this radius, not a source.",
                     "One step on each of four counts. Her last step lands on count 4 and her left foot closes beside it, without weight, in the second half of that count.",
                     "No extra room on the far side of the turn. How much wider the far side is depends on the embrace, the leader, his footwork and the tempo."],
-                   steps_per_turn=GIRO_STEPS, beats=GIRO_BEATS, radius=None, straight=True, his_collect=True,
+                   steps_per_turn=GIRO_STEPS, beats=GIRO_BEATS, radius=None, straight=True, his_collect=True, square_chest=False,
                    hips_at=(1,))),
     ("tango", giro("tango.giro.right", "tango", "Giro to the right",
                    ["The follower walks around the leader to his right, clockwise, toward the closed side of the embrace, in the molinete cycle: side, back, side, forward. Her left foot opens to the side, her right crosses behind her, her left opens to the side again, her right crosses in front of her.",
@@ -848,7 +850,8 @@ steps = [
                    "Her last step lands on beat 1 of bar six. Her left foot closes beside it, without weight, on beat 3 of that bar, and the next figure starts on beat 1.",
                    "Choice made: she circles at the distance of the hold, 0.355 m from his standing foot to the middle of her feet. The only figure a source gives is 0.15 to 0.30 m foot to foot in close embrace; at 0.30 m her legs pass 0.023 m from his right leg in this app's figures. The app's leg clearance rule and the hold set this radius, not a source.",
                    "Close embrace couples often turn only half or three quarters of the way; this figure goes all the way round."],
-                  steps_per_turn=8, beats=[1, 2, 3, 3, 1, 2, 3, 2, 1], radius=None, first="back", straight=True, his_collect=True)),
+                  steps_per_turn=8, beats=[1, 2, 3, 3, 1, 2, 3, 2, 1], radius=None, first="back", straight=True, his_collect=True,
+                  square_chest=False)),
     ("tango", ocho_cortado()),
     ("tango", basic8()),
 ]
