@@ -90,3 +90,46 @@ Conclusion: no single sourced body or shoe value clears any of the giro, basic8 
 everything a little, but choosing 5 cm because it passes would be fitting the gate. The bend helps the level and
 hurts the legs; dropping it is unsourced (R6 has 3.41 from Titchenal, Weitkunat's standing +2.4 at 9 cm is the
 only other figure) and still does not clear. Heel pitch and toe contact do not enter the Argentine leg gate at all.
+
+## 2026-12-08: spacing prototype for basic8, salida.cruzada, ocho.cortado (routed by main)
+
+Generator check: author_steps.py on HEAD bb664df reproduces every bundled JSON byte for byte.
+Variant probe (Probe/SpacingProbe.swift in heels-r15-c reads generated JSON from DerivedData/heels-r15-var; legs as
+LegClearanceTests, refit only; her back steps drawn as backStepsLandOnTheBall takes them), worst legs, bare / shod:
+
+| variant | basic8 | salida.cruzada | ocho.cortado | basic8 back step beat 10 shod |
+|---|---|---|---|---|
+| HEAD | 0.0736 / 0.0609 (12.00) | 0.0736 / 0.0609 | 0.0609 / 0.0576 | -0.56 |
+| cross 0.67 to 0.69 | 0.0823 / 0.0710 (6.25, his R thigh, her R shin) | 0.0865 / 0.0739 | | -13.40 |
+| cross 0.69, B8_OUT3 0.13 | 0.0865 / 0.0739 | 0.0865 / 0.0739 | | -13.40 |
+| cross 0.69, her count 3 left 0.37 | 0.0865 / 0.0739 | 0.0865 / 0.0739 | | -13.40 |
+| cortado her ocho left y 0.05 to 0.07 | | | 0.0770 / 0.0749 | |
+| cortado her ocho left x -0.10 to -0.12 | | | 0.0731 / 0.0646 | |
+
+Rejected: cross out to -0.56 (shod 0.0662, back -3.06), his count 6 left -0.40 (0.0679, -3.66), B8_OUT3 0.13
+(breaks Basic8ReboteTests: one track 0.12 +-0.005 and feet 0.04 apart). Count 6 stride 0.28 (0.0710 at 6.25).
+
+Candidate (DerivedData/heels-r15-spacing.patch, against author_steps.py at bb664df):
+- basic8 and salida.cruzada: her cruzada (count 5) at y 0.69, 0.01 m in front of her right (was 0.67, 0.03);
+- basic8 and both baldosas: her count 3 back step lands at y 0.37 (was 0.35); baldosaIsASixStepBoxWithoutTheCross
+  needs counts 1 to 3 the basic eight's, so the baldosas take it too;
+- ocho.cortado: her forward ocho left at y 0.07 (was 0.05);
+- notes and comments updated (cross 0.01 in front; count 3 back step a little longer than his; why).
+Regenerated JSON: tango.basic8, salida.cruzada, ocho.cortado, baldosa, milonga.baldosa.
+
+Gates:
+- bare (export heels-r15-k, HEAD bb664df + patch): kit 327 passed, 0 skipped, 110 known issues. Legs basic8 0.086,
+  salida 0.086, cortado 0.077, both baldosas 0.101.
+- shod (heels-r15-ks, same + shod overlay): 13 failing issues, none in these figures: basic8 0.074, salida 0.074,
+  cortado 0.075 (out of the margin list), baldosas 0.084; backStepsLandOnTheBall passes (130 checked, shallowest
+  cruzada -6.9); everyFigureClearsTheMargin passes. Left shod: giro.left 0.0457, giro.right 0.0502 (luna-r15), own
+  feet five.step F1, cortado F0 0.004 at 0.71, sacada F1, F5, ballroom levels (5 rows, unchanged).
+- ocho.cortado now clears 0.072 bare and shod, so its DG-143 exemption pin (0.0612) is stale and can go with the
+  landing (ClearanceMarginTests, not my file).
+
+Ballroom stride lead (Esenyel 2003, verified from the PDF: 6 cm heel, "Stride length (cm) 136.6 +- 8.96" against
+"130.8 +- 7.93", text "reduced the self-selected walking speed by 6%, from 1.3 to 1.2 m/sec, owing to a reduction in
+stride length from 137 to 131 cm"): WALK 0.30 to 0.287 (4.2 percent) fails the generator itself, "ballroom.tango.walks
+leader 1: no beside then across route" (under the 0.295 in-line CBMP minimum, T8). FIVE_BACK 0.30 to 0.287 alone leaves
+every follower level row unchanged to 0.1 mm (five.step sandal 0.0749). So the shorter stride is no route for the
+level rows within T8; the low points are not set by the back stride length.
