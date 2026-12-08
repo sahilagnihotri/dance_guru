@@ -3,12 +3,12 @@
 Last Updated: 2026-12-08
 
 ## CURRENT
-Round 15 running (2026-12-08): rows R15-*. Round 14 closed on dcdbd73; its rows below are the record.
+Round 15 closed (2026-12-08) on 4ae1715; nothing running. Rows below are the record.
 
-| R15-L | DG-181 media luna straight steps | author_steps.py media_luna() only; tango.media.luna.json; its test rows; agent-notes/luna-r15.md | luna-r15 (Opus) | in-progress | DG-181 |
-| R15-B | DG-184 ballroom in-line marks and route | author_steps_ballroom.py; ballroom JSON; CouplePoseSolver.swift, FootPath (solver, this round); ballroom test rows; agent-notes/ballroom-r15.md | ballroom-r15 (Opus) | in-progress | DG-184 |
-| R15-S | DG-179 overlaps, then DG-187, then DG-185 | author_steps_sacada.py, open_embrace.py; parada, sacada, sanguchito JSON; their test rows; agent-notes/sacada-r15.md | sacada-r15 (Opus) | in-progress | DG-179, DG-187, DG-185 |
-| R15-H | DG-69 heels: shod rerun, body and shoe fixes, then default on (main's word) | HumanFigure.swift, shoe/FootShape code, HumanRig.swift, HumanRetarget, Dissociation.swift, SequenceEmbrace; FootShapeHeelTests and body tests; agent-notes/heels-r15.md | heels-r15 (Opus) | in-progress | DG-69 |
+| R15-L | DG-181 media luna straight steps | author_steps.py media_luna() only; tango.media.luna.json; its test rows; agent-notes/luna-r15.md | luna-r15 (Opus) | verified: 581ecfb DG-181, 9782da9 giros shod, 50bc043 media luna F5 shod (main gates 5b0ed22 and 4ae1715); released | DG-181, DG-69 part |
+| R15-B | DG-184 ballroom in-line marks and route | author_steps_ballroom.py; ballroom JSON; CouplePoseSolver.swift, FootPath (solver, this round); ballroom test rows; agent-notes/ballroom-r15.md | ballroom-r15 (Opus) | verified: 873c3e9 ORT, bb34970 five.step F1 shod; promenade, DG-190, cortado F0 and ORT shod held with numbers; released | DG-184 part, DG-69 part |
+| R15-S | DG-179 overlaps, then DG-187, then DG-185 | author_steps_sacada.py, open_embrace.py; parada, sacada, sanguchito JSON; their test rows; agent-notes/sacada-r15.md | sacada-r15 (Opus) | verified: 4f1b5b3 DG-179, acf55db DG-187, f47e9c3, b0c0eba, 4ae1715 DG-185, 747045f shod (main gate 4ae1715); released | DG-179, DG-187, DG-185 part, DG-69 part |
+| R15-H | DG-69 heels: shod rerun, body and shoe fixes, then default on (main's word) | HumanFigure.swift, shoe/FootShape code, HumanRig.swift, HumanRetarget, Dissociation.swift, SequenceEmbrace; FootShapeHeelTests and body tests; agent-notes/heels-r15.md | heels-r15 (Opus) | verified: 412e828, ee4d788 (main gate 5b0ed22); heels stay off, unblock list in TODO.md; released | DG-69 part |
 
 | ID | Goal | Owned paths | Owner | Status | Closes |
 |----|------|-------------|-------|--------|--------|

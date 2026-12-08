@@ -3,7 +3,10 @@
 Last Updated: 2026-12-08
 Live version: none (nothing built yet)
 
-## 2026-12-08: round 15 running
+## 2026-12-08: round 15 closed
+
+Closed on 4ae1715 (main gates on a clean export): kit 329 tests in 49 suites passed, 0 skipped, 61 known (own feet held 41, from 53); app unit 329 tests, exit 0, no failing tests; UI suites run alone, 27 tests, exit 0, no failing tests. Heels stay off by default. Next free ID DG-191. Handover in HANDOVER.md.
+
 Sahil: "Do all these" for DG-181 media luna, DG-184 ballroom walks, DG-185 ocho family, DG-187 sanguchito, DG-179 overlaps, DG-69 heels. Workers (common rules agent-notes/brief-r15-common.md): luna-r15 (DG-181), ballroom-r15 (DG-184, owns the solver), sacada-r15 (DG-179 overlaps, DG-187, DG-185), heels-r15 (DG-69). Dispatch in tasks.md.
 - Main's mid-round gate on a clean export of 5b0ed22 (after DG-179, DG-181, DG-184 ORT, DG-69 spacing, giros, five.step F1, media luna F5): kit 329 tests in 49 suites passed, 0 skipped, 65 known issues; app unit suite 329 tests, exit 0, no failing tests. sacada-r15 still on DG-187 and DG-185.
 - DG-69 what unblocks heels on by default (heels-r15 final summary 8a4250d): (1) ORT legs shod back over the 0.06 floor (0.0567 now, ballroomOnlyTheRightThighsComeCloser fails with it); (2) a ruling on the 5 ballroom follower levels shod (five.step 0.075/0.062, side.step 0.065/0.060, rock.turn 0.065/0.059, ORT 0.060/0.042, back.corte 0.025/0.017; no sourced size, options are a lower ballroom standing level, more heel room, narrower stances, or measured shod pins once Annoni 2014 is read); (3) own feet shod cortado F0 (sacada F1 and F5 cleared, b0c0eba and 747045f); (4) then rigs shod by default, the app's shoe choice wired to the rig, the shod kit as the default gate, and the app suite.

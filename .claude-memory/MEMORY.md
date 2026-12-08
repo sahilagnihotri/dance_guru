@@ -2,6 +2,6 @@
 - [no-pausing-in-auto-mode](no-pausing-in-auto-mode.md) — in auto mode go straight on to the next plan task, never stop just to report
 - [xcodegen-sandbox](xcodegen-sandbox.md) — xcodegen fails in the sandbox (writes /var/folders T); Sahil must generate the project
 - [more-opus-workers](more-opus-workers.md) — Sahil raised the Opus cap here: mostly Opus workers, up to about 4, work fast
-- [followups-workflow-2026-12-04](followups-workflow-2026-12-04.md) — round 14 closed 2026-12-08 (gate dcdbd73), nothing running, next free ID DG-188
+- [followups-workflow-2026-12-04](followups-workflow-2026-12-04.md) — round 15 closed 2026-12-08 (gate 4ae1715), nothing running, next free ID DG-191
 - [rulings-by-research](rulings-by-research.md) — Sahil lets internet research stand in for his rulings and a teacher's; cite sources, never for deploys
 - [at-usage-limit-2026-12-04](at-usage-limit-2026-12-04.md) — limit hit and renewed on 2026-12-04; at a limit: no workflows, push, stop

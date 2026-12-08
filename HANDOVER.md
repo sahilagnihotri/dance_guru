@@ -1,52 +1,30 @@
-# Handover: round 14 (closed 2026-12-08)
+# Handover: round 15 (closed 2026-12-08)
 
 Say "read HANDOVER.md and continue" in a new session. Read this file, then TODO.md (top section) and tasks.md. Nothing is running.
 
 ## Where things stand
 
-- Round 14 is closed. The final gate on dcdbd73 is recorded in Fixed.md ("2026-12-08 (round 14)").
-- Own feet rows held (OwnFeetClearanceTests.throughToday) went from 73 to 53 this round.
-- Rulings live in agent-notes/research-r14.md:
-  - T1 to T18, from the first research sweep;
-  - U1 to U5, from the leads research (wf_9b9e0bf7-086,
-    documentation/research/2026-12-08-round14-leads-research.json).
-- Next free ID: DG-188.
+- Round 15 is closed. Final gates on 4ae1715 are recorded in Fixed.md ("2026-12-08 (round 15)") and TODO.md.
+- Own feet rows held (OwnFeetClearanceTests.throughToday) went from 53 to 41 this round. Known issues 110 to 61.
+- Heels stay off by default. What unblocks them is the "DG-69 what unblocks heels" line in TODO.md.
+- Next free ID: DG-191.
 
-## Done this round (each gated by main on a clean HEAD export)
+## Done this round (gated by the worker on a clean export, then by main on 5b0ed22 and 4ae1715)
 
-- c7790ea DG-154 skirt cloth no longer stretches.
-- Solver (solver-r14):
-  - d6039f5: the own feet check now measures floor slides;
-  - 7014303: T6, in-line marks count on the moving foot's own side;
-  - 2a964cc: T7, floor heel route for back crosses (73 to 70);
-  - 076955a.
-- 9a96831 T4 chest to pelvis clamp (Dissociation.swift).
-- DG-179 open embrace:
-  - body: 18eb961 T15 arms, 2451f51 T14 upright lean, 3133dd8 and 70003da tests;
-  - content: b74a1c6. The open figures stand 0.48 apart, the sanguchito 0.44, and the cortado is close with her chest at 165.
-- DG-180 shin tab: eba8a90.
-- DG-181 giro family:
-  - 28a5d46 giro.right;
-  - f18e1b3: her chest square in giro.right (chest_from_pelvis 90), replacing a7c45c1's hand slide, which closes DG-183;
-  - bd49b7e giro.left: his free foot collected behind, her pelvis 42.5 toward him at F1;
-  - ddd8ad2 vals.turn: collected pivot;
-  - dcdbd73: the cap only on giro.right, with the giroFamily list.
-  - media.luna stays held.
-- DG-138:
-  - T5: a1d90f5 sanguchito, 4b4f187 sacada F5;
-  - T10: 63a027f, sanguchito feet apart;
-  - T11: 3c92cc5, his feet beside each other.
-- DG-186 app test fix: 3621c00.
+- DG-179 open embrace overlaps: 4f1b5b3 (sacada m2, sanguchito m3).
+- DG-181 media luna: 581ecfb (her step through the collect point; CouplePoseSolver.restedPivot).
+- DG-184 open reverse turn: 873c3e9 (T8 walk, besideRouteBeyond 0.03, exempt at 0.0660).
+- DG-187 sanguchito exit: acf55db (her sandwich of his foot, pasada with a 0.05 bow).
+- DG-185 ocho family: f47e9c3 parada F4, b0c0eba sacada F1, 4ae1715 parada F0 and F1 (back, then forward into the parada; 5 user texts changed).
+- DG-69 heels: 412e828 heel tests on an explicit bare rig, ee4d788 Argentine spacing (basic8, salida, baldosas, cortado; cortado pin gone), 9782da9 giros (GIRO_OPEN 0.04; giro pins gone), bb34970 five.step F1, 50bc043 media luna F5, 747045f sacada F5 and parada F4 shod.
 
 ## Held, with numbers in TODO.md
 
-- DG-181 media.luna: his standing left shin is 0.0129 from her left shin at beat 2.55, wherever his free foot goes.
-- DG-182 cruzada entry: needs Sahil or a teacher. The sourced shape lifts her ball up to about 3.5 cm over the standing forefoot, and no source gives a height.
-- DG-184 ballroom in-line marks: shins 0.034 to 0.041, under the hard 0.06.
-- DG-185 ocho family steps that can't run straight under T4. The sacada F5 exit pivot is 131.5 against the sourced 90.
-- DG-187 sanguchito leader 4 and follower 6. Leader 2 clears by only 0.002.
-- DG-179 leftovers: two chest overlap moments (sacada m2, sanguchito m3).
-- DG-69 heels: the T16 shod rerun still fails the giros, cortado legs and four own feet rows.
+- DG-69 heels: ORT legs shod 0.0567; the 5 ballroom follower levels shod (a size needs Annoni 2014's full text, a library copy); cortado F0 shod (needs a free foot heading rule that leaves vals.turn alone).
+- DG-184: promenade L0, L1, F0, F1 (the link stays short, DG-188 source verified; DG-190 forward cross route rejected); back.corte L2 and side.step L3.
+- DG-185: parada m1 heading, sacada F5's 131.5 exit, sacada F0 and sanguchito F0; a true back-ocho parada is blocked in FootPath.
+- DG-189: sanguchito m0 chest overlap in the close hold, no sourced lever.
+- DG-182 cruzada entry: Sahil or a teacher.
 
 ## Resume recipe
 
@@ -71,7 +49,7 @@ Say "read HANDOVER.md and continue" in a new session. Read this file, then TODO.
      `testsCount[S3:IntK2:_vV3:329]` means 329 tests. This gives the total only. Failures come from the
      "Failing tests:" list and the exit code.
 5. Step content is generated: run `python3 scripts/content/author_steps.py Packages/DanceGuruKit/Sources/DanceGuruKit/Resources/steps` without `-I`. author_steps_sacada.py and author_steps_ballroom.py work the same way.
-6. Next work, if Sahil wants more: design leads are at the end of agent-notes/giro-r14.md, solver-r14.md (DG-184) and content2-r14.md. Each needs a source before an edit.
+6. Next work, if Sahil wants more: final summaries at the end of agent-notes/luna-r15.md, ballroom-r15.md, sacada-r15.md and heels-r15.md list the leads. Each needs a source before an edit.
 
 ## Rules that bite here
 
@@ -82,9 +60,11 @@ Say "read HANDOVER.md and continue" in a new session. Read this file, then TODO.
 - Never fit a test threshold to the rows it must pass. The partner legs floor (0.06) is hard. A figure between 0.06 and 0.072 lands only with a pinned DG-143 exemption at its measured value.
 - One owner per file at a time. When several workers need author_steps.py, main sets the order.
 - Never apply an edit a worker was denied; ask Sahil.
+- A patch made before a sibling's landing can revert it: rebuild patches on the new HEAD and check the export's changed file list before committing.
+- Messages to a busy worker cross: when a worker repeats a question, resend the ruling with its subject in the summary.
 
 ## Still Sahil's
 
 DG-133 CloudKit deploy, DG-22 TestFlight, device checks, DG-182 cruzada lift, on screen looks (DG-154: the
 skirt waist ledge, slit flaps and the knee shadow from DG-180; renders in DerivedData/body-r14-renders),
-DG-77, DG-142, DG-3 recordings.
+DG-77, DG-142, DG-3 recordings. New this round: a library copy of Annoni et al. 2014 (doi 10.1007/s11332-014-0191-z) for the heels level pins, and a look at the parada's changed cues and teaching notes (4ae1715).
