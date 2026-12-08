@@ -197,6 +197,9 @@ struct OwnFeetClearanceTests {
     /// feet on count 3 of the basic eight and the baldosas (DG-62, 3fc53b0) cleared their leader 2 rows. Round 14 took
     /// out the 3 back crosses with no pivot (cruzada follower 3, ocho.milonguero follower 2 and 7), which now pass
     /// behind the standing heel on the floor (`CouplePoseSolver.crossRoute`, ruling T7, agent-notes/solver-r14.md).
+    /// It also took out tango.giro.right follower 2 and 3: with her feet along each step's line from the collect point
+    /// (rulings T2 to T4, agent-notes/giro-r14.md) their marks lie on one side of the standing foot, and the beside
+    /// route takes them.
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 2": 0.037, // beat 3.54 sole 0.022 up, free foot pitched 4.9, deepest -0.044 along it
         "ballroom.tango.back.corte leader 3": 0.033, // beat 4.86 sole 0.023 up, free foot pitched 0.0, deepest -0.050 along it
@@ -235,8 +238,6 @@ struct OwnFeetClearanceTests {
         "tango.giro.left follower 2": 0.035, // beat 5.11 sole 0.010 up, free foot pitched -10.8, deepest -0.050 along it
         "tango.giro.left follower 3": 0.028, // beat 6.40 sole 0.009 up, free foot pitched -3.7, deepest -0.050 along it
         "tango.giro.right follower 1": 0.030, // beat 3.12 sole 0.010 up, free foot pitched -12.6, deepest -0.044 along it
-        "tango.giro.right follower 2": 0.026, // beat 4.82 sole 0.009 up, free foot pitched -4.2, deepest -0.044 along it
-        "tango.giro.right follower 3": 0.034, // beat 6.55 sole 0.010 up, free foot pitched -10.6, deepest -0.050 along it
         "tango.giro.right follower 4": 0.033, // beat 7.66 sole 0.008 up, free foot pitched 0.4, deepest -0.044 along it
         "tango.media.luna follower 0": 0.028, // beat 0.40 sole 0.009 up, free foot pitched -8.2, deepest -0.050 along it
         "tango.media.luna follower 1": 0.032, // beat 1.36 sole 0.008 up, free foot pitched -1.8, deepest -0.044 along it

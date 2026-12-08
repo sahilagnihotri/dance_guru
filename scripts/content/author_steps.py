@@ -753,6 +753,8 @@ steps = [
     ("tango", cruzada()),
     ("tango", ochos(back=True)),
     ("tango", ochos(back=False)),
+    # giro.left keeps its feet pointed at him: with straight steps (straight=True) her trailing left thigh passes his
+    # right shin at 0.010 m at the end of the side step, under the 0.06 m partner legs rule. DEFER(DG-181)
     ("tango", giro("tango.giro.left", "tango", "Giro to the left",
                    ["The follower walks around the leader in the molinete cycle: forward, side, back, side. Her left foot crosses in front of her, her right opens to the side, her left crosses behind her, her right opens to the side again.",
                     "The leader turns in place on his left foot, his axis, and keeps the follower in front. She circles his standing foot, not the middle of the couple, and stays the same distance from it all the way round.",
@@ -768,7 +770,7 @@ steps = [
                     "One turn is one cycle, four steps of a quarter turn each, as in the giro to the left.",
                     "Teacher question: sources differ on whether the leader turns on his left foot or his right, and on which foot he finishes. This figure keeps him on his left, so it starts and ends in the normal hold.",
                     "One step on each of four counts. Her last step lands her right foot on its starting mark on count 4, and her left foot closes beside it, without weight, in the second half of that count."],
-                   steps_per_turn=GIRO_STEPS, beats=GIRO_BEATS, radius=None, direction="right")),
+                   steps_per_turn=GIRO_STEPS, beats=GIRO_BEATS, radius=None, direction="right", straight=True)),
     ("tango", media_luna()),
     ("tango", ocho_milonguero()),
     ("tango", salida_cruzada()),

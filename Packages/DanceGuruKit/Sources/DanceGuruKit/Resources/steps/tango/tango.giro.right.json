@@ -22,23 +22,23 @@
   "movements": [
     {"start_beat": 0, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": -90.0}, "right": {"pos": [-0.06, -0.12], "angle": -90.0}, "weight": "left", "torso": -90.0, "pivot": -90.0},
-     "follower": {"left": {"pos": [0.29, -0.12], "angle": 90.0}, "right": {"pos": [-0.06, 0.35], "angle": 90.0}, "weight": "left", "torso": 90.0, "pivot": -90.0},
+     "follower": {"left": {"pos": [0.29, -0.12], "angle": 126.674}, "right": {"pos": [-0.06, 0.35], "angle": 126.674}, "weight": "left", "torso": 90.0, "pivot": -53.326},
      "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Side step with your left"}},
     {"start_beat": 2, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": -180.0}, "right": {"pos": [-0.18, 0.0], "angle": -180.0}, "weight": "left", "torso": -180.0, "pivot": -90.0},
-     "follower": {"left": {"pos": [0.29, -0.12], "angle": 0.0}, "right": {"pos": [-0.06, -0.35], "angle": 0.0}, "weight": "right", "torso": 0.0, "pivot": -90.0},
+     "follower": {"left": {"pos": [0.29, -0.12], "angle": -67.702}, "right": {"pos": [-0.06, -0.35], "angle": -67.702}, "weight": "right", "torso": 0.0, "pivot": -194.376},
      "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Back around your partner with your right"}},
     {"start_beat": 4, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": -270.0}, "right": {"pos": [-0.06, 0.12], "angle": -270.0}, "weight": "left", "torso": -270.0, "pivot": -90.0},
-     "follower": {"left": {"pos": [-0.41, 0.12], "angle": -90.0}, "right": {"pos": [-0.06, -0.35], "angle": -90.0}, "weight": "left", "torso": -90.0, "pivot": -90.0},
+     "follower": {"left": {"pos": [-0.41, 0.12], "angle": -53.326}, "right": {"pos": [-0.06, -0.35], "angle": -53.326}, "weight": "left", "torso": -90.0, "pivot": 14.376},
      "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Side step with your left"}},
     {"start_beat": 6, "beats": 1,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": -360.0}, "right": {"pos": [0.06, 0.0], "angle": -360.0}, "weight": "left", "torso": -360.0, "pivot": -90.0},
-     "follower": {"left": {"pos": [-0.41, 0.12], "angle": -180.0}, "right": {"pos": [-0.06, 0.35], "angle": -180.0}, "weight": "right", "torso": -180.0, "pivot": -90.0},
+     "follower": {"left": {"pos": [-0.41, 0.12], "angle": -45.677}, "right": {"pos": [-0.06, 0.35], "angle": -45.677}, "weight": "right", "torso": -150.677, "pivot": 7.649},
      "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Forward around your partner with your right"}},
     {"start_beat": 7, "beats": 1,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": -360}, "right": {"pos": [0.06, 0.0], "angle": -360}, "weight": "left", "torso": -360, "pivot": 0.0},
-     "follower": {"left": {"pos": [0.06, 0.35], "angle": -180}, "right": {"pos": [-0.06, 0.35], "angle": -180.0}, "weight": "right", "torso": -180, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": -180}, "right": {"pos": [-0.06, 0.35], "angle": -180.0}, "weight": "right", "torso": -180, "pivot": -134.323},
      "cue": {"leader": "Finish facing your partner, weight still on your left", "follower": "Close your left foot to your right without weight"}}
   ]
 }
