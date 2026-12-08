@@ -1,0 +1,58 @@
+# luna-r15 notes (round 15, DG-181 media luna)
+
+## 2026-12-08: setup
+
+Export DerivedData/luna-r15-1 (HEAD 767594c). HEAD's three generators reproduce all 37 bundled step files byte for
+byte. Probes in the export only: Tests/DanceGuruKitTests/Probe/ProbeLunaVariants.swift (partner legs as
+ClearanceMarginTests.minimum, own feet rows as OwnFeetClearanceTests.worstDrawn, worst legs per movement) reading
+DerivedData/luna-variants/<name>/tango.media.luna.json, and ProbeLunaTrace.swift (per beat feet, knees, yaws, and
+whether the solver took a BesideRoute). Variant builder: scratchpad luna_var.py (media_luna with knobs).
+
+## Measured: levers on the leader and her body (straight steps, partner legs worst, beat, pair)
+
+Per movement minimum in brackets for F2.
+- HEAD (feet pointed at him): 0.1445 at 2.25; own feet held F0, F1, F2, F4, F5, F6.
+- Straight steps: 0.0057 at 2.30, his right shin to her left shin (F2 0.006); own feet F6 only.
+- His free right collected behind (0.07, 0.10) at her side landings: 0.0064; at every step: 0.0029 (plus leader L5 0.025).
+- Her hips 45 toward him at F1 (U1 key): 0.0006; with his foot behind: 0.0133 at 2.55 (his standing left shin).
+- His turn (feet and torso) at F2 150 instead of 180: 0.0048 (plus leader L3 0.010); 120: 0.0037; 210: 0.0054.
+  At F1 90 instead of 120: 0.0078; 150: 0.0129 at 2.55.
+- Her chest 90 from the pelvis (giro family cap): 0.0055.
+None reaches 0.06. Not his standing foot, his pelvis or his free foot.
+
+## Cause: the solver's BesideRoute swings her uncollected free foot round with the pivot
+
+Turning only her F2 heading off the step line moved the legs between 0.004 and 0.092 with no pattern (+0.2 deg 0.0061,
++1 0.0078, +5 0.0918, -1 0.0917, -10 0.0036, +-20 0.09). Trace (beats 2.0 to 4.0):
+- Straight steps: CouplePoseSolver.besideRoute is taken (routed). It builds the route in the standing foot's frame
+  (start, collect knot, end, each in that frame) and maps it back with the standing foot as it turns. Her F2 starts
+  0.458 m out to her left (local (-0.458, 0)); the -54.6 pivot is done by t 0.3 (StyleAction pivotEnds) while the foot is
+  still 0.4 m out, so the foot is carried round her ankle at that radius, toward him: at beat 2.55 it is at plan
+  (-0.071, -0.001), on his standing left foot (-0.06, 0). That is the 0.013 (his standing shin) and 0.006 (his right).
+- -1 deg: besideRoute refuses (not routed), the foot takes the FootPath through the collect point in the floor plan
+  with the move aside, comes within 0.068 m of her ankle at beat 3.10 and steps out: legs 0.0917.
+
+## Fix in content: an authored route through the collect point (R1, T2)
+
+media_luna(straight=True): follower movement 2 gets via points at the collect point (standing ankle plus COLLECT_GAP on
+the free side) as her feet stand before the pivot, (-0.353, -0.096), and after it, (-0.292, -0.138), collect off.
+Probe: legs 0.0917 at 2.25, his right shin to her left thigh; per movement 0.156 0.098 0.092 0.216 0.115 0.139 0.208.
+Via the first point only 0.0917, the second only 0.0878; with his foot behind as well 0.0982 (not needed).
+Own feet: F0, F1, F2, F4, F5 clear, F6 stays (0.034, the close, as on HEAD); no leader rows.
+The pivot keeps the solver's timing: done by 0.3 of the movement, before the foot is in (the foot is 0.30 to 0.46 m
+from her ankle while the standing foot turns, collected at 3.05 to 3.25). Via points leave out latePivot,
+collectedPivot and besideRoute. As in the figure before straight steps, which pivots 60 with the foot out.
+
+## Kit on the export (probes included): 330 tests, 1 failure, 0 skipped
+
+FeetMotionTests.freeFootPassesTheCollectPointAtSpeed: tango.media.luna m0 follower, ratio 0.254 against 0.25 (a
+collected pivot must rest). It comes with straight steps alone (movement 0 is the same with or without my F2 route).
+m0 is the first back step from the hold, +124.7 pivot (T2/T3); her left starts 0.12 m from her right, inside
+collectedWithin 0.125, so collectedPivot does not start late. Trace: besideRoute, the foot goes 0.120 to 0.074 from
+the ankle while she pivots (done by t 0.30, world speed peak 0.023 per 0.02 of the movement), then steps 0.24 back at
+0.006 to 0.009; slowest over the middle 0.0058. vals.turn m0 has the same +125.5 pivot but a 0.143 back step, so its
+step out is slower against the same pivot sweep.
+Tried for m0: via points at the collect point before and after the pivot: own feet follower 0 0.034 into the standing
+foot at beat 0.63; after only: 0.034 at 0.60 (the standing toe sweeps 125 deg by t 0.3 across the free side).
+Asked main (2026-12-08): the 0.25 is not touched; options (a) solver: besideRoute rests the foot at its collect knot
+while the standing foot pivots, (b) hold.
