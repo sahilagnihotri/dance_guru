@@ -123,3 +123,12 @@ T16 opening probe (export 2, ProbeGiroOpen, giro() radius = HOLD_RADIUS + d, str
 - giro.right: d 0 0.0675 (above its 0.0662 exempt pin), rising to 0.0927 at 0.06. It needs no opening.
 So giro.left F1's end pose, her left leg trailing 0.586 m out across his right shin with her hips at the side step's
 heading, has no content fix inside T1 to T3 and T16. It needs a ruling (main).
+
+## Main's ruling (a): giro.left held, DEFER(DG-181)
+
+giro.right lands on its own once clamp-r14's clamp is in and its hands row passes. giro.left keeps HEAD's JSON with
+its straight flag off, held as DG-181: legs 0.010 with HEAD body, 0.013 with the T4 clamp; T16 opening 0.016 to 0.039
+for d 0.01 to 0.06; the literal 45 toward the chest gives 0.0615 but breaks 39 tests. The open lead is a sourced rule
+for a trailing side-step leg. media luna and vals.turn land when solver-r14's collect-before-pivot is in.
+solver-r14 landed T6 (7014303), so in-line marks beyond the toe or heel now count as the moving foot's own side;
+recheck the held rows on the next export.
