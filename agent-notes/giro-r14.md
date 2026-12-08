@@ -265,3 +265,16 @@ Leads for the next round, each needing a source before any edit:
   pivot).
 - (v) For giro.right, her hand on his flank when her chest is turned off him (main has ruled out loosening the gate
   for this round).
+
+## giro.right landed: 28a5d46 (after clamp-r14's back hand rule a7c45c1)
+
+Export DerivedData/giro-r14-7 (HEAD 076955a + giro.right straight steps + GiroStraightStepTests for giro.right + two
+rows out of throughToday): kit 322 tests, 0 failures, 0 skipped, 88 known issues (HEAD 90); own feet 564 movements,
+68 held (was 70). App unit suite (DanceGuruTests on the iPhone simulator, test slot, bare xcodebuild): exit 0.
+Falsified: with HEAD's giro.right JSON in the same export, GiroStraightStepTests fails with 5 issues (side steps not
+square, back and forward steps 0.35 across). The two removed rows come back as real failures (giro.right follower 3
+0.034 into the standing foot at 6.55). Run: 75 issues, 68 of them known. Restored, green.
+Commit made through a temporary index (GIT_INDEX_FILE), because content-r14 holds unstaged hunks in author_steps.py.
+Only my hunk went in (straight=True on giro.right, DEFER(DG-181) comment on giro.left); content-r14 was told to take it
+into its working copy before its own commit.
+Still held under DG-181: giro.left (legs 0.010), media.luna (0.006), vals.turn (0.052). Design note above.
