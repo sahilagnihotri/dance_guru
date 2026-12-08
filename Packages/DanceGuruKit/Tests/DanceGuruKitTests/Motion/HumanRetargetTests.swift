@@ -118,6 +118,30 @@ struct HumanRetargetTests {
         #expect(leaned > 0, "no leaning pose was checked")
     }
 
+    /// Her chest turns at most 60 deg from her pelvis (DG-138, round 14 ruling T4): Myers et al. 2008 measured the
+    /// maximum torso to pelvis separation of golfers at 45.6 to 61.8 deg, group means
+    /// (https://chs.uky.edu/sites/default/files/2023-12/Myers_2008_Role%20of%20upper%20torso%20and%20pelvis%20during%20golf%20swing.pdf).
+    /// Read flat, as yaws: the pelvis faces square to her hip line, the chest the pose's torso yaw. Every follower
+    /// pose, plain and mirrored, at 128 beats across each bundled step.
+    @Test func chestTurnsAtMostSixtyFromThePelvis() throws {
+        var worst = 0.0, worstAt = "", checked = 0
+        for step in CouplePoseSolverTests.library {
+            let seq = CouplePoseSolverTests.single(step)
+            for i in 0..<128 {
+                let beat = seq.durationBeats * Double(i) / 127
+                let p = solver.pose(sequence: seq, atBeat: beat, role: .follower)
+                for b in [p, HumanRetarget.mirrored(p)] {
+                    let across = b.rightHip - b.leftHip
+                    let hips = degrees(SIMD3(across.z, 0, -across.x), HumanRetarget.forward(yaw: b.torsoYaw))
+                    checked += 1
+                    if hips > worst { worst = hips; worstAt = "\(step.id) beat \(beat)" }
+                }
+            }
+        }
+        #expect(checked > 0)
+        #expect(worst <= 60 + 1e-6, "chest \(worst) deg from the pelvis at \(worstAt)")
+    }
+
     /// The mirror keeps the left leg on the figure's left, which the mannequin's mirror does not.
     @Test func mirrorKeepsLeftOnTheLeft() throws {
         for (label, b) in try poses() {

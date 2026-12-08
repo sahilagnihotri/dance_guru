@@ -368,10 +368,7 @@ public struct CouplePoseSolver: Sendable {
 
         let weightFrom = from.placement(from.weight).pos, weightTo = to.placement(to.weight).pos
         let overFeet = (body?.floor ?? Self.lerp(weightFrom, weightTo, shift)) + offset
-        let torso = body?.torso ?? Self.lerp(from.torso, to.torso, shift)
-        // Hips back under a leaning chest: the floor plan's forward for a yaw is (-sin, cos).
-        let facing = SIMD2(-sin(torso * .pi / 180), cos(torso * .pi / 180))
-        let pelvisFloor = overFeet - facing * Embrace.hipsBack(lean: lean)
+        let stepTorso = body?.torso ?? Self.lerp(from.torso, to.torso, shift)
 
         let standAnkle = Self.world(standPos + offset, height: d.ankleHeight)
         let moveAnkle = Self.world(movePos + offset, height: d.ankleHeight + lift)
@@ -383,8 +380,13 @@ public struct CouplePoseSolver: Sendable {
         // which kept tango.sanguchito's thighs 0.060 m apart instead of 0.073 m (agent-notes/feet.md).
         // That the hips follow the weight is a solver choice for clearance, not from a source.
         let standHipYaw = Self.lerp(standFrom.angle, standTo.angle, shift)
-        let hipYaw = (moving == .left ? Self.meanAngle(moveYaw, standHipYaw)
-                                      : Self.meanAngle(standHipYaw, moveYaw)) ?? torso
+        let feetHipYaw = (moving == .left ? Self.meanAngle(moveYaw, standHipYaw)
+                                          : Self.meanAngle(standHipYaw, moveYaw)) ?? stepTorso
+        // Past a 60 deg twist the pelvis turns toward the chest and the chest gives way (DG-138, T4, `Dissociation`).
+        let (hipYaw, torso) = Dissociation.limited(hips: feetHipYaw, chest: stepTorso)
+        // Hips back under a leaning chest: the floor plan's forward for a yaw is (-sin, cos).
+        let facing = SIMD2(-sin(torso * .pi / 180), cos(torso * .pi / 180))
+        let pelvisFloor = overFeet - facing * Embrace.hipsBack(lean: lean)
         let across = Self.right(hipYaw) * d.hipHalfWidth
         let leftHipFloor = pelvisFloor - across, rightHipFloor = pelvisFloor + across
 
