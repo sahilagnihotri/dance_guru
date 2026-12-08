@@ -82,6 +82,28 @@ struct GiroStraightStepTests {
         }
     }
 
+    /// DG-69 (T16): in the giro to the left her close (the last movement) walks her left round her circle, through the
+    /// point on it halfway between where the foot leaves and where it lands, 0.395 m from his axis (the hold plus the
+    /// 0.04 m opening), then through the collect point beside her standing right (T2). The straight chord from her
+    /// back cross to the close passed his right shin at 0.046 m in her sandal (agent-notes/luna-r15.md).
+    @Test func giroLeftCloseWalksRoundHerCircle() throws {
+        let step = try #require(try StepLibrary.loadBundled().first { $0.id == "tango.giro.left" })
+        let before = step.movements[step.movements.count - 2].follower, m = step.movements[step.movements.count - 1]
+        #expect(m.follower.weight == .right && before.weight == .right)
+        let via = try #require(m.via?.follower, "tango.giro.left close has no authored route")
+        #expect(m.collect?.follower == false)
+        #expect(via.count == 2)
+        let axis = step.start.leader.left.pos
+        let r = { (v: SIMD2<Double>) in ((v - axis) * (v - axis)).sum().squareRoot() }
+        let mid = (atan2((before.left.pos - axis).y, (before.left.pos - axis).x)
+                   + atan2((m.follower.left.pos - axis).y, (m.follower.left.pos - axis).x)) / 2
+        let round = via[0] - axis
+        #expect(abs(r(via[0]) - 0.395) < 0.002, "via \(via[0]) is \(r(via[0])) m from his axis")
+        #expect(abs(atan2(round.y, round.x) - mid) < 0.01, "via \(via[0]) is not halfway round")
+        let collect = m.follower.right.pos - Self.right(m.follower.right.angle) * Self.gap
+        #expect(((via[1] - collect) * (via[1] - collect)).sum().squareRoot() < 0.002, "via \(via[1]) is not the collect point \(collect)")
+    }
+
     /// Round 14 ruling U1 (tangoe14 giro teaching notes, mirrored): at the giro to the left's first side-step landing
     /// her hips face him while her feet stay on the step line. Her pose asks the pelvis 45 degrees toward the chest
     /// (`DancerPose.pelvisTowardChest`), so at that landing the solved pelvis sits at least 40 degrees from where her

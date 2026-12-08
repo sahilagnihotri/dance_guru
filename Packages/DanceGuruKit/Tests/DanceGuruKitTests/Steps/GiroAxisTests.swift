@@ -25,29 +25,38 @@ struct GiroAxisTests {
     /// He stays on his left foot, which never moves, and his chest turns a little on every movement, all one
     /// way, one full turn in all: counterclockwise for `turn` +1 (to his left), clockwise for -1 (to his right). At every movement end the foot she stands on sits where it stood in the
     /// hold, turned round his standing foot by as much as his chest has turned: so she circles his axis and
-    /// stays in front of him, at a constant distance: the hold distance, within 0.005 m, neither closer in
-    /// nor further out. The turn is one full turn and ends in the shape it started in.
-    @Test(arguments: [("tango.giro.left", 1.0), ("vals.turn", 1.0), ("tango.giro.right", -1.0)])
-    func turnsCircleTheLeadersAxisAtAConstantDistance(id: String, turn: Double) throws {
+    /// stays in front of him, at a constant distance. While she circles, the embrace may open by one amount,
+    /// the same at every landing within 0.005 m, pushing her straight out from his axis along the line to her
+    /// centre: the tango giros open 0.04 m in the sourced band (T16, FWF p.174, agent-notes/research-r14.md),
+    /// the vals turn not at all. Her landings on the hold marks (the last travelling step) are at the hold
+    /// distance. The turn is one full turn and ends in the shape it started in.
+    @Test(arguments: [("tango.giro.left", 1.0, 0.04), ("vals.turn", 1.0, 0.0), ("tango.giro.right", -1.0, 0.04)])
+    func turnsCircleTheLeadersAxisAtAConstantDistance(id: String, turn: Double, open: Double) throws {
         let step = try Self.bundled(id)
         #expect(step.movements.allSatisfy { $0.leader.weight == .left }, "\(id): he must stay on his left")
         let axis = step.start.leader.left.pos
         #expect(step.movements.allSatisfy { $0.leader.left.pos == axis }, "\(id): his standing foot moved")
+        let centre = (step.start.follower.left.pos + step.start.follower.right.pos) / 2 - axis
         var chest = step.start.leader.torso, nearest = Double.infinity, farthest = 0.0, worstBearing = 0.0
         for (i, m) in step.movements.enumerated() {
             #expect((m.leader.torso - chest) * turn > -1e-9, "\(id) movement \(i): his chest turned back")
             chest = m.leader.torso
             let foot = m.follower.weight
             let hold = step.start.follower.placement(foot).pos - axis, now = m.follower.placement(foot).pos - axis
-            let out = (now * now).sum().squareRoot() - (hold * hold).sum().squareRoot()
+            // Where the hold puts her standing foot after his chest has turned, and the line out to her centre.
+            let t = (chest - step.start.leader.torso) * .pi / 180
+            let r = { (v: SIMD2<Double>) in SIMD2(v.x * cos(t) - v.y * sin(t), v.x * sin(t) + v.y * cos(t)) }
+            let held = r(hold), outward = r(centre) / (centre * centre).sum().squareRoot()
+            let away = now - held, out = (away * outward).sum()
+            let home = ((now - hold) * (now - hold)).sum().squareRoot() < 0.002  // back on its hold mark
             nearest = min(nearest, out); farthest = max(farthest, out)
-            let off = Self.wrapped(Self.bearing(now) - Self.bearing(hold) - (chest - step.start.leader.torso))
+            let off = Self.wrapped(Self.bearing(now - out * outward) - Self.bearing(hold) - (chest - step.start.leader.torso))
             worstBearing = max(worstBearing, abs(off))
             #expect(abs(off) < 1, "\(id) movement \(i): her \(foot) foot is \(off) degrees off his chest")
-            #expect(out >= -0.005, "\(id) movement \(i): her \(foot) foot is \(-out) m inside the hold")
-            #expect(out <= 0.005, "\(id) movement \(i): her \(foot) foot is \(out) m outside the hold")
+            let want = home ? 0 : open
+            #expect(abs(out - want) <= 0.005, "\(id) movement \(i): her \(foot) foot is \(out) m out from the hold, want \(want)")
         }
-        print("GIRO-AXIS \(id) her standing foot from his axis, against the hold: \(nearest) to \(farthest) m, "
+        print("GIRO-AXIS \(id) her standing foot from his axis, out from the hold: \(nearest) to \(farthest) m, "
               + "bearing off his chest at most \(worstBearing) degrees")
         #expect(abs(chest - step.start.leader.torso - 360 * turn) < 1e-6, "\(id): turned \(chest) degrees")
         // Back in the hold: her feet end on their start marks, on the same foot.

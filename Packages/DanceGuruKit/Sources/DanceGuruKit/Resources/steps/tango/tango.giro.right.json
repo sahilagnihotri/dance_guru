@@ -10,7 +10,7 @@
   "chest_from_pelvis": 90.0,
   "teaching_notes": [
     "The follower walks around the leader to his right, clockwise, toward the closed side of the embrace, in the molinete cycle: side, back, side, forward. Her left foot opens to the side, her right crosses behind her, her left opens to the side again, her right crosses in front of her.",
-    "The leader turns in place on his left foot, his axis, turning his chest to the right a little ahead of her, and keeps the follower in front. She circles his standing foot at the same distance all the way round. He finishes with his weight still on his left.",
+    "The leader turns in place on his left foot, his axis, turning his chest to the right a little ahead of her, and keeps the follower in front. She circles his standing foot at the same distance all the way round, the embrace opened 0.04 m while she circles, as in the giro to the left. He finishes with his weight still on his left.",
     "Choice made: the cycle starts with her side step because her left foot is free in the hold, and the back cross comes before the front cross, as in the clockwise molinete Tango Secrets describes. Teachers also start it from the cross with her right foot forward.",
     "One turn is one cycle, four steps of a quarter turn each, as in the giro to the left.",
     "Teacher question: sources differ on whether the leader turns on his left foot or his right, and on which foot he finishes. This figure keeps him on his left, so it starts and ends in the normal hold.",
@@ -23,23 +23,23 @@
   "movements": [
     {"start_beat": 0, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": -90.0}, "right": {"pos": [-0.06, -0.12], "angle": -90.0}, "weight": "left", "torso": -90.0, "pivot": -90.0},
-     "follower": {"left": {"pos": [0.29, -0.12], "angle": 126.674}, "right": {"pos": [-0.06, 0.35], "angle": 126.674}, "weight": "left", "torso": 90.0, "pivot": -53.326},
+     "follower": {"left": {"pos": [0.329, -0.127], "angle": 129.198}, "right": {"pos": [-0.06, 0.35], "angle": 129.198}, "weight": "left", "torso": 90.0, "pivot": -50.802},
      "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Side step with your left"}},
     {"start_beat": 2, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": -180.0}, "right": {"pos": [-0.18, 0.0], "angle": -180.0}, "weight": "left", "torso": -180.0, "pivot": -90.0},
-     "follower": {"left": {"pos": [0.29, -0.12], "angle": -67.702}, "right": {"pos": [-0.06, -0.35], "angle": -67.702}, "weight": "right", "torso": 0.0, "pivot": -194.376},
+     "follower": {"left": {"pos": [0.329, -0.127], "angle": -66.21}, "right": {"pos": [-0.067, -0.389], "angle": -66.21}, "weight": "right", "torso": 0.0, "pivot": -195.408},
      "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Back around your partner with your right"}},
     {"start_beat": 4, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": -270.0}, "right": {"pos": [-0.06, 0.12], "angle": -270.0}, "weight": "left", "torso": -270.0, "pivot": -90.0},
-     "follower": {"left": {"pos": [-0.41, 0.12], "angle": -53.326}, "right": {"pos": [-0.06, -0.35], "angle": -53.326}, "weight": "left", "torso": -90.0, "pivot": 14.376},
+     "follower": {"left": {"pos": [-0.449, 0.127], "angle": -53.487}, "right": {"pos": [-0.067, -0.389], "angle": -53.487}, "weight": "left", "torso": -90.0, "pivot": 12.723},
      "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Side step with your left"}},
     {"start_beat": 6, "beats": 1,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": -360.0}, "right": {"pos": [0.06, 0.0], "angle": -360.0}, "weight": "left", "torso": -360.0, "pivot": -90.0},
-     "follower": {"left": {"pos": [-0.41, 0.12], "angle": -45.677}, "right": {"pos": [-0.06, 0.35], "angle": -45.677}, "weight": "right", "torso": -180.0, "pivot": 7.649},
+     "follower": {"left": {"pos": [-0.449, 0.127], "angle": -49.898}, "right": {"pos": [-0.06, 0.35], "angle": -49.898}, "weight": "right", "torso": -180.0, "pivot": 3.589},
      "cue": {"leader": "Stay on your left and turn your chest, letting your right foot follow", "follower": "Forward around your partner with your right"}},
     {"start_beat": 7, "beats": 1,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": -360}, "right": {"pos": [0.06, 0.0], "angle": -360}, "weight": "left", "torso": -360, "pivot": 0.0},
-     "follower": {"left": {"pos": [0.06, 0.35], "angle": -180}, "right": {"pos": [-0.06, 0.35], "angle": -180.0}, "weight": "right", "torso": -180, "pivot": -134.323},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": -180}, "right": {"pos": [-0.06, 0.35], "angle": -180.0}, "weight": "right", "torso": -180, "pivot": -130.102},
      "cue": {"leader": "Finish facing your partner, weight still on your left", "follower": "Close your left foot to your right without weight"}}
   ]
 }

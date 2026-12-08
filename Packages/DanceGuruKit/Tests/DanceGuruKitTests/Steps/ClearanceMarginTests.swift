@@ -72,17 +72,10 @@ struct ClearanceMarginTests {
     /// to it by `everyFigureClearsTheMarginOrIsExempt`. So does the ocho cortado since DG-69 moved her forward ocho
     /// step 0.02 m back for heels (0.077 barefoot, 0.075 in the 7.5 cm sandal, agent-notes/heels-r15.md).
     ///
-    /// DG-60 adds the four step giro to the right (0.0662 m), measured 2026-12-05 (agent-notes/content-r12.md): in a
-    /// close embrace giro "leg contact is not something to fear" and stepping wide to avoid his leg is "a common
-    /// mistake" (Paul Yang, quoted in documentation/research/2026-12-03-tango-geometry-research.json), so the
-    /// margin gives way there while the 0.06 m rule still holds.
-    ///
-    /// DG-181 adds the giro to the left (0.0629 m at beat 6.35, his right thigh to her right thigh as her second side
-    /// step lands), measured 2026-12-08 with straight steps, his free right collected behind his standing left at her
-    /// side-step landings and her hips toward him at the first (ruling U1: Wikipedia molinete, "foot stays behind the
-    /// body"; tangoe14 giro teaching notes; agent-notes/giro2-r14.md). It does not move with his free foot (0.0629 to
-    /// 0.0645 over nine places), and the marks are T1's. Since his collected pivots rest at the collect point as they
-    /// end (CouplePoseSolver.restedPivot, DG-181, agent-notes/luna-r15.md) it reads 0.0638 at the same beat.
+    /// DG-60 and DG-181 had the giros to the right (0.0662 m) and to the left (0.0638 m) here. Since DG-69 opened the
+    /// embrace 0.04 m while she circles (ruling T16, FWF p.174) and routed her close in the giro to the left round her
+    /// circle, both clear the margin (0.086 and 0.085 barefoot, 0.075 and 0.066 in the 7.5 cm sandal,
+    /// agent-notes/luna-r15.md) and are held to it by `everyFigureClearsTheMarginOrIsExempt`.
     ///
     /// DG-181 also adds the vals turn (0.0644 m at beat 3.85, his standing left shin to her left shin in her first side
     /// step), measured 2026-12-08 with straight steps and his free right collected behind his standing left at her
@@ -95,8 +88,7 @@ struct ClearanceMarginTests {
     /// short", https://www.dancecentral.info/ballroom/international-style/tango/tango-technique), and stands 0.06 m
     /// across and 0.03 m behind her standing left ankle, as in the rock turn above. Only his step length moves it: at
     /// 0.30 m, in a probe, the figure came to 0.058 m and his pelvis moved 0.033 m against its 0.014 pin.
-    static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649,
-                                           "tango.giro.right": 0.0662, "tango.giro.left": 0.0638, "vals.turn": 0.0644,
+    static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649, "vals.turn": 0.0644,
                                            "ballroom.tango.open.reverse.turn": 0.0660]
 
     @Test func exemptFiguresHoldTheirMeasuredGap() throws {

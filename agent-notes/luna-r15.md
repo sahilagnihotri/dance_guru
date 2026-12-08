@@ -155,3 +155,25 @@ the old GiroAxisTests on the new JSON fails 8.
 Both giros now clear 0.072 bare (0.0856, 0.0846), so their exempt pins in ClearanceMarginTests can go; without the
 pin, giro.left's margin then also guards the close route (0.0704 bare without it).
 New shod row (not a giro): tango.media.luna follower 5, own feet 0.004 at 6.65, shod only, also on HEAD.
+
+## 2026-12-08: DG-69 giro shod rows landed (main's rulings: GiroAxisTests mine, giro pins out)
+
+Rebased onto heels-r15's ee4d788 (HEAD 32eab85); author_steps.py byte for byte first. Export luna-r15-10 (bare),
+luna-r15-11 (shod):
+- bare kit: 329 tests, 0 failures, 0 skipped. Shod kit: 13 failing issues, none in a giro (giro.left 0.075, giro.right
+  0.066). App unit suite: exit 0.
+- legs bare: giro.left 0.0856 at 6.40, giro.right 0.0846 at 2.25. Both out of ClearanceMarginTests.exempt.
+- hands (BackHandTests, worst in front / arm of reach), before -> after: giro.left -0.0640 / 0.887 -> -0.0640 / 0.961;
+  giro.right -0.0231 / 0.970 -> -0.0231 / 0.969. Her hand stays behind his chest; her arm reaches further in
+  giro.left, under 1. handsRestOnThePartnersBack and the arm reach tests pass.
+- falsified: dropping the close route fails giroLeftCloseWalksRoundHerCircle and everyFigureClearsTheMarginOrIsExempt
+  (giro.left 0.0704, no pin left to hide it); GiroAxisTests as before (6 issues on the old JSON).
+
+## 2026-12-08: media luna F5 shod (prototype, luna-r15-8 / luna-r15-9)
+
+Shod, her forward right coming back (movement 5) passes 0.004 m into her standing left at 6.65. The same authored
+route as movement 2, mirrored (collect points beside her standing left before and after the pivot,
+[[-0.313, 0.2], [-0.257, 0.213]]), clears it: shod own feet rows left are cortado F0, sacada F1, F5 only. Legs
+unchanged (0.0918 bare, 0.0726 shod). Bare kit 0 failures. mediaLunaForwardStepPassesTheCollectPoint takes both
+movements; on HEAD's JSON movement 5 fails (no route). Patch DerivedData/luna-r15-f5.patch (against ee4d788 era
+author_steps.py, needs a rebase onto the giro commit).
