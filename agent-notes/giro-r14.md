@@ -107,3 +107,19 @@ vals.turn F6 probed (export 2, ProbeGiroR14, beats 11.9 to 13.3): her free left 
 (-0.013, -0.094) at 12.70, past his right and left shins (legs 0.052 at 12.65 to 12.70), instead of going to the collect
 point beside her standing right at (0.29, 0). Same mechanism as media luna F2: the pivot runs before the collect.
 Solver (solver-r14).
+
+## clamp-r14's T4 clamp on my JSON, and the giro.left F1 clash (2026-12-08)
+
+clamp-r14 (not committed; export DerivedData/clamp-r14-4 on my export 1 content): past a 60 deg pelvis to chest twist
+the pelvis turns toward the chest by the excess, at most 45 from the mean foot yaw, then the chest comes back to within
+60. Worst splits after it: giro.left 58.8, giro.right -59.0, media.luna -58.8. Failures 82 to 25: both HumanRetarget
+invariants cleared (56) and hands 2 to 1 (giro.right 6.97 left). The giro.left legs move only 0.010 to 0.013, because
+the F1 end pose's split is 53, under the 60 cap. clamp-r14 tried "always turn the pelvis toward the chest up to 45":
+giro.left 0.0615, but ochos.forward 0.041, sanguchito 0.052 and 39 failures. Rejected.
+
+T16 opening probe (export 2, ProbeGiroOpen, giro() radius = HOLD_RADIUS + d, straight steps, HEAD body), worst legs:
+- giro.left: d 0 0.0099 at 4.15; 0.01 0.0158; 0.02 0.0215; 0.03 0.0275; 0.04 0.0320 at 7.25; 0.05 0.0358; 0.06 0.0388.
+  Opening by T16's 0.025 to 0.05 does not clear it, and past 0.04 the worst moves to the close at 7.25.
+- giro.right: d 0 0.0675 (above its 0.0662 exempt pin), rising to 0.0927 at 0.06. It needs no opening.
+So giro.left F1's end pose, her left leg trailing 0.586 m out across his right shin with her hips at the side step's
+heading, has no content fix inside T1 to T3 and T16. It needs a ruling (main).
