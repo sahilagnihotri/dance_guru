@@ -72,3 +72,7 @@ After: sanguchito (d) 0.172 to 0.999999; library (d) 0.109 (giro.left) to 0.9999
   without the turn too, and reach misses rise from 7 to 9 frames inside the known issue). Restored: passes.
   Sequence weight forced to 0: sequenceTurnsHerChestOnlyInTheBallroomHold fails in 43 frames. Restored: passes.
 - Gate on 38039a3 plus the B files (export hold-r13-6): kit 313 tests, 0 failed, 0 skipped, 93 known issues.
+- Commit B landed as ea9e409.
+- App unit suite on ea9e409 (slot hold-r13, export hold-r13-app, xcb-main-bis): 286 tests in 40 suites passed,
+  xcodebuild exit 0, no failures or skips in the result bundle. Gates CoupleView's call; no app test checks the
+  turned chest on screen.
