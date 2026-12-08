@@ -173,6 +173,12 @@ COLLECT_GAP = 0.08  # BodyDimensions.collectGap: one ankle breadth (ANSUR II, R1
 # most 60 from the pelvis (Myers 2008, elite golfers' torso to pelvis separation 45.6 to 61.8 deg). Whatever is left
 # turns her chest off facing him ("chest facing the leader as much as possible", https://fredosaurus.com/tango/giro/).
 PELVIS_FROM_FOOT, CHEST_FROM_PELVIS = 45.0, 60.0
+# Round 14 ruling U2 (DG-183): in the giro her chest may come square on him, up to the 90 deg chest to pelvis hard
+# limit: "Followers must dissociate, keeping their chest facing the leader as much as possible"
+# (https://fredosaurus.com/tango/giro/), and the giro asks a "high degree of dissociation"
+# (https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html). T4's 60 is a golf figure. The step carries it as
+# "chest_from_pelvis" (Step.chestFromPelvis) so the solver's clamp allows it too. Only the straight-step giro uses it.
+GIRO_CHEST = 90.0
 
 def wrap180(d):
     return (d + 180) % 360 - 180
@@ -192,13 +198,13 @@ def step_heading(stand, mark, kind, moving, near):
         h = beta - off if kind == "forward" else beta + off
     return min((h + 360 * n for n in range(-4, 5)), key=lambda c: abs(c - near))
 
-def chest_toward(heading, target):
+def chest_toward(heading, target, chest_from_pelvis=CHEST_FROM_PELVIS):
     """Her pose torso: `target` (square to him), turned back toward the feet' `heading` by as much as the T4 clamp
-    asks (PELVIS_FROM_FOOT + CHEST_FROM_PELVIS at most from the feet)."""
-    cap = PELVIS_FROM_FOOT + CHEST_FROM_PELVIS
+    asks (PELVIS_FROM_FOOT + `chest_from_pelvis` at most from the feet; the step's own cap, see GIRO_CHEST)."""
+    cap = PELVIS_FROM_FOOT + chest_from_pelvis
     return heading + max(-cap, min(cap, wrap180(target - heading)))
 
-def straight_steps(start, moves, kinds, turns):
+def straight_steps(start, moves, kinds, turns, chest_from_pelvis=CHEST_FROM_PELVIS):
     """Re-author her poses in `moves` (tuples (beats, leader, follower, cue l, cue f)) with straight steps (T2), the
     pivots that follow from them with the turn's sign (T3) and her chest square to him as far as T4 allows.
     `kinds[i]` is "forward", "back", "side" or None (no travel: a weight change or the close), `turns[i]` the sign
@@ -224,7 +230,7 @@ def straight_steps(start, moves, kinds, turns):
             else:
                 nh = h
             F = pose({"pos": F["left"]["pos"], "angle": r3(nh)}, {"pos": F["right"]["pos"], "angle": r3(nh)},
-                     moving, chest_toward(nh, F["torso"]), pivot=nh - h)
+                     moving, chest_toward(nh, F["torso"], chest_from_pelvis), pivot=nh - h)
             h = nh
         feet[moving] = mark
         out.append((beats, L, F, cl, cf))
@@ -321,8 +327,11 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=N
     moves.append((lengths[-1], L, F, "Finish facing your partner, weight still on your left",
                   "Close your left foot to your right without weight"))
     if straight:
-        moves = straight_steps(FOLL0, moves, kinds + [None], [sign] * len(moves))
-    return step(idv, style, "intermediate", name, "close", notes, moves)
+        moves = straight_steps(FOLL0, moves, kinds + [None], [sign] * len(moves), chest_from_pelvis=GIRO_CHEST)
+    s = step(idv, style, "intermediate", name, "close", notes, moves)
+    if straight:
+        s["chest_from_pelvis"] = GIRO_CHEST
+    return s
 
 def hold_turned(phi):
     """The start hold turned by `phi` degrees about the leader's standing left foot, his axis.
@@ -817,7 +826,7 @@ def dump(obj):
         return json.dumps(x, ensure_ascii=False)
     lines = ["{"]
     keys = ["schema_version", "id", "dance", "style", "level", "name", "embrace", "reviewed"]
-    for k in keys:
+    for k in keys + [k for k in ["chest_from_pelvis"] if k in obj]:
         lines.append(f'  "{k}": {p(obj[k])},')
     lines.append('  "teaching_notes": [')
     lines.append(",\n".join(f"    {p(n)}" for n in obj["teaching_notes"]))

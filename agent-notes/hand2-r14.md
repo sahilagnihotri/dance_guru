@@ -58,3 +58,14 @@ Falsified (filtered runs of the three tests):
 2. HEAD giro JSON only: the giro test fails at 0.0474 (6.99), handsRestOnThePartnersBack fails.
 3. HEAD giro JSON with a7c45c1's slide back: the giro test fails on the arm, 0.995 of reach (hand 0.0329).
 Restored: all three pass, BACK-HAND worst -0.0231 at 6.99, arm at most 0.970.
+
+## Landed (this commit's parent is 60437c3; code verified on f187a1c, only notes and TODO changed between)
+
+Export DerivedData/hand2-r14-3 (f187a1c plus DerivedData/hand2-r14.patch, regenerated against 50fe2dc so it
+carries only my hunks; the first patch was cut against a moved HEAD and would have reverted content-r14's DG-179
+lines in author_steps.py and body-r14's HumanRetargetTests lines, caught before use). Regenerating every JSON from
+the patched author_steps.py matches the tree byte for byte.
+- Kit: 325 tests, 0 failures, 0 skipped, 135 known issues. HEAD f187a1c alone: 325, 0, 0, 135.
+- App unit suite (DanceGuruTests, 329 tests): 1 failure, HumanFigureTests.sceneDrawsEachLessonsEmbrace
+  ("simd_distance(hand, closeTarget) > 0.05", one of the three embrace cases). Pre-existing: the same failure on a
+  pristine f187a1c export (DerivedData/hand2-r14-head, xcb-hand2-r14-head). Not this change.

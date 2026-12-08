@@ -135,8 +135,14 @@ struct HumanRetargetTests {
     /// Read flat, as yaws: the pelvis faces square to her hip line, the chest the pose's torso yaw. Every follower
     /// pose, plain and mirrored, at 128 beats across each bundled step.
     @Test func chestTurnsAtMostSixtyFromThePelvis() throws {
-        var worst = 0.0, worstAt = "", checked = 0
+        // The giro alone may bring her chest square on him, up to the 90 deg invariant (U2: "chest facing the leader
+        // as much as possible", https://fredosaurus.com/tango/giro/); every other figure keeps the 60.
+        var worst = -Double.infinity, worstAt = "", checked = 0
         for step in CouplePoseSolverTests.library {
+            if let cap = step.chestFromPelvis {
+                #expect(step.id.contains(".giro.") && cap <= 90, "\(step.id) declares a chest to pelvis cap of \(cap)")
+            }
+            let limit = step.chestFromPelvis ?? 60
             let seq = CouplePoseSolverTests.single(step)
             for i in 0..<128 {
                 let beat = seq.durationBeats * Double(i) / 127
@@ -145,12 +151,12 @@ struct HumanRetargetTests {
                     let across = b.rightHip - b.leftHip
                     let hips = degrees(SIMD3(across.z, 0, -across.x), HumanRetarget.forward(yaw: b.torsoYaw))
                     checked += 1
-                    if hips > worst { worst = hips; worstAt = "\(step.id) beat \(beat)" }
+                    if hips - limit > worst { worst = hips - limit; worstAt = "\(step.id) beat \(beat), \(hips) deg" }
                 }
             }
         }
         #expect(checked > 0)
-        #expect(worst <= 60 + 1e-6, "chest \(worst) deg from the pelvis at \(worstAt)")
+        #expect(worst <= 1e-6, "chest \(worst) deg past its figure's cap (60, the giro 90) from the pelvis at \(worstAt)")
     }
 
     /// The mirror keeps the left leg on the figure's left, which the mannequin's mirror does not.

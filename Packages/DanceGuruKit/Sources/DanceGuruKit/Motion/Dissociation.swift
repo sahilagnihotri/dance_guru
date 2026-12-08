@@ -20,7 +20,10 @@
 /// rate jumps where a limit takes over (DG-41). Rounding never lets either limit be passed.
 enum Dissociation {
     /// The most the chest turns from the pelvis, degrees (Myers 2008: the top of the highest group mean, 61.8, taken
-    /// as 60; inside Montgomery's 41 to 81).
+    /// as 60; inside Montgomery's 41 to 81). A figure may set its own (`Step.chestFromPelvis`): the giro takes 90,
+    /// the chest to pelvis hard limit, so her chest comes square on him (round 14 ruling U2, DG-183: "chest facing
+    /// the leader as much as possible", https://fredosaurus.com/tango/giro/; Yang's "high degree of dissociation",
+    /// https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html).
     static let chestFromPelvis = 60.0
     /// The most the pelvis turns from where the feet put it toward the chest, degrees. Unsourced amount (T4).
     static let pelvisTowardChest = 45.0

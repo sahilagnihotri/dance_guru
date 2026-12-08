@@ -194,7 +194,15 @@ public struct CouplePoseSolver: Sendable {
         }
         return solved(from: from.pose(for: role), to: to.pose(for: role), t: t, offset: offset, body: body, lean: lean,
                       via: route?.via?.value(for: role) ?? [], collect: route?.collect?.value(for: role) ?? true,
-                      freeLeg: route?.freeLeg?.value(for: role), style: sequence.style)
+                      freeLeg: route?.freeLeg?.value(for: role), style: sequence.style,
+                      chestFromPelvis: chestCap(sequence, beat: beat))
+    }
+
+    /// The chest to pelvis cap of the step under `beat` (`Step.chestFromPelvis`).
+    func chestCap(_ seq: PracticeSequence, beat: Double) -> Double {
+        let b = min(max(beat, 0), seq.durationBeats)
+        let placed = seq.placed.last { $0.startBeat <= b } ?? seq.placed.first
+        return placed?.step.chestFromPelvis ?? Dissociation.chestFromPelvis
     }
 
     /// The movement under `beat`: the pose it starts from, the pose it ends in (both turned by the step's
@@ -240,7 +248,8 @@ public struct CouplePoseSolver: Sendable {
     /// `solve` with the free foot's move aside (`posed`).
     func solved(from: DancerPose, to: DancerPose, t: Double, offset: SIMD2<Double>,
                 body: (floor: SIMD2<Double>, torso: Double)? = nil, lean: Double = 0,
-                via: [SIMD2<Double>] = [], collect: Bool = true, freeLeg: FreeLeg? = nil, style: Style? = nil)
+                via: [SIMD2<Double>] = [], collect: Bool = true, freeLeg: FreeLeg? = nil, style: Style? = nil,
+                chestFromPelvis: Double = Dissociation.chestFromPelvis)
         -> (pose: BodyPose, aside: SIMD2<Double>, routed: Bool) {
         let d = dimensions
         var action = StyleAction.of(style)
@@ -383,7 +392,8 @@ public struct CouplePoseSolver: Sendable {
         let feetHipYaw = (moving == .left ? Self.meanAngle(moveYaw, standHipYaw)
                                           : Self.meanAngle(standHipYaw, moveYaw)) ?? stepTorso
         // Past a 60 deg twist the pelvis turns toward the chest and the chest gives way (DG-138, T4, `Dissociation`).
-        let (hipYaw, torso) = Dissociation.limited(hips: feetHipYaw, chest: stepTorso)
+        let (hipYaw, torso) = Dissociation.limited(hips: feetHipYaw, chest: stepTorso,
+                                                     chestFromPelvis: chestFromPelvis)
         // Hips back under a leaning chest: the floor plan's forward for a yaw is (-sin, cos).
         let facing = SIMD2(-sin(torso * .pi / 180), cos(torso * .pi / 180))
         let pelvisFloor = overFeet - facing * Embrace.hipsBack(lean: lean)

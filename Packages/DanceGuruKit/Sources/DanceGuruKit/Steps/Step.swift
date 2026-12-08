@@ -206,6 +206,9 @@ public struct Step: Codable, Identifiable, Equatable, Sendable {
     /// the left, 270 for the open reverse turn's three quarters to the left, -90 for a quarter turn to
     /// the right.
     public var endsTurnedBy: Double? = nil
+    /// The most the chest may turn from the pelvis in this figure, degrees (`Dissociation`). Absent in JSON (nil)
+    /// means `Dissociation.chestFromPelvis` (60). tango.giro.right sets 90 (round 14 ruling U2, DG-183).
+    public var chestFromPelvis: Double? = nil
 
     public var isLesson: Bool { kind == .lesson }
     public var durationBeats: Double { movements.last?.endBeat ?? 0 }
