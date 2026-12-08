@@ -94,6 +94,18 @@ def around(th, r, centre=(-0.06, 0.0)):
 # legs. She steps over his foot there, which the floor plan cannot show. Unchanged. DEFER(DG-138)
 PASADA_LA = 180
 PARADA_R2 = (-45, 0.43)
+# DG-185 (round 15): her standing foot's angle and her chest on F1 (her right steps forward across him) and F4 (the
+# pasada, her left steps forward past his foot). T5 wants each step straight from the collect point beside the standing
+# ankle; at the authored angles that took a foot 114 to 115 deg off her chest, over T4's 60 plus 45. Her chest keeps
+# toward him "as much as possible" ("Follower dissociates more and keeps chest toward the leader as much as possible",
+# fredosaurus.com/?p=28), that is, as near him as T4's 105 from her feet allows. F4: her right turns from 90 to 65.7,
+# the pasada runs straight forward from there, and her chest stands at 170.7, 105 from her feet and 9.3 short of facing
+# him; she then pivots 114.3 on her left to face him as she closes. It also clears own feet row follower 4 (0.034 m
+# into). F1 the same way (standing left 268.3, chest 163.3) put her right 0.035 m into her standing left (own feet row
+# follower 1, new) and failed FeetMotionTests' slowing through a 163 deg turn, so F1 keeps its authored 230 and 153.
+# Measured 2026-12-08 (agent-notes/sacada-r15.md).
+PARADA_F1 = (230, 153)
+PARADA_F4 = (65.7, 170.7)
 
 
 def parada():
@@ -105,12 +117,13 @@ def parada():
     # Her feet point along each step: left toward his left side, then a counterclockwise pivot so the
     # right steps forward across to his right side.
     f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=192.5, la=120, ra=147.5, pivot=-32.5)
-    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=153, a=230, pivot=110)
+    a1, t1 = PARADA_F1
+    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=t1, a=a1, pivot=a1 - 120)
     # She pivots about 140 degrees clockwise on her right to face the leader's left (angle 90) and
     # collects her left.
     a3 = 90
     lc = (R2[0], R2[1] - 0.12)
-    f3 = foll(lc[0], lc[1], R2[0], R2[1], "right", torso=153, a=a3, pivot=-140)
+    f3 = foll(lc[0], lc[1], R2[0], R2[1], "right", torso=t1, a=a3, pivot=a3 - a1)
     # His right reaches toward her right foot; 0.2 m between ankles puts his toe at her foot.
     dx, dy = R2[0] + 0.06, R2[1]
     dist = math.hypot(dx, dy)
@@ -119,7 +132,10 @@ def parada():
     l1 = lead(-0.06, 0, park[0], park[1], "left", torso=12.5)
     l2 = lead(-0.06, 0, park[0], park[1], "left", torso=-18)
     l4 = lead(-0.06, 0, hr[0], hr[1], "left", torso=-18, la=0, ra=ha)
-    f5 = foll(0.06, 0.35, R2[0], R2[1], "left", torso=180, la=PASADA_LA, ra=a3)
+    a4, t4 = PARADA_F4
+    f5 = foll(0.06, 0.35, R2[0], R2[1], "left", torso=t4, la=PASADA_LA if a4 is None else a4, ra=a3 if a4 is None else a4,
+              **({} if a4 is None else {"pivot": a4 - a3}))
+    f6 = FOLL0 if a4 is None else foll(0.06, 0.35, -0.06, 0.35, "right", pivot=180 - a4)
     notes = [
         "Parada means stop. From a forward ocho the leader stops the follower with his chest and rests his right foot against her right foot.",
         "The leader keeps his weight on his left the whole time and never steps onto the parada foot.",
@@ -140,7 +156,7 @@ def parada():
          "Wait on your right, you may decorate with your left"),
         (2, l4, f5, "Turn your chest left to invite her over your foot",
          "Step forward with your left past his foot"),
-        (2, LEAD0, FOLL0, "Bring your right foot home beside your left, no weight",
+        (2, LEAD0, f6, "Bring your right foot home beside your left, no weight",
          "Pivot to face him and close your right foot with weight"),
     ]), open_moves=[0, 1, 2, 3], closer="follower", contacts=[(3, "leader", "right", "right")])
 
@@ -157,6 +173,8 @@ def heading(frm, to):
 # (135), inside T4's 105. Straight, her free foot no longer passes through her standing foot (OwnFeetClearanceTests;
 # measured 2026-12-08, agent-notes/content-r14.md). None keeps 90.
 SACADA_A5 = 51.2
+SACADA_A1 = 210
+SACADA_T1 = 125
 
 # DG-179: his weight on the sacada step stands where her left was leaving, so the model, which puts each pelvis over
 # its weighted foot, brought the chests 0.020 m into each other there (OpenEmbraceDistanceTests, upright). Two sourced
@@ -189,9 +207,9 @@ def sacada():
     park = (0.08, -0.15)
     # Her feet turn 30 degrees toward the step, a little short of its line (about 48), so her hips do not
     # swing a full quarter turn past her chest when she pivots back to face his left.
-    a2 = 210
+    a2 = SACADA_A1
     f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=180, la=a2, ra=180, pivot=a2 - 180)
-    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=125, a=a2)
+    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=SACADA_T1, a=a2)
     # His right lands with weight 0.06 m short of where her left stood.
     dx, dy = L1[0] - park[0], L1[1] - park[1]
     d = math.hypot(dx, dy)

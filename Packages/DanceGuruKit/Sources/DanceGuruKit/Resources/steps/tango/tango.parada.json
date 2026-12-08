@@ -37,11 +37,11 @@
      "cue": {"leader": "Rest your right foot against her right foot, no weight on it", "follower": "Wait on your right, you may decorate with your left"}},
     {"start_beat": 6, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.138, 0.198], "angle": -45.0}, "weight": "left", "torso": -18, "pivot": 0.0},
-     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [0.279, 0.339], "angle": 90}, "weight": "left", "torso": 180, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 65.7}, "right": {"pos": [0.279, 0.339], "angle": 65.7}, "weight": "left", "torso": 170.7, "pivot": -24.3},
      "cue": {"leader": "Turn your chest left to invite her over your foot", "follower": "Step forward with your left past his foot"}},
     {"start_beat": 8, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
-     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 114.3},
      "cue": {"leader": "Bring your right foot home beside your left, no weight", "follower": "Pivot to face him and close your right foot with weight"}}
   ]
 }

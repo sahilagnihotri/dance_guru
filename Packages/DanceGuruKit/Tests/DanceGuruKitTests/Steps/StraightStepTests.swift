@@ -9,13 +9,15 @@ import simd
 /// authored headings (main's ruling, agent-notes/content-r14.md). tango.sanguchito follower 6, her pasada, left the
 /// rows in round 15 (DG-187, main's ruling): it starts from her own sandwich of his foot, her right closed on its far
 /// side ("make sure you sandwich his foot too, before going over", tanguito.co.uk/?p=19881), not from a collect
-/// point beside her left, and steps forward from there over his toes, round him.
+/// point beside her left, and steps forward from there over his toes, round him. tango.parada follower 4, her pasada,
+/// joined in round 15 (DG-185): her chest keeps as near him as T4 allows, "as much as possible" (fredosaurus.com/?p=28).
 @Suite("Straight steps after the pivot")
 struct StraightStepTests {
     /// Figure, follower movement, and whether the step runs back (true) or forward.
     static let rows: [(id: String, k: Int, back: Bool)] = [
         ("tango.sanguchito", 1, true),
         ("tango.sacada", 5, false),
+        ("tango.parada", 4, false),
     ]
 
     /// Degrees a step may run off straight. The headings are written to 0.1 deg.

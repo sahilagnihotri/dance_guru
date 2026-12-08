@@ -136,3 +136,25 @@ Gate on a clean 24af0fb export plus the five paths:
 - App unit suite: passed.
 
 Falsified: with HEAD's sanguchito JSON in the gate export, OwnFeetClearanceTests fails on leader 4 (0.041) and follower 6 (0.034). StraightStepTests passes on HEAD's JSON, since follower 6 left its rows. The ankle-measured SacadaFamily check failed on the new JSON at 0.207, as seen in the first K3 kit run.
+
+## 2026-12-08 DG-185 part 1: parada F4 (pasada) straight
+
+Source: fredosaurus.com/?p=28, "Follower dissociates more and keeps chest toward the leader as much as possible". Main relayed it as verbatim (HTTP 200). I read it as "her chest as near him as T4's 105 from her feet allows".
+
+For each row, the standing angle T5 needs (t5solve) and the chest that angle needs:
+
+| Row | T5 standing | Chest needed | Result |
+|---|---|---|---|
+| parada F0 | right 46 (turn -134) | 151 (41 off him) | not tried, see below |
+| parada F1 | left 268.3 | 163.3 | new own feet row follower 1, 0.035 m into, and FeetMotion freeFootPassesTheCollectPointAtSpeed fails (163 deg turn does not slow) |
+| parada F4 | right 65.7 | 170.7 | landed: straight, own feet follower 4 cleared |
+| sacada F1 | left 238.7 | 133.7 | blocked: foot_routes.py ROUTES lists sacada follower 1 for a beside route, which no longer exists, so the generator raises. Not my file; asked main |
+
+Parada F0 as a back step needs standing right 268.6 (turn +88.6) with the chest left at 192.5. Feet would be 76 and 104 off her chest. fredosaurus.com/tango/parada/ says "This covers only the parada from the follower's back cross (eg back ocho)", but the figure would become a back-ocho parada with new cues. That is proposed to main, not done.
+
+Landing gate on a clean 558356b export plus my four paths:
+- Kit: 329 tests, 0 failed, 0 skipped, 62 known.
+- Own feet: 42 held, from 43.
+- App unit suite: passed.
+
+Falsified: with HEAD's parada JSON, StraightStepTests parada 4 is -22.56 deg off, and OwnFeetClearanceTests parada follower 4 is 0.030 m into.
