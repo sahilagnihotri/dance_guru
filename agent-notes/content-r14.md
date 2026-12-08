@@ -59,3 +59,10 @@ Export DerivedData/content-r14-2: HEAD 0f5129d, DerivedData/content-r14-open.pat
   6, salida.cruzada beat 10; ballroom follower level rows (five.step 0.075, side.step 0.065, rock.turn 0.065, ORT
   0.058, back.corte 0.025) as before; the two probe heel tests as expected.
 So the patch clears 1 of the 6 shod Argentine rows (ocho.cortado); sanguchito stays 1 mm short. Heels stay off.
+
+## 2026-12-08: lean option probe (scratch, DerivedData/content-r14-probe/gen60)
+
+Same generator at OPEN_APART 0.60 (full 10 deg lean from today's leanRoom), drawn chest gap with the lean, maximum
+over each figure (settled poses): parada 0.156, sacada 0.157, sanguchito 0.150, ocho.cortado 0.142, ochos.forward
+0.151, ochos.back and vals.ochos.back 0.181 mid step. So with today's full lean the band's middle (0.127) sits near
+0.56 to 0.57 apart, not 0.60. Not landed: the distance waits on body-r14's lean model.
