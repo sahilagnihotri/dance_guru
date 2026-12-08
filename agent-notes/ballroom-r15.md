@@ -57,3 +57,17 @@ Measured (filtered kit: partner legs, own feet, margins, level, grounding):
 - Falsified: besideRouteBeyond [0] fails 6 rows (ORT L0 0.017, F0 0.032; promenade L0 0.017, L1 0.021, F0 0.020,
   F1 0.026 m into the standing foot); her cross 0 fails ORT F1 (0.032 m into it at beat 1.48). Without the
   exemption everyFigureClearsTheMarginOrIsExempt fails on both figures at 0.0660 (seen in every probe).
+
+### Main's rulings (2026-12-08) and the ORT landing
+
+- ORT exemption at 0.0660 granted (static pinch, beats 0.75 to 1.20). Promenade held until the dancecentral page is checked.
+- ORT only, on a clean export of HEAD d58be84 plus my files: kit 327 of 327 passed, 0 skipped, 107 known, 50 own feet
+  rows held (ORT L0, F0, F1 out). The promenade JSON is byte for byte HEAD's.
+- Verified dancecentral progressive link (https://www.dancecentral.info/ballroom/international-style/tango/progressive-link),
+  read 2026-12-08, verbatim: leader "Q: LF forward in CBMP ... This first step is a very small step, very strong CBMP
+  feel, very tight, using inside L knee next to outside of Lady's L knee, mini contra check"; follower "RF strong CBMP
+  (underneath body, crossing in the back more to give Man room to step, otherwise Lady's R leg blocks Man's L leg)" and
+  "RF follows where center moves. R toe in, outside edge first, small step. (Some coach says big step, depending on
+  partnership.)"; also "RF is one floor board off to R, giving it room for Man and Lady to step through in the middle".
+  So link step 1 is a named small step, and T8's own rule for small steps applies (leave the line sideways, not lengthen).
+  Closed promenade page, verbatim: "The feeling is that | Lady is | dancing at Man's right edge."
