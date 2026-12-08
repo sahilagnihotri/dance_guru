@@ -108,6 +108,23 @@ PARADA_F1 = (230, 153)
 PARADA_F4 = (65.7, 170.7)
 
 
+# DG-69 (round 15, heels): her free left passes her standing right through one point beside its ankle, (out, along) in
+# metres in the standing foot's frame, instead of the solver's collect point 0.08 m out. In the heeled sandal
+# (HumanRig's shod overlay) the step forward out of the pivot clipped the standing foot as it left: parada F4 0.001 m
+# into at beat 6.73 and sacada F5 0.010 m at 8.73. 0.10 m out clears both shod, and the bare kit is unchanged (329, 0
+# failed, 62 known). Both steps still land straight from the collect point (T5, StraightStepTests). The 0.10 is unsourced
+# tuning (agent-notes/sacada-r15.md, 2026-12-08). Sacada F1 (0.006 m shod) passes by foot_routes.py's lane, not here.
+BESIDE_VIA = {"parada4": (0.10, 0.0), "sacada5": (0.10, 0.0)}
+
+
+def beside_via(key, S, a):
+    v = BESIDE_VIA.get(key)
+    if v is None:
+        return {}
+    P = add(add(S, rt(a), -v[0]), fw(a), v[1])
+    return {"via": {"follower": [[r3(P[0]), r3(P[1])]]}, "collect": {"follower": False}}
+
+
 def parada():
     # The leader stays on his left the whole figure, so his right is free to stop her.
     # She ochos around him: left forward to his left side, then right forward across to his right side.
@@ -155,7 +172,7 @@ def parada():
         (1, l4, f3, "Rest your right foot against her right foot, no weight on it",
          "Wait on your right, you may decorate with your left"),
         (2, l4, f5, "Turn your chest left to invite her over your foot",
-         "Step forward with your left past his foot"),
+         "Step forward with your left past his foot", beside_via("parada4", R2, a4)),
         (2, LEAD0, f6, "Bring your right foot home beside your left, no weight",
          "Pivot to face him and close your right foot with weight"),
     ]), open_moves=[0, 1, 2, 3], closer="follower", contacts=[(3, "leader", "right", "right")])
@@ -250,7 +267,7 @@ def sacada():
         (1, l4, f3, "Rock back onto your left", "Wait on your right"),
         (1, l5, f3, "Close your right beside your left, no weight, chest still toward her", "Wait on your right"),
         (2, LEAD0, f4, "Turn your chest to face her and invite her back in front of you",
-         "Step forward with your left in front of him"),
+         "Step forward with your left in front of him", beside_via("sacada5", R2, a5)),
         (2, LEAD0, f5, "Stay with her as she closes", "Pivot to face him and close your right foot with weight"),
     ]), open_moves=[0, 1, 2, 3, 4], closer="follower", contacts=[(2, "leader", "right", "left")],
         apart={1: SACADA_CROSS_APART})

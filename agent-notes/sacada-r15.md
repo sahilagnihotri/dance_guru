@@ -158,3 +158,22 @@ Landing gate on a clean 558356b export plus my four paths:
 - App unit suite: passed.
 
 Falsified: with HEAD's parada JSON, StraightStepTests parada 4 is -22.56 deg off, and OwnFeetClearanceTests parada follower 4 is 0.030 m into.
+
+## 2026-12-08 DG-69 shod rows in my figures
+
+Shod overlay: DerivedData/content-r13-probe/shod.patch (HumanRig and OwnFeet hunks applied; the FootAngleTests hunk rejected and was deleted, per the heels-r15 recipe).
+
+Shod own feet failures on f47e9c3, my figures only:
+
+| Row | Depth | Beat |
+|---|---|---|
+| sacada F1 | 0.006 m into | 2.62 |
+| sacada F5 | 0.010 m into | 8.73 |
+| parada F4 | 0.001 m into | 6.73, new with f47e9c3's straight pasada |
+
+Fix: her free left passes one via point 0.10 m out beside her standing right ankle, instead of the solver's 0.08 m collect point (BESIDE_VIA). The 0.10 is unsourced.
+- Shod: parada F4 and sacada F5 clear. Sacada F1 is still 0.006 m into; it is foot_routes.py's lane, and goes with the sacada F1 T5 work.
+- Shod full kit: no failure in parada, sacada or sanguchito. The remaining failures are ORT legs 0.057, the five.step level, giro.right margin 0.0658 and cortado F0 0.004, none of them mine.
+- Bare full kit on f47e9c3 plus this: 329 tests, 0 failed, 0 skipped, 62 known.
+- App unit suite: passed. xcodebuild printed two empty "SwiftCompile failed with exit code 0" lines, then ran the tests, and the command exited 0.
+- Falsified (shod): HEAD's JSON fails parada F4 at 0.001 and sacada F5 at 0.010, from the first shod run above. The bare kit has no test that sees it; only the shod overlay does.
