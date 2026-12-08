@@ -505,9 +505,9 @@ def salida_cruzada():
          "Count 3: walk forward with your left, outside her right foot", "Count 3: walk back with your left"),
         (2, lead(-0.48, 0, -0.36, 0.35, "right"), foll(-0.24, 0.35, -0.36, 0.7, "right"),
          "Count 4: walk forward with your right", "Count 4: walk back with your right"),
-        (2, lead(-0.48, 0.35, -0.36, 0.35, "right"), foll(-0.54, 0.67, -0.36, 0.7, "left"),
+        (2, lead(-0.48, 0.35, -0.36, 0.35, "right"), foll(-0.54, 0.69, -0.36, 0.7, "left"),
          "Count 5: bring your left beside your right without weight", "Count 5: cross your left foot in front of your right: the cruzada"),
-        (2, lead(-0.42, 0.65, -0.36, 0.35, "left"), foll(-0.54, 0.67, -0.42, 1.0, "right"),
+        (2, lead(-0.42, 0.65, -0.36, 0.35, "left"), foll(-0.54, 0.69, -0.42, 1.0, "right"),
          "Count 6: walk forward with your left, in line with her", "Count 6: reach straight back with your right and uncross"),
         (2, lead(-0.42, 0.65, -0.18, 0.65, "right"), foll(-0.18, 1.0, -0.42, 1.0, "left"),
          "Count 7: step to the side with your right", "Count 7: step to the side with your left"),
@@ -542,9 +542,9 @@ def baldosa(style="tango", beats=2):
          "Count 1: step back with your right foot, a small step", "Count 1: step forward with your left foot"),
         (2, lead(B8_LEFT2, -0.35, 0.06, -0.35, "left"), foll(0.06, 0, -0.36, 0, "right"),
          "Count 2: side step to your left", "Count 2: side step to your right"),
-        (2, lead(B8_LEFT2, -0.35, round(-0.36 - B8_OUT3, 3), 0, "right"), foll(-0.24, 0.35, -0.36, 0, "left"),
+        (2, lead(B8_LEFT2, -0.35, round(-0.36 - B8_OUT3, 3), 0, "right"), foll(-0.24, 0.37, -0.36, 0, "left"),
          "Count 3: forward with your right, outside her right foot", "Count 3: back with your left"),
-        (2, lead(-0.42, 0.35, round(-0.36 - B8_OUT3, 3), 0, "left"), foll(-0.24, 0.35, -0.42, 0.7, "right"),
+        (2, lead(-0.42, 0.35, round(-0.36 - B8_OUT3, 3), 0, "left"), foll(-0.24, 0.37, -0.42, 0.7, "right"),
          "Count 4: forward with your left, into her track", "Count 4: back with your right"),
         (2, lead(-0.42, 0.35, -0.18, 0.35, "right"), foll(-0.18, 0.7, -0.42, 0.7, "left"),
          "Count 5: side step to your right", "Count 5: side step to your left"),
@@ -728,6 +728,12 @@ def basic8():
     # Count 3: his right B8_OUT3 outside her right (her right stands at -0.36); his left on count 4 at -0.48, on or
     # just inside that line (the salida cruzada's count 5 is the same mark). Count 6: both step B8_STRIDE6 (his left
     # from 0.35, her right from 0.70).
+    # In heels (DG-69) she stands about 4.5 cm taller on the same legs, so her legs come nearer his. Her count 3 back
+    # step lands 0.37 from his line (was 0.35) and her cruzada sits 0.01 m in front of her right (was 0.03, here and
+    # in the salida cruzada): with the 7.5 cm sandal her legs then keep 0.0739 m from his (0.0609 before, his left shin
+    # and her left shin as he walks in on count 6) and her count 6 back step lands on the ball (-13.4 deg, was -0.56);
+    # barefoot 0.0865 (0.0736). The baldosas keep counts 1 to 3 the basic eight's, so they take the 0.37 too. The
+    # 0.02 m moves are the app's own, the smallest that cleared both (agent-notes/heels-r15.md).
     X3 = round(-0.36 - B8_OUT3, 3)
     X4 = -0.48
     Y6 = round(0.35 + B8_STRIDE6, 3)
@@ -743,9 +749,10 @@ def basic8():
          "Count 5 is the cruzada: the follower crosses the left foot in front of the right, a very small step. The leader only closes: his right foot arrives beside his left and takes the weight, with no travel forward.",
          "Count 6: the leader's left walks forward in line, on the track of her right foot, as her right reaches straight back by the same length and she uncrosses. Counts 7 and 8 are a side step (his right, her left) and a close.",
          "Choice made: on count 3 his right foot lands one track (0.12 m) outside her right foot. Sources say outside her right leg and give no distance.",
+         "Choice made: her back step on count 3 is a little longer than his forward step, so her legs keep room from his when she dances in heels. Sources give no length.",
          "Choice made: after the side step on count 2 his feet are 0.58 m apart and hers 0.42 m, so on count 3 his right lands outside her right foot and still 0.04 m to the right of his left, without crossing his feet. Sources say only that he steps a little further.",
          "Choice made: sources differ on who closes the sideways gap after count 3 and when. Here she comes 0.06 m toward him on count 4, his left lands just inside the line of his right foot, and his right closes on the inside on count 5.",
-         "Choice made: her crossed left foot sits 0.12 m to her right of her right foot and 0.03 m in front of it. Sources say only that the cross is very small. A tighter cross (0.08 m beside, 0.08 m in front) measured 0.045 m between the legs in the app as he closes.",
+         "Choice made: her crossed left foot sits 0.12 m to her right of her right foot and 0.01 m in front of it. Sources say only that the cross is very small. A tighter cross (0.08 m beside, 0.08 m in front) measured 0.045 m between the legs in the app as he closes.",
          "Choice made: count 6 is 0.30 m for both dancers, shorter than an ordinary 0.35 m stride. No source shortens this step. In the app a full stride takes his left foot past her crossed foot and the legs measure 0.017 m apart at best, so 0.30 m is the app's own constraint and not a teaching point.",
         ],
         [
@@ -756,16 +763,16 @@ def basic8():
           p(f(0.06, 0.0, 180), f(-0.36, 0.0, 180), 'right', 180),
           "Side step to your left, a little further than she goes", "Side step to your right"),
          (2, p(f(B8_LEFT2, -0.35, 0), f(X3, 0.0, 0), 'right', 0),
-          p(f(-0.24, 0.35, 180), f(-0.36, 0.0, 180), 'left', 180),
+          p(f(-0.24, 0.37, 180), f(-0.36, 0.0, 180), 'left', 180),
           "Walk forward with your right, outside her, on your left", "Walk back with your left; he passes outside on your right"),
          (2, p(f(X4, 0.35, 0), f(X3, 0.0, 0), 'left', 0),
-          p(f(-0.24, 0.35, 180), f(-0.42, 0.7, 180), 'right', 180),
+          p(f(-0.24, 0.37, 180), f(-0.42, 0.7, 180), 'right', 180),
           "Walk forward with your left, starting to come back in front of her", "Walk back with your right, a little toward him"),
          (2, p(f(X4, 0.35, 0), f(-0.36, 0.35, 0), 'right', 0),
-          p(f(-0.54, 0.67, 180), f(-0.42, 0.7, 180), 'left', 180),
+          p(f(-0.54, 0.69, 180), f(-0.42, 0.7, 180), 'left', 180),
           "Close your right foot beside your left and change weight", "Cross your left foot in front of your right: the cruzada"),
          (2, p(f(-0.42, Y6, 0), f(-0.36, 0.35, 0), 'left', 0),
-          p(f(-0.54, 0.67, 180), f(-0.42, F6, 180), 'right', 180),
+          p(f(-0.54, 0.69, 180), f(-0.42, F6, 180), 'right', 180),
           "Walk forward with your left, in line with her", "Reach straight back with your right and uncross"),
          (2, p(f(-0.42, Y6, 0), f(-0.18, Y6, 0), 'right', 0),
           p(f(-0.18, F6, 180), f(-0.42, F6, 180), 'left', 180),
@@ -794,15 +801,18 @@ def ocho_cortado():
         ["A cut ocho: the follower starts a forward ocho, the leader stops it, and the follower turns back square before the couple walks on and closes.",
          "The cut is the pause and reversal on count 2. The follower's chest stays toward the leader while the hips pivot, as in a normal ocho.",
          "Choice made: this is the most commonly taught outline, a forward ocho step, a stop that squares the couple, then a walk and close. Teachers differ on the exact feet and on what follows the cut, so a teacher should check it."],
+        # Her forward ocho step lands 0.07 m behind his line, 0.02 m farther than before, so in heels (DG-69) her left shin
+        # keeps 0.0749 m from his as he steps forward on count 3 (0.0576 before; barefoot 0.0770, was 0.0609).
+        # The app's own choice, no source gives the distance (agent-notes/heels-r15.md).
         # Her chest in the cut stays square to his, which has turned -15: "The follower's chest stays toward the leader
         # while the hips pivot" (the note below; Fredosaurus ?p=28), 30 deg off her feet at 135, inside the T4 60. Square
         # to the room (180) put her left shoulder 0.12 to 0.16 m to his left, out of reach of his right shoulder blade
         # (HumanRigTests.handsRestOnThePartnersBack at 1.81 to 2.32; measured 2026-12-08, agent-notes/content-r14.md).
         [(2, p(f(-0.06, 0, 0), f(0.06, -0.3, 0), "right", -15),
-          p(f(-0.1, 0.05, 135), f(-0.06, 0.35, 135), "left", 165, -45),
+          p(f(-0.1, 0.07, 135), f(-0.06, 0.35, 135), "left", 165, -45),
           "Step back with your right, turning your chest to the right", "Pivot and step forward with your left"),
          (2, p(f(-0.06, 0, 0), f(0.06, -0.3, 0), "left", 0),
-          p(f(-0.1, 0.05, 180), f(-0.06, 0.35, 180), "right", 180, 45),
+          p(f(-0.1, 0.07, 180), f(-0.06, 0.35, 180), "right", 180, 45),
           "Stop the ocho: change weight onto your left and bring your chest back to the middle",
           "Pivot to face your partner and change weight onto your right"),
          (2, p(f(-0.06, 0, 0), f(0.06, 0.3, 0), "right", 0),

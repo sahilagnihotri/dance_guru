@@ -69,7 +69,8 @@ struct ClearanceMarginTests {
     /// would make these figures less true to the dance. Values are the closest approach measured on 2026-12-04
     /// (agent-notes/content-r9.md); each may not fall more than 3 mm below it, nor below the rule. The ruling
     /// named five figures; baldosa (0.088), basic8 and salida cruzada (0.073) now clear the margin and are held
-    /// to it by `everyFigureClearsTheMarginOrIsExempt`.
+    /// to it by `everyFigureClearsTheMarginOrIsExempt`. So does the ocho cortado since DG-69 moved her forward ocho
+    /// step 0.02 m back for heels (0.077 barefoot, 0.075 in the 7.5 cm sandal, agent-notes/heels-r15.md).
     ///
     /// DG-60 adds the four step giro to the right (0.0662 m), measured 2026-12-05 (agent-notes/content-r12.md): in a
     /// close embrace giro "leg contact is not something to fear" and stepping wide to avoid his leg is "a common
@@ -94,7 +95,7 @@ struct ClearanceMarginTests {
     /// short", https://www.dancecentral.info/ballroom/international-style/tango/tango-technique), and stands 0.06 m
     /// across and 0.03 m behind her standing left ankle, as in the rock turn above. Only his step length moves it: at
     /// 0.30 m, in a probe, the figure came to 0.058 m and his pelvis moved 0.033 m against its 0.014 pin.
-    static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649, "tango.ocho.cortado": 0.0612,
+    static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649,
                                            "tango.giro.right": 0.0662, "tango.giro.left": 0.0638, "vals.turn": 0.0644,
                                            "ballroom.tango.open.reverse.turn": 0.0660]
 

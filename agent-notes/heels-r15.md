@@ -145,3 +145,20 @@ the standing foot at beat 0.66 to 0.71, sole 0.008 m up; bare it clears.
   without explicit points ("tango.ocho.cortado follower 0: no beside then across route").
 So no content route clears it; it needs the solver (collect beside a pivoting standing foot in heels), which is
 ballroom-r15's. No solver diff from me.
+
+## 2026-12-08: spacing landed (basic8, salida.cruzada, baldosas, ocho.cortado), cortado pin removed
+
+On 581ecfb (luna's media luna). Generator reproduced 581ecfb byte for byte before the change. Same patch as the
+prototype (DerivedData/heels-r15-spacing.patch); ClearanceMarginTests: tango.ocho.cortado leaves `exempt` (0.0612),
+doc line says why.
+- Bare (export heels-r15-L): kit 328 passed, 0 skipped, 65 known issues. Legs basic8 and salida 0.086, cortado
+  0.077, baldosas 0.101.
+- Shod (heels-r15-Ls, same + shod overlay): 17 failing issues, none in these figures: basic8 and salida 0.074,
+  cortado 0.075, baldosas 0.084; backStepsLandOnTheBall passes (127 checked); everyFigureClearsTheMargin passes.
+  Other shod rows: giro.left 0.0457, giro.right 0.0502 (luna), ORT 0.0567 at 1.60 his right shin, her right thigh
+  (pin 0.066, new since 873c3e9) and ballroomOnlyTheRightThighsComeCloser, own feet five.step F1, media.luna F5
+  0.004 (new since 581ecfb), cortado F0 0.004 at 0.71, sacada F1 0.006, F5 0.010, ballroom levels (5 rows).
+- Falsified (heels-r15-h, 581ecfb content + shod overlay): backStepsLandOnTheBall fails basic8 and salida beat 10 at
+  -0.564, everyFigureClearsTheMargin fails "tango.basic8 0.0609", "tango.salida.cruzada 0.0609", and cortado is
+  0.0576 against its pin. With the patch all three pass.
+- ocho.cortado F0 shod re-measured on 581ecfb: still 0.004 at 0.71 (restedPivot covers the giro family only).
