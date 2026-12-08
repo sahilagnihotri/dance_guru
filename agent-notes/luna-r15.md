@@ -203,3 +203,23 @@ Applied to moveYaw and to besidePlan's freeAt; routes keep their own yaw.
   ankle is within collectedWithin 0.125, an existing bound, returning to the marks' heading by the end) is the
   next thing to try; his start at 0.1 m is inside 0.125, so it may well break vals.turn the same way.
 Held. No fitted threshold tried.
+
+## 2026-12-08: round 15 summary (luna-r15, standing down)
+
+Landed:
+- 581ecfb DG-181: media luna straight steps. Her forward left goes through the collect point (authored route), and
+  CouplePoseSolver.restedPivot lets a collected pivot rest. Own feet 50 -> 45 held; giro.left pin moved to its
+  measured 0.0638.
+- 9782da9 DG-69: the giros open the embrace 0.04 m while she circles (T16, FWF p.174), and giro.left's close walks
+  round her circle. Legs barefoot 0.0856 / 0.0846, in heels 0.075 / 0.066. Both exempt pins removed, and
+  GiroAxisTests allows one opening per figure.
+- 50bc043 DG-69: media luna movement 5 takes the mirrored collect-point route. Clears the heels-only own feet
+  row (0.004 m).
+
+Held, recorded under DG-69:
+- ocho.cortado F0 in heels. A free-foot heading that turns with the pivot clears it (and sacada F5), but breaks
+  vals.turn legs (0.0084 m, his free right turned while still on its start mark). Not landed; the gated version
+  was not tried.
+
+Left in heels after my work, own feet: cortado F0, sacada F1, sacada F5. Scratch exports DerivedData/luna-r15-*
+and the patches there are disposable. I hold no uncommitted edits.
