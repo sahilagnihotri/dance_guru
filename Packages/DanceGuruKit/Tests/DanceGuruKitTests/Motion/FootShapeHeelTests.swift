@@ -23,6 +23,10 @@ struct FootShapeHeelTests {
         return (at(c.heel), at(c.ball))
     }
 
+    /// The dancer barefoot, whatever shoes the rig wears by default (DG-69: shod by default once every gate
+    /// holds in heels), so these tests compare shoes against bare feet either way.
+    static func barefoot(_ role: Role) -> HumanRig { HumanRig.for(role).wearing(heel: 0) }
+
     @Test func noHeelIsTheBareFoot() {
         let bare = FootShape(ankleHeight: 0.071)
         #expect(bare.restPitch == 0 && bare.standHeight == 0.071)
@@ -101,10 +105,10 @@ struct FootShapeHeelTests {
         let solver = CouplePoseSolver(), d = solver.dimensions
         let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.walk" })
         let b = solver.pose(sequence: CouplePoseSolverTests.single(step), atBeat: 0, role: .follower)
-        let bare = HumanRetarget.refit(b, to: .follower, solverAnkleHeight: d.ankleHeight)
+        let bare = HumanRetarget.refit(b, to: Self.barefoot(.follower), solverAnkleHeight: d.ankleHeight)
         let shod = HumanRetarget.refit(b, to: HumanRig.follower.wearing(heel: HumanRig.sandalHeel),
                                        solverAnkleHeight: d.ankleHeight)
-        #expect(HumanRig.follower.standHeight == HumanRig.follower.ankleHeight)
+        #expect(Self.barefoot(.follower).standHeight == HumanRig.follower.ankleHeight)
         #expect(abs(bare.leftFoot.y - HumanRig.follower.ankleHeight) < 1e-9)
         #expect(abs(shod.leftFoot.y - Self.sandal.standHeight) < 1e-9)
         #expect(abs(shod.rightFoot.y - Self.sandal.standHeight) < 1e-9)
@@ -139,8 +143,8 @@ struct FootShapeHeelTests {
                     let rig = HumanRig.for(role).wearing(heel: heel)
                     let bent = HumanRetarget.refit(b, to: rig, solverAnkleHeight: d.ankleHeight)
                     let plain = HumanRetarget.refit(b, to: rig, solverAnkleHeight: d.ankleHeight, kneeBend: 0)
-                    let bare = HumanRetarget.refit(b, to: .for(role), solverAnkleHeight: d.ankleHeight)
-                    #expect(bare == HumanRetarget.refit(b, to: .for(role), solverAnkleHeight: d.ankleHeight, kneeBend: 0))
+                    let bare = HumanRetarget.refit(b, to: Self.barefoot(role), solverAnkleHeight: d.ankleHeight)
+                    #expect(bare == HumanRetarget.refit(b, to: Self.barefoot(role), solverAnkleHeight: d.ankleHeight, kneeBend: 0))
                     let extra = HumanRig.kneeBend(heel: heel)
                     for (x, y) in [((bent.leftHip, bent.leftKnee, bent.leftFoot), (plain.leftHip, plain.leftKnee, plain.leftFoot)),
                                    ((bent.rightHip, bent.rightKnee, bent.rightFoot), (plain.rightHip, plain.rightKnee, plain.rightFoot))] {
