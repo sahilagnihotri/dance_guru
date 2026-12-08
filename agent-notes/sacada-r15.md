@@ -195,3 +195,18 @@ Falsified: with HEAD's sacada JSON, StraightStepTests sacada 1 is 27.4 deg off.
 Left in DG-185:
 - parada F1 is held (main's ruling);
 - parada F0 becomes a back-ocho parada (main's ruling), next.
+
+## 2026-12-08 DG-185 parada F0 as a back-ocho parada: two candidates, neither landed
+
+F0 is her left stepping back, straight from the collect point: her standing right turns to 268.6 (+88.6) and her chest stays at 192.5. The generator now takes this from PARADA_F0. The knob reproduces HEAD byte for byte; it is uncommitted in the tree.
+
+- P1 keeps F1 as authored (230, 153). The bare kit fails own feet on parada follower 1, 0.019 m into at beat 2.69.
+- P2 makes F1 a straight back cross: standing left 71.6, pivot 163, T5 rows F0 and F1. The parada follower 0 own feet row clears. FootPathTests.footRestsWhereItTurnsBack then fails on parada m1, slowest 0.055 of its fastest (under 0.015 is needed).
+  - Why: the free right reverses at the collect point while her standing left pivots 163 degrees. The test puts the collect point at the start angle, where the turn is about 179.9. The solver's knot turns with the pivot, so the path never quite turns back and the FootPath turn-back floor never reaches full rest.
+  - FootPath and the solver are not my paths.
+- P3 makes F1 a straight forward step (standing left 268.3, chest 163.3, 105 off her feet).
+  - Bare: kit 329 tests, 0 failed, 0 skipped, 61 known; held 41.
+  - Shod: only the failures that are not mine (ORT legs, five.step level, giro.right margin, cortado F0).
+  - But F1 is then a forward step, and the parada lands on it. That is a front-ocho parada again, so I do not read it as meeting the ruling.
+
+Waiting on main: P3 as it stands, or P2 with a solver change (the collect knot rests through the pivot) from whoever owns FootPath.
