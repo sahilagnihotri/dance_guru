@@ -57,3 +57,36 @@ Back step in heels: the landing rule stays as sourced (Laguna 2020, ball then he
 different back step in tango heels; Tango-L threads (https://mailman.mit.edu/pipermail/tango-l/2007-March/003263.html
 and nearby) are opinions on ball versus heel and give nothing heel specific. The two rows left (basic8, salida.cruzada
 beat 10, -0.56 deg) are the partner floor cutting the release, content spacing as body-r13 measured.
+
+## 2026-12-08: step 2b, does a body or shoe change clear any row? (main's question)
+
+Argentine partner legs as LegClearanceTests measures them (refit only, no foot pitch, so heel pitch and toe contact
+do not enter), worst over the figure every 0.05 beat; his heel L, her heel F (probe Probe/HeelsProbe2.swift, export
+heels-r15-1):
+
+| figure | bare | L 0.025 F 0 | L 0 F 0.075 | F 0.050 | F 0.060 | F 0.064 | F 0.075 | F 0.085 | F 0.075 no extra knee bend | F 0.075 bend x2 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| giro.left | 0.0629 | 0.0618 | 0.0473 | 0.0531 | 0.0497 | 0.0486 | 0.0457 | 0.0436 | 0.0599 | 0.0318 |
+| giro.right | 0.0675 | 0.0695 | 0.0483 | 0.0579 | 0.0548 | 0.0536 | 0.0502 | 0.0476 | 0.0628 | 0.0379 |
+| ocho.cortado | 0.0609 | 0.0581 | 0.0547 | 0.0610 | 0.0597 | 0.0591 | 0.0576 | 0.0564 | 0.0592 | 0.0554 |
+| basic8, salida.cruzada | 0.0736 | 0.0757 | 0.0592 | 0.0664 | 0.0642 | 0.0633 | 0.0609 | 0.0590 | 0.0681 | 0.0531 |
+
+His heel barely matters; hers does, and so does the sourced knee bend (Titchenal, 3.41 deg in the sandal): it
+moves her knee about 1.3 cm out of the hip to ankle line, toward him in these frames. At these near straight legs
+the bend costs 1 to 1.4 cm of shin clearance while giving back only 1 to 7 mm of height. That is why the giros got
+worse shod: bare their worst pair is thighs at 6.35, shod it is his right shin against her left shin at 7.30.
+
+Full kits, every gate:
+- heels-r15-3, her heel 0.05 (Regina's lowest tango heel, R6), knee bend by source: 12 failing issues. Clear:
+  ocho.cortado legs (0.0610), five.step F1, ballroom side.step and rock.turn levels. Still failing: giro.left 0.0531,
+  giro.right 0.0579, basic8 and salida.cruzada 0.0664 and back steps -3.82 (need -5), own feet cortado F0 0.002,
+  sacada F1 0.003, sacada F5 0.007, levels five.step 0.070, ORT 0.054, back.corte 0.022.
+- heels-r15-4, sandal 0.075, knee bend off: 20 failing issues. Legs better (giro.left 0.0599, giro.right 0.0628,
+  cortado 0.0592, basic8 0.0681), but none reaches its gate, and the level gets worse on every ballroom row
+  (five.step 0.079, side.step 0.070, rock.turn 0.069, ORT 0.062, promenade 0.043, back.corte 0.028); the ORT back step
+  goes back to 5.28 deg off flat (the d68c5e6 fix needs the bend). Own feet rows unchanged (the bend moves no foot).
+
+Conclusion: no single sourced body or shoe value clears any of the giro, basic8 or salida rows. A lower heel helps
+everything a little, but choosing 5 cm because it passes would be fitting the gate. The bend helps the level and
+hurts the legs; dropping it is unsourced (R6 has 3.41 from Titchenal, Weitkunat's standing +2.4 at 9 cm is the
+only other figure) and still does not clear. Heel pitch and toe contact do not enter the Argentine leg gate at all.
