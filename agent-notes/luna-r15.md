@@ -75,3 +75,20 @@ pivot, then step out", main's 2026-12-05 ruling the test encodes).
   (pinned 0.0629), giro.right 0.0675, vals.turn 0.0644, media luna 0.092 at 2.25. BACK-HAND tango.media.luna worst
   0.0086 m in front at beat 6.929, arm 0.970 of reach (HEAD's media luna -0.0640): under the 0.035 gate, noted because
   her chest at the end now turns with the straight steps.
+
+## Gate on a clean export (DerivedData/luna-r15-2, HEAD b3f1188, no probes)
+
+Patch DerivedData/luna-r15.patch (apply with patch -p1): media_luna(straight=True) with the F2 route, its JSON,
+CouplePoseSolver.restedPivot (BesideRoute.rest), GiroStraightStepTests (media luna in the figures, new
+mediaLunaForwardStepPassesTheCollectPoint), OwnFeetClearanceTests (media luna follower 0, 1, 2, 4, 5 out).
+Generators reproduce the export's 37 step files byte for byte.
+Kit: 328 tests, 0 failures, 0 skipped, 105 known issues (HEAD 110); own feet 564 movements, 48 held (HEAD 53).
+Legs: media luna 0.092 at 2.25 (no exemption), giro.left 0.0638 (pin 0.0629), giro.right 0.0675, vals.turn 0.0644.
+Falsified on the same export:
+- HEAD's solver: FeetMotionTests.freeFootPassesTheCollectPointAtSpeed fails, media luna m0 follower 0.254. Restored: pass.
+- HEAD's media luna JSON: herFeetFollowTheStepLine fails 7 issues on the media luna, the route test fails (no
+  route), own feet: exactly the 5 removed rows fail as real issues (0.028, 0.032, 0.031, 0.034, 0.028). Restored: pass.
+- Straight steps without the F2 route: LegClearanceTests fails (0.006 at 2.30, his right shin to her left shin),
+  everyFigureClearsTheMarginOrIsExempt fails (0.0057), the route test fails. Restored: pass.
+Not landed: CouplePoseSolver.swift and OwnFeetClearanceTests.swift hold ballroom-r15's uncommitted edits in the tree;
+waiting on main for the solver change and the order.
