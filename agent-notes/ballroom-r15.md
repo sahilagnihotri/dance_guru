@@ -71,3 +71,15 @@ Measured (filtered kit: partner legs, own feet, margins, level, grounding):
   partnership.)"; also "RF is one floor board off to R, giving it room for Man and Lady to step through in the middle".
   So link step 1 is a named small step, and T8's own rule for small steps applies (leave the line sideways, not lengthen).
   Closed promenade page, verbatim: "The feeling is that | Lady is | dancing at Man's right edge."
+- Landed 873c3e9 (ORT only). Gate: kit 327 of 327 on a clean export of 1f1a3b5 plus the change, 0 skipped, 70 known;
+  app unit suite 329, exit 0; 50 own feet rows held.
+- Promenade after the dancecentral check: link 1 stays a small step (HEAD's (0, 0.13)); the T8 lengthening is
+  dropped for the link. Short link probes on HEAD plus 873c3e9 (filtered kit): across 0.04 m at 0.13 ahead, legs 0.106,
+  level 0.034, all gates pass, but no row clears (L0 -0.028, L1 -0.041, F0 -0.035, F1 -0.024, deeper than HEAD's
+  0.021/0.029/0.031/0.024); across 0.08: legs 0.104, rows -0.035/-0.037/-0.034/-0.026. A small CBMP step from closed
+  feet is a forward cross of the standing foot; the beside route refuses crosses and the T7 cross route is for back
+  crosses only. Promenade L0, L1, F0, F1 stay held; no exemption needed (HEAD's legs stand).
+  What would unblock them: a forward cross route round the standing toe (the T7 heel route mirrored), sourced from
+  Moore's "skim to beside the supporting foot, then lift slightly and place" (T9). DEFER(DG-184)
+- back.corte L2 and side.step L3 stay held: the side branches gave back.corte 0.041 (shins, hard 0.06); the 0.06
+  beyond knot gave side.step leader level 0.071 (pin 0.037) and legs 0.073 (under margin plus 0.01).
