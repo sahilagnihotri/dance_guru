@@ -104,3 +104,13 @@ Exports: ballroom-r15-h1 (HEAD 1e4b582 plus content-r13-probe/shod.patch), ballr
   (-0.06, 0.03) 0.062 at 1.60 but her shod level 0.067, and (-0.06, 0.04) bare was 0.050 against the 0.045 bare
   limit. His level stays 0.012 throughout. Landed value (-0.06, 0.0): shod 0.057. No offset gives 0.06 shod with her
   bare level inside its pin. Her step 2 timing is not a content knob here (Q, staccato action). Held under DG-69.
+- DG-190 prototype (export ballroom-r15-7, HEAD b2e9feb): `frontCrossRoute`, T7's crossRoute mirrored ahead of the
+  standing toe (knots at collectGap, y = footAhead + footGap + footBack + crossBehind), for staccato feet (span < 1)
+  whose marks lie on two sides of a still standing foot.
+  - Any back to front pair (guard max y > 0): 29 routes taken; regresses back.corte L3 and ORT L3, L5 (new rows),
+    his ORT level 0.066 against 0.014, ORT legs 0.005 at 4.40. Rejected.
+  - Through steps only (one mark behind the heel, one past the toe): 11 routes, all walks and promenade follower 3
+    and 5 (0.26 behind to 0.21 ahead). Both get worse than their pins (gap 0.029), so the run fails.
+  - Promenade L0, L1, F0, F1 never reach it: their marks are not on two sides of the standing foot, so they take the
+    beside route and stay at 0.021, 0.029, 0.031, 0.024 into the foot. A forward cross route does not reach them.
+    Their fault is elsewhere (the promenade turn or the link marks), not a missing cross. Held. DEFER(DG-190)
