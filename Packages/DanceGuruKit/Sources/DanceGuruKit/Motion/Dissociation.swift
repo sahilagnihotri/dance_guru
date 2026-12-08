@@ -7,7 +7,10 @@
 /// separation of golfers at 45.6 to 61.8 deg (group means, the highest group the elite players), and Montgomery's
 /// review gives 41 to 81 deg maximum (https://chs.uky.edu/sites/default/files/2023-12/Myers_2008_Role%20of%20upper%20torso%20and%20pelvis%20during%20golf%20swing.pdf,
 /// https://openrepository.aut.ac.nz/bitstreams/d0dcc8f9-762b-4d35-8004-d5a88955e17d/download). Beyond that the pelvis
-/// turns toward the chest on the standing femur, by at most `pelvisTowardChest`; that amount has no source. Whatever
+/// turns toward the chest on the standing femur, by at most `pelvisTowardChest`; that amount has no source. It is
+/// measured from where the feet put the pelvis, the mean of both foot yaws: in this solver the feet set the pelvis,
+/// and T4's "from the standing foot" is shorthand for that (main's ruling, 2026-12-08). It holds for both roles, as
+/// Myers measured people, not followers. Whatever
 /// is left turns the chest away from facing the partner, which the sources allow: "chest facing the leader as much as
 /// possible" (https://fredosaurus.com/tango/giro/) and "you do not need to face each other all the time" (Octavio and
 /// Ines, https://www.youtube.com/watch?v=3rRMGYbGHu8).

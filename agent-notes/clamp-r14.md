@@ -69,3 +69,14 @@ Verified on a clean export of HEAD b4ab281 plus the three files (DerivedData/cla
 0 skipped, 90 known issues. giro-r14 confirms its authored torso (capped 105 from the feet) agrees, no re-author.
 handsRestOnThePartnersBack giro.right 6.97 is not the clamp's: the split there is under 60, so the clamp leaves it;
 it is the arms (body-r14) or her torso there (giro-r14).
+
+## Main's rulings and the app gate
+
+Main agrees (2026-12-08): the 45 is measured from where the feet put the pelvis (T4's "standing foot" was shorthand);
+both roles is fine (Myers measured people); the 10 deg rounding is unsourced and main notes it in TODO. Recorded in
+the Dissociation.swift header comment.
+App unit suite (DanceGuruTests) on HEAD c35849d, which includes 9a96831 (slot clamp-r14, export clamp-r14-app,
+derived data xcb-clamp-r14): xcodebuild exit 0, no test failure printed under -quiet. Two "SwiftCompile ...
+failed with exit code 0 but produced no further output" lines (MusicUITestFolderTests, MusicUnlistedTests) appeared
+but the build went on and tests ran (85 s). xcresulttool cannot run in the sandbox (xcrun cache in /var/folders),
+so I have no per test count.
