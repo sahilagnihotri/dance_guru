@@ -106,6 +106,21 @@ extension HumanRetarget {
         return EmbraceTargets.blend(down, hold, raised)
     }
 
+    /// Her pose with the upper body kept in closed position (`closedPositionUpperBody`, R5 and DG-96) for the
+    /// embrace held at `beat`: the turn follows the hold as it changes, full in the closed embrace and none in
+    /// the open one, blended across a change between them as the arms are.
+    public static func closedPositionUpperBody(sequence: PracticeSequence, atBeat beat: Double, leader: BodyPose,
+                                               follower: BodyPose) -> BodyPose {
+        let e = sequence.embrace(atBeat: beat)
+        let style = (sequence.placed.last { $0.startBeat <= beat } ?? sequence.placed.first)?.step.style
+        func weight(_ x: Embrace) -> Double { x == .open ? 0 : 1 }
+        let w = e.next.map { weight(e.current) * (1 - e.t) + weight($0) * e.t } ?? weight(e.current)
+        let turned = closedPositionUpperBody(leader: leader, follower: follower, style: style, embrace: .close)
+        var out = follower
+        out.torsoYaw += (turned.torsoYaw - follower.torsoYaw) * w
+        return out
+    }
+
     /// Both partners' arms hanging relaxed at their sides: each hand a little out from the thigh, the elbow
     /// pointing back, the palm toward the leg and the fingers down.
     public static func hanging(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig = .leader,

@@ -51,6 +51,29 @@ public enum HumanRetarget {
                         leftFootYaw: turn(b.rightFootYaw), rightFootYaw: turn(b.leftFootYaw), torsoLean: b.torsoLean)
     }
 
+    /// The ballroom outside partner frame (DG-96, R5 in agent-notes/research-r13.md): the upper bodies stay in
+    /// closed position while only the lower bodies turn, "Maintain upper body in Closed Position with slight
+    /// left face lower body turn just enough to allow feet to step outside of partner's right side"
+    /// (Armstrong, rounddancing.net/dance/articles/guest/armstrong/banjo&sidecar.html); "your upper body,
+    /// still in hold, is facing your partner" (Kim Sheard); and in the open reverse turn with the lady
+    /// outside she "will rotate upper body to R", "Left hand position should stay the same, do not slide hand
+    /// pass Man's armpit" (dancecentral.info, open reverse turn). So where her chest is turned to her left of
+    /// facing his, it turns to her right until it faces his squarely, as in closed position; her hips and legs
+    /// stay as the solver placed them. Turned the other way, or in any other style or the open embrace,
+    /// nothing changes. His chest is left as the step gives it: on his step 3 "The shoulders stop rotating"
+    /// (Dance Central), which is the step data's.
+    public static func closedPositionUpperBody(leader: BodyPose, follower: BodyPose, style: Style?,
+                                               embrace: Embrace) -> BodyPose {
+        guard style == .ballroomTango, embrace != .open else { return follower }
+        // Facing his chest squarely is his yaw plus a half turn; yaw grows to the left (`forward(yaw:)`).
+        var left = (follower.torsoYaw - (leader.torsoYaw + 180)).truncatingRemainder(dividingBy: 360)
+        if left > 180 { left -= 360 } else if left < -180 { left += 360 }
+        guard left > 0 else { return follower }
+        var out = follower
+        out.torsoYaw -= left
+        return out
+    }
+
     /// Expects an anatomical pose, with the left hip on the figure's left. Mirror with `mirrored(_:)`.
     public static func solve(_ b: BodyPose) -> HumanSkeletonPose {
         // The figure's right is the rest x axis, so the pelvis faces perpendicular to left hip to right hip.

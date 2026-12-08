@@ -192,11 +192,14 @@ extension CoupleScene {
         // Heel and toe leads: each foot rolls about its heel or ball, legs kept clear of the partner's.
         let feet = grounded(fittedLead, leadDetail, legs: leadRig, fittedFollow, followDetail, legs: followRig,
                             style: sequence.style)
+        // Outside partner, her upper body stays in closed position with his (R5, DG-96).
+        let follower = HumanRetarget.closedPositionUpperBody(sequence: sequence, atBeat: beat,
+                                                             leader: feet.leader.pose, follower: feet.follower.pose)
         let arms = HumanRetarget.embrace(sequence: sequence, atBeat: beat, leader: feet.leader.pose,
-                                         follower: feet.follower.pose, leaderRig: leadRig, followerRig: followRig,
+                                         follower: follower, leaderRig: leadRig, followerRig: followRig,
                                          leaderShoulders: leadShoulders?(feet.leader.pose),
-                                         followerShoulders: followShoulders?(feet.follower.pose))
-        return (feet.leader.pose, feet.leader.detail, feet.follower.pose, feet.follower.detail, arms)
+                                         followerShoulders: followShoulders?(follower))
+        return (feet.leader.pose, feet.leader.detail, follower, feet.follower.detail, arms)
     }
 
     /// Grounds both fitted figures' pitched feet for their rigs (`PoseDetail.grounded`), each leg pair held to

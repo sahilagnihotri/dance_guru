@@ -60,3 +60,15 @@ After: sanguchito (d) 0.172 to 0.999999; library (d) 0.109 (giro.left) to 0.9999
 - Whole tree (export hold-r13-3): kit 310 tests, 0 failed, 0 skipped, 93 known issues.
 - Commit A alone on HEAD (export hold-r13-4, before the two new tests): 309 tests, 0 failed, 0 skipped, 92 known.
 - Commit A alone on HEAD c53e62a with the two new tests (export hold-r13-5): 311 tests, 0 failed, 0 skipped, 92 known.
+- Commit A landed as 38039a3 (HEAD had moved only in docs since c53e62a: knee-r13's notes, TODO.md, tasks.md).
+
+### Commit B: R5 option (A) for DG-96
+
+- Added `OutsideReverseTurnHoldTests.sequenceTurnsHerChestOnlyInTheBallroomHold`: the sequence level turn the
+  app calls (`closedPositionUpperBody(sequence:atBeat:)`) equals the pose rule in the fixture (38 of 64 frames
+  turned) and leaves tango.walk unchanged. Nothing covered the blend before.
+- Falsified: `closedPositionUpperBody` made a no-op: upperBodiesStayInClosedPosition fails ("her chest turned
+  away" in 43 frames; that check is the rule's own definition, the hand, knuckle and joined hold checks pass
+  without the turn too, and reach misses rise from 7 to 9 frames inside the known issue). Restored: passes.
+  Sequence weight forced to 0: sequenceTurnsHerChestOnlyInTheBallroomHold fails in 43 frames. Restored: passes.
+- Gate on 38039a3 plus the B files (export hold-r13-6): kit 313 tests, 0 failed, 0 skipped, 93 known issues.
