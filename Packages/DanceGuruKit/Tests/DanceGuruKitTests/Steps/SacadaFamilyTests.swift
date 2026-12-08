@@ -119,9 +119,9 @@ struct SacadaFamilyTests {
     /// - (d) between the bodies: P's place along the flat line from his left shoulder to her right shoulder,
     ///   as a fraction of it, lies in 0 to 1 (the skeleton's shoulders).
     ///
-    /// Known issue: in the sanguchito sandwich (his chest 45, hers 220) the hold, pulled in toward her right
-    /// shoulder, puts his left wrist 0.747 deep in her chest ellipse at beat 4.97 (0.708 at 215, 0.787 at 225).
-    /// The fix is in the hold placement (`HumanRetarget.joinedHands`). DEFER(DG-178)
+    /// Until round 13 the sanguchito sandwich (his chest 45, hers 220) put his left wrist 0.747 deep in her
+    /// chest ellipse at beat 4.97 (DG-178); placed from the skeleton's shoulders (DG-175) the hold clears it,
+    /// and `HumanRetarget.joinedHands` now pushes a hold out of either chest and keeps it between the shoulders.
     @Test(arguments: ["tango.parada", "tango.sacada", "tango.sanguchito"])
     func holdSitsBetweenThemOnTheOpenSide(id: String) throws {
         let s = try step(id)
@@ -142,12 +142,6 @@ struct SacadaFamilyTests {
             if r.along < along.low.0 { along.low = (r.along, beat) }
             if r.along > along.high.0 { along.high = (r.along, beat) }
             if r.beyond < beyond.0 { beyond = (r.beyond, beat) }
-            if id == "tango.sanguchito" && beat > 4.8 && beat < 5.2 {
-                withKnownIssue("sanguchito sandwich: his left wrist in her chest, DG-178") {
-                    #expect(r.depth >= 1, "joined hands \(r.depth) deep in a chest in \(id) at beat \(beat)")
-                }
-                continue
-            }
             if r.depth < depth.0 { depth = (r.depth, beat) }
         }
         print("HOLD \(id): open side by at least \(side.0) m (beat \(side.1)), chest depth at least \(depth.0) "
@@ -181,8 +175,8 @@ struct SacadaFamilyTests {
         let depth = [his.hand, hers.hand, palmHis, palmHers].flatMap { w in
             [HumanRetarget.chestDepth(w, of: l, rig: .leader), HumanRetarget.chestDepth(w, of: f, rig: .follower)]
         }.compactMap { $0 }.min() ?? 9
-        // The skeleton's shoulders, where the app draws them (DG-173). `HumanRetarget.shoulders` is to return
-        // these (DG-175); until then its estimate puts (d) at -0.16 in the sacada and 1.25 in the sanguchito.
+        // The skeleton's shoulders, where the app draws them (DG-173), which `HumanRetarget.shoulders` returns
+        // since DG-175.
         let ls = HumanRetarget.skeletonShoulders(l, rig: .leader) ?? HumanRetarget.shoulders(l, rig: .leader)
         let fs = HumanRetarget.skeletonShoulders(f, rig: .follower) ?? HumanRetarget.shoulders(f, rig: .follower)
         let line = flat(fs.right - ls.left)

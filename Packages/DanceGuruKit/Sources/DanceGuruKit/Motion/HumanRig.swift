@@ -390,8 +390,7 @@ extension HumanRetarget {
     /// The shoulders where the app's figure puts them: the rig's bind pose spine (`HumanRig.spine`) turned
     /// bone by bone by `solve`, as HumanFigure's forward kinematics does (pinned by the app's
     /// HumanFigureTests.packageSpineMatchesTheSkeleton to 2 mm). Nil for a rig without a measured spine.
-    /// `shoulders` below is an estimate that sits up to 8 cm off these (DG-173), so the package's reach
-    /// checks read these to see what the app draws.
+    /// `estimatedShoulders` sits up to 8 cm off these (DG-173); `shoulders` uses these wherever it can.
     public static func skeletonShoulders(_ b: BodyPose, rig: HumanRig) -> Shoulders? {
         guard let spine = rig.spine else { return nil }
         let s = solve(b)
@@ -400,9 +399,16 @@ extension HumanRetarget {
         return Shoulders(left: chest + s.chest.act(spine.leftShoulder), right: chest + s.chest.act(spine.rightShoulder))
     }
 
-    /// Shoulder positions estimated from a pose and a rig: above the hip line, across the chest's yaw, leaned
-    /// forward with the chest.
+    /// The shoulders for a pose and a rig: the skeleton's own (`skeletonShoulders`) where the rig's spine is
+    /// measured, as both bundled rigs' are, so the embrace places its targets from where the app draws the
+    /// arms (DG-175). A rig without a spine falls back to `estimatedShoulders`.
     public static func shoulders(_ b: BodyPose, rig: HumanRig) -> Shoulders {
+        skeletonShoulders(b, rig: rig) ?? estimatedShoulders(b, rig: rig)
+    }
+
+    /// Shoulder positions estimated from a pose and a rig: above the hip line, across the chest's yaw, leaned
+    /// forward with the chest. Up to 8 cm off the skeleton's (DG-173).
+    public static func estimatedShoulders(_ b: BodyPose, rig: HumanRig) -> Shoulders {
         let r = b.torsoYaw * .pi / 180
         let right = SIMD3<Double>(cos(r), 0, -sin(r)) * rig.shoulderHalfWidth
         let centre = (b.leftHip + b.rightHip) / 2 + SIMD3(0, rig.shoulderHeight, 0)
@@ -430,7 +436,8 @@ extension HumanRetarget {
     ///
     /// Each back arm's elbow then goes round the partner (`clearElbow`, DG-163): where the hold's own pole
     /// would take the elbow or forearm into the partner's chest, the pole turns about the arm's line until
-    /// it does not. Not in the open embrace, where her hand is placed on his upper arm from his elbow.
+    /// it does not. In the open embrace his arm is cleared before her hand is placed on his upper arm
+    /// (`openEmbrace`).
     public static func embrace(_ kind: Embrace = .close, leader: BodyPose, follower: BodyPose,
                                leaderRig: HumanRig = .leader, followerRig: HumanRig = .follower,
                                leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil,
@@ -439,8 +446,8 @@ extension HumanRetarget {
                      leaderShoulders: leaderShoulders, followerShoulders: followerShoulders, style: style)
         let ls = leaderShoulders ?? shoulders(leader, rig: leaderRig)
         let fs = followerShoulders ?? shoulders(follower, rig: followerRig)
-        // In the open embrace her left hand rests on his upper arm, placed from his elbow, so his elbow
-        // stays where the hold put it there, and her arm is not round his back.
+        // In the open embrace her left hand rests on his upper arm, placed from his elbow, so his arm is
+        // cleared in `openEmbrace` before her hand is placed, and her arm is not round his back.
         guard kind != .open else { return t }
         t.leaderRight = slideRound(t.leaderRight, from: ls.right, rig: leaderRig, around: follower,
                                    aroundRig: followerRig)
@@ -586,18 +593,47 @@ extension HumanRetarget {
         let ls = leaderShoulders ?? shoulders(leader, rig: leaderRig)
         let followerBack = onBack(of: follower, rig: followerRig, below: openBladeBelow, blade: openBladeAngle,
                                   from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
-        let leaderRight = EmbraceTargets.Arm(hand: followerBack.wrist, pole: lRight * 1.2 - up * 0.6 + lf * 0.1,
-                                             fingers: followerBack.fingers, palm: followerBack.palm)
+        // His back arm goes round her (`slideRound`, DG-163, DG-176) before her hand is placed on it, so her
+        // hand lies on the arm as drawn (DG-175: from the skeleton's shoulders his forearm passed 0.94 into
+        // her chest in tango.sacada).
+        let leaderRight = slideRound(
+            EmbraceTargets.Arm(hand: followerBack.wrist, pole: lRight * 1.2 - up * 0.6 + lf * 0.1,
+                               fingers: followerBack.fingers, palm: followerBack.palm),
+            from: ls.right, rig: leaderRig, around: follower, aroundRig: followerRig)
         // Where the leader's right upper arm actually lies, from the same two-bone solve the figure uses.
         let elbow = twoBone(root: ls.right, target: leaderRight.hand, upper: leaderRig.upperArm,
                             lower: leaderRig.forearm, pole: leaderRight.pole).joint
         let along = simd_normalize(elbow - ls.right)
-        let point = ls.right + along * (leaderRig.upperArm * openUpperArmFraction)
         // Outside of the arm: away from his body (his right) and up, square to the bone.
         var outside = lRight + up * 0.5
         outside -= along * simd_dot(outside, along)
         outside = simd_normalize(outside)
-        let wrist = point + outside * (upperArmRadius + handThickness)
+        func onArm(_ fraction: Double) -> SIMD3<Double> {
+            ls.right + along * (leaderRig.upperArm * fraction) + outside * (upperArmRadius + handThickness)
+        }
+        // Where her own arm cannot reach that point, her hand slides along his upper arm, a twentieth at a
+        // time either way, to the nearest point on it she can reach; failing that the embrace gives, and the
+        // hand comes off his arm toward her shoulder just far enough, as `onBack` does (DG-175: from the
+        // skeleton's shoulders her hand fell up to 5 cm short in tango.ochos.back).
+        let fs = followerShoulders ?? shoulders(follower, rig: followerRig)
+        let herReach = 0.97 * (followerRig.upperArm + followerRig.forearm)
+        func miss(_ p: SIMD3<Double>) -> Double { simd_distance(p, fs.left) - herReach }
+        var wrist = onArm(openUpperArmFraction)
+        if miss(wrist) > 0 {
+            var tries: [SIMD3<Double>] = []
+            for step in 1...20 {
+                let d = Double(step) / 20
+                for fraction in [openUpperArmFraction + d, openUpperArmFraction - d] where fraction >= 0 && fraction <= 1 {
+                    tries.append(onArm(fraction))
+                }
+            }
+            if let near = tries.first(where: { miss($0) <= 0 }) {
+                wrist = near
+            } else if let least = tries.min(by: { miss($0) < miss($1) }), miss(least) < miss(wrist) {
+                wrist = least
+            }
+            if miss(wrist) > 0 { wrist += simd_normalize(fs.left - wrist) * miss(wrist) }
+        }
         // The fingers lie along the outside of the arm toward his back.
         var fingers = -lf - outside * simd_dot(-lf, outside)
         fingers = simd_length(fingers) > 1e-6 ? simd_normalize(fingers) : along
@@ -717,13 +753,16 @@ extension HumanRetarget {
     /// back of her hand; hers lean in, across the edge of his hand between his thumb and forefinger, and
     /// close over it. Each `hand` is the wrist. The hold sits out to the leader's left at about the
     /// follower's chin, both elbows down. `pulledIn` is how far, in metres, the hold came in from there to
-    /// keep both wrists within `holdReach` of their shoulders (DG-116).
+    /// keep both wrists within `holdReach` of their shoulders (DG-116), `keptBetween` how far, in metres, it
+    /// moved to stay between his left shoulder and her right (R9), and `pushedOut` how far it moved to keep
+    /// out of both chests (DG-178).
     /// `out` and `above` override where the palms meet: metres out beyond his left shoulder, and the height
     /// (the ballroom hold's, DG-72); nil keeps the Argentine hold's.
     static func joinedHands(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig,
                             leaderShoulders: Shoulders? = nil, followerShoulders: Shoulders? = nil,
                             out holdOutGiven: Double? = nil, above: Double? = nil)
-        -> (leader: EmbraceTargets.Arm, follower: EmbraceTargets.Arm, pulledIn: Double) {
+        -> (leader: EmbraceTargets.Arm, follower: EmbraceTargets.Arm, pulledIn: Double, keptBetween: Double,
+            pushedOut: Double) {
         let up = SIMD3<Double>(0, 1, 0)
         let ls = leaderShoulders ?? shoulders(leader, rig: leaderRig)
         let fs = followerShoulders ?? shoulders(follower, rig: followerRig)
@@ -751,6 +790,46 @@ extension HumanRetarget {
         let followerOffset = toward * holdGap / 2 + hers * (holdPastHisEdge - followerRig.palm)
         // When the partners travel apart the hold comes in toward whichever shoulder would otherwise have
         // to straighten its arm, as a real couple's does, so both wrists stay in reach with the elbows bent.
+        // Pulled in, the hold must still stay out of both chests (DG-178, R9: the joined hands are "never
+        // inside either chest"): where a wrist or a palm's middle would sit inside a partner's chest ellipse
+        // (`chestDepth` under 1), the hold moves straight out from that chest's middle onto its edge.
+        let points = [leaderOffset, followerOffset, leaderOffset + his * (leaderRig.palm / 2),
+                      followerOffset + hers * (followerRig.palm / 2)]
+        var pushedOut = 0.0
+        func outOfChests() {
+            for (body, rig) in [(leader, leaderRig), (follower, followerRig)] {
+                let f = forward(yaw: body.torsoYaw)
+                var middle = (body.leftHip + body.rightHip) / 2 + f * rig.chest.forward
+                for offset in points {
+                    let p = joined + offset
+                    guard let depth = chestDepth(p, of: body, rig: rig), depth < 1 else { continue }
+                    middle.y = p.y
+                    let move = (p - middle) * (1 / max(depth, 1e-3) - 1)
+                    joined += move
+                    pushedOut += simd_length(move)
+                }
+            }
+        }
+        // The Argentine hold sits "in the middle between the two bodies", not at a fixed offset (Dance Central,
+        // embrace, closed to open; R9 in agent-notes/research-r13.md). Placed `holdOut` beyond his left
+        // shoulder, the palms' middle can pass her right shoulder when she stands close at his left, as in the
+        // sanguchito sandwich (1.010 of the way from his left shoulder to her right at beat 8.13 with the
+        // skeleton's shoulders, DG-175). So the palms' middle is kept on the stretch between those two
+        // shoulders, seen from above, moved along it only. The ballroom hold (`out` given) has its own
+        // sourced place (DG-72) and is left alone. `edge` only keeps rounding from landing a hair outside.
+        let palmsMiddle = (leaderOffset + his * (leaderRig.palm / 2) + followerOffset + hers * (followerRig.palm / 2)) / 2
+        let shoulderLine = SIMD3(between.x, 0, between.z)
+        var keptBetween = 0.0
+        func betweenTheShoulders() {
+            let length2 = simd_length_squared(shoulderLine)
+            guard holdOutGiven == nil, length2 > 1e-9 else { return }
+            let d = joined + palmsMiddle - ls.left
+            let t = simd_dot(SIMD3(d.x, 0, d.z), shoulderLine) / length2
+            let edge = 1e-6
+            let kept = min(max(t, edge), 1 - edge)
+            joined += shoulderLine * (kept - t)
+            keptBetween += abs(kept - t) * length2.squareRoot()
+        }
         let rest = joined
         for _ in 0..<4 {
             for (shoulder, offset, reach) in [(fs.right, followerOffset, followerRig.upperArm + followerRig.forearm),
@@ -759,13 +838,15 @@ extension HumanRetarget {
                 let over = simd_length(arm) - holdReach * reach
                 if over > 0 { joined -= simd_normalize(arm) * over }
             }
+            betweenTheShoulders()
+            outOfChests()
         }
         let leaderWrist = joined + leaderOffset, followerWrist = joined + followerOffset
         return (.init(hand: leaderWrist, pole: -up - lRight * 0.6 - lf * 0.2, fingers: his, palm: toward,
                       curl: holdCurl, thumb: holdLeaderThumb),
                 .init(hand: followerWrist, pole: -up + fRight * 0.6 - ff * 0.2, fingers: hers, palm: -toward,
                       curl: holdCurl, thumb: holdFollowerThumb),
-                simd_distance(rest, joined))
+                simd_distance(rest, joined), keptBetween, pushedOut)
     }
 
     /// The hold's drawing values, chosen from the close up renders and the hand measurements in

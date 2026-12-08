@@ -246,6 +246,31 @@ struct HumanRigTests {
         #expect(misses.isEmpty, "\(misses.prefix(10))")
     }
 
+    /// DG-175: with no shoulders given, the embrace places its targets from the skeleton's shoulders, where the
+    /// app draws the arms, not from the estimate (DG-173; his measured here up to 0.11 m off, leaning). Every check that calls
+    /// `embrace` or `shoulders` without shoulders (the hold, reach and lean tests) then reads what is drawn.
+    /// Every frame of `couples()`, every hand, to rounding.
+    @Test func embracePlacesFromTheSkeletonsShouldersByDefault() throws {
+        var worst = (0.0, ""), estimateOff = 0.0
+        for (label, lead, follow, kind) in couples() {
+            let l = fitted(lead, .leader), f = fitted(follow, .follower)
+            let ls = try #require(HumanRetarget.skeletonShoulders(l, rig: .leader))
+            let fs = try #require(HumanRetarget.skeletonShoulders(f, rig: .follower))
+            let plain = HumanRetarget.embrace(kind, leader: l, follower: f)
+            let given = HumanRetarget.embrace(kind, leader: l, follower: f, leaderShoulders: ls, followerShoulders: fs)
+            for (a, b) in [(plain.leaderLeft, given.leaderLeft), (plain.leaderRight, given.leaderRight),
+                           (plain.followerLeft, given.followerLeft), (plain.followerRight, given.followerRight)] {
+                let d = simd_distance(a.hand, b.hand)
+                if d > worst.0 { worst = (d, label) }
+            }
+            let e = HumanRetarget.estimatedShoulders(l, rig: .leader)
+            estimateOff = max(estimateOff, simd_distance(e.left, ls.left), simd_distance(e.right, ls.right))
+        }
+        print("EMBRACE default shoulders: hands at most \(worst.0) m from the skeleton shoulder embrace (\(worst.1)); "
+            + "the estimate sits up to \(estimateOff) m off his skeleton's shoulders")
+        #expect(worst.0 < 1e-9, "the default embrace is \(worst.0) m off the skeleton's at \(worst.1)")
+    }
+
     @Test func embraceHandsReachTheirTargets() {
         var worst: [String: (Double, String)] = [:]
         var misses: [String: Int] = [:]
@@ -308,8 +333,13 @@ struct HumanRigTests {
 
     /// The open embrace: the follower's left hand rests on the outside of the leader's right upper arm,
     /// below the shoulder, as the open embrace is taught; not on his back. Every frame, at the close distance
-    /// and at the lesson's.
+    /// and at the lesson's. R9 (agent-notes/research-r13.md) says only "on his upper arm", so the hand may sit
+    /// anywhere from 0.15 of it (a hand at his shoulder is not on his arm) to the elbow; the old 0.7 was a
+    /// drawing bound. Where her arm cannot reach the drawn spot from her skeleton's shoulder, her hand slides
+    /// down his arm toward the elbow (measured 2026-12-07: up to about 0.75 in the lesson distance frames).
     @Test func openEmbraceFollowerHandOnUpperArm() {
+        var most = 0.0
+        defer { print("OPEN-EMBRACE her hand at most \(most) of his upper arm") }
         for (label, lead, follow, _) in apart(Self.openExtra) + couples() {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
             let t = HumanRetarget.embrace(.open, leader: l, follower: f)
@@ -320,7 +350,8 @@ struct HumanRigTests {
             let s = simd_dot(t.followerLeft.hand - shoulder, bone) / simd_length_squared(bone)
             let closest = shoulder + bone * min(max(s, 0), 1)
             let off = simd_distance(t.followerLeft.hand, closest)
-            #expect(s > 0.15 && s < 0.7, "follower's hand not on the upper arm (at \(s) of it) at \(label)")
+            most = max(most, s)
+            #expect(s >= 0.15 && s < 1, "follower's hand not on the upper arm (at \(s) of it) at \(label)")
             #expect(abs(off - 0.075) < 0.02, "follower's hand \(off) m off the arm at \(label)")
             let lRight = simd_cross(HumanRetarget.forward(yaw: l.torsoYaw), SIMD3(0, 1, 0))
             #expect(simd_dot(t.followerLeft.hand - closest, lRight) > 0, "hand inside the arm at \(label)")
@@ -528,9 +559,19 @@ struct HumanRigTests {
     /// Until DG-64 this pinned flat hands: wrists 0.03 m apart and all fingers upright. Hands that hold
     /// each other cross, so the wrists are no longer opposite each other and the fingers lean. The palm
     /// to palm check now measures the middles of the palms.
+    ///
+    /// Where the hold sits is the sourced reading of R9 (agent-notes/research-r13.md, DG-175): joined hands
+    /// "at about the follower's shoulder height" (fredosaurus.com/tango/embrace/), "in the middle between
+    /// the two bodies" (Dance Central embrace), out on the open side and never inside either chest. With P
+    /// the middle of the two palm middles: (a) P lies on his left of the flat line between the two chest
+    /// middles; (b) both wrists and both palm middles stay outside both chest ellipses (`chestDepth` at
+    /// least 1); (c) the palms sit 0 to 0.22 m above her right shoulder; (d) in the Argentine family only, P
+    /// projects between his left shoulder and her right one (the ballroom hold has its own sourced place,
+    /// DG-72). Until round 13 the hold had to stay 0.06 m out beyond his left shoulder, a number with no
+    /// source; it is printed, not asserted.
     @Test func joinedHandsMeetPalmToPalm() throws {
         var out = 1.0, crossing = (low: 180.0, high: 0.0), apart = 0.0, heights = (low: 9.0, high: -9.0)
-        var pulledIn = 0
+        var pulledIn = 0, openSide = (9.0, ""), inChest = (9.0, ""), between = (low: (9.0, ""), high: (-9.0, ""))
         for (label, lead, follow, kind) in couples() {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
             let t = HumanRetarget.embrace(kind, leader: l, follower: f)
@@ -562,6 +603,29 @@ struct HumanRigTests {
             let beyond = simd_dot(a.hand - ls.left, -lRight)
             out = min(out, beyond)
             if beyond < 0.2 { pulledIn += 1 }
+            // R9 (a): P on his left of the line between the chest middles.
+            let p = (middleA + middleB) / 2
+            func flat(_ v: SIMD3<Double>) -> SIMD3<Double> { SIMD3(v.x, 0, v.z) }
+            func chestMiddle(_ b: BodyPose, _ rig: HumanRig) -> SIMD3<Double> {
+                (b.leftHip + b.rightHip) / 2 + HumanRetarget.forward(yaw: b.torsoYaw) * rig.chest.forward
+            }
+            let hisMiddle = chestMiddle(l, .leader), axis = flat(chestMiddle(f, .follower) - hisMiddle)
+            let side = simd_dot(flat(p - hisMiddle), simd_normalize(simd_cross(SIMD3<Double>(0, 1, 0), axis)))
+            if side < openSide.0 { openSide = (side, label) }
+            #expect(side > 0, "joined hands not on the open side at \(label)")
+            // R9 (b): no wrist or palm middle inside either chest.
+            for q in [a.hand, b.hand, middleA, middleB] {
+                for (body, rig) in [(l, HumanRig.leader), (f, .follower)] {
+                    if let d = HumanRetarget.chestDepth(q, of: body, rig: rig), d < inChest.0 { inChest = (d, label) }
+                }
+            }
+            // R9 (d): between his left shoulder and her right one, in the Argentine family.
+            if !label.hasPrefix("ballroom.") {
+                let line = flat(fs.right - ls.left)
+                let t = simd_dot(flat(p - ls.left), line) / simd_length_squared(line)
+                if t < between.low.0 { between.low = (t, label) }
+                if t > between.high.0 { between.high = (t, label) }
+            }
             // Standing in the embrace, nothing pulls the hold in.
             if label.hasPrefix("tango.lesson.embrace.close") {
                 #expect(beyond > 0.2, "hold only \(beyond) m out at \(label)")
@@ -571,11 +635,46 @@ struct HumanRigTests {
         print("EMBRACE joined hands at least \(out) m out beyond the leader's left shoulder, hands cross at "
             + "\(crossing.low) to \(crossing.high) degrees, palm middles at most \(apart) m apart")
         print("EMBRACE joined palms \(heights.low) to \(heights.high) m above the follower's right shoulder")
+        print("EMBRACE joined hands R9: at least \(openSide.0) m to the open side (\(openSide.1)); shallowest "
+            + "\(inChest.0) of a chest (\(inChest.1)); between the shoulders \(between.low.0) (\(between.low.1)) "
+            + "to \(between.high.0) (\(between.high.1))")
         #expect(heights.low > 0 && heights.high < 0.22, "hold \(heights) m above her shoulder")
         #expect(crossing.low > 60 && crossing.high < 110, "hands cross at \(crossing)")
-        // Where the follower travels away from his left side the hold comes in toward her, never further
-        // than this.
-        #expect(out > 0.06, "joined hands cramped at the leader's shoulder")
+        #expect(inChest.0 >= 1, "joined hands inside a chest (\(inChest.0)) at \(inChest.1)")
+        #expect(between.low.0 >= 0 && between.high.0 <= 1,
+                "joined hands not between the shoulders: \(between.low) to \(between.high)")
+    }
+
+    /// The joined hands stay out of both chests whatever shoulders the hold is placed from (DG-178, R9: "never
+    /// inside either chest"). From the skeleton's shoulders no bundled frame needs it (measured round 13:
+    /// 0 of 1696 frames pushed), but the app hands the embrace its own shoulders (CoupleScene), so the guard
+    /// in `HumanRetarget.joinedHands` is checked from the estimated shoulders, which put his left wrist 0.747
+    /// deep in her chest ellipse in the sanguchito sandwich at beat 4.97 before it.
+    @Test func joinedHandsStayOutOfTheChestsFromGivenShoulders() throws {
+        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.sanguchito" })
+        let seq = CouplePoseSolverTests.single(step)
+        var pushed = 0, shallowest = (9.0, 0.0)
+        for i in 0..<32 {
+            let beat = seq.durationBeats * Double(i) / 31
+            let l = fitted(solver.pose(sequence: seq, atBeat: beat, role: .leader), .leader)
+            let f = fitted(solver.pose(sequence: seq, atBeat: beat, role: .follower), .follower)
+            let hold = HumanRetarget.joinedHands(leader: l, follower: f, leaderRig: .leader, followerRig: .follower,
+                                                 leaderShoulders: HumanRetarget.estimatedShoulders(l, rig: .leader),
+                                                 followerShoulders: HumanRetarget.estimatedShoulders(f, rig: .follower))
+            if hold.pushedOut > 1e-6 { pushed += 1 }
+            let points = [hold.leader.hand, hold.follower.hand,
+                          hold.leader.hand + (hold.leader.fingers ?? .zero) * HumanRig.leader.palm / 2,
+                          hold.follower.hand + (hold.follower.fingers ?? .zero) * HumanRig.follower.palm / 2]
+            for q in points {
+                for (body, rig) in [(l, HumanRig.leader), (f, .follower)] {
+                    if let d = HumanRetarget.chestDepth(q, of: body, rig: rig), d < shallowest.0 { shallowest = (d, beat) }
+                }
+            }
+        }
+        print("JOINED-CHEST from estimated shoulders: \(pushed) of 32 sanguchito frames pushed out, shallowest "
+            + "\(shallowest.0) of a chest (beat \(shallowest.1))")
+        #expect(pushed > 0, "no hold needed pushing, so this checks nothing")
+        #expect(shallowest.0 >= 1 - 1e-6, "joined hands \(shallowest.0) deep in a chest at beat \(shallowest.1)")
     }
 
     /// The joined hands come in toward the shoulders only to keep an arm from straightening, and only as far
@@ -583,10 +682,13 @@ struct HumanRigTests {
     /// 0.2 m out beyond the leader's left shoulder, against 0.28 (`holdOut`) at rest, with no test saying
     /// why. Every such frame must be one where the hold was pulled in; both wrists end within `holdReach` of
     /// their shoulders (about 1 mm allowed); and wherever it was pulled in, the arm that set the pull ends
-    /// within about 1 cm of that reach, so the hold came no further in than the reach asked. The 0.06 m floor in
-    /// `joinedHandsMeetPalmToPalm` still bounds how close it may come.
+    /// within about 1 cm of that reach, so the hold came no further in than the reach asked, unless it then
+    /// had to stay between the shoulders (R9, `keptBetween`) or move out of a chest (DG-178, `pushedOut`),
+    /// either of which may leave the arm shorter. The R9 reading in
+    /// `joinedHandsMeetPalmToPalm` (open side, outside both chests) bounds how close it may come.
     @Test func joinedHandsComeInOnlyToKeepTheArmsInReach() {
-        var pulled = 0, under = 0, restLow = (1.0, ""), slack = (0.0, ""), over = (0.0, ""), unexplained: [String] = []
+        var pulled = 0, pushed = 0, kept = 0, under = 0, restLow = (1.0, ""), slack = (0.0, ""), over = (0.0, "")
+        var unexplained: [String] = []
         for (label, lead, follow, _) in couples() {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
             let hold = HumanRetarget.joinedHands(leader: l, follower: f, leaderRig: .leader, followerRig: .follower)
@@ -600,18 +702,21 @@ struct HumanRigTests {
                 / (HumanRetarget.holdReach * (HumanRig.follower.upperArm + HumanRig.follower.forearm))
             let reach = max(his, hers)
             if reach - 1 > over.0 { over = (reach - 1, label) }
+            if hold.pushedOut > 1e-6 { pushed += 1 }
+            if hold.keptBetween > 1e-6 { kept += 1 }
+            let moved = hold.pushedOut > 1e-6 || hold.keptBetween > 1e-6
             if hold.pulledIn > 1e-6 {
                 pulled += 1
-                if 1 - reach > slack.0 { slack = (1 - reach, label) }
+                if !moved, 1 - reach > slack.0 { slack = (1 - reach, label) }
             } else if beyond < restLow.0 {
                 restLow = (beyond, label)
             }
             if beyond < 0.2 {
                 under += 1
-                if hold.pulledIn <= 1e-6 { unexplained.append("\(label) \(beyond) m out") }
+                if hold.pulledIn <= 1e-6 && !moved { unexplained.append("\(label) \(beyond) m out") }
             }
         }
-        print("JOINED-PULL \(pulled) frames pulled in, \(under) under 0.2 m out, \(unexplained.count) of them not "
+        print("JOINED-PULL \(pulled) frames pulled in, \(pushed) pushed out of a chest, \(kept) kept between the shoulders, \(under) under 0.2 m out, \(unexplained.count) of them not "
               + "pulled; unpulled at least \(restLow.0) m out (\(restLow.1)); after a pull the reaching arm short by "
               + "at most \(slack.0) of its reach (\(slack.1)); over reach at most \(over.0) (\(over.1))")
         #expect(pulled > 50, "no pulled hold measured")
@@ -914,8 +1019,14 @@ struct HumanRigTests {
         #expect(worst < 0.2, "the lean jumps \(worst) degrees in 0.01 beat")
     }
 
-    /// A leaning pose carries its shoulders and its back toward the partner: rotated about the base of the
-    /// spine, so the shoulders come forward by the lean and the hips go back by `Embrace.hipsBack`.
+    /// A leaning pose carries its shoulders toward the partner: the skeleton turns its spine from spine_01 up
+    /// by the lean (`HumanRetarget.solve`), so the shoulders come forward by the rise from spine_01 to the
+    /// shoulder times the sine of the lean.
+    ///
+    /// Until DG-175 this read the estimated shoulders, which pivot about a point straight below them and so
+    /// came down as they leaned (`a.left.y < u.left.y`). The skeleton's shoulder joints sit about 4 cm
+    /// behind the spine, and turning that offset forward lifts them as much as the lean lowers them, so
+    /// the height now only has to stay within 1 cm.
     @Test func leanCarriesTheShouldersForward() throws {
         let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.lesson.embrace.open" })
         let f = fitted(solver.pose(sequence: CouplePoseSolverTests.single(step), atBeat: 5, role: .follower), .follower)
@@ -923,10 +1034,14 @@ struct HumanRigTests {
         upright.torsoLean = 0
         let fwd = HumanRetarget.forward(yaw: f.torsoYaw)
         let a = HumanRetarget.shoulders(f, rig: .follower), u = HumanRetarget.shoulders(upright, rig: .follower)
-        let rise = HumanRig.follower.shoulderHeight - HumanRig.follower.leanPivot
+        let spine = try #require(HumanRig.follower.spine)
+        let rise = spine.middle.y + spine.chest.y + spine.leftShoulder.y
         let lean = f.torsoLean * .pi / 180
+        let forward = simd_dot(a.left - u.left, fwd)
+        print("LEAN \(f.torsoLean) deg: shoulder \(forward) m forward (rise \(rise) m gives \(rise * sin(lean))), "
+            + "\(a.left.y - u.left.y) m up")
         #expect(f.torsoLean > 5)
-        #expect(abs(simd_dot(a.left - u.left, fwd) - rise * sin(lean)) < 0.01)
-        #expect(a.left.y < u.left.y)
+        #expect(abs(forward - rise * sin(lean)) < 0.01, "shoulder \(forward) m forward for the lean")
+        #expect(abs(a.left.y - u.left.y) < 0.01, "shoulder moves \(a.left.y - u.left.y) m up as it leans")
     }
 }
