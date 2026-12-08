@@ -798,4 +798,36 @@ struct CouplePoseSolverTests {
             #expect(abs(((p - a) * n).sum()) < 1e-6, "t \(t)")
         }
     }
+
+    /// DG-138, round 14 ruling T6 (agent-notes/research-r14.md): a mark in line with the standing foot beyond its toe
+    /// or heel is not across it, so the free foot collects on its own side. Her right stands at the origin; her left
+    /// goes from 0.32 m behind it, in line, to 0.32 m ahead of it, in line, its way today straight through the standing
+    /// foot. Neither mark has a side by its own x, so before the rule `besideRoute` refused the movement. It now
+    /// takes it on her left, her left foot's own side, and the route keeps `footGap` and `ankleGap`; without the
+    /// moving foot's side (`natural` nil) it is still refused, as before.
+    @Test func inLineMarksCollectOnTheMovingFootsOwnSide() throws {
+        let a = SIMD2(0.0, -0.32), b = SIMD2(0.0, 0.32)
+        let stand = { (_: Double) -> (pos: SIMD2<Double>, yaw: Double) in (SIMD2<Double>.zero, 0) }
+        let through = { (u: Double) -> (pos: SIMD2<Double>, yaw: Double) in (a + (b - a) * u, 0) }
+        let action = StyleAction.of(.tango)
+        func route(_ natural: Double?) -> CouplePoseSolver.BesideRoute? {
+            CouplePoseSolver.besideRoute(moveFrom: FootPlacement(pos: a, angle: 0), moveTo: FootPlacement(pos: b, angle: 0),
+                                         collectGap: dims.collectGap, action: action, natural: natural,
+                                         stand: stand, today: through)
+        }
+        #expect(route(nil) == nil, "without the moving foot's side the in line marks have no side")
+        let r = try #require(route(-1), "the free left collects on its own side")
+        var gap = Double.infinity, ankles = Double.infinity, leftOf = true
+        for k in 0...100 {
+            let p = r.at(Double(k) / 100, stand: stand)
+            gap = min(gap, CouplePoseSolver.footGapBetween(p.pos, p.yaw, .zero, 0))
+            ankles = min(ankles, StepValidator.distance(p.pos, .zero))
+            if p.pos.x > 1e-9 { leftOf = false }
+        }
+        print("BESIDE-ROUTE T6 in line: centreline gap \(gap) m, ankles \(ankles) m")
+        #expect(gap >= CouplePoseSolver.footGap, "free foot \(gap) m from the standing foot")
+        #expect(ankles >= CouplePoseSolver.ankleGap - 1e-9, "ankles \(ankles) m apart")
+        #expect(leftOf, "the free left passes on the standing foot's left, its own side")
+        #expect(StepValidator.distance(r.at(0, stand: stand).pos, a) < 1e-9 && StepValidator.distance(r.at(1, stand: stand).pos, b) < 1e-9)
+    }
 }

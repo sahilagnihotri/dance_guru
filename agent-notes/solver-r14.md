@@ -27,3 +27,23 @@ Falsified with a floor slide everywhere (the solver's lift multiplied by 0, expo
 - HEAD's test: "OWN-FEET-3D 0 movements", it measures nothing; it failed only on its subset check (no row seen).
 - the fixed test: 564 movements measured, all 73 held rows found 0.020 to 0.039 m in at sole 0.000 m, nothing else
   in (closest clear 0.001 m, side.step leader 4).
+
+### Item 1: T6, in line marks count as on the moving foot's own side (DG-138)
+
+`besideRoute` takes a new `natural` (the moving foot's side, -1 left, +1 right; the solver and `latePivot` pass it).
+Where the old rule (both marks on one side by their own x) refuses, a mark in line with the standing foot beyond its
+toe or heel (`besideRouteInLine`: under collectGap 0.08 m off its line, more than a foot, 0.25 m, ahead or behind,
+the band `besideRouteKnots` already used) counts as on `natural`; if both marks then sit on `natural`, the existing
+collect, turn and step out route is tried, with all its checks. The old rule runs first, so no route taken before
+changes. `natural` nil (SolverBesideRouteTests' direct latePivot call) leaves the rule out.
+
+Measured on HEAD d6039f5 with the rule (probe DerivedData/solver-r14-p, R14T6.swift): of the 73 held rows, 8 have a
+mark in line; T6 sides 3 of them (ORT follower 1, side.step leader 2, side.step leader 3); the route checks still
+refuse all 3 (as in round 13: footGap misses by under 1 mm and partner legs). Rows cleared on HEAD: 0. The giro, media
+luna and vals.turn rows have no in line mark until giro-r14's T2 and T3 content lands; remeasure then.
+Test: CouplePoseSolverTests.inLineMarksCollectOnTheMovingFootsOwnSide (left foot 0.32 m behind to 0.32 m ahead, in
+line): route taken on her left, centreline gap 0.057 m, ankles 0.080 m. Falsified: rule disabled (`if false,`), the
+test fails (`route(-1) → nil`); restored, passes. A first version through `solve` passed without the rule too (the
+old way already passes that case at 0.0460 m), so it measured nothing and was replaced by the direct one.
+Gate, export of d6039f5 with the change (DerivedData/solver-r14-1): 316 tests, 0 failures, 0 skipped, 93 known issues,
+"OWN-FEET-3D 564 movements, 73 held". throughToday unchanged at 73.

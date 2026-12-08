@@ -256,7 +256,8 @@ public struct CouplePoseSolver: Sendable {
         // arrives lasts until it arrives (`latePivot`).
         if via.isEmpty, collect, let late = Self.latePivot(moveFrom: from.placement(moving), moveTo: to.placement(moving),
                                                            standFrom: standFrom, standTo: standTo,
-                                                           collectGap: d.collectGap, action: action) {
+                                                           collectGap: d.collectGap, action: action,
+                                                           natural: moving == .right ? 1 : -1) {
             action.pivotEnds = late
         }
         let standPos = Self.lerp(standFrom.pos, standTo.pos, shift)
@@ -335,7 +336,7 @@ public struct CouplePoseSolver: Sendable {
                                          standPos: standPos, via: via)
                 let route = Self.besideRoutes.withLock { $0[key] } ?? {
                     let made = Self.besideRoute(moveFrom: moveFrom, moveTo: moveTo, collectGap: d.collectGap,
-                                                action: action, stand: standAt, today: { u in
+                                                action: action, natural: side, stand: standAt, today: { u in
                         let p = passing(u)
                         return (p + Self.right(standAt(u).yaw) * plan.at(u, free: p), freeAt(u).yaw)
                     })
@@ -944,7 +945,11 @@ public struct CouplePoseSolver: Sendable {
     /// - today's way brings the free foot's centreline under `footGap` of the standing foot's;
     /// - both marks lie on one side of the standing foot, each in its own frame (start and end), so the foot can
     ///   collect on that side and never cross the standing foot's line; a mark across the line is a cross, which
-    ///   needs the foot round the standing heel or toe, and is left as it is;
+    ///   needs the foot round the standing heel or toe, and is left as it is. Where that fails, a mark in line with
+    ///   the standing foot beyond its toe or heel (`besideRouteInLine`) counts as on the moving foot's own side,
+    ///   `natural` (DG-138, round 14 ruling T6: a foot in line beyond the toe or heel is not across the standing
+    ///   foot and collects on its own anatomical side, "brought next to the working leg",
+    ///   https://fredosaurus.com/tango/front-ocho/; agent-notes/research-r14.md). Nil `natural` leaves the rule out;
     /// - the route keeps `footGap` everywhere, the ankles `ankleGap` apart (FeetMotionTests, round the foot);
     /// - the foot keeps moving through the middle of its travel, its slowest over the middle 60 percent at least
     ///   `besideRouteSlowest` of its fastest (FeetMotionTests, at speed), unless it stays collected beside the
@@ -956,7 +961,7 @@ public struct CouplePoseSolver: Sendable {
     /// point (DG-138, round 12: tango.sanguchito leader 7 kept its 48 degree turn in while collected and its toe swept
     /// past the standing toe at 0.0455 m; squared up it passes at 0.075 m, agent-notes/solver-r12.md).
     static func besideRoute(moveFrom: FootPlacement, moveTo: FootPlacement, collectGap: Double,
-                            action: StyleAction, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double),
+                            action: StyleAction, natural: Double? = nil, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double),
                             today: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> BesideRoute? {
         let n = besideRouteSamples
         let us = (0...n).map { Double($0) / Double(n) }
@@ -969,8 +974,15 @@ public struct CouplePoseSolver: Sendable {
         let start = toLocal(moveFrom.pos, s0), end = toLocal(moveTo.pos, s1)
         let span = action.footArrives - action.footStarts
         let startYaw = wrap(moveFrom.angle - s0.yaw), endYaw = wrap(moveTo.angle - s1.yaw)
-        guard start.x * end.x > 0 else { return nil }
-        let side: Double = start.x > 0 ? 1 : -1
+        let side: Double
+        if start.x * end.x > 0 {
+            side = start.x > 0 ? 1 : -1
+        } else if let natural, besideRouteSide(start, natural: natural, collectGap: collectGap) == natural,
+                  besideRouteSide(end, natural: natural, collectGap: collectGap) == natural {
+            side = natural
+        } else {
+            return nil
+        }
         for knots in besideRouteKnots(start: start, end: end, side: side, collectGap: collectGap) {
             for parallel in [false, true] {
                 var route = BesideRoute(path: FootPath(start: start, collect: nil, via: knots, end: end),
@@ -995,7 +1007,7 @@ public struct CouplePoseSolver: Sendable {
     static func besideRouteKnots(start: SIMD2<Double>, end: SIMD2<Double>, side: Double, collectGap: Double) -> [[SIMD2<Double>]] {
         var all: [[SIMD2<Double>]] = []
         let clearAhead = footAhead + footBack, clearBehind = -(footBack + footAhead)
-        func inLine(_ p: SIMD2<Double>) -> Bool { abs(p.x) < collectGap && (p.y > clearAhead || p.y < clearBehind) }
+        func inLine(_ p: SIMD2<Double>) -> Bool { besideRouteInLine(p, collectGap: collectGap) }
         for wider in besideRouteWider {
             let x = side * (collectGap + wider)
             var knots = [SIMD2(x, 0.0)]
@@ -1005,6 +1017,17 @@ public struct CouplePoseSolver: Sendable {
             if knots.count > 1 { all.append(knots) }
         }
         return all
+    }
+
+    /// Whether a mark, in the standing foot's frame, lies nearly in line with it (under `collectGap` off its line,
+    /// T6's 0.08 m band) and beyond its toe or heel by a whole foot, so a foot there overlaps no part of it.
+    static func besideRouteInLine(_ p: SIMD2<Double>, collectGap: Double) -> Bool {
+        abs(p.x) < collectGap && (p.y > footAhead + footBack || p.y < -(footBack + footAhead))
+    }
+
+    /// The side of the standing foot a mark is on for `besideRoute`: its own side, or `natural` in line (T6).
+    static func besideRouteSide(_ p: SIMD2<Double>, natural: Double, collectGap: Double) -> Double {
+        besideRouteInLine(p, collectGap: collectGap) ? natural : (p.x > 0 ? 1 : p.x < 0 ? -1 : 0)
     }
 
     /// The clock at which `path` comes nearest `point`.
@@ -1048,13 +1071,13 @@ public struct CouplePoseSolver: Sendable {
     /// they pivot", https://fredosaurus.com/tango/front-ocho/), which a pivot that lasts until the free foot is beside
     /// keeps. Measured on 2026-12-05 (agent-notes/solver-r12.md): tango.ochos.back follower 1's marks end at 0.353.
     static func latePivot(moveFrom: FootPlacement, moveTo: FootPlacement, standFrom: FootPlacement, standTo: FootPlacement,
-                          collectGap: Double, action: StyleAction) -> Double? {
+                          collectGap: Double, action: StyleAction, natural: Double? = nil) -> Double? {
         guard let ends = action.pivotEnds, action.footArrives - action.footStarts >= 1,
               abs(wrap(standTo.angle - standFrom.angle)) > 30,
               StepValidator.distance(standFrom.pos, standTo.pos) <= stillMetres,
               StepValidator.distance(moveFrom.pos, moveTo.pos) > stillMetres else { return nil }
         let key = [ends, collectGap, moveFrom.pos.x, moveFrom.pos.y, moveFrom.angle, moveTo.pos.x, moveTo.pos.y, moveTo.angle,
-                   standFrom.pos.x, standFrom.pos.y, standFrom.angle, standTo.angle]
+                   standFrom.pos.x, standFrom.pos.y, standFrom.angle, standTo.angle, natural ?? 0]
         if let kept = latePivots.withLock({ $0[key] }) { return kept }
         func route(_ pivotEnds: Double) -> BesideRoute? {
             let stand = { (u: Double) -> (pos: SIMD2<Double>, yaw: Double) in
@@ -1062,7 +1085,7 @@ public struct CouplePoseSolver: Sendable {
             }
             // Today's way is taken as passing through, so the route's own checks decide.
             return besideRoute(moveFrom: moveFrom, moveTo: moveTo, collectGap: collectGap, action: action,
-                               stand: stand, today: stand)
+                               natural: natural, stand: stand, today: stand)
         }
         var late: Double?
         if route(ends) == nil, route(latePivotMost) != nil {
