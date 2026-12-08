@@ -134,3 +134,13 @@ Exports: ballroom-r15-h1 (HEAD 1e4b582 plus content-r13-probe/shod.patch), ballr
   the feet with the standing foot's share following the weight, so her right thigh at 1.60 moves only with her
   feet (F2_OFFSET, already probed) or with that solver hip rule, which every figure shares. The hold's own frame
   (OX 0.06, D 0.32) is global, and step 2's L2_OFFSET and F2_OFFSET were the per figure hold shift. Held.
+
+## Final summary (round 15, ballroom-r15, 2026-12-08)
+- Landed: 873c3e9 (DG-184 ORT: T8 walk, besideRouteBeyond 0.03, her step 1 cross 0.04, F2_OFFSET, exemption
+  0.0660, three own feet rows out); bb34970 (DG-69 five.step F1 in heels via FIVE_VIA).
+- Promenade: link stays short (dancecentral "very small step"), no exemption, L0 L1 F0 F1 held under DG-184; the
+  forward cross route (DG-190) was tried and rejected, the rows never reach it.
+- Held under DG-69: ORT shod legs 0.0567 (F2_OFFSET and torso probes failed); ocho.cortado F0 shod (route
+  trigger works for it but costs vals.turn legs); ballroom follower levels shod.
+- Held under DG-184: back.corte L2, side.step L3.
+- No edits in the tree, no slots held. Probe exports remain in DerivedData/ballroom-r15-*.
