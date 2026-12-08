@@ -198,3 +198,15 @@ None clears, so giro.right is held with giro.left under DEFER(DG-181), and nothi
 at the HEAD radius: 6.97 0.048 forward of his chest as authored, 0.0352 authored square, 3 frames at 90 from the
 feet; clamp-r14's reach limit is her shoulder 0.458 to 0.509 m in front of him from 6.60 to 7.30, against a reach
 of 0.474.
+
+## solver-r14: collect before pivot does not clear media luna or vals.turn (2026-12-08)
+
+solver-r14 (export DerivedData/solver-r14-g = HEAD f9f63cc + my patch, diff DerivedData/solver-r14-collectpivot.diff,
+its notes d56f0f4). The free foot reaches the collect point first, rests there through the pivot, then steps out.
+Legs: media.luna 0.006 to 0.008 (beat 2.35), vals.turn 0.052 to 0.008 (12.75), giro.left 0.014, plus continuity and
+pelvis breaks. So the clash is where her collect point and shin sit against his legs, which the T1 marks fix, not the
+sweep while extended. Not landed. My end marks lie exactly 0.080 beside the standing line (the collect gap, by
+construction), outside T6's band of under 0.08, so T6 adds nothing; the 17 clears come from the one-side rule. Held,
+not routed: giro.left F2, giro.right F1 and F4, media.luna F6, vals.turn F4.
+So none of the four figures can land under the current rulings. Main asked to rule: hold all four under DG-181
+(proposed) or a sourced change to the marks.
