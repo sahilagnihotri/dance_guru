@@ -98,11 +98,22 @@ struct HumanRetargetTests {
 
     /// The pelvis carries the hip joints: its right side points at the right hip, tilting with the hip line
     /// when one hip sits lower (DG-42), and the chest faces the torso yaw, so dissociation shows, tipped
-    /// forward and down by the pose's lean (DG-44).
+    /// forward and down by the pose's lean (DG-44). Since round 14 no bundled step leans (T14), so the leaning
+    /// poses come from `HumanRigTests.leaningCouple()`, the open lesson's couple 0.53 m apart.
     @Test func pelvisAndChestFaceTheRightWay() throws {
         let right = SIMD3<Double>(1, 0, 0)
         var leaned = 0
-        for (label, b) in try poses() {
+        let leaning = try HumanRigTests.leaningCouple()
+        var leaningPoses: [(label: String, pose: BodyPose)] = []
+        for i in 0..<32 {
+            let beat = leaning.durationBeats * Double(i) / 31
+            for role in Role.allCases {
+                let p = solver.pose(sequence: leaning, atBeat: beat, role: role)
+                leaningPoses.append(("leaning couple \(role) beat \(beat)", p))
+                leaningPoses.append(("leaning couple \(role) beat \(beat) mirrored", HumanRetarget.mirrored(p)))
+            }
+        }
+        for (label, b) in try poses() + leaningPoses {
             let s = HumanRetarget.solve(b)
             #expect(s.hipsPosition == b.pelvis)
             #expect(degrees(s.hips.act(right), b.rightHip - b.leftHip) < 0.5, "pelvis at \(label)")
