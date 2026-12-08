@@ -139,3 +139,20 @@ recheck the held rows on the next export.
 held even with T6. Partner legs pass. Left: HumanRetarget hips/chest 8 (beats 6.97 and 7.23, the F3 landing and the
 close; clamp-r14's clamp clears these) and handsRestOnThePartnersBack 2 (6.97, 7.23; with the clamp only 6.97 was
 left). giro.right lands when clamp-r14's commit is in and that hands row passes.
+
+## clamp-r14's clamp on all four figures, and the giro.right hands row (2026-12-08)
+
+clamp-r14 (export DerivedData/clamp-r14-6, HEAD d9ea97f, my four figures plus its clamp): 320 tests, 23 failures,
+0 skipped. All 76 HumanRetarget issues clear; GiroStraightStepTests passes. Left: 17 own feet rows clearing (not
+recorded), legs giro.left 0.013 (DG-181), media.luna 0.006 and vals.turn 0.052 (solver), the same three under
+ClearanceMargin, hands giro.right 6.97, and the media.luna collect point. Its rule: the chest stays within 60 of the
+pelvis, and only past a 60 twist does the pelvis turn toward the chest, by at most 45 from the mean foot yaw. My
+authored torso (at most 105 from the feet) agrees, so no re-author is needed.
+Note from clamp-r14: `git apply` inside DerivedData skips every path silently (it is a repo subdirectory). Apply
+DerivedData/giro-r14.patch in an export with `patch -p1`. My --check ran at the repo root, so it was valid there.
+
+giro.right hands row (export DerivedData/giro-r14-4 = clamp-r14-6 copy, F3 torso varied, handsRestOnThePartnersBack):
+- F3 chest 105 from the feet (29.3 off square, as authored): 1 frame fails, beat 6.97.
+- F3 chest 90 from the feet (44.3 off square): 3 frames fail, beats 6.71, 6.97, 7.23.
+A chest nearer the feet makes it worse, and nearer square than 105 the clamp does not allow. So no content fix exists
+inside the rulings; it needs an arm rule (body) or a ruling.
