@@ -126,18 +126,24 @@ struct OwnFeetClearanceTests {
 
     /// The deepest a free foot's centreline goes into the standing foot during one movement, in 3D on the figure
     /// as drawn (`gap` holds minus the depth, so at or above zero is clear), sampled every `every` beat. Which
-    /// foot is free and its lift come from the solver pose, as `worst` takes them.
+    /// foot is free and its lift come from the solver pose, as `worst` takes them. Where both feet are on the floor
+    /// (a floor slide, or the ends of a low step), the movement's moving foot (the one its first pose does not stand
+    /// on) is measured into the other: round 14 found 18 movements 0.002 to 0.032 m deep only at floor level, all
+    /// held today, but a route that clears the lifted samples would have let them go unseen (DG-138, T7,
+    /// agent-notes/solver-r14.md).
     func worstDrawn(_ step: Step, _ role: Role, movement: Int, every: Double = 0.01) -> Worst {
         let seq = CouplePoseSolverTests.single(step)
         let m = step.movements[movement]
         let ankle = solver.dimensions.ankleHeight, h = HumanRig.for(role).ankleHeight
+        let moving = solver.locate(seq, beat: m.startBeat + m.beats / 2)?.from.pose(for: role).weight.other
         var w = Worst(), beat = m.startBeat
         while beat <= m.startBeat + m.beats + 1e-9 {
             let p = solver.pose(sequence: seq, atBeat: beat, role: role)
             let liftL = p.leftFoot.y - ankle, liftR = p.rightFoot.y - ankle
             for free in Foot.allCases {
                 let (lf, ls) = free == .left ? (liftL, liftR) : (liftR, liftL)
-                guard lf > Self.onFloor, ls <= Self.onFloor else { continue }
+                let slides = lf <= Self.onFloor && free == moving
+                guard lf > Self.onFloor || slides, ls <= Self.onFloor else { continue }
                 let g = drawn(seq, beat, role)
                 let left = Volume(ankle: g.pose.leftFoot, yaw: g.pose.leftFootYaw, pitch: g.detail.leftFootPitch, ankleHeight: h)
                 let right = Volume(ankle: g.pose.rightFoot, yaw: g.pose.rightFootYaw, pitch: g.detail.rightFootPitch, ankleHeight: h)
