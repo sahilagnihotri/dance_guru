@@ -78,9 +78,8 @@ Nothing landed: JSON waits on body-r14's clamp and solver-r14's collect order.
   (JSON for the four figures plus GiroStraightStepTests; applies to HEAD) and DerivedData/giro-r14-generator.diff
   (author_steps.py, against the working copy that holds content-r14's hunks).
 
-Still held after straight steps, with causes:
-- giro.left F2 and giro.right F1 (the back crosses after the +-188 to 194 deg pivots): read in the start frame the
-  start is on its own side and the end lies in line behind the heel. Not taken yet. Recheck after solver-r14's T6
-  in-line rule and its collect order.
-- giro.right F4 and media luna F6 (the closes): the exit pivot to face him, +53 and -125, runs on the standing right
-  while the left closes. Recheck after the solver's collect order.
+Still held after straight steps (causes NOT yet measured; the probe puts both marks on the free foot's own side,
+start (-0.586, 0) in the start frame, end one collect gap out behind or ahead, so why besideRoute refuses them is open):
+- giro.left F2 and giro.right F1: the back steps after the +-188 to 194 deg pivots.
+- giro.right F4 and media luna F6: the closes, with the exit pivot to face him (+53 and -125) on the standing right.
+Next: measure the refusal reason per row on the export, after solver-r14's collect order lands.
