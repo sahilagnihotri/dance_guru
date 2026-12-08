@@ -79,7 +79,8 @@ Emulated in DerivedData/content-r14-4 (leanFrom 0.60, leanFull 0.63; body-r14's 
   0.125; sanguchito 0.117, held, held, 0.131, 0.131; ochos.forward 0.103, 0.103; ochos.back and vals.ochos.back 0.119,
   0.119; lesson.embrace.open 0.127 (now 0.48 apart, scripts/content/author_lesson_open.py, note cites R9 and Tango-L).
 - Held (main's Q2), withKnownIssue DEFER(DG-179): sacada movement 2 (his sacada step, chests overlap 0.018 m),
-  sanguchito movement 2 (his weight on the outside of her left foot, 0.091 m), sanguchito movement 3 (inside, 0.053 m).
+  sanguchito movement 2 (his weight on the outside of her left foot, 0.070 m; 0.091 only with movement 1 at 0.51,
+  which puts movement 1 at 0.146, not kept), sanguchito movement 3 (inside, 0.053 m).
 - Per frame, open part: parada least 0.039 at beat 3.05 (her ocho step on a chord in front of him); sacada least
   -0.024 at 5.50 (held window); sanguchito least 0.043 at 5.75; ochos.forward 0.099 to 0.106; ochos.back 0.119 to 0.141.
 - Sanguchito movement 4 stands 0.52 apart: her chest is turned 40 deg from facing him, so at 0.48 the chests read
