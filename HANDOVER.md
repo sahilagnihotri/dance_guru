@@ -73,6 +73,16 @@ stop, so nobody has seen them pass.
    then run bare:
    `xcodebuild test -project DerivedData/<x>/DanceGuru.xcodeproj -scheme DanceGuru -destination id=6B07DD33-C2C8-4E93-8A9A-7C54839A8911 -derivedDataPath DerivedData/xcb-main-bis -only-testing:DanceGuruTests -quiet`.
    Release the slot. This also gates cb5852a and 0cc4b4d.
+   App counts without xcresulttool. It cannot run in the sandbox because it writes a cache under
+   /var/folders. Instead, read the newest bundle's data files directly. They are zstd-compressed and hold
+   the test log text, including `print` lines:
+   ```
+   cd DerivedData/xcb-<label>/Logs/Test && R=$(ls -td *.xcresult | head -1) && cd "$R/Data" && for f in data.*; do (zstd -dc "$f" 2>/dev/null || cat "$f") | grep -a -o "testsCount[^,]\{0,24\}\|SOME-PRINT-TAG[^\"]\{0,300\}"; done | sort -u
+   ```
+   One record ends in `_vV<n>:<count>`; for example `testsCount[S3:IntK2:_vV3:329]` means 329 tests. The
+   other record ends in `:0`. This gives the total only, not pass or skip counts. Failures still come from
+   the xcodebuild "Failing tests:" list and its exit code. Print tags from tests (for example
+   `SHIN-CAPSULES`) can be read the same way.
 6. The rest of body-r13's queue, one commit each (a fresh Opus worker can take it, briefed from
    `agent-notes/body-r13.md`):
    - R3 knee relaxation try for DG-117 (the bob limits stay; record the result either way);
