@@ -151,3 +151,22 @@ same marks. Only open.reverse.turn and promenade JSON change.
 So under the invariants nothing lands: T8's walk length breaks the promenade level pin and the ORT content margin
 on marks alone, and the route that would clear the rows brings the shins under 0.06. Needs main's ruling (a level
 pin or margin exemption for the lengthened walk, or a different reading of these steps).
+
+### Design note for DG-184: what layout would let the lengthened walks clear his shins (main's request, 2026-12-08)
+
+Held as DG-184 (no exemption: shins 0.034 and 0.041 break the hard 0.06). What the numbers say a layout must give,
+measured above; the ways to get it are NOT measured, so each is a candidate to probe, not a fix:
+- ORT, with the in line route: her left shin must sit 0.026 m further from his left shin at beat 1.35 (0.034 to
+  0.06), and 0.038 m for the 0.072 content margin. On the marks alone (no route) it misses the margin by 0.006 m
+  (0.0659). The clash is on step 2, his right and her left going to the side as the couple turns. Candidates:
+  her step 2 offset (F2_OFFSET, now (-0.06, 0.04)) moved out from his left foot, or her step 1 placed across her
+  standing line (STEP1_CROSS above 0) so her step 2 starts further from his track. Either must keep step 1 in CBMP
+  ("on or across" the line, de Boer side_step.html).
+- back.corte leader 2: 0.019 m more between his left shin and hers at beat 3.35 (0.041 to 0.06). His in line start
+  (0, 0.300) is reached past his toe on the side toward her; the route from his far side would need T6's rule to pick
+  that side, which it does not for this row (the start is in line, the end at x 0.093 decides).
+- Promenade: the lengthened link 1 moves his drawn pelvis 0.082 m against the 0.042 pin, so the cost is in the level
+  pin, not the shins (legs passed). Shortening link 2's back step by what link 1 gained would keep his pelvis
+  travel nearer the old figure; unmeasured.
+- The hold distance D stays at 0.32 m, the closest LegClearanceTests allows; widening it would buy shin room
+  everywhere but goes against the sources (thighs touch, D near 0.26 to 0.28), so it is not proposed.
