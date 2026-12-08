@@ -202,6 +202,8 @@ struct OwnFeetClearanceTests {
     /// route takes them. T5 took out tango.sacada follower 5: her step forward in front of him now runs straight from
     /// the collect point beside her standing right (agent-notes/content-r14.md). T10 took out tango.sanguchito follower 0
     /// and 1: her feet now stand apart before her back step instead of overlapping in line (agent-notes/content2-r14.md).
+    /// T11 took out tango.sanguchito leader 2 (his right steps out by the beside route, no via) and leader 3 (his right
+    /// turned in to 50, no longer across his own left foot).
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 2": 0.037, // beat 3.54 sole 0.022 up, free foot pitched 4.9, deepest -0.044 along it
         "ballroom.tango.back.corte leader 3": 0.033, // beat 4.86 sole 0.023 up, free foot pitched 0.0, deepest -0.050 along it
@@ -255,8 +257,6 @@ struct OwnFeetClearanceTests {
         "tango.sacada follower 6": 0.035, // beat 11.17 sole 0.009 up, free foot pitched 0.0, deepest 0.075 along it
         "tango.salida.cruzada follower 5": 0.028, // beat 9.27 sole 0.008 up, free foot pitched -13.4, deepest 0.000 along it
         "tango.salida.cruzada follower 7": 0.031, // beat 13.02 sole 0.010 up, free foot pitched 2.4, deepest -0.050 along it
-        "tango.sanguchito leader 2": 0.023, // beat 4.31 sole 0.007 up, free foot pitched 0.0, deepest 0.150 along it
-        "tango.sanguchito leader 3": 0.023, // beat 5.84 sole 0.002 up, free foot pitched 0.0, deepest 0.181 along it
         "tango.sanguchito leader 4": 0.041, // beat 6.79 sole 0.009 up, free foot pitched -17.3, deepest 0.088 along it
         "tango.sanguchito follower 6": 0.034, // beat 9.54 sole 0.010 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.sanguchito follower 7": 0.010, // beat 10.83 sole 0.009 up, free foot pitched -8.4, deepest 0.100 along it

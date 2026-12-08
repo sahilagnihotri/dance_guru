@@ -95,3 +95,34 @@ HEAD 0.06000025 at beat 6.15 (his right shin to her left shin), flat 0.07524633 
 Sandwich (movement 3, his feet against her left): HEAD his left 0.1201 m from her ankle (0.013 along, 0.119 to her
 right side), his right 0.1287 (0.052 along, 0.118 to her left side); T10 his left 0.1201 (0.017, 0.119), his right
 0.1287 (0.048, 0.120). His feet sit either side of her foot in both.
+
+## 2026-12-08: T11 landed (main approved L2 and L3; L4 and F6 held)
+
+Final values: SANDWICH_OUT_VIA None, SAND_OUT_DIR 31 (his right's mark round her left, was 45), SAND_HR 50 (his
+right at the sandwich, was 105); collect false kept on L3, F5, F6; SANDWICH_VIA kept.
+Why 31 and 50 (main asked for real room over the 0.06 rule, ideally 0.072, on the grounded legs, probe
+ProbeC2Ground in the export, per 0.05 beat, unrounded):
+| mark, his right | grounded min (beat) | flat min | own feet leader 2, 3 | joined hands push frames |
+|---|---|---|---|---|
+| 45, 105 (T10) | 0.06000135 (6.10) | 0.07525 | -0.023, -0.023 | 1 |
+| 35, 60 | 0.06847561 (6.50) | 0.07889 | clear, clear | 1 |
+| 32, 55 | 0.07126903 (6.50) | 0.08237 | clear, clear | 1 |
+| 31, 50 | 0.07259563 (6.50) | 0.08337 | +0.002, clear | 1 |
+| 30, 60 | 0.07211633 (6.50) | 0.08439 | clear, +0.001 | |
+| 30, 50 | 0.07323042 (6.50) | 0.08439 | +0.003, clear | 0: HumanRigTests.joinedHandsStayOutOfTheChestsFromGivenShoulders fails "checks nothing" |
+| 30, 45 | 0.07404539 (6.50) | 0.08439 | +0.002, clear | |
+31/50 is the most room that keeps that test's case. Its own feet rows clear thinly (leader 2 by 0.002).
+Sandwich at movement 3, his feet against her left (her ankle (0.03, 0.30), her foot at 246.7), distance, along her
+foot, to her right side: T10 his left 0.1201 (0.017, +0.119), his right 0.1287 (0.048, -0.120); T11 his left 0.1201
+(0.017, +0.119), his right 0.1283 (0.075, -0.104) at 50 deg. HEAD before T10: left 0.1201 (0.013, +0.119), right
+0.1287 (0.052, -0.118). Both his feet stay either side of her foot, against it (SacadaFamilyTests' 0.13).
+Gate: clean export of HEAD c77e3ee (giro2-r14's vals.turn) plus DerivedData/content2-r14-t11b.patch, kit slot held:
+327 tests, 0 failures, 0 skipped, 110 known issues; own feet 53 held. HEAD then moved to 10a47d6 with docs only
+(Fixed.md, TODO.md, tasks.md). On 63a027f the same patch gave 327, 0, 0, 117 known; the 4 fewer than T10's 121 are
+the 2 own feet rows and 2 sanguchito chest overlap frames (8 frames, worst -0.0082 at 5.80, to 6 frames, worst
+-0.0058 at 5.85; still the DEFER(DG-179) known issue). Margin 0.083 at beat 4.75. App unit suite: 329, exit 0.
+Falsified: T10's sanguchito JSON with the T11 held list fails leader 2 (0.023 m into, beat 4.32) and leader 3
+(0.023 m into, beat 5.98).
+Held for main to file: leader 4 (his back step, 0.041 to 0.042 m into in every try: no via 0.041 with legs 0.071;
+via (0.09, -0.06) 0.041; his right at 30 then 0 gives 0.036, a new leader 7 row at 0.021 and legs 0.049) and
+follower 6 (her pasada; collect on puts her right on his left foot, legs 0.012).

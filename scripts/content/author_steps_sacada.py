@@ -265,7 +265,19 @@ SANDWICH_BACK_SIDE = 0.05
 # Measured with that curve (in the solver since 6d8318d): 0.063 m without either, 0.074 m with SANDWICH_VIA,
 # 0.076 m with both. Before the curve the figure measured 0.073 m (beat 10.60, movement 8) with or without them.
 SANDWICH_VIA = (0.06, -0.10)
-SANDWICH_OUT_VIA = (0.14, 0.18)
+# T11 (DG-138, research round 14): each dancer's own free foot passes beside their own ankle. His right stepping out
+# against her left (movement 2) now has no via, so the solver's beside route takes it past his standing left; with
+# the old via (0.14, 0.18), or any via tried, his right went through the collect point while turning in and clipped
+# his left foot (own feet row leader 2, 0.023 m into). Without the via his right shin came 0.065 m from her left shin
+# as it arrived (ClearanceMarginTests wants 0.072), so his right lands 31 degrees round her foot instead of 45
+# (SAND_OUT_DIR): 0.0834 m flat (40 gave 0.0720, 35 0.0789). With the feet pitched as drawn (PoseDetail.grounded) his
+# right shin passes hers at 0.0726 m as he steps back (beat 6.50); at 45 it sat at the 0.06 rule (0.06000025, beat
+# 6.15), 35 gave 0.0685 and 30 0.0732, but at 30 the joined hands no longer meet her chest in the sandwich, which
+# HumanRigTests.joinedHandsStayOutOfTheChestsFromGivenShoulders uses as its case. His back step's via (SANDWICH_VIA)
+# stays: without it, or at (0.09, -0.06), leader 4 stays 0.041 m into and the legs fall to 0.071 (measured 2026-12-08,
+# agent-notes/content2-r14.md).
+SANDWICH_OUT_VIA = None
+SAND_OUT_DIR = 31
 
 
 # Her left after the back ocho and how far her right steps back from it (DG-138). Her right's 0.25 m back step
@@ -279,8 +291,14 @@ SANDWICH_OUT_VIA = (0.14, 0.18)
 # feet stand side by side, 0.05 m staggered toward him. Nearer places were measured on the floor plan: keeping the
 # 225 and 270 angles needs her left near (0.06, 0.36), which moves his marks 6 cm and makes his left's close travel
 # 0.26 m (agent-notes/content2-r14.md). His sandwich (leader 3, his left closing against the inside of her foot with
-# his right turned in across it) puts his feet round one of hers by design.
+# his right turned in toward it) puts his feet round one of hers by design.
 SAND_L1, SAND_BACK = (0.03, 0.30), 0.30
+# His right's facing at the sandwich (T11). At 105 its toe lay across his own left foot (floor plan centreline gap
+# 0.000; own feet row leader 3, 0.023 m into as his left closed). Turned in to 50 it stays clear of his left and the
+# row clears; 75 left 0.021 between the centrelines, and 50 rather than 60 gives his shin about 1 mm more room from
+# hers as he steps back. Closing his left with a collect beside his right instead
+# (dropping collect false on movement 3) put his left shin 0.0506 m from hers, under the 0.06 m rule, so that stays.
+SAND_HR = 50
 # Her chest's facing while her feet point across, from her back step on 2 until she steps over (degrees). At 230 the
 # 0.30 m back step took her left hand out of the open embrace's reach at beat 4 (the app's
 # HumanFigureTests.skeletonLandsOnThePose, 0.0323 m against 0.01; the hand target sat at 0.919 of her arm's reach
@@ -325,9 +343,9 @@ def sanguchito():
     L1 = SAND_L1                              # her left after the back ocho, extended toward him
     a = 270                                   # her feet turn a quarter turn, toward his right
     R2 = add(L1, fw(a), -SAND_BACK)           # her right steps back and takes the weight
-    O = add(L1, unit(45), SANDWICH_OUT)       # his right against the outside of her left foot
+    O = add(L1, unit(SAND_OUT_DIR), SANDWICH_OUT)   # his right against the outside of her left foot
     I = add(L1, unit(255), 0.12)              # his left against the inside of it
-    hr = 105                                  # his right toe turned in across her foot; his hips stay under his chest
+    hr = SAND_HR                              # his right toe turned in toward her foot; his hips stay under his chest
     hl = w180(heading(I, L1) + HL_TURN)
     B = add(add(O, fw(45), -SANDWICH_BACK), rt(45), -SANDWICH_BACK_SIDE)    # his right steps back on a diagonal
     ft = SAND_FT                              # her chest stays turned toward him while her feet point across
