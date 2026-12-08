@@ -80,3 +80,11 @@ derived data xcb-clamp-r14): xcodebuild exit 0, no test failure printed under -q
 failed with exit code 0 but produced no further output" lines (MusicUITestFolderTests, MusicUnlistedTests) appeared
 but the build went on and tests ran (85 s). xcresulttool cannot run in the sandbox (xcrun cache in /var/folders),
 so I have no per test count.
+
+## giro.right alone on HEAD 704a36b (giro-r14-3 JSON, DerivedData/clamp-r14-9)
+
+319 tests, 3 failures, 0 skipped: handsRestOnThePartnersBack giro.right 6.97 (7.23 clears), and own feet giro.right
+2 and 3 no longer recorded (rows clear). Every hips and chest failure clears. Probe at beat 6.98: feet -45.7 and
+-45.7, pelvis -87.8 (turned 42 toward the chest), chest -146.2 (33.8 off square to his 0.1), split -58.4. The
+clamp acts there; its rounding puts the chest about 4.5 deg further off square than giro-r14's hard 105 authoring
+(29.3). The row failed at 29.3 without the clamp too, so the hand is the arms' (body-r14) or a ruling, not the clamp.
