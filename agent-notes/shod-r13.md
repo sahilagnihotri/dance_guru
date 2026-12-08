@@ -76,3 +76,32 @@ Gates:
 No sourced body fix exists for the 4 Argentine back step rows: the release is cut by the 0.06 partner floor (an app
 rule) because her taller legs sit nearer his; R6 forbids bending her knees further to hide it. They need content
 spacing (her marks for a taller follower) under DG-69; flagged to main for its TODO line.
+
+## 2026-12-08 Gate on HEAD, shod revert (main's ruling)
+
+- Bare: export of HEAD e88cc1b (38039a3 DG-175 plus my three commits only): kit 313 tests, 0 failed, 0 skipped,
+  92 known issues.
+- d68c5e6 falsified shod as well: HEAD's PoseDetail.swift of 38039a3 in the shod export, the back step test lists the
+  ORT row again (drawn 5.28 off flat) next to the 4 content rows, and both new tests fail; restored, only the 4
+  content rows remain and both new tests pass.
+- 9dd6b50 loosens no bound: floor -0.002, slide 0.002, released > 50, pitched > 500, kept 0.9, loss -1e-4 all unchanged.
+  It is stricter shod: the old helper put every shod contact 1.2 cm or more above the floor, so the floor check
+  could not see a sinking shoe; now the lowest contact reads 0.0.
+
+### Content rows for DG-69 (no body fix; measured on the shod probe)
+
+Back step test, follower right foot, asked -15 deg heel up on landing (need at least 5). Alone each leg reaches the
+full -15 (shod leg at 0.817 to 0.917 of its length after the roll). The couple grounding scales the pitch until the
+legs clear the 0.06 floor (unsourced app rule):
+
+| row | drawn landing | flat margin shod / bare | full -15 margin shod / bare | closest pair |
+|---|---|---|---|---|
+| tango.basic8 beat 10 | -0.56 | 0.0012 / 0.0138 | -0.0139 / -0.0015 | his left shin, her left shin |
+| tango.salida.cruzada beat 10 | -0.56 | 0.0012 / 0.0138 | -0.0139 / -0.0015 | his left shin, her left shin |
+| tango.giro.left beat 2 | -2.09 | 0.0052 / 0.0216 | -0.0287 / -0.0168 | his left shin, her right thigh |
+| tango.giro.left beat 6 | -1.85 | 0.0046 / 0.0210 | -0.0291 / -0.0172 | his left shin, her right thigh |
+
+Margins are metres over 0.06. Shod her hip stands 4.2 to 4.4 cm higher at these frames (0.9394 against 0.8972 at
+basic8 beat 10), which brings her legs 12 to 16 mm nearer his. To land on the ball here, her marks need about 1.4 to
+2.9 cm more room from his left leg at these beats (the full-pitch shortfall shod), or the figures accept a flat back
+step in heels.
