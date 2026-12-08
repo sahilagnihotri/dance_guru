@@ -44,3 +44,16 @@ Measured (filtered kit: partner legs, own feet, margins, level, grounding):
   pinch as the ORT (his left lands beside her standing left): under the 0.072 margin, needs a DG-143 exemption.
 - ORT follower level 0.050 against its 0.042 pin (route-only on HEAD marks 0.037): her pelvis bottoms 0.887 at beat
   2.40 (late step 2 into step 3), from 0.937.
+
+### Candidate (working tree, not landed: waits for main's exemption ruling)
+
+- Solver: besideRouteBeyond [0, 0.03] in besideRouteKnots (solver-r14's knot loop, without its two side branches).
+- Content: STEP1 0.232/0.232 (T8), her step 1 across 0.04 (STEP1_FCROSS), F2_OFFSET (-0.06, 0.0), LINK1_FROM_CLOSED
+  (0, 0.232), link 2 placed from where link 1 lands (LINK2_FROM removed). Only ORT and promenade JSON change.
+- Tests: 7 rows out of OwnFeetClearanceTests.throughToday (53 to 46); ORT off ClearanceMarginTests.tight, ORT and
+  promenade into exempt at 0.0660 (pending ruling).
+- Full kit on a clean HEAD (767594c plus later commits at export time) export with these files: 327 of 327 passed,
+  0 skipped, 103 known issues.
+- Falsified: besideRouteBeyond [0] fails 6 rows (ORT L0 0.017, F0 0.032; promenade L0 0.017, L1 0.021, F0 0.020,
+  F1 0.026 m into the standing foot); her cross 0 fails ORT F1 (0.032 m into it at beat 1.48). Without the
+  exemption everyFigureClearsTheMarginOrIsExempt fails on both figures at 0.0660 (seen in every probe).
