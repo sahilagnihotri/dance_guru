@@ -211,7 +211,8 @@ struct OwnFeetClearanceTests {
     /// crosses his left as it passes) and follower 6 (her right closes behind her left, on the far side of his foot, and
     /// the pasada steps forward along her left from there, so it no longer passes through her own left). Follower 7, her pivot to face him, goes from
     /// 0.010 to 0.035 m into and stays held (agent-notes/sacada-r15.md). DG-185 (round 15) took out tango.parada
-    /// follower 4: her pasada now runs straight forward from the collect point beside her standing right (T5).
+    /// follower 4: her pasada now runs straight forward from the collect point beside her standing right (T5), and
+    /// follower 0: her first step now runs straight back from the collect point beside her standing right.
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 2": 0.037, // beat 3.54 sole 0.022 up, free foot pitched 4.9, deepest -0.044 along it
         "ballroom.tango.back.corte leader 3": 0.033, // beat 4.86 sole 0.023 up, free foot pitched 0.0, deepest -0.050 along it
@@ -249,7 +250,6 @@ struct OwnFeetClearanceTests {
         "tango.giro.right follower 1": 0.030, // beat 3.12 sole 0.010 up, free foot pitched -12.6, deepest -0.044 along it
         "tango.giro.right follower 4": 0.033, // beat 7.66 sole 0.008 up, free foot pitched 0.4, deepest -0.044 along it
         "tango.media.luna follower 6": 0.034, // beat 7.58 sole 0.009 up, free foot pitched 1.3, deepest -0.050 along it
-        "tango.parada follower 0": 0.034, // beat 0.96 sole 0.010 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.parada follower 2": 0.034, // beat 4.69 sole 0.007 up, free foot pitched -0.4, deepest 0.062 along it
         "tango.parada follower 5": 0.034, // beat 9.19 sole 0.009 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.sacada follower 2": 0.034, // beat 5.19 sole 0.009 up, free foot pitched -2.2, deepest 0.075 along it

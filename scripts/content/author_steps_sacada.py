@@ -101,10 +101,17 @@ PARADA_R2 = (-45, 0.43)
 # fredosaurus.com/?p=28), that is, as near him as T4's 105 from her feet allows. F4: her right turns from 90 to 65.7,
 # the pasada runs straight forward from there, and her chest stands at 170.7, 105 from her feet and 9.3 short of facing
 # him; she then pivots 114.3 on her left to face him as she closes. It also clears own feet row follower 4 (0.034 m
-# into). F1 the same way (standing left 268.3, chest 163.3) put her right 0.035 m into her standing left (own feet row
-# follower 1, new) and failed FeetMotionTests' slowing through a 163 deg turn, so F1 keeps its authored 230 and 153.
-# Measured 2026-12-08 (agent-notes/sacada-r15.md).
-PARADA_F1 = (230, 153)
+# into). F1 straight alone (standing left 268.3, chest 163.3, from the old forward F0) put her right 0.035 m into her
+# standing left and failed FeetMotionTests' slowing through a 163 deg turn.
+# F0 and F1 together (main's ruling, 2026-12-08): she steps straight back with her left, her standing right turned to
+# 268.6 (feet across his front, toward his right), chest 192.5; then straight forward with her right across in front of
+# him into the parada, standing left 268.3, chest 163.3 (105 off her feet, as above). A parada after a forward step
+# is sourced: "Pivot (eg in a front ocho) is a common place to Parada" (fredosaurus.com parada page). This clears own
+# feet row follower 0 (0.034 m into) and adds none. A back cross into the parada (standing left 71.6, pivot 163)
+# cleared it too but its free foot turns back at the collect point without resting (FootPathTests 0.055, 0.015
+# allowed): recorded as a lead, not worked. Measured 2026-12-08 (agent-notes/sacada-r15.md).
+PARADA_F1 = (268.3, 163.3)
+PARADA_F0 = (268.6, 268.6, 192.5)     # her standing right's angle, her left's, her chest
 PARADA_F4 = (65.7, 170.7)
 
 
@@ -134,14 +141,17 @@ def parada():
     park = (0.08, -0.2)                       # his free right waits back, out of her path
     # Her feet point along each step: left toward his left side, then a counterclockwise pivot so the
     # right steps forward across to his right side.
-    f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=192.5, la=120, ra=147.5, pivot=-32.5)
-    a1, t1 = PARADA_F1
-    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=t1, a=a1, pivot=a1 - 120)
+    ra0, la0, t0 = PARADA_F0
+    f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=t0, la=la0, ra=ra0, pivot=ra0 - 180)
+    a1, t1 = PARADA_F1[:2]
+    ra1 = PARADA_F1[2] if len(PARADA_F1) > 2 else a1
+    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=t1, la=a1, ra=ra1,
+              pivot=a1 - la0 if len(PARADA_F1) == 2 else w180(a1 - la0))
     # She pivots about 140 degrees clockwise on her right to face the leader's left (angle 90) and
     # collects her left.
     a3 = 90
     lc = (R2[0], R2[1] - 0.12)
-    f3 = foll(lc[0], lc[1], R2[0], R2[1], "right", torso=t1, a=a3, pivot=a3 - a1)
+    f3 = foll(lc[0], lc[1], R2[0], R2[1], "right", torso=t1, a=a3, pivot=a3 - ra1)
     # His right reaches toward her right foot; 0.2 m between ankles puts his toe at her foot.
     dx, dy = R2[0] + 0.06, R2[1]
     dist = math.hypot(dx, dy)
@@ -155,19 +165,19 @@ def parada():
               **({} if a4 is None else {"pivot": a4 - a3}))
     f6 = FOLL0 if a4 is None else foll(0.06, 0.35, -0.06, 0.35, "right", pivot=180 - a4)
     notes = [
-        "Parada means stop. From a forward ocho the leader stops the follower with his chest and rests his right foot against her right foot.",
+        "Parada means stop. The follower steps back with her left, then forward with her right across in front of the leader, and he stops her there with his chest and rests his right foot against her right foot.",
         "The leader keeps his weight on his left the whole time and never steps onto the parada foot.",
         "The follower pivots clockwise on her right to face the leader's left, collects her left beside it and waits.",
         "The pasada is her step past his foot: she steps forward with her left over or around it, then turns to face him and closes her right.",
-        "In this version the leader stays in place and lets her ocho around him, so his feet stay out of her way.",
+        "In this version the leader stays in place and lets her step around him, so his feet stay out of her way.",
     ]
     # Open embrace distance (DG-179): her ochos and the stop are danced at the open distance, his parada foot rests
     # against her right where it now stands, and her pasada closes the embrace.
     return open_embrace.apply(step("tango.parada", "beginner", "Parada with pasada", "open", notes, [
-        (2, l1, f1, "Turn your chest left and draw your right foot back, weight stays on your left",
-         "Pivot and step forward with your left around his left side"),
+        (2, l1, f1, "Turn your chest left to lead her back step and draw your right foot back, weight stays on your left",
+         "Pivot and step back with your left toward his left side"),
         (2, l2, f2, "Turn your chest right to lead her across",
-         "Pivot and step forward with your right across in front of him"),
+         "Step forward with your right across in front of him"),
         (1, l2, f3, "Stop turning your chest so she stops",
          "Pivot clockwise on your right to face his left and collect your left"),
         (1, l4, f3, "Rest your right foot against her right foot, no weight on it",

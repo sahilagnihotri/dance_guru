@@ -210,3 +210,42 @@ F0 is her left stepping back, straight from the collect point: her standing righ
   - But F1 is then a forward step, and the parada lands on it. That is a front-ocho parada again, so I do not read it as meeting the ruling.
 
 Waiting on main: P3 as it stands, or P2 with a solver change (the collect knot rests through the pivot) from whoever owns FootPath.
+
+## 2026-12-08 DG-185 parada P3 landed (main's ruling)
+
+- F0: her left steps straight back. Her standing right is at 268.6 and her chest at 192.5.
+- F1: her right steps straight forward across him into the parada. Her standing left is at 268.3 and her chest at 163.3.
+- Source: fredosaurus parada page, "Pivot (eg in a front ocho) is a common place to Parada".
+- Cues and teaching text now describe what is danced (listed in the commit).
+- The own feet row parada follower 0 is gone; StraightStepTests gains rows parada 0 (back) and parada 1 (forward).
+
+Gate on a clean HEAD export:
+- bare kit 329 tests, 0 failed, 0 skipped, 61 known;
+- own feet held 41;
+- app unit suite passed.
+
+Shod: same geometry as P3 in sacada-r15-s, which shows only the failures that are not mine.
+
+Falsified with HEAD's parada JSON:
+- F0 is 97.2 deg off straight and its landing foot is not along her hips;
+- F1 is 36.7 deg off straight;
+- own feet F0 is 0.034 m into.
+
+Recorded as a lead, not worked: P2, the back cross into the parada. It fails FootPathTests.footRestsWhereItTurnsBack (0.055 against 0.015) because the solver's collect knot turns with a 163 deg pivot.
+
+## 2026-12-08 Final summary, standing down
+
+Round 15 landings:
+- 4f1b5b3: DG-179.
+- acf55db: DG-187, the sanguchito exit.
+- f47e9c3: parada F4.
+- 747045f: parada F4 and sacada F5, clear in heels.
+- b0c0eba: sacada F1, straight and clear in heels; foot_routes sacada follower 1 entry removed.
+- This commit: parada F0 and F1 straight (P3).
+
+Own feet held rows went from 43 to 41.
+
+Open:
+- DG-189 sanguchito m0, chests -0.043 m in the close hold. There is no sourced lever and main ruled to leave it open.
+- Parada P2's FootPath turn-back is a lead only.
+- Parada F1 needs nothing more, since P3 straightened it.
