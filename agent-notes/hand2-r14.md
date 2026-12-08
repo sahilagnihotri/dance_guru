@@ -36,3 +36,25 @@ held() calls onBack without roundTheSide.
 323 tests (322 plus the probe), 1 failure, 0 skipped: HumanRetargetTests.chestTurnsAtMostSixtyFromThePelvis,
 88.47 at giro.right 6.99, which is the intended change (it must read the step's cap). handsRestOnThePartnersBack,
 the 90 invariant, BackHandTests and every other gate pass.
+
+## Landing candidate (export DerivedData/hand2-r14-2, HEAD 50fe2dc, patch DerivedData/hand2-r14.patch)
+
+- Step.chestFromPelvis (optional JSON "chest_from_pelvis", nil = Dissociation.chestFromPelvis 60). The solver's
+  posed() passes the placed step's cap to solved() and Dissociation.limited.
+- author_steps.py: GIRO_CHEST = 90 with the Fredosaurus and Yang citations; chest_toward and straight_steps take
+  the cap; the straight-step giro (only tango.giro.right) writes "chest_from_pelvis": 90. Regenerating changes
+  only tango.giro.right.json: the key, and F3 follower torso -150.677 to -180.0. Every other JSON is identical.
+- HumanRig.swift: a7c45c1's hunk reversed (roundTheSide, onTheSide, sideReach/sideWidest/sideDrop, and the
+  limit/widest/angle plumbing in the private onBack).
+- BackHandTests: replaced by giroSquareChestKeepsHerHandOnHisBack (giro.right, 128 beats: the step declares 90, her
+  hand under 0.035 in front, her arm at most 0.97 of its reach, so no straightened arm).
+- HumanRetargetTests.chestTurnsAtMostSixtyFromThePelvis: each step against its own cap (60, giro 90); only a
+  ".giro." step may declare a cap, at most 90.
+
+Kit: 322 tests, 0 failures, 0 skipped.
+Falsified (filtered runs of the three tests):
+1. HEAD giro JSON plus the solver taking 90 for every step: the giro test fails (0.0666), handsRestOnThePartnersBack
+   fails (giro.right 6.97), the cap test fails (87.5 against 60 at giro.right 7.31).
+2. HEAD giro JSON only: the giro test fails at 0.0474 (6.99), handsRestOnThePartnersBack fails.
+3. HEAD giro JSON with a7c45c1's slide back: the giro test fails on the arm, 0.995 of reach (hand 0.0329).
+Restored: all three pass, BACK-HAND worst -0.0231 at 6.99, arm at most 0.970.
