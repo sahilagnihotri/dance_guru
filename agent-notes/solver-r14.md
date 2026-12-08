@@ -88,3 +88,18 @@ Falsified (crossRoute switched off with `guard false,`): the unit test fails ("t
 and the 3 rows go back in (cruzada F3 0.027 m, ocho.milonguero F2 0.035, F7 0.028); restored, both pass.
 Gate, export of 7014303 with the change (DerivedData/solver-r14-2): 317 tests, 0 failures, 0 skipped, 90 known
 issues, "OWN-FEET-3D 564 movements, 70 held". Partner legs, margins, pelvis rate and grounding gates all green.
+
+### Item 4: the 4 shod own feet rows (DG-138, DG-69)
+
+Shod probe (body-r13 recipe: DerivedData/body-r13-shod.patch on an export of 2a964cc, DerivedData/solver-r14-shod;
+her sandal 7.5 cm, his heel 2.5 cm; own feet test on rig.legs, floor slides measured):
+OwnFeetClearanceTests shod: 564 movements, 70 held, no other movement in, closest clear 0.001 m at
+ballroom.tango.promenade follower 2 beat 2.55. The 4 rows body-r13 found 0.002 to 0.004 m in are now clear:
+five.step follower 1 0.0050 m clear (beat 1.02, sole on the floor), ocho.cortado follower 0 0.0041 (beat 0.68, sole
+0.008 up), ochos.forward follower 0 0.0040 (beat 0.70, 0.008 up), sacada follower 1 0.0066 (beat 2.58, 0.006 up).
+Nothing to hold. The rest of the shod run is body's (DG-69, not solver): 318 tests, 332 issues, 91 known; failing
+heelsBendTheKneesBySource and refitStandsTheAnklesInTheShoes (expected, they assume bare rigs), ballroomTangoHoldsItsLevel
+(5 follower pins, five.step 0.075 against 0.062), partnersLegsNeverMeet (giro.left 0.059, giro.right 0.050,
+ocho.cortado 0.058), the margin (basic8 0.0609, giro.left 0.0586, salida.cruzada 0.0609, sanguchito 0.0710), the
+exempt gaps, figureKeepsRoomForTheFootPathChange, backStepsLandOnTheBallThenLowerTheHeel, and "shod she stands lower
+than barefoot".
