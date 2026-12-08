@@ -294,6 +294,16 @@ SAND_FT = 220
 # sourced reading (Tango-L, 1 to 2 in, open_embrace.py) rather than tangotopics' 4 to 6 in (main's ruling, 2026-12-08).
 SAND_APART = 0.44
 
+# T5 (DG-138, research round 14): after the pivot her step runs straight back or forward in her hip frame, from the
+# collect point beside the standing ankle to the kept mark ("stepping back across the line from the pivoting foot" is
+# a named fault; Fredosaurus ?p=28, malevos lesson 3, FWF p.150). Her feet, (right at F0, left at F0, left at F1,
+# right at F1): her back step onto her right (F1) runs straight from 248.8, so her standing left turns 21.2 deg
+# clockwise and her right lands pointing the same way. Her left at F5 and F6, 292: her pasada over his foot runs
+# straight forward. F0 keeps its angles: her right there stands 0.11 m from the mark, so no standing angle gives a
+# straight step from the collect point (measured 2026-12-08, agent-notes/content-r14.md).
+SAND_FEET = (225, 270, 248.8, 248.8)
+SAND_LA6 = 292
+
 
 def sanguchito():
     # Sanguchito from a back ocho (Fredosaurus, taste4tango, Wartluft, Tanguito): his feet close on both
@@ -310,8 +320,9 @@ def sanguchito():
     B = add(add(O, fw(45), -SANDWICH_BACK), rt(45), -SANDWICH_BACK_SIDE)    # his right steps back on a diagonal
     ft = SAND_FT                              # her chest stays turned toward him while her feet point across
     ma = (180 + a) / 2
-    f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=190, la=a, ra=ma, pivot=ma - 180)
-    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=ft, la=a, ra=a, pivot=a - ma)
+    r0, l0, l1, r1 = SAND_FEET if SAND_FEET else (ma, a, a, a)
+    f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=190, la=l0, ra=r0, pivot=r0 - 180)
+    f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=ft, la=l1, ra=r1, pivot=w180(l1 - l0) if SAND_FEET else a - ma)
     park = (0.08, -0.15)
     l1 = lead(-0.06, 0, park[0], park[1], "left", torso=0)
     l2 = lead(-0.06, 0, park[0], park[1], "left", torso=15)
@@ -332,14 +343,15 @@ def sanguchito():
     if SANDWICH_VIA:
         V = add(add(I, rt(hl), SANDWICH_VIA[0]), fw(hl), SANDWICH_VIA[1])
         back_route = {"via": {"leader": [[r3(V[0]), r3(V[1])]]}}
-    f5 = foll(L1[0], L1[1], R2[0], R2[1], "left", torso=ft, la=la5, ra=a)
+    f5 = foll(L1[0], L1[1], R2[0], R2[1], "left", torso=ft, la=la5, ra=r1)
     side = 1 if (L1[0] - I[0]) * rt(hl)[0] + (L1[1] - I[1]) * rt(hl)[1] > 0 else -1
     C = add(add(I, fw(hl), 0.14), rt(hl), -side * 0.08)
-    f6 = foll(L1[0], L1[1], C[0], C[1], "left", torso=ft, la=la5, ra=la5)
+    la6 = SAND_LA6 if SAND_LA6 is not None else la5
+    f6 = foll(L1[0], L1[1], C[0], C[1], "left", torso=ft, la=la6, ra=la6, pivot=la6 - la5)
     # Pasada: her right steps over his left foot to land 0.20 m on the other side of it.
     P = add(add(I, fw(hl), 0.12), rt(hl), side * 0.20)
     ap = la5 + w180(heading(C, P) - la5)      # written near her left's angle so the foot turns the short way
-    f7 = foll(L1[0], L1[1], P[0], P[1], "right", torso=ft, la=la5, ra=ap)
+    f7 = foll(L1[0], L1[1], P[0], P[1], "right", torso=ft, la=la6, ra=ap)
     # She pivots on her right to face him and collects; he closes in front of her.
     f8 = foll(P[0] + 0.12, P[1], P[0], P[1], "right", torso=180, a=180, pivot=w180(180 - ap))
     l8 = lead(P[0], P[1] - 0.35, B[0], B[1], "left", torso=0, la=0, ra=45)

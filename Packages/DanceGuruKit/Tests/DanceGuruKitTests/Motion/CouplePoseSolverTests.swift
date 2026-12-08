@@ -304,6 +304,10 @@ struct CouplePoseSolverTests {
         step.movements[0].follower.left.pos = SIMD2(0.011, 0.421)
         step.movements[1].follower.left.pos = SIMD2(0.011, 0.421)
         step.movements[1].follower.right.pos = SIMD2(-0.289, 0.421)
+        // Her feet at the angles they had then, 270 (round 14's T5 turned the bundled ones to 248.8).
+        step.movements[0].follower.left.angle = 270
+        step.movements[1].follower.left.angle = 270
+        step.movements[1].follower.right.angle = 270
         let seq = Self.single(step)
         let p = try #require(Self.asideProfile(solver, seq, step.movements[1], .follower, key: "probe follower 1"))
         print("ASIDE-PROBE moved \(p.moved), on a mark \(p.onMark) m, onset \(p.onset) \(p.onsetAt)")
