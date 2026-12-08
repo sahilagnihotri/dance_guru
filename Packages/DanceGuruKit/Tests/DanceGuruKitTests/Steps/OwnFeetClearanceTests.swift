@@ -243,11 +243,6 @@ struct OwnFeetClearanceTests {
         "tango.giro.left follower 2": 0.035, // beat 5.11 sole 0.010 up, free foot pitched -10.8, deepest -0.050 along it
         "tango.giro.right follower 1": 0.030, // beat 3.12 sole 0.010 up, free foot pitched -12.6, deepest -0.044 along it
         "tango.giro.right follower 4": 0.033, // beat 7.66 sole 0.008 up, free foot pitched 0.4, deepest -0.044 along it
-        "tango.media.luna follower 0": 0.028, // beat 0.40 sole 0.009 up, free foot pitched -8.2, deepest -0.050 along it
-        "tango.media.luna follower 1": 0.032, // beat 1.36 sole 0.008 up, free foot pitched -1.8, deepest -0.044 along it
-        "tango.media.luna follower 2": 0.031, // beat 3.25 sole 0.009 up, free foot pitched -13.1, deepest 0.094 along it
-        "tango.media.luna follower 4": 0.034, // beat 5.38 sole 0.009 up, free foot pitched 0.0, deepest -0.050 along it
-        "tango.media.luna follower 5": 0.028, // beat 6.56 sole 0.010 up, free foot pitched -12.6, deepest 0.006 along it
         "tango.media.luna follower 6": 0.034, // beat 7.58 sole 0.009 up, free foot pitched 1.3, deepest -0.050 along it
         "tango.parada follower 0": 0.034, // beat 0.96 sole 0.010 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.parada follower 2": 0.034, // beat 4.69 sole 0.007 up, free foot pitched -0.4, deepest 0.062 along it

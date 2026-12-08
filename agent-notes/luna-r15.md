@@ -92,3 +92,16 @@ Falsified on the same export:
   everyFigureClearsTheMarginOrIsExempt fails (0.0057), the route test fails. Restored: pass.
 Not landed: CouplePoseSolver.swift and OwnFeetClearanceTests.swift hold ballroom-r15's uncommitted edits in the tree;
 waiting on main for the solver change and the order.
+
+## Landed (rebased on 873c3e9, gate export DerivedData/luna-r15-3, HEAD b962330)
+
+Kit: 328 tests, 0 failures, 0 skipped, 65 known issues; own feet 564 movements, 45 held (HEAD 50: media luna follower
+0, 1, 2, 4, 5 out, none added, no leader row). App unit suite (DanceGuruTests, luna-r15-2 export with the same
+content and solver change): exit 0. giro.left pin moved to its measured 0.0638 (main's ruling).
+Falsified on the rebased export: rest off (route.rest = nil): FeetMotion fails, media luna m0 follower 0.254; F2 route
+off: partnersLegsNeverMeet fails, media luna 0.006 at 2.30. Each restored: pass.
+Movements the rest changes (24, all giro family): leader m0 to m3 of tango.giro.left and tango.giro.right, leader m0 to
+m5 of tango.media.luna, leader m0 to m7 of vals.turn, follower m0 of tango.media.luna and vals.turn. Legs on each
+changed figure: giro.left 0.0638, giro.right 0.0675, media luna 0.092, vals.turn 0.0644 (all over the 0.06 rule, the
+exempt ones at or over their pins). solver-r14's worse legs came from holding her foot collected through the pivot on
+the old marks; this rest only times a foot that is already collected at the start.

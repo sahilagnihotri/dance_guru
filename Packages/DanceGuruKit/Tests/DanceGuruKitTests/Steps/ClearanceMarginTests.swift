@@ -80,7 +80,8 @@ struct ClearanceMarginTests {
     /// step lands), measured 2026-12-08 with straight steps, his free right collected behind his standing left at her
     /// side-step landings and her hips toward him at the first (ruling U1: Wikipedia molinete, "foot stays behind the
     /// body"; tangoe14 giro teaching notes; agent-notes/giro2-r14.md). It does not move with his free foot (0.0629 to
-    /// 0.0645 over nine places), and the marks are T1's.
+    /// 0.0645 over nine places), and the marks are T1's. Since his collected pivots rest at the collect point as they
+    /// end (CouplePoseSolver.restedPivot, DG-181, agent-notes/luna-r15.md) it reads 0.0638 at the same beat.
     ///
     /// DG-181 also adds the vals turn (0.0644 m at beat 3.85, his standing left shin to her left shin in her first side
     /// step), measured 2026-12-08 with straight steps and his free right collected behind his standing left at her
@@ -94,7 +95,7 @@ struct ClearanceMarginTests {
     /// across and 0.03 m behind her standing left ankle, as in the rock turn above. Only his step length moves it: at
     /// 0.30 m, in a probe, the figure came to 0.058 m and his pelvis moved 0.033 m against its 0.014 pin.
     static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649, "tango.ocho.cortado": 0.0612,
-                                           "tango.giro.right": 0.0662, "tango.giro.left": 0.0629, "vals.turn": 0.0644,
+                                           "tango.giro.right": 0.0662, "tango.giro.left": 0.0638, "vals.turn": 0.0644,
                                            "ballroom.tango.open.reverse.turn": 0.0660]
 
     @Test func exemptFiguresHoldTheirMeasuredGap() throws {

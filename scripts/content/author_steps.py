@@ -421,7 +421,25 @@ def media_luna(straight=False):
         "Choice made: three steps of 60 degrees to the half turn. Teachers give only back, side, forward and no angle.",
         "Teacher question: the name also covers a leg sweep in some glossaries, and the turn to the leader's right from the cross. This figure is the half giro to his left.",
     ]
-    return step("tango.media.luna", "tango", "intermediate", "Media luna", "close", notes, moves)
+    s = step("tango.media.luna", "tango", "intermediate", "Media luna", "close", notes, moves)
+    if straight:
+        # DG-181: her forward left (movement 2) passes through the collect point beside her standing right and steps
+        # out straight along the step line from there (R1, T2: "free foot immediately brought next to the working leg",
+        # https://fredosaurus.com/?p=28). Left to the solver, CouplePoseSolver.besideRoute held the free foot in the
+        # turning standing foot's frame, so the 54.6 deg pivot swung it round 0.46 m from her ankle, through his feet:
+        # her left shin 0.006 m from his right shin. So the route is authored on the floor: in to the collect point as
+        # her feet stand before the pivot, on to the collect point as they stand after it, then out to the mark. Legs
+        # 0.092 m. The pivot keeps the solver's timing (done by 0.3 of the movement, before the foot is in), as in the
+        # figure before straight steps: via points leave CouplePoseSolver.collectedPivot out (agent-notes/luna-r15.md).
+        before, after = moves[1][2], moves[2][2]
+        stand = before["right"]["pos"]
+        via = []
+        for a in (before["right"]["angle"], after["right"]["angle"]):
+            t = math.radians(a)  # her left side is minus her right (cos a, sin a)
+            via.append([r3(stand[0] - COLLECT_GAP * math.cos(t)), r3(stand[1] - COLLECT_GAP * math.sin(t))])
+        s["movements"][2]["via"] = {"follower": via}
+        s["movements"][2]["collect"] = {"follower": False}
+    return s
 
 def ocho_milonguero(ochos=4, stride=0.25, cross=0.06):
     """Lazy back ochos in close embrace, no hip pivot (documentation/research/2026-12-03-new-steps-research.json,
@@ -825,7 +843,7 @@ steps = [
                     "Teacher question: sources differ on whether the leader turns on his left foot or his right, and on which foot he finishes. This figure keeps him on his left, so it starts and ends in the normal hold.",
                     "One step on each of four counts. Her last step lands her right foot on its starting mark on count 4, and her left foot closes beside it, without weight, in the second half of that count."],
                    steps_per_turn=GIRO_STEPS, beats=GIRO_BEATS, radius=None, direction="right", straight=True)),
-    ("tango", media_luna()),
+    ("tango", media_luna(straight=True)),
     ("tango", ocho_milonguero()),
     ("tango", salida_cruzada()),
     ("tango", baldosa()),

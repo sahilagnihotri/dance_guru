@@ -11,12 +11,11 @@ import Testing
 /// the mark lies one collect gap to the free foot's side and ahead (forward) or behind (back), or square to that side
 /// (side). Before round 14 both feet pointed at him (180 + phi), which made every step a cross in her own frame.
 /// The pivot each pose records is the turn of her feet since the last pose, so its sign follows the turn (T3).
-/// The giros to the right and to the left and the vals turn are re-authored. tango.media.luna keeps its feet pointed at
-/// him: with straight steps his standing left shin comes 0.013 m from her left shin, under the 0.06 m rule, at marks
-/// the rulings keep (agent-notes/giro2-r14.md). DEFER(DG-181)
+/// The giros to the right and to the left, the vals turn and the media luna are re-authored. In the media luna her
+/// forward left takes an authored route through the collect point (DG-181, agent-notes/luna-r15.md).
 @Suite("Giro straight steps")
 struct GiroStraightStepTests {
-    static let figures = ["tango.giro.right", "tango.giro.left", "vals.turn"]
+    static let figures = ["tango.giro.right", "tango.giro.left", "vals.turn", "tango.media.luna"]
     static let gap = BodyDimensions.default.collectGap
 
     static func forward(_ a: Double) -> SIMD2<Double> { SIMD2(-sin(a * .pi / 180), cos(a * .pi / 180)) }
@@ -63,6 +62,24 @@ struct GiroStraightStepTests {
             }
         }
         #expect(checked >= 4, "\(id): only \(checked) travelling steps checked")
+    }
+
+    /// DG-181: in the media luna her forward left (movement 2) goes through the collect point beside her standing
+    /// right (R1), as her feet stand before the pivot and then after it, and steps out from there along the step line
+    /// (T2). The route is authored on the floor, because the solver's own route held the free foot in the turning
+    /// standing foot's frame and swung it through his feet (legs 0.006 m; agent-notes/luna-r15.md).
+    @Test func mediaLunaForwardStepPassesTheCollectPoint() throws {
+        let step = try #require(try StepLibrary.loadBundled().first { $0.id == "tango.media.luna" })
+        let before = step.movements[1].follower, m = step.movements[2]
+        #expect(m.follower.weight == .left && before.weight == .right)
+        let via = try #require(m.via?.follower, "tango.media.luna follower 2 has no authored route")
+        #expect(m.collect?.follower == false)
+        let stand = before.right.pos
+        let expected = [before.right.angle, m.follower.right.angle].map { stand - Self.right($0) * Self.gap }
+        #expect(via.count == 2)
+        for (v, e) in zip(via, expected) {
+            #expect(((v - e) * (v - e)).sum().squareRoot() < 0.002, "via \(v) is not the collect point \(e)")
+        }
     }
 
     /// Round 14 ruling U1 (tangoe14 giro teaching notes, mirrored): at the giro to the left's first side-step landing

@@ -943,11 +943,19 @@ public struct CouplePoseSolver: Sendable {
         var turnTo = 0.0
         /// True for a cross round the standing heel or toe (`crossRoute`): the foot slides on the floor, lift 0.
         var onFloor = false
+        /// DG-181: for a collected pivot (`restedPivot`), the progress `until` at which the standing foot's pivot is
+        /// done and the route clock `knot` at which the path passes its collect knot. The foot comes in to the knot as
+        /// the pivot carries it and rests there as the pivot ends, then steps out: each half eased from rest to rest.
+        var rest: (until: Double, knot: Double)? = nil
 
         /// The free foot's floor point and turn at its progress `u`, the standing foot being `stand(u)`.
         func at(_ u: Double, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> (pos: SIMD2<Double>, yaw: Double) {
             let s = stand(u), eases = CouplePoseSolver.smoothstep(u)
-            let clock = eased ? u + CouplePoseSolver.besideRouteEase * (eases - u) : u
+            var clock = eased ? u + CouplePoseSolver.besideRouteEase * (eases - u) : u
+            if let r = rest {
+                clock = u < r.until ? r.knot * CouplePoseSolver.smoothstep(u / r.until)
+                    : r.knot + (1 - r.knot) * CouplePoseSolver.smoothstep((u - r.until) / (1 - r.until))
+            }
             var yaw = CouplePoseSolver.lerp(startYaw, endYaw, eases)
             if let c = turnAt, c > 0, c < 1 {
                 let w = clock < c ? CouplePoseSolver.smootherstep(clock / c) : CouplePoseSolver.smootherstep((1 - clock) / (1 - c))
@@ -1026,10 +1034,34 @@ public struct CouplePoseSolver: Sendable {
                     route.turnAt = clockNearest(route.path, to: knots.first { $0.y == 0 } ?? SIMD2(side * collectGap, 0))
                     route.turnTo = 0
                 }
+                route.rest = restedPivot(route, start: start, knot: knots.first { $0.y == 0 } ?? SIMD2(side * collectGap, 0),
+                                         action: action, stand: stand)
                 if checked(route, span: span, stand: stand) { return route }
             }
         }
         return nil
+    }
+
+    /// DG-181: where a route is a collected pivot, its free foot rests at the collect knot as the pivot ends
+    /// (`BesideRoute.rest`), or nil. The research ruling is "collect, pivot, then step out" (R1, main's ruling of
+    /// 2026-12-05, agent-notes/research-ballroom.md), and FeetMotionTests holds a collected pivot to it: the foot must
+    /// rest beside the standing ankle, its slowest through the middle under 0.25 of its peak. Run on one clock from
+    /// start to mark, the foot rode the pivot without stopping and stepped out at once: the media luna's first back
+    /// step (+124.7 deg from the hold, R1 and T3) read 0.254 (agent-notes/luna-r15.md). Only for a free foot that starts
+    /// within `collectedWithin` of the standing ankle (so it is collected while the pivot turns) and a pivot that
+    /// starts at once; a pivot that waits for the foot (`collectedPivot`) keeps its own timing. Changes the leader's
+    /// collected pivots in the giros, the media luna and the vals turn, and her first back step in the media luna and
+    /// the vals turn (measured 2026-12-08).
+    static func restedPivot(_ route: BesideRoute, start: SIMD2<Double>, knot: SIMD2<Double>, action: StyleAction,
+                            stand: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> (until: Double, knot: Double)? {
+        guard action.pivotStarts == 0, (start * start).sum().squareRoot() <= collectedWithin else { return nil }
+        let us = (0...besideRouteSamples).map { Double($0) / Double(besideRouteSamples) }
+        let points = us.map { route.at($0, stand: stand) }, standing = us.map(stand)
+        guard collectedThroughPivot(moving: points.map(\.pos), standing: standing.map(\.pos),
+                                    standingYaw: standing.map(\.yaw)),
+              let done = us.first(where: { abs(wrap(stand($0).yaw - stand(1).yaw)) < 0.01 }),
+              done > 0.02, done < 0.98 else { return nil }
+        return (done, clockNearest(route.path, to: knot))
     }
 
     /// The ways the foot is tried by, in the standing foot's frame: in to the collect point beside the standing ankle,
