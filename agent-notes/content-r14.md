@@ -1,0 +1,61 @@
+# content-r14 notes (round 14, 2026-12-08)
+
+## 2026-12-08: DG-179 open embrace distance, first generator change
+
+Probe (scratch, DerivedData/content-r14-probe/ProbeR14Gap.swift): closest distance between the two rigs' chest
+ellipses (HumanRig.chest, flat at the hips, as content-r13 measured), every 0.05 beat. HEAD 0f5129d:
+parada 0.000 to 0.064, sacada 0.000 to 0.056, sanguchito 0.000 to 0.021, ocho.cortado 0.000 to 0.007,
+ochos.forward 0.000 to 0.026, ochos.back and vals.ochos.back 0.000 to 0.110, lesson.embrace.open 0.201 flat.
+
+Every figure starts and ends in the shared close hold (SequenceGenerator places a figure where the last one
+ended, "every figure starts in the same shape"), so an open figure must open on its first steps and close on a
+late step. Generator change (scripts/content/open_embrace.py): in the movements a figure names as open, each
+weighted foot that lands goes on the line from the partner's weighted foot at OPEN_APART = 0.480 m; a foot on
+the floor keeps its mark; other landings keep the dancer's displacement; the closer takes the partner's
+displacement; a contact foot takes the displacement of the partner foot it touches.
+OPEN_APART = 0.35 (hold) + 0.127 (5 inches, middle of "about 4 to 6 inches", tangotopics.com) + 0.003 (the close
+hold's chest ellipse overlap: fronts 0.161 + 0.192 m ahead of the hips at 0.35 apart).
+
+First run (DerivedData/content-r14-probe/gen1, flat gap):
+- settled poses in the open part: 0.11 to 0.135 m in every figure;
+- mid step: ochos.back and vals.ochos.back peak 0.173 (she leaves before he arrives), parada dips 0.061 at beat 3
+  (her ocho step crosses in front of him on a chord), sacada 0.097, ochos.forward 0.110;
+- contact moments, about 0: sacada beats 4.5 to 6.5 (his sacada step, weight in her space), sanguchito 4.25 to
+  7.0 (his weight on the feet round hers) and 9.25 on (her pasada, then the close);
+- ocho.cortado can be open only at beat 2: the cut puts both back on the feet they started on, which never move.
+
+## 2026-12-08: second pass, content suites green, band waits on the lean
+
+Changes: contacts take the displacement of the partner foot where it stood as the movement began (the sacada step
+had landed 0.102 m from her vacated left, SacadaFamilyTests wants under 0.1); a retarget runs along the authored
+line between the weighted feet; authored vias move with the standing foot; the sanguchito opens from movement 1
+(her extended left keeps its mark; opening on movement 0 put a new own feet row at follower 5, 0.016 m into, and
+broke FeetMotion's collect at m0); sacada follower 1 routed beside (CouplePoseSolverTests.freeFootComesInBeside, travel
+0.488, closest 0.188 without it; routing follower 5 instead gave margin 0.0644 and missed the test).
+Weighted feet apart per movement: parada 0.480 0.479 0.479 0.479 0.370 0.350; sacada 0.480 0.480 0.367 (his sacada
+step) 0.480 0.480 0.370 0.350; sanguchito 0.306 0.480 0.451 0.380 (his weight on the inside of her foot) 0.480 0.480
+0.332 0.350 0.350; ochos.back, ochos.forward 0.480 0.480 0.350 0.350; ocho.cortado 0.481 0.350 0.350 0.350.
+Export DerivedData/content-r14-1 (HEAD 0f5129d plus the patch): CouplePoseSolver, ClearanceMargin, LegClearance,
+OwnFeetClearance, SacadaFamily, FeetMotion, SolverPelvisRate, BundledSteps, StepValidator: 88 of 88, 84 known, 0
+skipped. Full kit (before the last two fixes): 317 tests, failing only HumanRigTests (lean and arms, body-r14) and the
+new band test.
+
+Lean: the chest gap measured on the drawn chest (rings from 0.30 m below the shoulders to the shoulders, turned by
+HumanRetarget.leaned) at settled poses is 0.078 to 0.100 at 0.48 apart (flat 0.11 to 0.135), because leanRoom gives
+2.5 to 3.5 deg there and 9 deg mid step in the back ochos (leaned 0.059). The open embrace lesson at 0.52 with the
+full 10 deg: leaned 0.077, flat 0.201. With today's lean model the leaned gap falls from 0.117 at 0.47 apart to
+0.077 at 0.52 and reaches 0.127 again only near 0.60. Asked body-r14 which lean lands before fixing OPEN_APART.
+
+## 2026-12-08: item 2 (DG-69), shod probe on the open embrace patch. DEFER(DG-69)
+
+Export DerivedData/content-r14-2: HEAD 0f5129d, DerivedData/content-r14-open.patch, DerivedData/body-r13-shod.patch
+(sandal 7.5 cm, his heel 2.5 cm). Kit: 317 tests, 0 skipped, failing as listed below.
+- ocho.cortado: cleared. Partner legs 0.058 (body-r13 shod baseline) to 0.1309 m; it leaves the margin list too
+  (bare 0.1309 as well), so its DG-143 exemption (pinned 0.0612) comes off ClearanceMarginTests.
+- sanguchito: not cleared. Margin 0.0710 to 0.0713 m at beat 6.50 (his right shin stepping back past her left
+  shin, movement 4; bare 0.075). Her extended left keeps its mark (opening from movement 0 added an own feet row).
+- Close figures, unchanged as expected: basic8 and salida.cruzada margins 0.0609, giro.left 0.0586 (legs 0.059),
+  giro.right legs 0.050 (pin 0.0662), backStepsLandOnTheBallThenLowerTheHeel basic8 beat 10, giro.left beats 2 and
+  6, salida.cruzada beat 10; ballroom follower level rows (five.step 0.075, side.step 0.065, rock.turn 0.065, ORT
+  0.058, back.corte 0.025) as before; the two probe heel tests as expected.
+So the patch clears 1 of the 6 shod Argentine rows (ocho.cortado); sanguchito stays 1 mm short. Heels stay off.
