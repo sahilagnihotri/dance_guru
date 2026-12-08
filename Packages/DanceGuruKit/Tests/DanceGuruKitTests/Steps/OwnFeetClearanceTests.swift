@@ -206,7 +206,11 @@ struct OwnFeetClearanceTests {
     /// turned in to 50, no longer across his own left foot). DG-184 (round 15) took out the open reverse turn's leader 0
     /// and follower 0 and 1: the T8 walk is long enough to step in line clear of the standing foot, the route's point
     /// beside the standing toe or heel may lie 0.03 m past it (`CouplePoseSolver.besideRouteBeyond`), and her step 1
-    /// goes 0.04 m across her line, which clears follower 1 (agent-notes/ballroom-r15.md).
+    /// goes 0.04 m across her line, which clears follower 1 (agent-notes/ballroom-r15.md). DG-187 (round 15) took out
+    /// tango.sanguchito leader 4 (his right points ahead at the sandwich and lands back turned out, so its toe no longer
+    /// crosses his left as it passes) and follower 6 (her right closes behind her left, on the far side of his foot, and
+    /// the pasada steps forward along her left from there, so it no longer passes through her own left). Follower 7, her pivot to face him, goes from
+    /// 0.010 to 0.035 m into and stays held (agent-notes/sacada-r15.md).
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 2": 0.037, // beat 3.54 sole 0.022 up, free foot pitched 4.9, deepest -0.044 along it
         "ballroom.tango.back.corte leader 3": 0.033, // beat 4.86 sole 0.023 up, free foot pitched 0.0, deepest -0.050 along it
@@ -252,9 +256,7 @@ struct OwnFeetClearanceTests {
         "tango.sacada follower 6": 0.035, // beat 11.17 sole 0.009 up, free foot pitched 0.0, deepest 0.075 along it
         "tango.salida.cruzada follower 5": 0.028, // beat 9.27 sole 0.008 up, free foot pitched -13.4, deepest 0.000 along it
         "tango.salida.cruzada follower 7": 0.031, // beat 13.02 sole 0.010 up, free foot pitched 2.4, deepest -0.050 along it
-        "tango.sanguchito leader 4": 0.041, // beat 6.79 sole 0.009 up, free foot pitched -17.3, deepest 0.088 along it
-        "tango.sanguchito follower 6": 0.034, // beat 9.54 sole 0.010 up, free foot pitched 0.0, deepest -0.050 along it
-        "tango.sanguchito follower 7": 0.010, // beat 10.83 sole 0.009 up, free foot pitched -8.4, deepest 0.100 along it
+        "tango.sanguchito follower 7": 0.035, // beat 10.92, probe ProbeS15 2026-12-08 (agent-notes/sacada-r15.md)
         // vals.ochos.back (DG-40, content-r9) is tango.ochos.back's marks on the ones of each bar, so it holds the
         // same three crosses; added, not fixed, with the DG-138 crosses (agent-notes/content-r9.md).
         // DG-181: straight steps took out vals.turn follower 0 to 3 and 5 to 7, with his free foot collected behind him

@@ -110,3 +110,29 @@ Rulings asked of main:
 - (b) let "beside his left foot" in SacadaFamilyTests mean within 0.21 m of his ankle, or measure from his foot rather than his ankle.
 
 The patch is kept at DerivedData/sacada-r15-dg187-k3.patch (generator, JSON, throughToday). Nothing of it is in the tree.
+
+## 2026-12-08 DG-187 landed (K3 with a bowed pasada)
+
+Main's rulings, applied in this commit:
+- (a) tango.sanguchito follower 6 leaves StraightStepTests. Her pasada starts from her own sandwich of his foot. Tanguito ?p=19881: "Then, make sure you sandwich his foot too, before going over".
+- (b) SacadaFamilyTests measures "beside his foot" from his foot centreline, heel to toe (CouplePoseSolver.footBack, footAhead), still under 0.18. K3 is 0.095 m from it. From his ankle it is 0.207 m, which failed.
+
+Pasada bow: fredosaurus.com/tango/pasada/ "The follower's pasada step should be around the leader, not directly forward." Two WebFetch reads returned the same text, curly apostrophe included. I measured bows of 0.03, 0.05 and 0.08 m away from his standing leg; every probe number matched the straight path. Landed at 0.05 (unsourced size).
+
+Results against HEAD:
+
+| Measure | HEAD | DG-187 |
+|---|---|---|
+| leader 4, his back step | 0.041 m into | clear |
+| follower 6, pasada | 0.034 m into | clear |
+| leader 2 | 0.002 m clear | clear, not under 0.01 |
+| follower 7, her pivot (held) | 0.017 m into (pin 0.010) | 0.035 m into, pin updated |
+| legs | 0.0834 flat, 0.0809 grounded | 0.0834 flat, 0.0607 grounded |
+| DG-189 m6 chests | -0.069 at close, -0.041 settled | +0.043 settled |
+
+Gate on a clean 24af0fb export plus the five paths:
+- Kit: 329 tests, 0 failed, 0 skipped, 63 known.
+- Own feet: 43 held, from 45.
+- App unit suite: passed.
+
+Falsified: with HEAD's sanguchito JSON in the gate export, OwnFeetClearanceTests fails on leader 4 (0.041) and follower 6 (0.034). StraightStepTests passes on HEAD's JSON, since follower 6 left its rows. The ankle-measured SacadaFamily check failed on the new JSON at 0.207, as seen in the first K3 kit run.

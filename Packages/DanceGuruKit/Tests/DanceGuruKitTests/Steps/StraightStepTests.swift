@@ -6,13 +6,15 @@ import simd
 /// from the collect point beside the standing ankle (`BodyDimensions.collectGap` on the free foot's own side) to
 /// the mark; "stepping back across the line from the pivoting foot" is a named fault (Fredosaurus ?p=28, malevos
 /// lesson 3, FWF p.150). The rows listed are the ones re-authored to it; the rest of the ocho family keeps its
-/// authored headings (main's ruling, agent-notes/content-r14.md).
+/// authored headings (main's ruling, agent-notes/content-r14.md). tango.sanguchito follower 6, her pasada, left the
+/// rows in round 15 (DG-187, main's ruling): it starts from her own sandwich of his foot, her right closed on its far
+/// side ("make sure you sandwich his foot too, before going over", tanguito.co.uk/?p=19881), not from a collect
+/// point beside her left, and steps forward from there over his toes, round him.
 @Suite("Straight steps after the pivot")
 struct StraightStepTests {
     /// Figure, follower movement, and whether the step runs back (true) or forward.
     static let rows: [(id: String, k: Int, back: Bool)] = [
         ("tango.sanguchito", 1, true),
-        ("tango.sanguchito", 6, false),
         ("tango.sacada", 5, false),
     ]
 

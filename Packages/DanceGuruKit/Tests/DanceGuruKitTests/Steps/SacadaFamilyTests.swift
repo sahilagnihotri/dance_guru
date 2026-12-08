@@ -52,6 +52,16 @@ struct SacadaFamilyTests {
         #expect(stride > 0.3, "his sacada is not a step")
     }
 
+    /// How far a point lies from a foot on the floor plan: from the nearest point of its centreline, heel to toe
+    /// (`CouplePoseSolver.footBack`, `footAhead`). DG-187 (main's ruling, round 15): "beside his foot" is measured
+    /// from his foot, not his ankle, since her right closes on the far side of his foot nearer its toes, sandwiching
+    /// it ("make sure you sandwich his foot too, before going over", tanguito.co.uk/?p=19881).
+    static func fromFoot(_ p: SIMD2<Double>, _ f: FootPlacement) -> Double {
+        let a = f.angle * .pi / 180, along = SIMD2(-sin(a), cos(a))
+        let t = min(max(simd_dot(p - f.pos, along), -CouplePoseSolver.footBack), CouplePoseSolver.footAhead)
+        return simd_distance(p, f.pos + along * t)
+    }
+
     /// Which side of the line through a foot, along the way it points, a point lies on.
     static func side(of p: SIMD2<Double>, from f: FootPlacement) -> Double {
         let a = f.angle * .pi / 180
@@ -81,7 +91,8 @@ struct SacadaFamilyTests {
         #expect(back.follower.weight == .left, "she does not come forward onto her left")
         let his = back.leader.left
         let hold = try #require(m[(close + 1)...].first {
-            $0.follower.weight == .left && Self.gap($0.follower.right, his) < 0.18 && Self.gap($0.leader.left, his) < 1e-6
+            $0.follower.weight == .left && Self.fromFoot($0.follower.right.pos, his) < 0.18
+                && Self.gap($0.leader.left, his) < 1e-6
         }, "her right never closes beside his left foot")
         #expect(Self.side(of: hold.follower.left.pos, from: his) * Self.side(of: hold.follower.right.pos, from: his) < 0,
                 "her feet are not on both sides of his left foot")

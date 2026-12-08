@@ -315,7 +315,15 @@ SAND_L1, SAND_BACK = (0.03, 0.30), 0.30
 # row clears; 75 left 0.021 between the centrelines, and 50 rather than 60 gives his shin about 1 mm more room from
 # hers as he steps back. Closing his left with a collect beside his right instead
 # (dropping collect false on movement 3) put his left shin 0.0506 m from hers, under the 0.06 m rule, so that stays.
-SAND_HR = 50
+# DG-187 (round 15): turned in at 50, and landing at 45 after his back step, his right still pointed across his own
+# left as it passed beside it on the way back (own feet row leader 4, 0.041 m into, in every via and angle round 14
+# tried). With his right pointing straight ahead at the sandwich (0) and turned out to -20 as it lands back
+# (SAND_BACK_ANGLE), it passes his left toe out and the row clears, as do leader 2 (0.002 m clear before) and the
+# sandwich itself (leader 3). The back step still runs on the diagonal, "try and step a bit in a diagonal / back
+# direction" (Tanguito class notes, 29 Apr 2015, tanguito.co.uk/blog/tango-class-video-notes-29042015/); the angles
+# are measured, not sourced (agent-notes/sacada-r15.md).
+SAND_HR = 0
+SAND_BACK_ANGLE = -20
 # Her chest's facing while her feet point across, from her back step on 2 until she steps over (degrees). At 230 the
 # 0.30 m back step took her left hand out of the open embrace's reach at beat 4 (the app's
 # HumanFigureTests.skeletonLandsOnThePose, 0.0323 m against 0.01; the hand target sat at 0.919 of her arm's reach
@@ -350,17 +358,36 @@ SAND_APART = 0.44
 # (0.0726 before). 262 gave 0.014 and 0.009; 270 put a new own feet row in (follower 5, 0.009 m into). The angle is a
 # measured placement, not a sourced one, as 255 was. Measured 2026-12-08 (agent-notes/sacada-r15.md).
 SAND_IN = (265, 0.12)
+# DG-187 (round 15): her close and pasada. Until round 15 she closed her right on the far side of his left foot measured
+# from his foot (0.14 m along it, 0.08 m across), which put it behind and to the left of her own left foot, and her
+# pasada then ran from there to the right of her left foot, through it (own feet row follower 6, 0.034 m into); drawing
+# it in beside her left first put it on his left foot (partner legs 0.012 m). Now her feet hold his foot in a back
+# cross, "Then, make sure you sandwich his foot too, before going over" (tanguito.co.uk/?p=19881), and the pasada
+# steps forward from there along her left, over his toes and bowed round him (SAND_PASADA_BOW), to land in front of
+# him, so her right never crosses her own left. T5's straight step from the collect point does not apply to it (main's
+# ruling, DG-187): the collect point beside her left lies on his foot, near his shin.
+# She comes forward onto her left turned to SAND_LA5; her right closes SAND_CLOSE behind her left ankle (along her left)
+# and to its left (her left is negative), on the other side of his foot; the pasada runs SAND_PASADA forward. Measured
+# 2026-12-08 (agent-notes/sacada-r15.md): at 270 and 0.06 to the side her closing right clipped her left heel (follower
+# 5, 0.024 m into); 275 to 285 with 0.065 to 0.075 keep it clear; 280 and 0.075 cross his foot 0.19 m from his ankle,
+# over the toes, and keep the chests 0.043 m apart as she steps over (they overlapped 0.041 before).
+SAND_LA5 = 280
+SAND_CLOSE = (-0.11, -0.075)
+SAND_PASADA = 0.30
+# The pasada's path bows SAND_PASADA_BOW (metres) away from him at its middle, round his standing leg: "The follower's
+# pasada step should be around the leader, not directly forward." (fredosaurus.com/tango/pasada/, read twice by
+# WebFetch 2026-12-08). Bows of 0.03, 0.05 and 0.08 measured the same as the straight path on every probe figure
+# (own feet, legs 0.0834 flat, chest 0.043 m as she steps over); 0.05 is unsourced.
+SAND_PASADA_BOW = 0.05
 
 # T5 (DG-138, research round 14): after the pivot her step runs straight back or forward in her hip frame, from the
 # collect point beside the standing ankle to the kept mark ("stepping back across the line from the pivoting foot" is
 # a named fault; Fredosaurus ?p=28, malevos lesson 3, FWF p.150). Her feet, (right at F0, left at F0, left at F1,
 # right at F1): her back step onto her right (F1) runs straight from 246.7, so her standing left pivots 66.7 deg
-# counterclockwise from facing him and her right lands pointing the same way. Her left at F5 and F6, 302: her pasada
-# over his foot runs straight forward (292 until his left moved to SAND_IN's 265 for DG-179, which moves the pasada's
-# mark). F0 is the T10 stance above, both feet at 180, so it carries no pivot (measured 2026-12-08,
-# agent-notes/content2-r14.md).
+# counterclockwise from facing him and her right lands pointing the same way. Her pasada (F6) starts from her sandwich
+# of his foot, not a collect point, and is not a T5 row (DG-187). F0 is the T10 stance above, both feet at 180, so it carries no
+# pivot (measured 2026-12-08, agent-notes/content2-r14.md).
 SAND_FEET = (180, 180, 246.7, 246.7)
-SAND_LA6 = 302
 
 
 def sanguchito():
@@ -386,33 +413,35 @@ def sanguchito():
     l2 = lead(-0.06, 0, park[0], park[1], "left", torso=15)
     l3 = lead(-0.06, 0, O[0], O[1], "right", torso=45, la=0, ra=hr)
     l4 = lead(I[0], I[1], O[0], O[1], "left", torso=45, la=hl, ra=hr)
-    l5 = lead(I[0], I[1], B[0], B[1], "right", torso=10, la=hl, ra=45)
+    l5 = lead(I[0], I[1], B[0], B[1], "right", torso=10, la=hl, ra=SAND_BACK_ANGLE)
     # Room for the DG-108 foot path change (agent-notes/content.md, 2026-12-04): when his left closes and when her
     # right closes and steps over, the moving foot goes straight to its mark ("collect": false) instead of drawing
     # in beside the standing foot first. A collect point there sat 0.069 m (his left closing, beat 5.70), 0.063 m
     # (her right closing, 8.30) and 0.068 m (her right stepping over, 9.25) from the partner's shin. The sources
     # describe where each foot lands, not its route. His right stepping back keeps its collect: its 0.35 m travel
     # falls under CouplePoseSolverTests.collectsAtFortyPercent, so SANDWICH_OUT and HL_TURN make its room instead.
-    # She comes forward onto her left, its toe turned 30 degrees further counterclockwise, and closes her right on the far
-    # side of his left foot, 0.14 m along it and 0.08 m across, so his foot lies between hers.
-    la5 = 300
+    # She comes forward onto her left and closes her right behind it, crossed, on the other side of his left foot
+    # (SAND_CLOSE), so his foot lies between hers.
+    la5 = SAND_LA5
     out_route = {"via": {"leader": [[r3(SANDWICH_OUT_VIA[0]), r3(SANDWICH_OUT_VIA[1])]]}} if SANDWICH_OUT_VIA else {}
     back_route = {}
     if SANDWICH_VIA:
         V = add(add(I, rt(hl), SANDWICH_VIA[0]), fw(hl), SANDWICH_VIA[1])
         back_route = {"via": {"leader": [[r3(V[0]), r3(V[1])]]}}
     f5 = foll(L1[0], L1[1], R2[0], R2[1], "left", torso=ft, la=la5, ra=r1)
-    side = 1 if (L1[0] - I[0]) * rt(hl)[0] + (L1[1] - I[1]) * rt(hl)[1] > 0 else -1
-    C = add(add(I, fw(hl), 0.14), rt(hl), -side * 0.08)
-    la6 = SAND_LA6 if SAND_LA6 is not None else la5
-    f6 = foll(L1[0], L1[1], C[0], C[1], "left", torso=ft, la=la6, ra=la6, pivot=la6 - la5)
-    # Pasada: her right steps over his left foot to land 0.20 m on the other side of it.
-    P = add(add(I, fw(hl), 0.12), rt(hl), side * 0.20)
-    ap = la5 + w180(heading(C, P) - la5)      # written near her left's angle so the foot turns the short way
-    f7 = foll(L1[0], L1[1], P[0], P[1], "right", torso=ft, la=la6, ra=ap)
+    C = add(add(L1, fw(la5), SAND_CLOSE[0]), rt(la5), SAND_CLOSE[1])
+    f6 = foll(L1[0], L1[1], C[0], C[1], "left", torso=ft, la=la5, ra=la5)
+    # Pasada: her right steps forward over his left toes, bowed round him, to land in front of him.
+    P = add(C, fw(la5), SAND_PASADA)
+    ap = la5
+    pasada_route = {"collect": {"follower": False}}
+    if SAND_PASADA_BOW:
+        M = add(add(C, fw(la5), SAND_PASADA / 2), rt(la5), -SAND_PASADA_BOW)
+        pasada_route = {"via": {"follower": [[r3(M[0]), r3(M[1])]]}, "collect": {"follower": False}}
+    f7 = foll(L1[0], L1[1], P[0], P[1], "right", torso=ft, la=la5, ra=ap)
     # She pivots on her right to face him and collects; he closes in front of her.
     f8 = foll(P[0] + 0.12, P[1], P[0], P[1], "right", torso=180, a=180, pivot=w180(180 - ap))
-    l8 = lead(P[0], P[1] - 0.35, B[0], B[1], "left", torso=0, la=0, ra=45)
+    l8 = lead(P[0], P[1] - 0.35, B[0], B[1], "left", torso=0, la=0, ra=SAND_BACK_ANGLE)
     l9 = lead(P[0], P[1] - 0.35, P[0] + 0.12, P[1] - 0.35, "left", torso=0)
     notes = [
         "Sanguchito means little sandwich: the leader's feet close on both sides of the follower's foot, then hers close around his.",
@@ -441,7 +470,7 @@ def sanguchito():
         # DG-80 ruling (agent-notes/research-argentine.md): no source found puts a chest turn in the sanguchito and
         # one says the leader pauses, so his chest stays at 45 and the cue asks him to pause.
         (1, l5, f7, "Pause and let her step over your foot, your left stays",
-         "Step forward with your right over his left foot", {"collect": {"follower": False}}),
+         "Step forward with your right over his left foot", pasada_route),
         (2, l8, f8, "Bring your left back toward your right and take your weight onto it",
          "Pivot on your right to face him and collect your left"),
         (2, l9, f8, "Close your right beside your left, no weight", "Wait on your right"),
