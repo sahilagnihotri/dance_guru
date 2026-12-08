@@ -127,3 +127,27 @@ layout (her standing marks further from his feet in media.luna F2 and vals.turn 
 Main's rulings (2026-12-08): the cruzada entry (cruzada F2, salida.cruzada F5, basic8 F4) is parked as DEFER(DG-182).
 Collect before pivot rejected and recorded; media luna and vals.turn go under DG-181. moveAsideEasesInAndOut lower
 bound 59 to 58 for content-r14's DG-179 content (approved by main; 59 on HEAD, so green either side).
+
+### T8 and T10 ballroom marks, and item 3 (the in line pass beside route): measured, not landed
+
+T8 marks (author_steps_ballroom.py, diff kept at DerivedData/solver-r14-t8-marks.diff; the generator reproduces HEAD's
+ballroom JSON byte for byte before the change): ORT step 1 is a walk in CBMP on the line, so STEP1_FORWARD and
+STEP1_BACK go to 0.232 (0.297 ankle to ankle with CLOSE_BACK 0.065; his was 0.21, hers 0.295). Promenade link step 1
+from closed feet is "LF fwd in CBMP", a walk, so LINK1_FROM_CLOSED goes to (0, 0.232). T10's ballroom rows are the
+same marks. Only open.reverse.turn and promenade JSON change.
+- Both (export DerivedData/solver-r14-3): 319 tests, 6 failures, 70 held (no row clears on marks alone). Promenade:
+  his drawn pelvis 0.082 m against its pin 0.042 (as round 12 found for a longer link 1), margin 0.0660; ORT: legs
+  0.066 m at beat 1.20 (his left shin to her left shin), margin 0.0659 under 0.072; grounding pitch jumps 4.7 deg
+  (seed 7 beat 32.53) and a ballroom pelvis rate jump 0.129 m per beat (seed 2), both gone with ORT alone, so the
+  promenade's.
+- ORT alone (DerivedData/solver-r14-4): only the ORT margin 0.0659. His step 1 alone (solver-r14-5m): the same 0.0659.
+  Her step 1 alone (solver-r14-5f): margin and own feet green, but no row clears (ORT F1 still 0.034 m in).
+- In line pass beside route ported onto T6 (DerivedData/solver-r14-inline-route.diff: an in line mark may also be
+  reached from the other mark's side, past the toe or heel at a foot's length plus 0, 0.03 or 0.06 m), on HEAD plus
+  both marks (DerivedData/solver-r14-6): 9 rows clear (ORT L0, F0, F1; promenade L0, L1, F0, F1; back.corte L2;
+  side.step L3) but partner shins break: ORT 0.034 m (beat 1.35, his left shin to her left shin), back.corte 0.041
+  (as round 13), against the hard 0.06 (T9); also side.step's level 0.071 against 0.037 and the content's own
+  failures above.
+So under the invariants nothing lands: T8's walk length breaks the promenade level pin and the ORT content margin
+on marks alone, and the route that would clear the rows brings the shins under 0.06. Needs main's ruling (a level
+pin or margin exemption for the lengthened walk, or a different reading of these steps).
