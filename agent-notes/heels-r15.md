@@ -229,3 +229,42 @@ direction checked, the full text needs a library copy (Sahil).
   other indexes. Semantic Scholar (api, DOI lookup) lists it as CLOSED with the abstract "elided by the publisher";
   PubMed esearch finds no record; OpenAlex has no abstract and no repository full text (oa_status closed). So the
   abstract still could not be read first hand anywhere reachable, and the snippet quote above stays unverified.
+
+## 2026-12-08: round 15 summary (heels-r15 stands down; heels stay off by default)
+
+Landed:
+- 412e828: FootShapeHeelTests build the bare rig explicitly (`barefoot(role)`), so they hold whether the rigs are
+  shod by default or not.
+- ee4d788: room for her legs in heels in basic8, salida.cruzada, both baldosas and ocho.cortado (cruzada 0.01 m in
+  front of her right, count 3 back step at 0.37, cortado forward ocho 0.02 m back); the cortado DG-143 pin removed.
+  Shod: basic8 and salida 0.074, cortado 0.075, baldosas 0.084, every back step on the ball. Bare kit 328 passed.
+- By others, on the routed numbers: giros 9782da9 (luna-r15: shod giro.left 0.075, giro.right 0.066, both pins
+  out), media.luna F5 50bc043, five.step F1 bb34970 (ballroom-r15).
+
+Measured and closed as dead ends (no landing):
+- No sourced body or shoe value clears a content row: the Titchenal knee bend moves her knee about 1.3 cm toward him
+  (costs leg room, helps the level); a 5 cm heel helps everything a little but choosing it to pass is fitting.
+- Ballroom levels in heels come from the heel room geometry on a fully reached trailing leg: the sandal ankle sits
+  over the ball, so the release wins back less height (rock.turn, side.step and ORT already at their geometric best).
+  Knee bend under 0.6 mm. Esenyel's shorter stride breaks T8 (WALK 0.287 fails the generator) and does not move the
+  rows (FIVE_BACK 0.287). No source gives a size for vertical excursion in heels (Annoni 2014 closed, unread).
+
+Held under DG-69 (shod only):
+- ORT legs 0.0567 at beat 1.60, his right shin to her right thigh, against its 0.066 pin (since 873c3e9), and
+  ballroomOnlyTheRightThighsComeCloser (ballroom-r15).
+- Ballroom follower levels: five.step 0.075 (pin 0.062), side.step 0.065 (0.060), rock.turn 0.065 (0.059), ORT 0.060
+  (0.042), back.corte 0.025 (0.017).
+- Own feet: ocho.cortado F0 0.004 at 0.71 (standing foot pivots 45, beyond foot_routes' 22.5; a solver item for
+  ballroom-r15 after DG-190); sacada F1 0.006 and F5 0.010 (sacada-r15).
+
+What unblocks step 4 (heels on by default):
+1. The ORT shod legs back over 0.06 and its pin, and the thigh contact test green shod (content or solver).
+2. A ruling on the ballroom levels in heels: a sourced lower ballroom standing level (knees flexed, needs a number),
+   a sourced larger heel room, narrower stances within T8, or main's ruling on a shod pin at the measured values.
+3. The three own feet rows: a solver collect for a pivoting standing foot in heels (cortado F0), sacada F1 and F5.
+4. Then: switch HumanRig.leader to leaderHeel and HumanRig.follower to the sandal (the shod overlay's HumanRig hunk,
+   plus its OwnFeet rest pitch hunk), wire Outfit's shoe choice into rig.wearing in the app (court 0.064 for the
+   court shoe), make the shod kit the default gate, and run the app suite. Check FootShapeHeelTests stay green both
+   ways (they do since 412e828).
+Recipe for any shod measurement: patch -p1 DerivedData/content-r13-probe/shod.patch into an export, delete the
+FootAngleTests reject.
