@@ -62,3 +62,10 @@ media.luna 0.006, vals.turn 0.052 (12.70), ClearanceMargin 1 (same three), hands
 6.97, freeFootPassesTheCollectPointAtSpeed media.luna (4 pivots).
 Note for exports: `git apply` run inside DerivedData (a subdirectory of the repo) skips every path silently; use
 `patch -p1` there.
+
+## Landed: 9a96831
+
+Verified on a clean export of HEAD b4ab281 plus the three files (DerivedData/clamp-r14-8): 319 tests, 0 failures,
+0 skipped, 90 known issues. giro-r14 confirms its authored torso (capped 105 from the feet) agrees, no re-author.
+handsRestOnThePartnersBack giro.right 6.97 is not the clamp's: the split there is under 60, so the clamp leaves it;
+it is the arms (body-r14) or her torso there (giro-r14).
