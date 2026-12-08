@@ -198,3 +198,24 @@ T10 (sanguchito F1 start): at the end of F0 her left (0.0, 0.30, angle 270) sits
 45 deg apart (the sourced heel V spread), so the fix is a position change. Either option (feet apart, or heels
 touching in a V) moves SAND_L1, which anchors his O and I marks, her back step (R2), SAND_FT's arm reach and the
 sandwich chest gaps. Treat it as a re-tune of the whole sandwich, measured on the kit.
+
+## 2026-12-08: T16 shod rerun on HEAD c123ec1 (export content-r14-8)
+
+Overlay DerivedData/content-r13-probe/shod.patch applied with patch -p1. The HumanRig hunk (leader heel, follower
+sandal) and the OwnFeet rest pitch hunk applied. The FootAngleTests hunk is already upstream, so it rejected and
+the leftovers were removed. Kit slot held. 326 tests, 245 failing, 225 of them FootShapeHeelTests, which assert the
+bare rig and fail by design under the overlay.
+
+DG-69 rows, shod:
+- partner legs under 0.06: giro.left 0.059 (beat 6.85), giro.right 0.050 (6.15), ocho.cortado 0.058 (4.05, close
+  at HEAD marks).
+- margin under 0.072 with no ruling: basic8 0.0609, giro.left 0.0586, salida.cruzada 0.0609, sanguchito 0.0708
+  (0.071 at beat 6.50, his right shin to her left shin).
+- exempt pins broken: giro.right 0.0502 (pinned 0.0662), ocho.cortado 0.0576 (pinned 0.0612).
+- own feet rows failing only when shod: ballroom.tango.five.step follower 1 0.002, ocho.cortado follower 0 0.004,
+  sacada follower 1 0.006, sacada follower 5 0.010 (clear bare since 4b4f187).
+- also shod only: backStepsLandOnTheBall (basic8, giro.left x2, salida.cruzada follower right back steps), and
+  ballroomTangoHoldsItsLevel follower pelvis travel 0.025 to 0.075 over its pins.
+
+Under T16 the giros still fail shod, so the FWF-cited elastic opening of giro() (gap 0.025 to 0.05) is the next
+step. giro() belongs to giro2-r14. The sanguchito at 0.44 is still 0.001 under the margin shod.
