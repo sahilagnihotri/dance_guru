@@ -150,6 +150,15 @@ def heading(frm, to):
     return math.degrees(math.atan2(-(to[0] - frm[0]), to[1] - frm[1])) % 360
 
 
+# T5 (DG-138, research round 14): her step forward in front of him (movement 5) runs straight in her hip frame from
+# the collect point beside her standing right to the kept mark (Fredosaurus ?p=28; "stepping back across the line from
+# the pivoting foot" is a named fault). Her right turns from 90 (facing his left) to 48.5 before she steps, and her left
+# lands pointing the same way; facing him again then takes a 131.5 deg pivot on the left. 48.5 is 86.5 deg off her chest
+# (135), inside T4's 105. Straight, her free foot no longer passes through her standing foot (OwnFeetClearanceTests;
+# measured 2026-12-08, agent-notes/content-r14.md). None keeps 90.
+SACADA_A5 = 48.5
+
+
 def sacada():
     # Forward ocho sacada (Fredosaurus "WR FCross & MR Sac WL"): she changes weight onto her left and
     # pivots, steps forward across him with her right, and as her left trails behind he steps into the
@@ -185,8 +194,9 @@ def sacada():
     E = (0.06, 0.35)
     # Her left steps along her line of dance (still facing his left) and her chest turns half way back to
     # him, so her hips and chest stay within a quarter turn; then she pivots to face him as she closes.
-    f4 = foll(E[0], E[1], R2[0], R2[1], "left", torso=135, la=a3, ra=a3)
-    f5 = foll(E[0], E[1], -0.06, 0.35, "right", pivot=180 - a3)
+    a5 = SACADA_A5 if SACADA_A5 is not None else a3
+    f4 = foll(E[0], E[1], R2[0], R2[1], "left", torso=135, la=a5, ra=a5, **({"pivot": a5 - a3} if a5 != a3 else {}))
+    f5 = foll(E[0], E[1], -0.06, 0.35, "right", pivot=180 - a5)
     notes = [
         "A sacada is a displacement: the leader steps into the space the follower is leaving, so his leg takes the place of hers.",
         "Here it comes from a forward ocho. She steps forward across him with her right, and as her left trails behind, he steps forward with his right into the space it leaves.",

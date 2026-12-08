@@ -13,6 +13,7 @@ struct StraightStepTests {
     static let rows: [(id: String, k: Int, back: Bool)] = [
         ("tango.sanguchito", 1, true),
         ("tango.sanguchito", 6, false),
+        ("tango.sacada", 5, false),
     ]
 
     /// Degrees a step may run off straight. The headings are written to 0.1 deg.

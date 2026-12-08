@@ -43,11 +43,11 @@
      "cue": {"leader": "Close your right beside your left, no weight, chest still toward her", "follower": "Wait on your right"}},
     {"start_beat": 8, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
-     "follower": {"left": {"pos": [0.06, 0.35], "angle": 90}, "right": {"pos": [0.391, 0.164], "angle": 90}, "weight": "left", "torso": 135, "pivot": 0.0},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 48.5}, "right": {"pos": [0.391, 0.164], "angle": 48.5}, "weight": "left", "torso": 135, "pivot": -41.5},
      "cue": {"leader": "Turn your chest to face her and invite her back in front of you", "follower": "Step forward with your left in front of him"}},
     {"start_beat": 10, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0.0], "angle": 0.0}, "right": {"pos": [0.06, 0.0], "angle": 0.0}, "weight": "left", "torso": 0.0, "pivot": 0.0},
-     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 90},
+     "follower": {"left": {"pos": [0.06, 0.35], "angle": 180}, "right": {"pos": [-0.06, 0.35], "angle": 180}, "weight": "right", "torso": 180, "pivot": 131.5},
      "cue": {"leader": "Stay with her as she closes", "follower": "Pivot to face him and close your right foot with weight"}}
   ]
 }

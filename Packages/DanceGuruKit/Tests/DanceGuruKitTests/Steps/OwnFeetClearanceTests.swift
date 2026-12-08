@@ -199,7 +199,8 @@ struct OwnFeetClearanceTests {
     /// behind the standing heel on the floor (`CouplePoseSolver.crossRoute`, ruling T7, agent-notes/solver-r14.md).
     /// It also took out tango.giro.right follower 2 and 3: with her feet along each step's line from the collect point
     /// (rulings T2 to T4, agent-notes/giro-r14.md) their marks lie on one side of the standing foot, and the beside
-    /// route takes them.
+    /// route takes them. T5 took out tango.sacada follower 5: her step forward in front of him now runs straight from
+    /// the collect point beside her standing right (agent-notes/content-r14.md).
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 2": 0.037, // beat 3.54 sole 0.022 up, free foot pitched 4.9, deepest -0.044 along it
         "ballroom.tango.back.corte leader 3": 0.033, // beat 4.86 sole 0.023 up, free foot pitched 0.0, deepest -0.050 along it
@@ -250,7 +251,6 @@ struct OwnFeetClearanceTests {
         "tango.parada follower 4": 0.034, // beat 6.88 sole 0.010 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.parada follower 5": 0.034, // beat 9.19 sole 0.009 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.sacada follower 2": 0.034, // beat 5.19 sole 0.009 up, free foot pitched -2.2, deepest 0.075 along it
-        "tango.sacada follower 5": 0.034, // beat 8.77 sole 0.009 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.sacada follower 6": 0.035, // beat 11.17 sole 0.009 up, free foot pitched 0.0, deepest 0.075 along it
         "tango.salida.cruzada follower 5": 0.028, // beat 9.27 sole 0.008 up, free foot pitched -13.4, deepest 0.000 along it
         "tango.salida.cruzada follower 7": 0.031, // beat 13.02 sole 0.010 up, free foot pitched 2.4, deepest -0.050 along it
@@ -286,7 +286,7 @@ struct OwnFeetClearanceTests {
                     seen.insert(k)
                     let message: Comment = "\(k): free \(w.free) foot \(Self.f(-w.gap)) m into the standing foot at beat \(Self.f(w.beat, 2)), sole \(Self.f(w.lift)) m up"
                     if Self.throughToday[k] != nil {
-                        // DEFER(DG-138): the 70 movements held here, one TODO item for the whole table.
+                        // DEFER(DG-138): the movements held here, one TODO item for the whole table.
                         withKnownIssue("\(k) passes through the standing foot from its marks") {
                             #expect(w.gap >= 0, message)
                         }
