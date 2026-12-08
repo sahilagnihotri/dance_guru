@@ -199,3 +199,29 @@ What sets it:
   knee-flex standing height: the sources say "hips forward and knees flexed", Finch, with no number, and it would move
   the barefoot pins too) or more unsourced heel room (helps two rows of five).
 No sourced lever found. The rows stay held under DG-69.
+
+## 2026-12-08: research, pelvis or centre of mass vertical excursion in heels (main, bounded)
+
+Question: does a gait source measure vertical excursion of the pelvis or centre of mass in high heels against flat
+shoes, with numbers a shod level pin could rest on?
+
+- Esenyel et al. 2003 (PDF read, https://smithengineering.queensu.ca/mme/faculty/deluzio/jam/files/Esenyel.pdf):
+  kinetics only. Table 1 gives stride, cadence, speed and ground reaction forces; no pelvis or CoM vertical
+  excursion. Nothing usable.
+- Annoni, Mapelli, Sidequersky, Zago, Sforza 2014, "The effect of high-heeled shoes on overground gait kinematics
+  in young healthy women", Sport Sciences for Health (doi 10.1007/s11332-014-0191-z; title and authors confirmed via
+  api.crossref.org). The only source found on this question. Its abstract, as quoted in search result snippets
+  (NOT read by me: link.springer.com and springermedicine.com served a bot wall, air.unimi.it and
+  re.public.polimi.it failed TLS, Europe PMC has no record, Crossref has no abstract): 13 women, high heels "minimum
+  height, 70 mm"; the CoM "was 3 % lower during high-heeled walking (p < 0.05), had higher vertical displacements and
+  vertical velocity modifications (p < 0.001)"; conclusion "a more anterior CoM position, a wider vertical movement
+  and a slower velocity". The snippet also says the CoM was "calculated from the malleolus landmarks", which if true
+  makes it a foot-level estimate, not a pelvis measure. No millimetre values were visible.
+- Opila-Correia 1990 (Arch Phys Med Rehabil 71): only secondary citations found (stride and speed fall, hip and knee
+  flexion rise with heel height); no vertical excursion figure seen.
+- Mika 2012 and the 2017 Gait & Posture lumbar lordosis study: spine and pelvis tilt, not vertical excursion.
+
+Result: the direction (more vertical movement in high heels) has one source whose abstract I could not read
+directly, and no source gives a size. A shod pin would still be the measured value, not a sourced one. Nothing found
+that sources a number; per main, the ballroom follower level rows stay held under DG-69. If main wants the Annoni
+direction checked, the full text needs a library copy (Sahil).
