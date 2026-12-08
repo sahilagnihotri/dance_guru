@@ -411,13 +411,14 @@ struct HumanRigTests {
         print("OPEN-EMBRACE his hand at her ribs out of reach in \(risen) frames, rode up to \(highest) m below her shoulders")
     }
 
-    /// The figures danced in open embrace (ochos, ocho cortado), at their own distance in every frame:
+    /// The figures danced in open embrace (the ochos; the ocho cortado is close since round 14, T13), at
+    /// their own distance in every frame:
     /// each hand reaches its target within 3 cm and the leader's right hand stays on the follower's back on
     /// her left half (DG-44). Their floor plans are not moved apart: they chain with close embrace figures.
     @Test func openFiguresHoldTheOpenEmbrace() {
         let open = couples(lessons: false).filter { $0.embrace == .open }
         let ids = Set(open.map { $0.label.components(separatedBy: " beat ")[0] })
-        #expect(ids.isSuperset(of: ["tango.ochos.forward", "tango.ochos.back", "tango.ocho.cortado"]), "\(ids)")
+        #expect(ids.isSuperset(of: ["tango.ochos.forward", "tango.ochos.back"]), "\(ids)")
         var widest = 0.0
         for (label, lead, follow, _) in open {
             for (arm, miss) in reach(lead, follow, .open) {
@@ -967,12 +968,30 @@ struct HumanRigTests {
 
     // MARK: Torso lean (DG-44)
 
-    /// The open embrace lesson stands at least half a metre apart, body to body, leaning the full open lean
-    /// in every frame, and every hand still reaches its target. Upright at this distance the leader's right
-    /// arm cannot reach her shoulder blade, so this fails if the lean is lost.
-    @Test func openLessonLeansAndReachesAtHalfAMetre() throws {
-        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.lesson.embrace.open" })
-        let seq = CouplePoseSolverTests.single(step)
+    /// The open embrace lesson with the follower moved back until the bodies stand `leaningApart` apart,
+    /// beyond `Embrace.leanFull`: since round 14 no bundled step stands that far apart (T14, the open
+    /// lesson stands upright in the band), so the lean's own tests use this synthetic couple.
+    static let leaningApart = 0.53
+    static func leaningCouple() throws -> PracticeSequence {
+        var step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.lesson.embrace.open" })
+        func weighted(_ p: DancerPose) -> SIMD2<Double> { p.weight == .left ? p.left.pos : p.right.pos }
+        let along = weighted(step.start.follower) - weighted(step.start.leader)
+        let move = simd_normalize(along) * (leaningApart - simd_length(along))
+        func moved(_ p: DancerPose) -> DancerPose {
+            var q = p
+            q.left.pos += move
+            q.right.pos += move
+            return q
+        }
+        step.start.follower = moved(step.start.follower)
+        for i in step.movements.indices { step.movements[i].follower = moved(step.movements[i].follower) }
+        return CouplePoseSolverTests.single(step)
+    }
+
+    /// A couple in open embrace standing beyond the sourced band, `leaningApart` apart body to body, leans
+    /// the full open lean in every frame, and every hand still reaches its target.
+    @Test func leaningCoupleLeansAndReachesBeyondTheBand() throws {
+        let seq = try Self.leaningCouple()
         var nearest = 9.0, worst = 0.0
         for i in 0..<32 {
             let beat = seq.durationBeats * Double(i) / 31
@@ -986,16 +1005,20 @@ struct HumanRigTests {
                 #expect(miss < 1e-3, "\(arm) misses by \(miss) m at beat \(beat)")
             }
         }
-        print("LEAN open lesson: pelvises at least \(String(format: "%.3f", nearest)) m apart, worst hand miss \(String(format: "%.4f", worst)) m")
+        print("LEAN leaning couple: pelvises at least \(String(format: "%.3f", nearest)) m apart, worst hand miss \(String(format: "%.4f", worst)) m")
         #expect(nearest >= 0.50)
     }
 
-    /// Only the open embrace lesson leans. Close and V stand upright, and so do the open figures: at the
-    /// close distance a lean would bring the chests closer than the close embrace itself, and at the open
-    /// embrace gap each partner is over their own axis (round 14 ruling T14, `Embrace.leanRoom`).
-    @Test func everyOtherStepStandsUpright() {
+    /// Every bundled step stands upright. Close and V have no lean, and the open figures and the open
+    /// lesson stand at most the sourced band apart: at the close distance a lean would bring the chests
+    /// closer than the close embrace itself, and at the open embrace gap each partner is over their own
+    /// axis (round 14 ruling T14, `Embrace.leanRoom`). Until round 14 the open lesson leaned 10 deg at
+    /// 0.52 m apart; it is left out here until it moves into the band (content-r14, DG-179), and that commit
+    /// takes it off `leaningLesson`.
+    static let leaningLesson: Set<String> = ["tango.lesson.embrace.open"]
+    @Test func everyStepStandsUpright() {
         var checked = 0, openArms = 0
-        for step in CouplePoseSolverTests.library where step.id != "tango.lesson.embrace.open" {
+        for step in CouplePoseSolverTests.library where !Self.leaningLesson.contains(step.id) {
             let seq = CouplePoseSolverTests.single(step)
             for i in 0..<64 {
                 let beat = seq.durationBeats * Double(i) / 63
@@ -1007,7 +1030,7 @@ struct HumanRigTests {
             }
             openArms += step.embrace == .open ? 1 : 0
         }
-        #expect(openArms >= 3, "the ochos and the ocho cortado should be among the steps checked")
+        #expect(openArms >= 3, "the open figures should be among the steps checked")
         #expect(checked > 2000)
     }
 
@@ -1061,8 +1084,7 @@ struct HumanRigTests {
     /// behind the spine, and turning that offset forward lifts them as much as the lean lowers them, so
     /// the height now only has to stay within 1 cm.
     @Test func leanCarriesTheShouldersForward() throws {
-        let step = try #require(CouplePoseSolverTests.library.first { $0.id == "tango.lesson.embrace.open" })
-        let f = fitted(solver.pose(sequence: CouplePoseSolverTests.single(step), atBeat: 5, role: .follower), .follower)
+        let f = fitted(solver.pose(sequence: try Self.leaningCouple(), atBeat: 5, role: .follower), .follower)
         var upright = f
         upright.torsoLean = 0
         let fwd = HumanRetarget.forward(yaw: f.torsoYaw)
@@ -1076,5 +1098,28 @@ struct HumanRigTests {
         #expect(f.torsoLean > 5)
         #expect(abs(forward - rise * sin(lean)) < 0.01, "shoulder \(forward) m forward for the lean")
         #expect(abs(a.left.y - u.left.y) < 0.01, "shoulder moves \(a.left.y - u.left.y) m up as it leans")
+    }
+
+    /// The lean never jumps in time: across every bundled step and the leaning couple, each dancer's lean
+    /// changes at most 0.2 deg in 0.01 beat, the bound `leanBlendsAcrossAnEmbraceChange` holds at a change
+    /// of embrace. With the lean starting at 0.47 m apart, inside the open band, the opened figures switched
+    /// it on and off at up to 0.31 deg per 0.01 beat (sacada, content-r14's patch, agent-notes/body-r14.md).
+    @Test func leanIsContinuousInEveryStep() throws {
+        var worst = (0.0, "")
+        let steps = CouplePoseSolverTests.library.map { (CouplePoseSolverTests.single($0), $0.id) }
+            + [(try Self.leaningCouple(), "leaning couple")]
+        for (seq, id) in steps {
+            for role in Role.allCases {
+                var beat = 0.0, last = solver.pose(sequence: seq, atBeat: 0, role: role).torsoLean
+                while beat < seq.durationBeats {
+                    beat += 0.01
+                    let lean = solver.pose(sequence: seq, atBeat: beat, role: role).torsoLean
+                    if abs(lean - last) > worst.0 { worst = (abs(lean - last), "\(id) \(role) beat \(beat)") }
+                    last = lean
+                }
+            }
+        }
+        print("LEAN continuity: worst \(worst.0) deg in 0.01 beat at \(worst.1)")
+        #expect(worst.0 <= 0.2, "the lean jumps \(worst.0) deg in 0.01 beat at \(worst.1)")
     }
 }
