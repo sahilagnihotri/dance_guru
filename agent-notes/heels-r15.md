@@ -133,3 +133,15 @@ stride length from 137 to 131 cm"): WALK 0.30 to 0.287 (4.2 percent) fails the g
 leader 1: no beside then across route" (under the 0.295 in-line CBMP minimum, T8). FIVE_BACK 0.30 to 0.287 alone leaves
 every follower level row unchanged to 0.1 mm (five.step sandal 0.0749). So the shorter stride is no route for the
 level rows within T8; the low points are not set by the back stride length.
+
+## 2026-12-08: ocho.cortado F0 own feet in heels (main: mine, content first)
+
+Row: follower movement 0 (her left forward ocho step, standing right pivoting 180 to 135), shod only, 0.004 m into
+the standing foot at beat 0.66 to 0.71, sole 0.008 m up; bare it clears.
+- Marks (on the spacing candidate, shod export): her left mark y 0.05 to 0.07 (the candidate) gives 0.004 at 0.71;
+  x -0.10 to -0.12 gives 0.005 at 0.73 and also puts her left forearm inside his chest ellipse (0.880 at beat 2.06),
+  so it is rejected. The collision is early in the step, near the shared start, so the landing mark barely moves it.
+- foot_routes.py cannot route it: lane() refuses a standing foot that turns more than 22.5 deg (here 45), with or
+  without explicit points ("tango.ocho.cortado follower 0: no beside then across route").
+So no content route clears it; it needs the solver (collect beside a pivoting standing foot in heels), which is
+ballroom-r15's. No solver diff from me.
