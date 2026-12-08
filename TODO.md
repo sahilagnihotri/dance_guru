@@ -3,7 +3,9 @@
 Last Updated: 2026-12-08
 Live version: none (nothing built yet)
 
-## 2026-12-08: round 14 running
+## 2026-12-08: round 14 closed
+Closed on dcdbd73: kit 327 of 327, 0 skipped, 110 known (own feet held 53, from 73); app unit 329, exit 0; UI suites exit 0 (on 93474e7; dcdbd73 changes only giro content and kit tests). Held items below each carry their numbers; next free ID DG-188. Handover: HANDOVER.md.
+
 - DG-187 (DG-138 follow-up, sanguchito, content2-r14 notes): two own feet rows stay held after T10 and T11. Leader 4: 0.041 to 0.042 m into the standing foot in every via and angle tried (one try took the partner legs to 0.049). Follower 6: turning collect on lands her right on his left foot, partner legs 0.012. Needs a different sandwich exit. Also thin: leader 2 clears by only 0.002 m at T11's 31 and 50 deg.
 - Main gate on clean HEAD c77e3ee (giro.left bd49b7e, T10 63a027f, vals.turn ddd8ad2): kit 327 of 327, 0 skipped, 114 known; own feet held 55 (from 73 at the start of the round).
 - DG-185 (DG-138 follow-up, T5 ocho family): steps that can't run straight from the collect point under the current rulings keep their authored headings. Parada F0 (needs a -134 turn, 146 from her chest), F1 (115) and F4 pasada (114), and sacada F1 (111): all over T4's 60 plus 45. Sacada F5 landed straight anyway (4b4f187): her right turns 90 to 48.5 and the F6 exit pivot is 131.5 against T5's 90, kept because it clears a real own feet clip (sacada follower 5, 0.033 m into the standing foot; held 68 to 67). Main reversed its earlier ruling on that evidence; the 131.5 exit wants a source or a teacher's look. Sacada F0 and sanguchito F0 are short weight changes (0.11 m) that no standing angle makes straight. Probes in DerivedData/content-r14-probe/t5solve.py, notes c31fe1b. Needs a source for a larger dissociation in these figures or different marks.

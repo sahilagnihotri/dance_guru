@@ -3,6 +3,7 @@
 Last Updated: 2026-12-08
 
 ## CURRENT
+Round 14 closed 2026-12-08 on dcdbd73; every R14 worker released, nothing in flight. Rows below are the round's record.
 
 | ID | Goal | Owned paths | Owner | Status | Closes |
 |----|------|-------------|-------|--------|--------|
