@@ -132,3 +132,10 @@ for d 0.01 to 0.06; the literal 45 toward the chest gives 0.0615 but breaks 39 t
 for a trailing side-step leg. media luna and vals.turn land when solver-r14's collect-before-pivot is in.
 solver-r14 landed T6 (7014303), so in-line marks beyond the toe or heel now count as the moving foot's own side;
 recheck the held rows on the next export.
+
+## Export 3 (DerivedData/giro-r14-3): HEAD 2a964cc (T6, floor slides, throughToday 70) plus giro.right only
+
+319 tests, 12 failures, 0 skipped. Own feet: giro.right F2 and F3 clear (the two "not recorded" rows); F1 and F4 stay
+held even with T6. Partner legs pass. Left: HumanRetarget hips/chest 8 (beats 6.97 and 7.23, the F3 landing and the
+close; clamp-r14's clamp clears these) and handsRestOnThePartnersBack 2 (6.97, 7.23; with the clamp only 6.97 was
+left). giro.right lands when clamp-r14's commit is in and that hands row passes.
