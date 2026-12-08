@@ -128,3 +128,9 @@ Exports: ballroom-r15-h1 (HEAD 1e4b582 plus content-r13-probe/shod.patch), ballr
     closest point: media.luna legs back, F0 0.033, but vals.turn legs 0.004 remain (small 45 deg moves, lag 23.8
     and 35.7, whose routes cost the legs). Lag 34.1 for cortado F0 sits inside that band, so no threshold
     separates them without fitting. Held; not landed.
+- DG-69 ORT shod legs from the hold side (export ballroom-r15-h1 shod, torso hooks ORT_L2_TORSO, ORT_F2_TORSO):
+  her step 2 torso 290 to 305, and his 90 to 100 with hers 280, leave the legs at 0.0567 at beat 1.60 to the
+  0.0001 (JSON checked: the torsos took). The torso does not drive the hips there: the solver sets the hips from
+  the feet with the standing foot's share following the weight, so her right thigh at 1.60 moves only with her
+  feet (F2_OFFSET, already probed) or with that solver hip rule, which every figure shares. The hold's own frame
+  (OX 0.06, D 0.32) is global, and step 2's L2_OFFSET and F2_OFFSET were the per figure hold shift. Held.
