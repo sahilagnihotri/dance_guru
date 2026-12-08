@@ -81,3 +81,17 @@ App unit suite (test slot): 329 tests, exit 0.
 Falsified: T10's sanguchito JSON with the T11 held list fails leader 2 (0.023 m into, beat 4.32) and leader 3
 (0.023 m into, beat 5.98); T11's JSON passes.
 Held, with numbers above: leader 4 (0.041 to 0.042 m into in every try) and follower 6 (collect on gives legs 0.012).
+
+## 2026-12-08: T10 landed (main approved the fixture line)
+
+Gate: clean export of HEAD 208aa3c (includes giro2-r14's bd49b7e) plus t10 and t10-fixture patches
+(DerivedData/content2-r14-5), kit slot held: 327 tests, 0 failures, 0 skipped, 121 known issues. Own feet 62 held
+(giro2-r14 took out giro.left follower 0, 1, 3; T10 takes out sanguchito follower 0, 1).
+Fixture falsified with the move aside switched off (asideMove = .zero in CouplePoseSolver.swift, export only):
+fails "the probe's follower 1 is moved aside" (moved false); with the solver restored it passes.
+Partner legs, grounded as PoseDetailFootTests measures them (probe ProbeC2Ground, per 0.05 beat, unrounded):
+HEAD 0.06000025 at beat 6.15 (his right shin to her left shin), flat 0.07524633 at 6.50. T10 0.06000135 at beat
+6.10, flat 0.07525002 at 6.50. So T10 does not open it; the grounding pitches his foot until the legs sit at 0.06.
+Sandwich (movement 3, his feet against her left): HEAD his left 0.1201 m from her ankle (0.013 along, 0.119 to her
+right side), his right 0.1287 (0.052 along, 0.118 to her left side); T10 his left 0.1201 (0.017, 0.119), his right
+0.1287 (0.048, 0.120). His feet sit either side of her foot in both.

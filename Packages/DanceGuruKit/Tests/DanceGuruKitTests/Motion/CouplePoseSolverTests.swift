@@ -304,8 +304,10 @@ struct CouplePoseSolverTests {
         step.movements[0].follower.left.pos = SIMD2(0.011, 0.421)
         step.movements[1].follower.left.pos = SIMD2(0.011, 0.421)
         step.movements[1].follower.right.pos = SIMD2(-0.289, 0.421)
-        // Her feet at the angles they had then, 270 (round 14's T5 turned the bundled ones to 248.8).
+        // Her feet at the angles they had then, 270 (round 14's T5 turned the bundled ones to 248.8). Her standing right
+        // on movement 0 is pinned to 225, the pre-T10 probe's angle (T10 stands the bundled feet apart at 180).
         step.movements[0].follower.left.angle = 270
+        step.movements[0].follower.right.angle = 225
         step.movements[1].follower.left.angle = 270
         step.movements[1].follower.right.angle = 270
         let seq = Self.single(step)

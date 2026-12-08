@@ -271,14 +271,16 @@ SANDWICH_OUT_VIA = (0.14, 0.18)
 # Her left after the back ocho and how far her right steps back from it (DG-138). Her right's 0.25 m back step
 # left its toe 0.025 m from her left heel as she comes forward on 5 (OwnFeetClearanceTests wants 0.045 between
 # centrelines); 0.30 m clears it, the legs stay 0.0757 m (solver, 2026-12-05). Unsourced sizes.
-# Still crossing, DEFER(DG-138): her left on 1 lands 0.078 m ahead of her pivoting right, in line with it, and
-# forward of where it started though the cue says back. Placed 0.10 m to the side of her right in its 225 facing,
-# (0.011, 0.421), it clears her steps 1 and 2 (legs 0.0754 m), but his right then travels 0.31 m to the outside
-# of her foot and passes 0.24 m from his standing ankle (CouplePoseSolverTests.freeFootComesInBesideTheStandingFoot
-# wants 0.15), her right is moved aside on its mark (moveAsideEasesInAndOut) and the kit test run crashed (index
-# out of range), so it stays. His sandwich (leader 3, his left closing against the inside of her foot with his
-# right turned in across it) puts his feet round one of hers by design.
-SAND_L1, SAND_BACK = (0.0, 0.30), 0.30
+# T10 (DG-138, research round 14): before the back step her feet stand apart with her weight between them, the
+# lexicon's stop (argentinetangosoutheast.co.uk/tango-lexicon.html), not overlapping. Until round 14 her left on 1
+# landed at (0.0, 0.30) facing 270, 0.078 m along her pivoting right's 225 line and 0.007 m to its side, so the feet
+# overlapped in line (own feet rows follower 0 and 1). Now both feet face him (180, her right does not pivot) and her
+# left lands at (0.03, 0.30), 0.09 m from her right's centreline, a foot box apart (the mannequin's 0.09 m), so the
+# feet stand side by side, 0.05 m staggered toward him. Nearer places were measured on the floor plan: keeping the
+# 225 and 270 angles needs her left near (0.06, 0.36), which moves his marks 6 cm and makes his left's close travel
+# 0.26 m (agent-notes/content2-r14.md). His sandwich (leader 3, his left closing against the inside of her foot with
+# his right turned in across it) puts his feet round one of hers by design.
+SAND_L1, SAND_BACK = (0.03, 0.30), 0.30
 # Her chest's facing while her feet point across, from her back step on 2 until she steps over (degrees). At 230 the
 # 0.30 m back step took her left hand out of the open embrace's reach at beat 4 (the app's
 # HumanFigureTests.skeletonLandsOnThePose, 0.0323 m against 0.01; the hand target sat at 0.919 of her arm's reach
@@ -307,11 +309,11 @@ SAND_APART = 0.44
 # T5 (DG-138, research round 14): after the pivot her step runs straight back or forward in her hip frame, from the
 # collect point beside the standing ankle to the kept mark ("stepping back across the line from the pivoting foot" is
 # a named fault; Fredosaurus ?p=28, malevos lesson 3, FWF p.150). Her feet, (right at F0, left at F0, left at F1,
-# right at F1): her back step onto her right (F1) runs straight from 248.8, so her standing left turns 21.2 deg
-# clockwise and her right lands pointing the same way. Her left at F5 and F6, 292: her pasada over his foot runs
-# straight forward. F0 keeps its angles: her right there stands 0.11 m from the mark, so no standing angle gives a
-# straight step from the collect point (measured 2026-12-08, agent-notes/content-r14.md).
-SAND_FEET = (225, 270, 248.8, 248.8)
+# right at F1): her back step onto her right (F1) runs straight from 246.7, so her standing left pivots 66.7 deg
+# counterclockwise from facing him and her right lands pointing the same way. Her left at F5 and F6, 292: her pasada
+# over his foot runs straight forward. F0 is the T10 stance above, both feet at 180, so it carries no pivot
+# (measured 2026-12-08, agent-notes/content2-r14.md).
+SAND_FEET = (180, 180, 246.7, 246.7)
 SAND_LA6 = 292
 
 
@@ -379,9 +381,9 @@ def sanguchito():
     # OPEN_APART because her chest stays turned from him (see SAND_APART).
     return open_embrace.apply(step("tango.sanguchito", "beginner", "Sanguchito", "open", notes, [
         (2, l1, f1, "Hold the embrace, weight stays on your left",
-         "Pivot and step back with your left"),
+         "Take your weight onto your left, your feet a little apart"),
         (2, l2, f2, "Lead her back step with your chest, weight stays on your left",
-         "Step back with your right and leave your left extended toward him"),
+         "Pivot on your left and step back with your right, leave your left extended toward him"),
         (1, l3, f2, "Place your right against the outside of her left foot and take your weight onto it",
          "Stay on your right, your left foot stays where it is", out_route),
         (1, l4, f2, "Close your left against the inside of her left foot and take your weight onto it",
