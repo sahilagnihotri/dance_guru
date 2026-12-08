@@ -4,6 +4,7 @@ Last Updated: 2026-12-08
 Live version: none (nothing built yet)
 
 ## 2026-12-08: round 14 running
+- Sanguchito partner legs sit at 0.06000025 m at beat 6.15 since a1d90f5 (his right shin to her left shin), 2.5e-7 over the hard 0.06: passes, no room. content2-r14's T10 re-tune is asked to open it, ideally to 0.072.
 - App unit test HumanFigureTests.sceneDrawsEachLessonsEmbrace fails on master ("hand to close target > 0.05"), found by hand2-r14 on a clean f187a1c. Not yet bisected; suspects b74a1c6, 2451f51, 18eb961 (DG-179 open embrace). hand2-r14 bisects and fixes. Tracked as DG-186.
 - DG-185 (DG-138 follow-up, T5 ocho family): steps that can't run straight from the collect point under the current rulings keep their authored headings. Parada F0 (needs a -134 turn, 146 from her chest), F1 (115) and F4 pasada (114), and sacada F1 (111): all over T4's 60 plus 45. Sacada F5 landed straight anyway (4b4f187): her right turns 90 to 48.5 and the F6 exit pivot is 131.5 against T5's 90, kept because it clears a real own feet clip (sacada follower 5, 0.033 m into the standing foot; held 68 to 67). Main reversed its earlier ruling on that evidence; the 131.5 exit wants a source or a teacher's look. Sacada F0 and sanguchito F0 are short weight changes (0.11 m) that no standing angle makes straight. Probes in DerivedData/content-r14-probe/t5solve.py, notes c31fe1b. Needs a source for a larger dissociation in these figures or different marks.
 - Main gate on clean HEAD da55d33 (giro.right): kit 322 of 322, 0 skipped, 88 known.
