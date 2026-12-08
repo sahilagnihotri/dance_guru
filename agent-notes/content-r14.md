@@ -91,3 +91,32 @@ Emulated in DerivedData/content-r14-4 (leanFrom 0.60, leanFull 0.63; body-r14's 
 - CouplePoseSolverTests.moveAsideEasesInAndOut counts 58 against 59: ochos.forward follower 0 now routed instead
   of moved aside, sanguchito leader 8 no longer passes near; asked main about the bound (file not mine).
 - author_steps.py is handed to giro-r14; my hunks wait in DerivedData/content-r14-author_steps.patch.
+
+## 2026-12-08: sanguchito hands against the open distance (export content-r14-5)
+
+Export: HEAD e112cf0, my DG-179 patch applied with `patch -p1`, plus body-r14's in-tree T14 (leanFrom 0.503,
+SequenceEmbrace.swift, Dissociation.swift, HumanRigTests.swift). Kit slot held for every run.
+
+body-r14 reported that his right hand sits 3.8 to 7.0 cm in front of her back plane in the sanguchito
+(handsRestOnThePartnersBack, bound 3.5 cm). The cause is her chest staying 25 to 40 deg turned from him. Turning her
+chest further toward him is closed: SAND_FT 220 is the arm reach limit (content-r13: 225 misses by 1.9 cm), and the
+T4 clamp (9a96831) holds the chest within 60 deg of the pelvis.
+
+Settled chest gaps for sanguchito movements 1, 4, 5 against the weighted feet distance in its open part:
+
+| apart | m1 | m4 | m5 | hands |
+|---|---|---|---|---|
+| 0.48, m4 0.52 (previous) | 0.117 | 0.131 | 0.131 | fail at m1 (3.61, 4.06) and m5/6 (8.13 to 9.03) |
+| 0.44, m4 0.48 | 0.077 | 0.091 | 0.091 | fail at 8.13, 8.58, 9.03 |
+| 0.46 flat | 0.096 | 0.072 | 0.072 | fail at 4.06, plus openFiguresHold hand line |
+| 0.44 flat | 0.077 | 0.052 | 0.052 | pass (hands, openFiguresHold for sanguchito, armsReach, clearance margin 0.075, overlap) |
+
+Contacts at 0.44 flat: m2 0.045 (inside the union band, so no longer a known issue), m3 -0.015. Sacada m2 -0.020
+with T14 lean.
+
+Applied in tree: SAND_APART = 0.44 in author_steps_sacada.py, and OpenEmbraceDistanceTests gives the sanguchito
+the T12 union band 0.025 to 0.1524. Held for main's ruling (sent 2026-12-08).
+
+Failures left on this export that belong to body-r14: openFiguresHoldTheOpenEmbrace superset still lists
+tango.ocho.cortado (close since T13), and openLessonLeansAndReachesAtHalfAMetre, pelvisAndChestFaceTheRightWay
+("no leaning pose"), and leanCarriesTheShouldersForward fail because the lesson now stands upright at 0.48.
