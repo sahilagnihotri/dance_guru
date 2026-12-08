@@ -163,4 +163,64 @@ struct FootShapeHeelTests {
         #expect(drop.low >= 0, "a hip rises when the knee bends more")
         #expect(taller > 0, "shod she stands lower than barefoot")
     }
+
+    /// The hip height refit gives `rig` standing tall: the solver's hips at its pelvis height, each straight
+    /// over its ankle.
+    static func standingHip(_ rig: HumanRig) -> (left: Double, right: Double) {
+        let d = BodyDimensions.default, w = rig.hipHalfWidth
+        let b = BodyPose(pelvis: SIMD3(0, d.pelvisHeight, 0), torsoYaw: 0,
+                         leftHip: SIMD3(-w, d.pelvisHeight, 0), rightHip: SIMD3(w, d.pelvisHeight, 0),
+                         leftKnee: SIMD3(-w, (d.pelvisHeight + d.ankleHeight) / 2, -0.01),
+                         rightKnee: SIMD3(w, (d.pelvisHeight + d.ankleHeight) / 2, -0.01),
+                         leftFoot: SIMD3(-w, d.ankleHeight, 0), rightFoot: SIMD3(w, d.ankleHeight, 0),
+                         leftFootYaw: 0, rightFootYaw: 0)
+        let fitted = HumanRetarget.refit(b, to: rig, solverAnkleHeight: d.ankleHeight)
+        return (fitted.leftHip.y, fitted.rightHip.y)
+    }
+
+    /// Grounding's standing level (`PoseDetail.standingHeight`, which the heel room lifts toward) is the hip
+    /// height refit gives a dancer standing tall in the same shoes, knees bent `HumanRig.kneeBend` more by
+    /// Titchenal 2015 (DG-69). Each rig in its own heel and in the other's, and barefoot.
+    @Test func standingLevelIsRefitsStandingHipInHeels() {
+        for (role, heel) in [(Role.follower, HumanRig.sandalHeel), (.follower, HumanRig.leaderHeel),
+                             (.leader, HumanRig.leaderHeel), (.leader, HumanRig.sandalHeel), (.follower, 0), (.leader, 0)] {
+            let rig = HumanRig.for(role).wearing(heel: heel), hip = Self.standingHip(rig)
+            let level = PoseDetail.standingHeight(foot: rig.foot, thigh: rig.thigh, shin: rig.shin)
+            print("HEEL standing level \(role) heel \(heel): refit hip \(hip.left), grounding \(level)")
+            #expect(abs(hip.left - level) < 1e-9 && abs(hip.right - level) < 1e-9,
+                    "\(role) heel \(heel): refit stands the hip at \(hip.left), grounding's level \(level)")
+        }
+    }
+
+    /// The heel room (ballroom tango, DG-117) raises a heel only for a leg that falls short of the standing
+    /// level. A shod leg that reaches 0.1 mm over the level refit gives in heels keeps its heel down; 1 cm
+    /// short of it, the room lifts the heel. Measured on the shod probe (agent-notes/shod-r13.md): with the
+    /// level left straight-kneed, the open reverse turn's back step kept her heel 5.3 degrees up.
+    @Test func heelRoomLeavesALegThatReachesTheShodLevel() {
+        for (role, heel) in [(Role.follower, HumanRig.sandalHeel), (.leader, HumanRig.leaderHeel)] {
+            let rig = HumanRig.for(role).wearing(heel: heel), foot = rig.foot, w = rig.hipHalfWidth
+            let level = Self.standingHip(rig).right
+            let reach = 0.999 * (rig.thigh + rig.shin)
+            func shown(over: Double) -> Double {
+                // The right leg reaches back: the hip 0.1 m short of the level, the ankle where the leg
+                // reaches `over` the level from the hip's floor point, the toes pointing at the hip (-z).
+                let rise = level + over - foot.standHeight
+                let flat = (reach * reach - rise * rise).squareRoot()
+                let hipY = level - 0.1
+                let pose = BodyPose(pelvis: SIMD3(0, hipY, -flat), torsoYaw: 0,
+                                    leftHip: SIMD3(-w, hipY, -flat), rightHip: SIMD3(w, hipY, -flat),
+                                    leftKnee: SIMD3(-w, (hipY + foot.standHeight) / 2, -flat - 0.05),
+                                    rightKnee: SIMD3(w, (hipY + foot.standHeight) / 2, -flat / 2 - 0.05),
+                                    leftFoot: SIMD3(-w, foot.standHeight, -flat), rightFoot: SIMD3(w, foot.standHeight, 0),
+                                    leftFootYaw: 0, rightFootYaw: 0)
+                let g = PoseDetail.grounded(pose, detail: PoseDetail(rightHeelRoom: -25), foot: foot,
+                                            thigh: rig.thigh, shin: rig.shin)
+                return g.detail.rightFootPitch
+            }
+            let reaching = shown(over: 1e-4), short = shown(over: -0.01)
+            print("HEEL room \(role) heel \(heel): level \(level), reaching \(reaching) deg, 1 cm short \(short) deg")
+            #expect(reaching == 0, "\(role): a leg reaching the shod level is lifted \(reaching) degrees onto its ball")
+            #expect(short < -1, "\(role): a leg 1 cm short of the level is not lifted (\(short))")
+        }
+    }
 }

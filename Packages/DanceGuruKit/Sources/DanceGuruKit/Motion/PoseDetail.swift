@@ -506,10 +506,18 @@ extension PoseDetail {
     }
 
     /// The hip height of the solver's standing tall (`BodyDimensions.pelvisHeight`), fitted to legs of
-    /// `thigh` and `shin` above an ankle at `foot.ankleHeight`, as `HumanRetarget.refit` scales it.
+    /// `thigh` and `shin` above an ankle at `foot.standHeight`, as `HumanRetarget.refit` scales it. In heels
+    /// refit bends each knee `HumanRig.kneeBend` degrees more (Titchenal 2015, DG-69), so the standing hip
+    /// comes down by what that bend takes off the hip to ankle distance; left out, the heel room read the
+    /// bend's drop as a leg falling short of the level and raised a lowered heel back onto its ball.
     public static func standingHeight(foot: FootShape, thigh: Double, shin: Double) -> Double {
         let d = BodyDimensions.default
-        return foot.standHeight + (d.pelvisHeight - d.ankleHeight) * (thigh + shin) / (d.thigh + d.shin)
+        let tall = (d.pelvisHeight - d.ankleHeight) * (thigh + shin) / (d.thigh + d.shin)
+        let bend = HumanRig.kneeBend(heel: foot.heel) * .pi / 180
+        guard bend > 0 else { return foot.standHeight + tall }
+        let length = min(tall, thigh + shin)
+        let knee = acos(min(max((length * length - thigh * thigh - shin * shin) / (2 * thigh * shin), -1), 1))
+        return foot.standHeight + (thigh * thigh + shin * shin + 2 * thigh * shin * cos(knee + bend)).squareRoot()
     }
 
     /// The highest a hip above the floor point of `hip` can sit while a leg of `reach` gets to `ankle`.
