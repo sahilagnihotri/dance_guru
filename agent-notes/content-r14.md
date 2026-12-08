@@ -120,3 +120,20 @@ the T12 union band 0.025 to 0.1524. Held for main's ruling (sent 2026-12-08).
 Failures left on this export that belong to body-r14: openFiguresHoldTheOpenEmbrace superset still lists
 tango.ocho.cortado (close since T13), and openLessonLeansAndReachesAtHalfAMetre, pelvisAndChestFaceTheRightWay
 ("no leaning pose"), and leanCarriesTheShouldersForward fail because the lesson now stands upright at 0.48.
+
+## 2026-12-08: ocho cortado back hand, her chest in movement 0
+
+clamp-r14 (notes 2805419): with the cortado labelled close, her left hand cannot reach his right shoulder blade at beats
+1.66 to 2.38. Her chest is at 180 while his turns to -15, which leaves her shoulder 0.12 to 0.16 m to his left.
+Measured on export content-r14-6 (HEAD 076955a plus the DG-179 patch), kit slot held, changing only the follower torso
+in movement 0:
+
+| torso | handsRestOnThePartnersBack |
+|---|---|
+| 180 (HEAD) | fails at 1.81, 2.06, 2.32 |
+| 195 | fails at 1.55, 1.81, 2.06, 2.32, 2.58 |
+| 165 (square to his -15) | passes; armsReach, clearance margin, everyStepStandsUpright, StepTechnique pass too |
+
+Source for 165: the figure's own note ("The follower's chest stays toward the leader while the hips pivot") and
+Fredosaurus ?p=28. Her feet are at 135, so the chest is 30 deg off the pelvis, inside the T4 60.
+Waiting on giro-r14's author_steps.py commit before editing.
