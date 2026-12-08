@@ -100,3 +100,30 @@ Falsified (export DerivedData/giro2-r14-5):
 - HEAD's giro.left JSON: herFeetFollowTheStepLine fails 5 issues (steps 0.23 across, side steps 0.47 off square),
   the hips test fails (key nil), own feet: exactly the 3 removed rows fail as real issues (follower 0 0.024, 1 0.027,
   3 0.028). Restored: pass.
+
+## giro.left landed: bd49b7e
+
+Gate export DerivedData/giro2-r14-4 (kit 327 tests, 0 failures, 131 known, 0 skipped; own feet 64 held, HEAD 67).
+App unit suite on a fresh HEAD 370bdfa export plus the same files (DerivedData/giro2-r14-7): exit 0. (On the older
+e6ebd5f export the app suite failed HumanFigureTests.sceneDrawsEachLessonsEmbrace, fixed on master by 3621c00.)
+Committed through a temporary index because content2-r14 holds T10 hunks in OwnFeetClearanceTests.swift; my hunk
+(3 rows out, a DG-181 comment above giro.left follower 2) was also applied to the working file.
+
+## vals.turn: CouplePoseSolver.collectedPivot (main: prototype the late pivot; solver-r14 released)
+
+StyleAction.pivotStarts (default 0). CouplePoseSolver.collectedPivot samples the movement 101 times with today's
+timing; when the free foot rides the pivot collected (collectedThroughPivot, as the test classifies it) but is
+outside collectedWithin while the standing foot turns, the pivot starts at the first sample inside 0.120 and ends
+while still inside and early enough for pivotsWhileTheFootCarriesTheWeight (90 percent by t 0.42: end at most
+start + (0.42 - start) / 0.82). Kept per movement. Probe over the whole library: only vals.turn m3 and m7 follower
+change (starts 0.21, ends 0.45). FeetMotionTests: "widest" over the pivot window (frames where the standing foot
+turns more than 0.01 deg), main's ruling. vals.turn declares chest_from_pelvis 90 (giro(straight=True) sets it), so
+HumanRetargetTests.chestTurnsAtMostSixtyFromThePelvis admits vals.turn with the giros (it is the molinete to vals).
+Export DerivedData/giro2-r14-6 (e6ebd5f base, giro.left and vals): kit 328 tests, 0 failures, 124 known, 0 skipped;
+own feet 57 held. Legs vals.turn 0.0644 at 3.85 (pinned 0.0644), pelvis rate, grounding and level tests pass.
+Falsified (export DerivedData/giro2-r14-9):
+- collectedPivot off: windowed test fails vals m3 and m7 follower (foot outside the ankle while turning). On: pass.
+- HEAD's unwindowed test with collectedPivot on: fails vals m0, m3, m7 (widest 0.164 to 0.381, the step out after
+  the pivot). Windowed: pass.
+- HEAD vals JSON: herFeetFollowTheStepLine fails on every vals step; own feet: exactly the 7 removed rows fail.
+- HEAD HumanRetargetTests with the new vals: "vals.turn declares a chest to pelvis cap of 90".
