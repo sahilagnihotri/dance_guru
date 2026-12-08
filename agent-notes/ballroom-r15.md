@@ -80,7 +80,7 @@ Measured (filtered kit: partner legs, own feet, margins, level, grounding):
   feet is a forward cross of the standing foot; the beside route refuses crosses and the T7 cross route is for back
   crosses only. Promenade L0, L1, F0, F1 stay held; no exemption needed (HEAD's legs stand).
   What would unblock them: a forward cross route round the standing toe (the T7 heel route mirrored), sourced from
-  Moore's "skim to beside the supporting foot, then lift slightly and place" (T9). DEFER(DG-184)
+  Moore's "skim to beside the supporting foot, then lift slightly and place" (T9). DEFER(DG-190)
 - back.corte L2 and side.step L3 stay held: the side branches gave back.corte 0.041 (shins, hard 0.06); the 0.06
   beyond knot gave side.step leader level 0.071 (pin 0.037) and legs 0.073 (under margin plus 0.01).
 
