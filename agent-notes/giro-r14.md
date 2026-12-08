@@ -184,3 +184,17 @@ straight, so a hand at 0.035 or less in front of him is out of reach; on his fla
 lever is how far in front of him her body stands at the F3 landing: about 1.5 cm nearer (shoulder 0.495, or under
 0.48 at the drawing limit). Not run. Her F3 landing mark is her right's hold mark, fixed by T1 and GiroAxisTests,
 so this needs main's ruling.
+
+## giro.right radius try (main: toward Yang's 0.15 to 0.30, T17), export DerivedData/giro-r14-6
+
+HEAD df51c0d + giro.right straight steps at giro() radius r (eased: the first step walks in, the last walks out), the
+new test and the two row removals. The F3 landing is the last travelling step, back on the hold mark, so it does
+not move with r. Only the F2 mark comes nearer.
+- r 0.33 (full kit): 320 tests, 6 failures, 0 skipped. Hands 6.97 still fails; partnersLegsNeverMeet 0.020 at 6.20
+  (his left shin to her right thigh); exempt pin 0.0202 against 0.0662; GiroAxisTests 3 rows 0.025 inside the hold.
+- r 0.32 (hands and legs tests): hands 6.97 fails; legs 0.044 at 6.15.
+- r 0.30 (hands and legs tests): hands 6.97 fails; legs 0.031 at 6.15.
+None clears, so giro.right is held with giro.left under DEFER(DG-181), and nothing lands for either. The hands row
+at the HEAD radius: 6.97 0.048 forward of his chest as authored, 0.0352 authored square, 3 frames at 90 from the
+feet; clamp-r14's reach limit is her shoulder 0.458 to 0.509 m in front of him from 6.60 to 7.30, against a reach
+of 0.474.
