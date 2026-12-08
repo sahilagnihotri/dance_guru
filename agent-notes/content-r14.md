@@ -147,3 +147,28 @@ giro-r14's 28a5d46 hunk was taken into the working file first, so the commit doe
 Sanguchito at 0.44 under main's ruling (T12 lower range 0.025 to 0.1016). Cortado close, her chest 165 in
 movement 0 (main approved). author_steps.py handed to hand2-r14, then giro2-r14.
 Next: T5, T10, T11 in author_steps_sacada.py, one commit per figure; then the T16 shod rerun.
+
+## 2026-12-08: T5 measured before any edit (HEAD f187a1c)
+
+Probes: DerivedData/content-r14-probe/t5.py (authored turns and step directions) and t5solve.py (the standing foot
+angle that makes each step run straight from the collect point, standing ankle plus 0.08 m on the free foot's side,
+to the kept mark, forward or back; T2 rule). Feasible means the solved standing foot is within 105 deg of the
+authored chest (T4: chest to pelvis at most 60, pelvis to standing foot at most 45).
+
+| row | cue | solved standing foot (authored) | turn | chest | gap to chest | feasible |
+|---|---|---|---|---|---|---|
+| parada F0 | forward around his left | fwd 46.0 (147.5) | -134.0 | 192.5 | 146.5 | no |
+| parada F0 | (back reading) | 268.6 | +88.6 | 192.5 | 76 | yes, but the cue is forward |
+| parada F1 | forward across | fwd 268.3 (230) | +148.3 | 153 | 115 | no, by 10 |
+| parada F4 | pasada forward | fwd 65.7 (90) | -24.3 | 180 | 114 | no, by 9 |
+| sacada F0 | change weight, pivot | fwd 277.1 (180) | +97.1 | 180 | 97 | yes |
+| sacada F1 | forward across | fwd 236.4 (210) | +26.4 | 125 | 111 | no, by 6 |
+| sacada F5 | forward | fwd 48.5 (90) | -41.5 | 135 | 86.5 | yes |
+| sanguchito F0 | back with left | back 127.7 (225) | -52.3 | 190 | 62 | yes |
+| sanguchito F1 | back with right | back 248.8 (270) | -21.2 | 220 | 29 | yes |
+| sanguchito F6 | close round his foot | fwd 292.0 (300) | -8.0 | 220 | 72 | yes |
+
+The pivots in place (parada F2 -140, sacada F2 -120, sanguchito F7 -80.9) carry no step. They are the turn to
+face his left or to face him, so under T5 they are exits (90) or stops, not ocho pivots.
+The ochos rows step at 5 to 30 deg (forward) and 104 to 114 deg (back) off the standing foot with 90 deg pivots.
+Those rows are listed in T5 as shod rows only.
