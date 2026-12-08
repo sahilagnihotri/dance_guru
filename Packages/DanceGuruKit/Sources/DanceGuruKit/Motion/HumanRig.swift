@@ -564,7 +564,7 @@ extension HumanRetarget {
         let followerBack = onBack(of: follower, rig: followerRig, below: 0.15, blade: -55,
                                   from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
         let leaderBack = onBack(of: leader, rig: leaderRig, below: 0.08, blade: 70,
-                                from: fs.left, reach: followerRig.upperArm + followerRig.forearm)
+                                from: fs.left, reach: followerRig.upperArm + followerRig.forearm, roundTheSide: true)
         return EmbraceTargets(
             leaderLeft: joined.leader,
             leaderRight: .init(hand: followerBack.wrist, pole: lRight * 1.2 - up * 0.5 + lf * 0.2,
@@ -931,7 +931,8 @@ extension HumanRetarget {
     /// 90 degrees either way, until `from` can reach it, as a real embrace gives when the partner travels
     /// round. The fingers point along the back toward the spine and the palm faces the body.
     static func onBack(of b: BodyPose, rig: HumanRig, below: Double, blade: Double, from shoulder: SIMD3<Double>,
-                       reach: Double) -> (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>) {
+                       reach: Double, roundTheSide: Bool = false)
+        -> (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>) {
         // Sliding round is not always enough when the partner travels far: then the hand rides higher too.
         var best = onBack(of: b, rig: rig, below: below, blade: blade, from: shoulder, reach: reach, slideOnly: ())
         var height = below
@@ -944,15 +945,45 @@ extension HumanRetarget {
         // just far enough for the arm to reach it, rather than the arm stopping short, straight, beside its
         // target (DG-28: the real shoulders left the leader's right hand up to 3 cm short in tango.ochos.back,
         // vals.ochos.back and tango.sanguchito). Only where she travels round past her side seam.
+        if best.miss > 0, roundTheSide,
+           let side = onTheSide(of: b, rig: rig, below: below, blade: blade, from: shoulder, reach: reach) {
+            return side
+        }
         if best.miss > 0 {
             best.wrist += simd_normalize(shoulder - best.wrist) * best.miss
         }
         return (best.wrist, best.fingers, best.palm)
     }
 
+    /// Her back hand when her chest is turned off his and his back is out of her reach (DG-138: the chest
+    /// gives way off facing him in the giro, T4, "chest facing the leader as much as possible",
+    /// https://fredosaurus.com/tango/giro/): her arm straightens to `sideReach` of its length and the hand stays
+    /// on his body, sliding on round his side up to `sideWidest` degrees and up or down by up to `sideDrop`, rather
+    /// than coming off it toward her shoulder. The first reachable place nearest round his back wins. Nil when
+    /// none is in reach, and the embrace gives as before. Amounts unsourced.
+    static func onTheSide(of b: BodyPose, rig: HumanRig, below: Double, blade: Double, from shoulder: SIMD3<Double>,
+                          reach: Double) -> (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>)? {
+        var found: (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>, angle: Double, height: Double)?
+        for i in 0...Int((below + sideDrop) / 0.01) {
+            let height = Double(i) * 0.01
+            let p = onBack(of: b, rig: rig, below: height, blade: blade, from: shoulder, reach: reach, slideOnly: (),
+                           limit: sideReach, widest: sideWidest)
+            guard p.miss <= 0 else { continue }
+            let better = found.map { abs(p.angle - blade) < abs($0.angle - blade) - 1e-9
+                || (abs(p.angle - blade) < abs($0.angle - blade) + 1e-9 && abs(height - below) < abs($0.height - below)) } ?? true
+            if better { found = (p.wrist, p.fingers, p.palm, p.angle, height) }
+        }
+        return found.map { ($0.wrist, $0.fingers, $0.palm) }
+    }
+
+    /// How straight her arm goes, how far round his side and how far up or down her hand goes in `onTheSide`.
+    /// Unsourced: 0.995 keeps the arm within the 1 cm reach gate; 120 deg is a third of the way from his side
+    /// seam to the middle of his chest.
+    static let sideReach = 0.995, sideWidest = 120.0, sideDrop = 0.15
+
     private static func onBack(of b: BodyPose, rig: HumanRig, below: Double, blade: Double, from shoulder: SIMD3<Double>,
-                               reach: Double, slideOnly: Void)
-        -> (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>, miss: Double) {
+                               reach: Double, slideOnly: Void, limit factor: Double = 0.97, widest: Double = 90)
+        -> (wrist: SIMD3<Double>, fingers: SIMD3<Double>, palm: SIMD3<Double>, miss: Double, angle: Double) {
         let f = forward(yaw: b.torsoYaw), right = simd_cross(f, SIMD3(0, 1, 0))
         let centre = (b.leftHip + b.rightHip) / 2 + SIMD3(0, rig.shoulderHeight - below, 0) + f * rig.chest.forward
         let w = rig.chest.halfWidth, d = rig.chest.halfDepth
@@ -966,20 +997,20 @@ extension HumanRetarget {
             let lean = leanRotation(b)
             return (leaned(surface + outward * handThickness, b, rig: rig), lean.act(fingers), lean.act(-outward))
         }
-        let limit = 0.97 * reach
-        var best = rest(blade), bestMiss = simd_distance(shoulder, best.wrist) - limit
-        guard bestMiss > 0 else { return (best.wrist, best.fingers, best.palm, bestMiss) }
+        let limit = factor * reach
+        var best = rest(blade), bestMiss = simd_distance(shoulder, best.wrist) - limit, bestAngle = blade
+        guard bestMiss > 0 else { return (best.wrist, best.fingers, best.palm, bestMiss, blade) }
         for step in 1...120 {
             // Round toward the side seam on the hand's own side, never across the spine to the far one
             // (DG-96: with her outside his right side, square to him, the nearer reachable point lay past
             // her spine, and his knuckles came round up to 17 cm onto her right side).
-            for degrees in [blade + Double(step), blade - Double(step)] where abs(degrees) <= 90 && degrees * blade >= 0 {
+            for degrees in [blade + Double(step), blade - Double(step)] where abs(degrees) <= widest && degrees * blade >= 0 {
                 let p = rest(degrees), miss = simd_distance(shoulder, p.wrist) - limit
-                if miss <= 0 { return (p.wrist, p.fingers, p.palm, miss) }
-                if miss < bestMiss { best = p; bestMiss = miss }
+                if miss <= 0 { return (p.wrist, p.fingers, p.palm, miss, degrees) }
+                if miss < bestMiss { best = p; bestMiss = miss; bestAngle = degrees }
             }
         }
-        return (best.wrist, best.fingers, best.palm, bestMiss)
+        return (best.wrist, best.fingers, best.palm, bestMiss, bestAngle)
     }
 
     /// An arm bone's world orientation: it hangs from `from` to `to`, and its front faces the way the hand
