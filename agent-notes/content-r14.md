@@ -186,3 +186,15 @@ follower 1 is moved aside"; restored, it passes.
 Main's T5 ruling: the infeasible rows keep their headings, filed by main as a DG-138 follow-up. Needed turns and
 angle from the chest (from the table above): parada F0 -134.0 turn, 146.5 from chest 192.5; parada F1 +148.3,
 115 from chest 153; parada F4 -24.3, 114 from chest 180; sacada F1 +26.4, 111 from chest 125.
+
+## 2026-12-08: T5 sacada landed (4b4f187); T10 measured
+
+Sacada F5: her right 90 to 48.5 before her step in front of him, left lands 48.5, exit pivot to face him 131.5.
+Clears OwnFeet row tango.sacada follower 5 (held 68 to 67, floor slides measured). Falsified on the old sacada:
+StraightStepTests 38.8 deg off, OwnFeet 0.033 m into the standing foot. Full kit 326/0/0.
+
+T10 (sanguchito F1 start): at the end of F0 her left (0.0, 0.30, angle 270) sits 0.078 m along her right's line
+(right at (-0.06, 0.35), angle 225) and 0.007 m to its side: the feet overlap in line. Their angles are already
+45 deg apart (the sourced heel V spread), so the fix is a position change. Either option (feet apart, or heels
+touching in a V) moves SAND_L1, which anchors his O and I marks, her back step (R2), SAND_FT's arm reach and the
+sandwich chest gaps. Treat it as a re-tune of the whole sandwich, measured on the kit.
