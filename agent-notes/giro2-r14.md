@@ -38,3 +38,34 @@ media.luna: from any behind offset the worst is 0.0129 at 2.55, his standing lef
   (0.10,-0.12) 0.0638, plus back or forward beats 0.0634 to 0.0639; F1 turn 40 or 50 the same 0.0639.
 Chosen: HIS_COLLECT (0.08 across, 0.12 behind) at her side-step landings for giro.left and vals.turn, and
 SIDE_FACE 45 at giro.left F1 only. Both under 0.072: main asked for a DG-143 exemption ruling.
+
+## Full kit, export DerivedData/giro2-r14-2 (HEAD 50fe2dc + giro.left and vals.turn, his foot (0.08, 0.12 behind))
+
+322 tests, 1 failure, 78 known issues, 0 skipped. Own feet 564 movements, 58 held (was 70: giro.left follower 0, 1, 3
+and vals.turn follower 0 to 3, 5 to 7 removed; none added, no leader row). CLEARANCE-EXEMPT giro.left 0.0639 at 6.35,
+vals.turn 0.0644 at 3.85. The failure: FeetMotionTests.freeFootPassesTheCollectPointAtSpeed, 7 "collected pivots"
+not resting (debug print in the export):
+- leader giro.left m1 to m3: ratio 0.17 to 0.18, widest 0.144 (his foot at (0.08, 0.12) is 0.144 from his ankle,
+  over CouplePoseSolver.collectedWithin 0.125). Fix in content: (0.07, 0.10), 0.122 from the ankle.
+- follower vals.turn m0 (ratio 0.158, widest 0.164), m3 and m7 (0.196, 0.381), giro.left m1 (0.220, 0.586): her
+  straight step collects, pivots and then steps out, and the test wants the free foot within 0.125 for the whole
+  movement. Classifier issue (collectedThroughPivot takes her straight steps as collected pivots), asked main.
+His foot within 0.125 of his ankle, probe: (0.07, 0.10): vals 0.0644, giro.left (pelvis key) 0.0629;
+(0.08, 0.09): giro.left 0.0593 (fails 0.06); (0.08, 0.08): giro.left 0.0550.
+
+## Main's rulings (2026-12-08)
+
+vals.turn exemption granted, pin at the measured value minus about 0.0005, citing U4 and DG-181. giro.left: not
+by turning her feet (that undoes T2); do U1 as a pelvis target toward him, at most 45 from the standing foot, scoped
+to the side landing. media.luna held: legs 0.0129 at 2.55, his standing left shin to her left shin, under any
+behind offset of his free foot (straight steps alone 0.0057 at 2.30, his right shin). DEFER(DG-181)
+
+## Pelvis key prototype (scratch export DerivedData/giro2-r14-1; Swift not landed)
+
+DancerPose.hips (optional, degrees the pelvis turns from the feet toward the chest at that pose, whatever the twist),
+eased with the weight shift between poses, passed to Dissociation.limited as a floor under the capped turn
+(soft max). giro.left, feet on the step line, hips 45 at F1:
+- his foot at the hold: 0.0183 at 7.20 (the close);
+- his foot (0.08, 0.12) at side landings: 0.0639 at 6.35; (0.07, 0.10): 0.0629 at 6.35; (0.08, 0.09): 0.0593 at 7.30;
+- hips at F1 and F2 or F1 and F3: 0.0634 at 6.40.
+Own feet unchanged from straight steps (follower 2 still held, 0.026).
