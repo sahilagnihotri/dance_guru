@@ -830,4 +830,35 @@ struct CouplePoseSolverTests {
         #expect(leftOf, "the free left passes on the standing foot's left, its own side")
         #expect(StepValidator.distance(r.at(0, stand: stand).pos, a) < 1e-9 && StepValidator.distance(r.at(1, stand: stand).pos, b) < 1e-9)
     }
+
+    /// DG-138, round 14 ruling T7 (agent-notes/research-r14.md): a back cross with no pivot, as in
+    /// tango.ocho.milonguero follower 2. Her left stands at the origin; her right goes from 0.42 m to its right to
+    /// 0.25 m behind it and 0.12 m to its left, the marks on two sides of the standing foot. It now collects beside the
+    /// standing ankle, passes behind the standing heel with its toe at least `footGap` from it, and slides on the floor
+    /// (lift 0, Solis "behind the heel of your standing/pivoting foot"). Before the rule the marks were refused as a
+    /// cross and her right went through her left.
+    @Test func backCrossGoesBehindTheStandingHeelOnTheFloor() throws {
+        let a = SIMD2(0.42, 0.0), b = SIMD2(-0.12, -0.25)
+        let stand = FootPlacement(pos: .zero, angle: 0)
+        let from = DancerPose(left: stand, right: FootPlacement(pos: a, angle: 0), weight: .left, torso: 0, pivot: 0)
+        let to = DancerPose(left: stand, right: FootPlacement(pos: b, angle: 0), weight: .right, torso: 0, pivot: 0)
+        let still = { (_: Double) -> (pos: SIMD2<Double>, yaw: Double) in (SIMD2<Double>.zero, 0) }
+        let through = { (u: Double) -> (pos: SIMD2<Double>, yaw: Double) in (a + (b - a) * u, 0) }
+        let r = try #require(CouplePoseSolver.besideRoute(moveFrom: from.right, moveTo: to.right, collectGap: dims.collectGap,
+                                                          action: StyleAction.of(.tango), natural: 1, stand: still,
+                                                          today: through), "the back cross takes the heel route")
+        #expect(r.onFloor)
+        var gap = Double.infinity, ankles = Double.infinity, lift = 0.0
+        for k in 0...100 {
+            let p = solver.solve(from: from, to: to, t: Double(k) / 100, offset: .zero, style: .tango)
+            let l = SIMD2(p.leftFoot.x, -p.leftFoot.z), rf = SIMD2(p.rightFoot.x, -p.rightFoot.z)
+            gap = min(gap, CouplePoseSolver.footGapBetween(rf, p.rightFootYaw, l, p.leftFootYaw))
+            ankles = min(ankles, StepValidator.distance(rf, l))
+            lift = max(lift, p.rightFoot.y - dims.ankleHeight)
+        }
+        print("BESIDE-ROUTE T7 back cross: centreline gap \(gap) m, ankles \(ankles) m, lift \(lift) m")
+        #expect(gap >= CouplePoseSolver.footGap, "free foot \(gap) m from the standing foot")
+        #expect(ankles >= CouplePoseSolver.ankleGap - 1e-9, "ankles \(ankles) m apart")
+        #expect(lift < 1e-9, "the crossing foot slides on the floor, lift \(lift) m")
+    }
 }

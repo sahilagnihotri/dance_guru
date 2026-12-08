@@ -47,3 +47,44 @@ test fails (`route(-1) → nil`); restored, passes. A first version through `sol
 old way already passes that case at 0.0460 m), so it measured nothing and was replaced by the direct one.
 Gate, export of d6039f5 with the change (DerivedData/solver-r14-1): 316 tests, 0 failures, 0 skipped, 93 known issues,
 "OWN-FEET-3D 564 movements, 73 held". throughToday unchanged at 73.
+
+### Item 2: T7, back crosses with no pivot go behind the standing heel on the floor (DG-138)
+
+`crossRoute` (CouplePoseSolver): where `besideRoute`'s marks still lie on two sides after T6, the foot is legato
+(Argentine styles; staccato ballroom is T9), one mark lies behind the standing heel (y under -0.05 m in the
+standing foot's frame) and the standing foot turns under 1 degree, the free foot goes in to the collect point beside
+the standing ankle on its start side (R1), then behind the standing heel at a depth where its toe keeps footGap from
+that heel (ankle 0.296 m behind the standing ankle, then 0.03 and 0.06 m more for the curve's rounding), across, and
+on to its mark, with lift 0 (`BesideRoute.onFloor`). Every `checked` rule (footGap, ankleGap, middle speed share)
+still applies. Since item 0 the own feet test measures these floor slides too.
+
+Rows cleared (HEAD 7014303 marks): tango.cruzada follower 3 (out of the back cross), tango.ocho.milonguero follower 2
+and follower 7. throughToday 73 to 70.
+
+Tried and narrowed (export only):
+- Any legato cross, behind or ahead of the toe, no pivot test: 35 routed and clear of their own feet, but partner
+  legs broke (basic8 0.046 m, cruzada 0.051, salida.cruzada 0.051, giro.right 0.036, all shin to shin), margins
+  (basic8 0.0465, cruzada 0.0512, giro.left 0.0649, salida.cruzada 0.0506 under 0.072), a 12.2 degree pitch jump and
+  pelvis rate jumps (tango 0.254, vals 0.054 m per beat). Rejected: the giros, media luna, vals.turn, parada and sacada
+  crosses are pivots, which the T2 to T5 content fixes.
+- Behind only, no pivot, any mark at y under 0: 7 routed and clear, but it took basic8 F6 and salida.cruzada F7 (out
+  of a FRONT cross, end y -0.000), media.luna F6 and sacada F5 (mark at y -0.000), and a tango pelvis rate jump of
+  0.138 m per beat (seed 4 follower beat 55.50). Behind the heel (y under -0.05) leaves only the 3 real back crosses,
+  and the jump goes.
+
+Not cleared, and why:
+- Into the cruzada (cruzada F2, salida.cruzada F5, basic8 F4): the crossed mark is 0.07 to 0.03 m ahead and 0.08 to
+  0.18 m across. On the floor, a foot going from the collect point to it crosses the standing foot's centreline
+  between its heel and toe, where any 0.25 m long foot is inside the standing foot (no floor route clears it). Going
+  round the toe instead (the ahead variant above) brings her left shin to 0.046 to 0.051 m from his left shin (hard
+  0.06). A sourced way would be over the standing instep (Tango-L: the crossing foot's heel lifted), which needs a lift
+  above the standing foot's top (about 0.035 m at the ball), against the 1.5 cm brush. Ruling needed; no TODO ID yet.
+- Out of the front cross (basic8 F6, salida.cruzada F7): neither mark is behind the heel, so T7's back cross route
+  does not apply; behind the heel would take the front (crossed) foot behind the standing leg.
+
+Test: CouplePoseSolverTests.backCrossGoesBehindTheStandingHeelOnTheFloor (ocho.milonguero F2's marks): route taken,
+onFloor, through `solve` centreline gap 0.063 m, ankles 0.072 m, lift 0.0 m.
+Falsified (crossRoute switched off with `guard false,`): the unit test fails ("the back cross takes the heel route")
+and the 3 rows go back in (cruzada F3 0.027 m, ocho.milonguero F2 0.035, F7 0.028); restored, both pass.
+Gate, export of 7014303 with the change (DerivedData/solver-r14-2): 317 tests, 0 failures, 0 skipped, 90 known
+issues, "OWN-FEET-3D 564 movements, 70 held". Partner legs, margins, pelvis rate and grounding gates all green.

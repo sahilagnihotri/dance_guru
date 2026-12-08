@@ -194,7 +194,9 @@ struct OwnFeetClearanceTests {
     /// (agent-notes/solver-r12.md), and the 5 ochos rows, whose pivot now lasts until the free foot comes in beside
     /// the standing ankle (`CouplePoseSolver.latePivot`). When the giros went to four steps a turn (DG-60, 4e7b63c)
     /// their rows 5 to 8 went with the movements, and tango.giro.left follower 4 now passes. Uncrossing the leader's
-    /// feet on count 3 of the basic eight and the baldosas (DG-62, 3fc53b0) cleared their leader 2 rows.
+    /// feet on count 3 of the basic eight and the baldosas (DG-62, 3fc53b0) cleared their leader 2 rows. Round 14 took
+    /// out the 3 back crosses with no pivot (cruzada follower 3, ocho.milonguero follower 2 and 7), which now pass
+    /// behind the standing heel on the floor (`CouplePoseSolver.crossRoute`, ruling T7, agent-notes/solver-r14.md).
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 2": 0.037, // beat 3.54 sole 0.022 up, free foot pitched 4.9, deepest -0.044 along it
         "ballroom.tango.back.corte leader 3": 0.033, // beat 4.86 sole 0.023 up, free foot pitched 0.0, deepest -0.050 along it
@@ -228,7 +230,6 @@ struct OwnFeetClearanceTests {
         "tango.basic8 follower 4": 0.028, // beat 9.45 sole 0.006 up, free foot pitched -14.9, deepest 0.000 along it
         "tango.basic8 follower 6": 0.031, // beat 13.02 sole 0.010 up, free foot pitched 2.4, deepest -0.050 along it
         "tango.cruzada follower 2": 0.034, // beat 5.48 sole 0.005 up, free foot pitched -11.7, deepest -0.050 along it
-        "tango.cruzada follower 3": 0.027, // beat 6.90 sole 0.010 up, free foot pitched 3.5, deepest 0.056 along it
         "tango.giro.left follower 0": 0.024, // beat 0.71 sole 0.008 up, free foot pitched -6.9, deepest -0.050 along it
         "tango.giro.left follower 1": 0.027, // beat 2.80 sole 0.009 up, free foot pitched -3.7, deepest -0.050 along it
         "tango.giro.left follower 2": 0.035, // beat 5.11 sole 0.010 up, free foot pitched -10.8, deepest -0.050 along it
@@ -243,8 +244,6 @@ struct OwnFeetClearanceTests {
         "tango.media.luna follower 4": 0.034, // beat 5.38 sole 0.009 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.media.luna follower 5": 0.028, // beat 6.56 sole 0.010 up, free foot pitched -12.6, deepest 0.006 along it
         "tango.media.luna follower 6": 0.034, // beat 7.58 sole 0.009 up, free foot pitched 1.3, deepest -0.050 along it
-        "tango.ocho.milonguero follower 2": 0.035, // beat 3.24 sole 0.009 up, free foot pitched 0.0, deepest 0.069 along it
-        "tango.ocho.milonguero follower 7": 0.028, // beat 12.80 sole 0.009 up, free foot pitched -8.2, deepest -0.050 along it
         "tango.parada follower 0": 0.034, // beat 0.96 sole 0.010 up, free foot pitched 0.0, deepest -0.050 along it
         "tango.parada follower 2": 0.034, // beat 4.69 sole 0.007 up, free foot pitched -0.4, deepest 0.062 along it
         "tango.parada follower 4": 0.034, // beat 6.88 sole 0.010 up, free foot pitched 0.0, deepest -0.050 along it
@@ -286,7 +285,7 @@ struct OwnFeetClearanceTests {
                     seen.insert(k)
                     let message: Comment = "\(k): free \(w.free) foot \(Self.f(-w.gap)) m into the standing foot at beat \(Self.f(w.beat, 2)), sole \(Self.f(w.lift)) m up"
                     if Self.throughToday[k] != nil {
-                        // DEFER(DG-138): the 73 movements held here, one TODO item for the whole table.
+                        // DEFER(DG-138): the 70 movements held here, one TODO item for the whole table.
                         withKnownIssue("\(k) passes through the standing foot from its marks") {
                             #expect(w.gap >= 0, message)
                         }

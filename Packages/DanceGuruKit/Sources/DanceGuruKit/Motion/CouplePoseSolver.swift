@@ -273,6 +273,7 @@ public struct CouplePoseSolver: Sendable {
         var legShape = 0.0
         var asideMove = SIMD2<Double>.zero
         var routeYaw: Double?
+        var routeOnFloor = false
         if StepValidator.distance(moveFrom.pos, moveTo.pos) > Self.stillMetres || !via.isEmpty {
             let side: Double = moving == .right ? 1 : -1
             let collectPoint = standFrom.pos + Self.right(standFrom.angle) * (side * d.collectGap)
@@ -351,6 +352,7 @@ public struct CouplePoseSolver: Sendable {
                     movePos = r.pos
                     routeYaw = r.yaw
                     asideMove = .zero
+                    routeOnFloor = route.onFloor
                 }
             }
             // sin squared, not sin: the foot leaves and meets the floor with no upward speed, so the leg's reach
@@ -358,7 +360,7 @@ public struct CouplePoseSolver: Sendable {
             let rise = sin(.pi * footT)
             legShape = rise * rise
             let peak = freeLeg?.ankleHeight.map { max(0, $0 - d.ankleHeight) } ?? action.footLift ?? d.footLift
-            lift = peak * legShape
+            lift = routeOnFloor ? 0 : peak * legShape
         } else {
             movePos = Self.lerp(moveFrom.pos, moveTo.pos, footT)
         }
@@ -915,6 +917,8 @@ public struct CouplePoseSolver: Sendable {
         /// the progress at which it has it fully, or nil for none.
         var turnAt: Double? = nil
         var turnTo = 0.0
+        /// True for a cross round the standing heel or toe (`crossRoute`): the foot slides on the floor, lift 0.
+        var onFloor = false
 
         /// The free foot's floor point and turn at its progress `u`, the standing foot being `stand(u)`.
         func at(_ u: Double, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> (pos: SIMD2<Double>, yaw: Double) {
@@ -949,7 +953,9 @@ public struct CouplePoseSolver: Sendable {
     ///   the standing foot beyond its toe or heel (`besideRouteInLine`) counts as on the moving foot's own side,
     ///   `natural` (DG-138, round 14 ruling T6: a foot in line beyond the toe or heel is not across the standing
     ///   foot and collects on its own anatomical side, "brought next to the working leg",
-    ///   https://fredosaurus.com/tango/front-ocho/; agent-notes/research-r14.md). Nil `natural` leaves the rule out;
+    ///   https://fredosaurus.com/tango/front-ocho/; agent-notes/research-r14.md). Nil `natural` leaves the rule out.
+    ///   Marks still on two sides are a cross: a legato back cross with no pivot goes round the standing heel on the
+    ///   floor (`crossRoute`, T7), any other is left as it is;
     /// - the route keeps `footGap` everywhere, the ankles `ankleGap` apart (FeetMotionTests, round the foot);
     /// - the foot keeps moving through the middle of its travel, its slowest over the middle 60 percent at least
     ///   `besideRouteSlowest` of its fastest (FeetMotionTests, at speed), unless it stays collected beside the
@@ -981,7 +987,9 @@ public struct CouplePoseSolver: Sendable {
                   besideRouteSide(end, natural: natural, collectGap: collectGap) == natural {
             side = natural
         } else {
-            return nil
+            guard let natural, span >= 1 else { return nil }
+            return crossRoute(start: start, end: end, natural: natural, collectGap: collectGap, span: span,
+                              startYaw: startYaw, endYaw: endYaw, stand: stand)
         }
         for knots in besideRouteKnots(start: start, end: end, side: side, collectGap: collectGap) {
             for parallel in [false, true] {
@@ -1029,6 +1037,43 @@ public struct CouplePoseSolver: Sendable {
     static func besideRouteSide(_ p: SIMD2<Double>, natural: Double, collectGap: Double) -> Double {
         besideRouteInLine(p, collectGap: collectGap) ? natural : (p.x > 0 ? 1 : p.x < 0 ? -1 : 0)
     }
+
+    /// DG-138, round 14 ruling T7 (agent-notes/research-r14.md): a back cross with no pivot, taken round the standing
+    /// heel on the floor. Crosses in the dancer's own frame are sourced for close embrace ("side steps that cross
+    /// behind or in front of the standing leg", "less pivoting and more crossing over", FWF p.172,
+    /// https://e-book.fwf.ac.at/api/object/o:2020/download), and a back cross passes "behind the heel of your
+    /// standing/pivoting foot" with the foot on the floor (Marcelo Solis, technique 13,
+    /// https://escuelatangoba.com/marcelosolis/tag/classes/page/123/). So where `besideRoute`'s marks lie on two sides
+    /// of the standing foot, one of them behind its heel, and the standing foot does not turn, the free foot comes in
+    /// to the collect point beside the standing ankle on its start side (R1), passes behind the standing heel far
+    /// enough that its toe keeps `footGap` from that heel (`crossBehind`), and goes on to its mark, sliding on the
+    /// floor (`BesideRoute.onFloor`, lift 0). The route's checks (`checked`) all still apply. Only legato feet (the
+    /// Argentine styles); a staccato ballroom cross is T9's. A front cross is not taken this way: into the cruzada the
+    /// foot crosses in front, which no floor route clears (agent-notes/solver-r14.md).
+    static func crossRoute(start: SIMD2<Double>, end: SIMD2<Double>, natural: Double, collectGap: Double, span: Double,
+                           startYaw: Double, endYaw: Double, stand: (Double) -> (pos: SIMD2<Double>, yaw: Double)) -> BesideRoute? {
+        func side(_ p: SIMD2<Double>) -> Double { besideRouteSide(p, natural: natural, collectGap: collectGap) }
+        let ss = side(start), se = side(end)
+        guard ss != 0, se != 0, ss != se, min(start.y, end.y) < -footBack,
+              abs(wrap(stand(1).yaw - stand(0).yaw)) < crossStill else { return nil }
+        let xs = ss * collectGap, xe = se * collectGap
+        for extra in crossBehind {
+            let y = -(footBack + footGap + footAhead + extra)
+            for knots in [[SIMD2(xs, 0), SIMD2(xs, y), SIMD2(xe, y)], [SIMD2(xs, y), SIMD2(xe, y)]] {
+                var route = BesideRoute(path: FootPath(start: start, collect: nil, via: knots, end: end),
+                                        startYaw: startYaw, endYaw: endYaw, eased: span < 1)
+                route.onFloor = true
+                if checked(route, span: span, stand: stand) { return route }
+            }
+        }
+        return nil
+    }
+    /// How much further behind the standing heel than `footGap` (toe to heel) the free ankle passes in `crossRoute`,
+    /// tried in order: the first is exactly `footGap`, the others leave room for the curve's rounding. Unsourced
+    /// tuning, as `besideRouteWider`.
+    static let crossBehind: [Double] = [0, 0.03, 0.06]
+    /// The most the standing foot may turn, degrees, for a cross to count as having no pivot in `crossRoute`.
+    static let crossStill = 1.0
 
     /// The clock at which `path` comes nearest `point`.
     static func clockNearest(_ path: FootPath, to point: SIMD2<Double>) -> Double {
