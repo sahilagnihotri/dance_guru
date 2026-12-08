@@ -103,3 +103,23 @@ heelsBendTheKneesBySource and refitStandsTheAnklesInTheShoes (expected, they ass
 ocho.cortado 0.058), the margin (basic8 0.0609, giro.left 0.0586, salida.cruzada 0.0609, sanguchito 0.0710), the
 exempt gaps, figureKeepsRoomForTheFootPathChange, backStepsLandOnTheBallThenLowerTheHeel, and "shod she stands lower
 than barefoot".
+
+### T6 on giro-r14's content, and collect before pivot (export only, not landed)
+
+Export DerivedData/solver-r14-g: HEAD f9f63cc (T6, T7, clamp-r14's T4 clamp) plus DerivedData/giro-r14.patch (all
+four figures): 320 tests, 23 issues beyond the 73 known: 17 held rows clear (giro.left F0, F1, F3; giro.right F2, F3;
+media.luna F0, F1, F2, F4, F5; vals.turn F0, F1, F2, F3, F5, F6, F7), legs giro.left 0.013 (DG-181), media.luna 0.006
+(beat 2.30), vals.turn 0.052 (12.70), margin for the same three, collect speed (media.luna m0 0.254), hands giro.right.
+T6 on this content: the giro marks sit exactly one collect gap (0.080 m) beside the standing foot's line, so none is in
+T6's band (under 0.08): T6 sides 0 of the giro rows and clears none. The 17 are the old one side rule's. Still held
+and not routed: giro.left F2, giro.right F1, F4, media.luna F6, vals.turn F4.
+
+Collect before pivot (prototype DerivedData/solver-r14-collectpivot.diff): for an Argentine standing foot turning
+more than 30 degrees in place, the free foot reaches the collect point by pivotStarts, rests there while the standing
+foot pivots over [pivotStarts, pivotEnds] (windows 0.15 to 0.3, 0.2 to 0.35, 0.25 to 0.4, 0.2 to 0.3, the first whose
+route passes every besideRoute check), then steps out. Same export: legs media.luna 0.008 m (beat 2.35), vals.turn
+0.008 (12.75, was 0.052), giro.left 0.014; plus continuousAcrossStepBoundaries 156 issues, a vals pelvis rate jump
+0.108 m per beat, 7 collected pivots leaving the ankle, giro.right's exempt pin 0.0612 against 0.0662, 20 own feet
+issues. So resting collected beside her standing ankle puts her free shin where his right shin is: the clash is
+where her collect point lies against his feet, not the sweep while extended. Not landed. What would clear it is
+layout (her standing marks further from his feet in media.luna F2 and vals.turn F6) or a ruling.
