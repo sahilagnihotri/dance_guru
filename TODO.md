@@ -5,6 +5,7 @@ Live version: none (nothing built yet)
 
 ## 2026-12-08: round 15 running
 Sahil: "Do all these" for DG-181 media luna, DG-184 ballroom walks, DG-185 ocho family, DG-187 sanguchito, DG-179 overlaps, DG-69 heels. Workers (common rules agent-notes/brief-r15-common.md): luna-r15 (DG-181), ballroom-r15 (DG-184, owns the solver), sacada-r15 (DG-179 overlaps, DG-187, DG-185), heels-r15 (DG-69). Dispatch in tasks.md.
+- heels-r15 shod rerun on 767594c (notes 1a86abe): shod-only failures now are partner legs (exempt pins broken) giro.left 0.0457 at 7.30 (pin 0.0629), giro.right 0.0502 (pin 0.0662), ocho.cortado 0.0576 (pin 0.0612); margins with no ruling basic8 and salida.cruzada 0.0609 (sanguchito now clears, 0.081); own feet five.step F1 0.002, cortado F0 0.004, sacada F1 0.006, sacada F5 0.010; back steps flat basic8 and salida.cruzada at beat 10 (-0.56 deg); ballroom follower level five.step, side.step, rock.turn, ORT, back.corte over their pins; FootShapeHeelTests assume the bare rig.
 
 ## 2026-12-08: round 14 closed
 Closed on dcdbd73: kit 327 of 327, 0 skipped, 110 known (own feet held 53, from 73); app unit 329, exit 0; UI suites exit 0 (on 93474e7; dcdbd73 changes only giro content and kit tests). Held items below each carry their numbers; next free ID DG-188. Handover: HANDOVER.md.
