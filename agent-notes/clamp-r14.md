@@ -51,3 +51,14 @@ giro.left F1 legs are not a T4 case: the split there is 53, under the cap, so th
 Variant tried and rejected (clamp-r14-5): the pelvis always turns up to 45 toward the chest. giro.left legs come to
 0.0615 (under the 0.072 margin still), but ochos.forward legs fall to 0.041 and sanguchito to 0.052, the ochos lose
 their 45 deg dissociation, and the ballroom level, pelvis rate and pitch tests break: 39 failures.
+
+## Rerun on HEAD d9ea97f and on giro-r14.patch (all four figures)
+
+HEAD d9ea97f plus the clamp (DerivedData/clamp-r14-7): 318 tests, 0 failures, 0 skipped, 93 known issues.
+HEAD plus giro-r14.patch plus the clamp (clamp-r14-6; giro-r14 reports 100 failures on giro-r14-2 without it):
+320 tests, 23 failures, 0 skipped. Every HumanRetarget failure (38 plus 38) clears and GiroStraightStepTests
+passes. Left: OwnFeet 17 "known issue not recorded" (held rows now clear), partnersLegsNeverMeet giro.left 0.013,
+media.luna 0.006, vals.turn 0.052 (12.70), ClearanceMargin 1 (same three), handsRestOnThePartnersBack giro.right
+6.97, freeFootPassesTheCollectPointAtSpeed media.luna (4 pivots).
+Note for exports: `git apply` run inside DerivedData (a subdirectory of the repo) skips every path silently; use
+`patch -p1` there.
