@@ -3,6 +3,10 @@
 Last Updated: 2026-12-08
 Live version: none (nothing built yet)
 
+## 2026-12-08: round 14 running
+
+Sahil: "search internet n forums n youtube etc n try to do these as well" for DG-138 and DG-4 (own feet marks), DG-179 (open embrace distance) and the checks (DG-133, DG-22, device, DG-154), and "yes" to the redesign of DG-138 and DG-179. Plan: research workflow wf_7a94ab67-4b9 (8 topics: giro geometry, dissociation, collection and crosses, ballroom feet, open embrace distance, figure geometry, video lessons, motion capture; each claim refetched and checked; synthesis into rulings T1 and on), then content, body and solver workers apply only sourced values; main gates and falsifies each. look-r14 checks the skirt on screen (DG-154). DG-133 deploy and DG-22 TestFlight stay with Sahil (outward facing); device checks need a phone.
+
 ## 2026-12-08: round 13 closed
 
 Resumed 2026-12-08: DG-175 and DG-178 closed (38039a3), DG-96 R5 landed (ea9e409), DG-69 shod body fixes (9dd6b50, d68c5e6), DG-117 knee try rejected. Main gate ea9e409: kit 315 of 315, 0 skipped, 93 known; app 286 of 286.
