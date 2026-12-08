@@ -88,3 +88,14 @@ Falsified:
 - Not falsifiable on HEAD: the `apart()` filter (only frames with chests within 1 cm get the extra 0.07 m);
   on HEAD both versions pass, on the content patch the old one adds 0.197 m open frames (her hand past the
   elbow at parada and sanguchito, 1.03 to 1.10).
+
+## 2026-12-08 app unit suite, DG-180, open items
+
+- App unit suite on 2e50ecd (T15 and T14 in; slot body-r14, export body-r14-app with main-r12ui's xcodeproj,
+  derived data xcb-body-r14): xcodebuild exit 0, no failure printed. Counts not read: xcresulttool cannot
+  write its cache under the sandbox (/var/folders T), so pass and skip counts are unconfirmed.
+- DG-180 shin tab: the cause look-r14 names is `Skirt.shinProfile` (calf radius 0.115 all round), in Skirt.swift,
+  which look-r14 owns; HumanFigure.swift draws no shin capsule of its own. Not touched here; asked main who takes it.
+- T4 dissociation clamp: landed by clamp-r14 (ec5c604), not done here.
+- Waiting on content-r14: the sanguchito open part (his hand 3.8 to 7.0 cm in front of her back at 5 frames on
+  their patch), and the lesson if it moves into the band (leanFull 0.52 and the lesson lean tests follow it).
