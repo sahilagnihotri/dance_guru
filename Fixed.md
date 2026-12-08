@@ -1,5 +1,10 @@
 # Fixed
 
+## 2026-12-08 (round 14)
+
+- DG-154 part, skirt cloth (c7790ea, look-r14): no column of the skirt is longer than its cloth, so the hem rides up where a leg pushes the cloth out (was up to 53 percent stretch, 1.069 m against 0.700 m in parada). New SkirtTests.clothNeverStretches and FigureRenderTests.lookAtTheSkirt, falsified (cap off: 8 kit failures, app render fails). The light seam line was the balance axis mark seen through the slit. Main gate on a clean export of 5bbed7d: kit 317 of 317, 0 skipped, 93 known; look-r14 app 287 of 287 on its base.
+- Kit slot pool (f3f5ff4): at most two kit runs at once, after six workers drove the load to 123; tested in a temporary directory (two acquired, third refused, release and reacquire).
+
 ## 2026-12-07 (round 13)
 
 - Sanguchito chest 215 to 220 (1185dc7, content-r13, research R7): 225 (square) misses her hand target by 0.019 m against the 1 cm gate; 220 misses by 0.005, 5 deg short of square; falsified (225 fails skeletonLandsOnThePose).
