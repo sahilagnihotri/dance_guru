@@ -1,6 +1,9 @@
 # Fixed
 
 ## 2026-12-08 (round 14)
+- DG-180 shin tab (eba8a90, body-r14): the round 0.115 shin stood 0.098 m (her) and 0.076 m (him) in front of the shin bone. Each shin is now a circle about a centre behind the bone, sized from the bundled meshes (her front 0.021 to 0.023 at mid shin, back up to 0.112). shinCapsulesFollowTheCalf: 0 vertices outside, front at most 0.018 / 0.017 proud (bound 0.02); falsified with the old profile (fails at 0.098 / 0.076). Kit 322, 0 failed, 0 skipped; app unit 329, exit 0. Renders DerivedData/body-r14-renders; the final look stays Sahil's (DG-154).
+- 3133dd8 (body-r14): lesson lean tests move to a synthetic couple at 0.53 apart now the open lesson stands upright; new leanIsContinuousInEveryStep (0.2 deg per 0.01 beat, every bundled step).
+- a7c45c1 (clamp-r14) back hand slide and 28a5d46 (giro-r14) giro.right straight steps: main gates 320 and 322, 0 skipped.
 
 - DG-154 part, skirt cloth (c7790ea, look-r14): no column of the skirt is longer than its cloth, so the hem rides up where a leg pushes the cloth out (was up to 53 percent stretch, 1.069 m against 0.700 m in parada). New SkirtTests.clothNeverStretches and FigureRenderTests.lookAtTheSkirt, falsified (cap off: 8 kit failures, app render fails). The light seam line was the balance axis mark seen through the slit. Main gate on a clean export of 5bbed7d: kit 317 of 317, 0 skipped, 93 known; look-r14 app 287 of 287 on its base.
 - Kit slot pool (f3f5ff4): at most two kit runs at once, after six workers drove the load to 123; tested in a temporary directory (two acquired, third refused, release and reacquire).
