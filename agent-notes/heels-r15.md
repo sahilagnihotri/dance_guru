@@ -162,3 +162,40 @@ doc line says why.
   -0.564, everyFigureClearsTheMargin fails "tango.basic8 0.0609", "tango.salida.cruzada 0.0609", and cortado is
   0.0576 against its pin. With the patch all three pass.
 - ocho.cortado F0 shod re-measured on 581ecfb: still 0.004 at 0.71 (restedPivot covers the giro family only).
+
+## 2026-12-08: bounded probe, what sets her pelvis at the shod wide landings (main)
+
+Probe Probe/WideProbe.swift in export heels-r15-p (HEAD 4c32c0c). Her pelvis at each low, as refit gives it and as
+drawn (grounded with the partner), barefoot, court 0.064 and sandal 0.075 (his heel 0.025 in both shod rows).
+"top" is the standing level (PoseDetail.standingHeight). "no room" zeroes the heel and toe room; "room x2" doubles
+the heel room (-50 instead of -25); "no bend" refits with no Titchenal knee bend. Reach is hip to ankle over the leg.
+
+| row, beat | shoe | top | refit | drawn | no room | room x2 | no bend | trailing pitch | reach drawn L / R |
+|---|---|---|---|---|---|---|---|---|---|
+| five.step 9.20 | bare | 0.9370 | 0.8090 | 0.8755 | 0.8090 | 0.9141 | 0.8755 | R -25 | 0.957 / 0.999 |
+| | sandal | 0.9835 | 0.8514 | 0.9090 | 0.8514 | 0.9230 | 0.9096 | R -25 | 0.938 / 0.999 |
+| rock.turn 9.98 | bare | 0.9370 | 0.8453 | 0.8942 | 0.8453 | 0.9033 | 0.8942 | L -25 | 0.999 / 0.976 |
+| | sandal | 0.9835 | 0.8886 | 0.9192 | 0.8886 | 0.9192 | 0.9188 | L -22 | 0.999 / 0.947 |
+| side.step 11.98 | bare | 0.9370 | 0.8446 | 0.8935 | 0.8446 | 0.9026 | 0.8935 | L -25 | 0.999 / 0.975 |
+| | sandal | 0.9835 | 0.8879 | 0.9185 | 0.8879 | 0.9185 | 0.9181 | L -22 | 0.999 / 0.946 |
+| ORT 2.40 | bare | 0.9370 | 0.8670 | 0.8980 | 0.8670 | 0.8997 | 0.8980 | R -25 | 0.977 / 0.999 |
+| | sandal | 0.9835 | 0.9118 | 0.9235 | 0.9118 | 0.9235 | 0.9236 | R -12 | 0.948 / 0.999 |
+| back.corte 3.24 | bare | 0.9370 | 0.8634 | 0.9194 | 0.8634 | 0.9370 | 0.9194 | R -25 | 0.991 / 0.999 |
+| | sandal | 0.9835 | 0.9077 | 0.9592 | 0.9077 | 0.9657 | 0.9594 | R -25 | 0.986 / 0.999 |
+
+(Court sits between: five.step drawn 0.9057, 0.0722 below its top.)
+
+What sets it:
+- Leg length against the stance sets the refit drop, the same barefoot and shod: five.step top minus refit 0.128
+  bare, 0.132 sandal; rock.turn 0.092 and 0.095. The trailing leg is at full reach (0.999) in every row.
+- The knee bend is not it: dropping it moves the drawn pelvis 0.6 mm at most.
+- The heel room is it. It wins back 0.0665 barefoot at five.step but 0.0576 in the sandal; rock.turn 0.049 against
+  0.031, side.step 0.049 against 0.031, ORT 0.031 against 0.012, back.corte 0.056 against 0.052. In rock.turn,
+  side.step and ORT the sandal release already sits at its geometric best (it stops at -22 or -12 of the -25
+  allowed, and doubling the room changes nothing), because the sandal ankle is already over the ball. Only five.step
+  and back.corte would gain from more room (to 0.9230 and 0.9657), and the 25 deg is itself unsourced.
+- So the shod excess is the sandal's foot geometry on a fully reached trailing leg. The refit's only levers are a
+  narrower stance (content; T8 floors the in-line steps), a lower standing level for the whole style (a ballroom
+  knee-flex standing height: the sources say "hips forward and knees flexed", Finch, with no number, and it would move
+  the barefoot pins too) or more unsourced heel room (helps two rows of five).
+No sourced lever found. The rows stay held under DG-69.
