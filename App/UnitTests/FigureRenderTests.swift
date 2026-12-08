@@ -180,6 +180,76 @@ struct FigureRenderTests {
         #expect(try #require(covered[.classic]) > 0.95, "the shut seam covers her right leg")
     }
 
+    /// The skirt for a person to look at (DG-154): the slit dress in the stride (tango.parada beat 4), standing
+    /// (tango.pause beat 0), and in the frame of the library where her hem comes lowest, each from in front and
+    /// both sides, with the torso arrow and axis shown and hidden. Prints the lowest hem point's height over the
+    /// floor, its drop below her higher knee and its height over her higher ankle joint, for each frame, and checks the
+    /// drawn cloth does not stretch (DG-154): before the cap the stride's columns ran to 1.069 m on 0.700.
+    /// Measured 2026-12-08: the thin light line down her slit in the stride is the axis mark (the torso arrow
+    /// and axis toggle), seen between her legs; with the marks hidden it is gone.
+    @Test func lookAtTheSkirt() async throws {
+        let scene = await CoupleScene.make(me: .leader, human: true, outfit: Outfit(dress: .slit, shoes: .court))
+        let follower = try #require(scene.follower as? HumanFigure)
+        func hem() throws -> (hem: Double, belowKnee: Double, overAnkle: Double) {
+            let shape = try #require(follower.skirtShape), legs = try #require(follower.skirtLegs)
+            let ring = shape.positions.suffix(Skirt.segments).map(\.y)
+            let y = ring.min()!
+            return (y, max(legs.knees.left.y, legs.knees.right.y) - y, y - max(legs.ankles.left.y, legs.ankles.right.y))
+        }
+        // The library frame with the lowest hem, every half beat.
+        var lowest = (id: "", beat: 0.0, hem: Double.infinity)
+        for step in StepCatalog.library {
+            for beat in stride(from: 0.0, through: step.durationBeats, by: 0.5) {
+                scene.update(sequence: .single(step), beat: beat, me: .leader, camera: .orbit, orbitDegrees: 0)
+                let h = try hem().hem
+                if h < lowest.hem { lowest = (step.id, beat, h) }
+            }
+        }
+        let fill = DirectionalLight()
+        fill.light.intensity = 2000
+        scene.root.addChild(fill)
+        defer { fill.removeFromParent() }
+        // The classic dress standing from her right, to compare its whole skirt with the slit dress's shut seam.
+        let pause = try #require(StepCatalog.library.first { $0.id == "tango.pause" })
+        #expect(await follower.wear(dress: .classic, shoes: .court))
+        scene.update(sequence: .single(pause), beat: 0, me: .leader, camera: .orbit, orbitDegrees: 270, showMarks: false)
+        scene.leader.root.isEnabled = false
+        fill.look(at: SIMD3(0, 0.6, 0), from: scene.camera.position(relativeTo: nil), relativeTo: nil)
+        try save(try render(scene, size: 768), "look-skirt-classic-tango.pause-0.0-otherside-nomarks")
+        scene.leader.root.isEnabled = true
+        #expect(await follower.wear(dress: .slit, shoes: .court))
+        for (id, beat) in [("tango.parada", 4.0), ("tango.pause", 0.0), (lowest.id, lowest.beat)] {
+            let step = try #require(StepCatalog.library.first { $0.id == id })
+            for (degrees, view) in [(0.0, "front"), (90.0, "side"), (270.0, "otherside")] {
+                for marks in [true, false] {
+                    scene.update(sequence: .single(step), beat: beat, me: .leader, camera: .orbit,
+                                 orbitDegrees: degrees, showMarks: marks)
+                    scene.leader.root.isEnabled = false
+                    fill.look(at: SIMD3(0, 0.6, 0), from: scene.camera.position(relativeTo: nil), relativeTo: nil)
+                    let image = try render(scene, size: 768)
+                    try save(image, "look-skirt-\(id)-\(beat)-\(view)\(marks ? "" : "-nomarks")")
+                    scene.leader.root.isEnabled = true
+                }
+            }
+            let h = try hem()
+            let open = try #require(follower.skirtShape).openings.compactMap { $0 }.count
+            print("SKIRT-OPEN \(id) beat \(beat): \(open) rings open")
+            // The cloth's length down each column of vertices, waist to hem, against the skirt's length: the hem
+            // hangs level, so where a leg pushes the cloth out the column is longer than the cloth.
+            let shape = try #require(follower.skirtShape), length = Skirt.length(thigh: follower.rig.thigh)
+            let columns = (0..<Skirt.segments).map { k in
+                (1..<Skirt.rings).reduce(0.0) { sum, r in
+                    sum + simd_distance(shape.positions[r * Skirt.segments + k], shape.positions[(r - 1) * Skirt.segments + k])
+                }
+            }
+            let cloth = Skirt.cloth(try #require(follower.skirtLegs), length: length)
+            print("SKIRT-COLUMNS \(id) beat \(beat): skirt length \(length), cloth \(cloth), columns \(columns.min()!) to \(columns.max()!)")
+            #expect(columns.max()! <= cloth + 1e-6, "the drawn skirt stretches \(columns.max()! - cloth) m past its cloth")
+            print("SKIRT-HEM \(id) beat \(beat): hem \(h.hem) m over the floor, \(h.belowKnee) below her higher knee, "
+                  + "\(h.overAnkle) over her higher ankle joint")
+        }
+    }
+
     // MARK: Outfits (DG-67)
 
     /// Her pixels in one view, and which of them the outfit changes: `dressed` against the same pose with the

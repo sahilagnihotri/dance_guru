@@ -107,7 +107,8 @@ struct SkirtTests {
         #expect(b.right == 0 && b.left == 0)
     }
 
-    /// Standing still the hem is a level ring of `hemRadius` about the point between her feet, and the waist ring
+    /// Standing still the hem is a ring of `hemRadius` about the point between her feet, level but where her knees
+    /// push the cloth out (`clothNeverStretches`), and the waist ring
     /// sits over the pelvis. The hem falls where tango skirts do (R8): 0.12 to 0.22 m below the knee on the
     /// ANSUR II female means, 0.13 to 0.25 m scaled to her rig.
     @Test func hemHangsLevelBelowTheKnees() throws {
@@ -117,14 +118,40 @@ struct SkirtTests {
         let hem = Array(skirt.positions.suffix(Skirt.segments))
         let centre = hem.reduce(SIMD3<Double>(), +) / Double(hem.count)
         let radii = hem.map { simd_length(SIMD2($0.x - centre.x, $0.z - centre.z)) }
-        let below = min(l.knees.left.y, l.knees.right.y) - centre.y
-        print("SKIRT hem radius \(radii.min()!) to \(radii.max()!), height \(centre.y), knees \(l.knees.left.y), \(below) m below the lower knee")
+        let below = min(l.knees.left.y, l.knees.right.y) - hem.map(\.y).min()!
+        print("SKIRT hem radius \(radii.min()!) to \(radii.max()!), height \(hem.map(\.y).min()!), knees \(l.knees.left.y), \(below) m below the lower knee")
         #expect(abs(radii.min()! - Skirt.hemRadius) < 0.01 && abs(radii.max()! - Skirt.hemRadius) < 0.01)
-        #expect(hem.allSatisfy { abs($0.y - centre.y) < 1e-9 })
+        // Her knees, a little bent standing, push the front of the skirt out, so the cloth there runs out up to
+        // 14 mm above the ring (DG-154, measured 2026-12-08); the rest hangs level at the ring.
+        let ring = hem.map(\.y).min()!, rise = hem.map(\.y).max()! - ring
+        print("SKIRT standing hem rises \(rise) m over the ring at most, \(hem.filter { $0.y - ring < 1e-9 }.count) of \(hem.count) on it")
+        #expect(rise < 0.02, "the hem rises \(rise) m standing")
+        #expect(hem.filter { $0.y - ring < 1e-9 }.count >= Skirt.segments / 3, "most of the hem hangs at the ring")
         #expect(below >= 0.13 && below <= 0.25, "hem \(below) m below the knee")
         let waist = Array(skirt.positions.prefix(Skirt.segments))
         let w = waist.reduce(SIMD3<Double>(), +) / Double(waist.count)
         #expect(simd_length(SIMD2(w.x - l.pelvis.x, w.z - l.pelvis.z)) < 0.01)
+    }
+
+    /// DG-154: the cloth does not stretch. In the deepest stride of the library (tango.parada beat 4, her hem
+    /// lowest of every half beat, measured on screen 2026-12-08) the level hem ring made the cloth 1.069 m long
+    /// down the column over her back leg, against a 0.700 m skirt. Every column is now no longer than the same
+    /// column over her legs straightened (`Skirt.cloth`), so the hem rides up where her legs push the cloth out; standing the
+    /// skirt hangs as before.
+    @Test func clothNeverStretches() throws {
+        let length = Skirt.length(thigh: rig.thigh)
+        for (id, beat) in [("tango.parada", 4.0), ("tango.walk", 5.95), ("tango.giro.right", 6.0), ("tango.pause", 0.0)] {
+            let seq = PracticeSequence.single(try #require(Self.library.first { $0.id == id }))
+            let (l, his) = both(seq, beat)
+            let cloth = Skirt.cloth(l, length: length)
+            for slit in [false, true] {
+                let columns = Skirt(l, partner: his, length: length, slit: slit).columnLengths
+                let free = Skirt(l, partner: his, length: length, slit: slit, cloth: nil).columnLengths
+                let worst = columns.max()! - cloth
+                print("SKIRT-CLOTH \(id) beat \(beat) slit \(slit): columns \(columns.min()!) to \(columns.max()!), cloth \(cloth), worst over \(worst); stretched it was \(free.max()!)")
+                #expect(worst <= 1e-9, "\(id) beat \(beat): a column \(worst) m longer than its cloth")
+            }
+        }
     }
 
     /// Through a walk and a giro (and the ballroom walks and a traspie), every 0.05 beat, no vertex of the skirt
@@ -169,7 +196,10 @@ struct SkirtTests {
                     let him = Skirt.outside(p, his).gap
                     vertices += 1
                     guard him < Skirt.clearance - 1e-9 else { continue }
-                    let centre = skirt.centres[i / Skirt.segments]
+                    // A vertex gathered where its column ran out of cloth (DG-154) is the vertex it gathered to.
+                    var at = i
+                    while at >= Skirt.segments, skirt.positions[at - Skirt.segments] == p { at -= Skirt.segments }
+                    let centre = skirt.centres[at / Skirt.segments]
                     var ray = p - centre
                     ray.y = 0
                     let inward = p - simd_normalize(ray) * Skirt.pressStep

@@ -140,7 +140,40 @@ public struct Skirt: Sendable {
     ///
     /// With `slit` the seam may part (`slitAngle`, `slitLength`); without it the skirt is whole. `openings`
     /// holds each ring's opening, from the front edge round to the back edge, or nil where it is closed.
+    ///
+    /// The cloth does not stretch (DG-154): the skirt is cut to hang level from her standing body, so no column
+    /// of vertices, waist to hem, is longer than the longest column over her legs standing straight below her
+    /// hips (`cloth`). Where a leg pushes the cloth out further than that, the column runs out before the hem
+    /// ring and the hem rides up there, as a skirt's hem lifts over a knee stepped forward; the rest of the
+    /// column's vertices gather at that point.
     public init(_ legs: Legs, partner: Legs? = nil, length: Double, slit: Bool = false) {
+        self.init(legs, partner: partner, length: length, slit: slit, cloth: Self.cloth(legs, length: length))
+    }
+
+    /// The cloth's length waist to hem: the longest column over `legs` straightened, each knee and ankle moved
+    /// to straight below its hip at the posed thigh and shin lengths, the pelvis and hips where they are.
+    public static func cloth(_ legs: Legs, length: Double) -> Double {
+        let down = SIMD3<Double>(0, -1, 0)
+        func straight(_ hip: SIMD3<Double>, _ knee: SIMD3<Double>, _ ankle: SIMD3<Double>) -> (SIMD3<Double>, SIMD3<Double>) {
+            let k = hip + down * simd_distance(hip, knee)
+            return (k, k + down * simd_distance(knee, ankle))
+        }
+        var standing = legs
+        (standing.knees.left, standing.ankles.left) = straight(legs.hips.left, legs.knees.left, legs.ankles.left)
+        (standing.knees.right, standing.ankles.right) = straight(legs.hips.right, legs.knees.right, legs.ankles.right)
+        return Skirt(standing, partner: nil, length: length, slit: false, cloth: nil).columnLengths.max() ?? length
+    }
+
+    /// Each column's length from its waist vertex down through every ring to its hem vertex, metres.
+    public var columnLengths: [Double] {
+        (0..<Self.segments).map { k in
+            (1..<Self.rings).reduce(0.0) { sum, r in
+                sum + simd_distance(positions[r * Self.segments + k], positions[(r - 1) * Self.segments + k])
+            }
+        }
+    }
+
+    init(_ legs: Legs, partner: Legs?, length: Double, slit: Bool, cloth: Double?) {
         let up = SIMD3<Double>(0, 1, 0)
         let waist = legs.pelvis + up * Self.waistAbovePelvis
         // The ring's zero angle points along her left, so the seam turns with her hips, not with the world.
@@ -149,7 +182,7 @@ public struct Skirt: Sendable {
         let side = simd_length(across) > 1e-9 ? simd_normalize(across) : SIMD3<Double>(1, 0, 0)
         let front = simd_cross(side, up)
         var positions: [SIMD3<Double>] = [], normals: [SIMD3<Double>] = [], centres: [SIMD3<Double>] = []
-        var pinned = 0
+        var pinned = 0, caught: [Bool] = []
         var openings: [ClosedRange<Double>?] = []
         for r in 0..<Self.rings {
             let f = Double(r) / Double(Self.rings - 1)
@@ -215,6 +248,7 @@ public struct Skirt: Sendable {
                         if clear(mid) { reach = mid } else { inside = mid }
                     }
                 }
+                var caughtHere = false
                 if let partner {
                     func clearOfHim(_ reach: Double) -> Bool {
                         Self.outside(centre + out * reach, partner).gap >= Self.clearance
@@ -235,14 +269,39 @@ public struct Skirt: Sendable {
                         } else {
                             pinned += 1
                         }
+                        caughtHere = !found
                         reach = at
                     }
                 }
                 let p = centre + out * reach
                 positions.append(p)
+                caught.append(caughtHere)
                 var n = p - centre
                 n.y = 0
                 normals.append(simd_length(n) > 1e-9 ? simd_normalize(n) : out)
+            }
+        }
+        // No column longer than the cloth: where one runs out, its point sits that far along the segment it
+        // runs out in, or, where that point would be inside a leg, back at the vertex above; the column's lower
+        // vertices gather there.
+        if let cloth {
+            for k in 0..<Self.segments {
+                var used = 0.0
+                for r in 1..<Self.rings {
+                    let i = r * Self.segments + k, above = i - Self.segments
+                    let d = simd_distance(positions[i], positions[above])
+                    guard used + d > cloth + 1e-9 else {
+                        used += d
+                        continue
+                    }
+                    let p = positions[above] + (positions[i] - positions[above]) * (max(cloth - used, 0) / max(d, 1e-12))
+                    let clear = Self.outside(p, legs).gap >= Self.clearance
+                        && (partner.map { Self.outside(p, $0).gap >= Self.clearance } ?? true)
+                    pinned += (clear ? 0 : caught[above] ? 1 : 0) - (caught[i] ? 1 : 0)
+                    caught[i] = clear ? false : caught[above]
+                    positions[i] = clear ? p : positions[above]
+                    used = cloth
+                }
             }
         }
         self.positions = positions

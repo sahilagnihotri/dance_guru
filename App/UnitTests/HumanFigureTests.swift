@@ -289,7 +289,8 @@ struct HumanFigureTests {
             let shape = try #require(follow.skirtShape)
             #expect(shape.positions.count == Skirt.rings * Skirt.segments)
             let bounds = try #require(follow.skirt.model?.mesh.bounds)
-            let hemY = shape.positions.last!.y
+            // The lowest vertex: where a leg pushes the cloth out the hem rides up (DG-154), so not every hem vertex is lowest.
+            let hemY = shape.positions.map(\.y).min()!
             #expect(abs(Double(bounds.min.y) - hemY) < 0.002, "mesh not rebuilt at beat \(beat)")
             func at(_ j: String) -> SIMD3<Double> { SIMD3<Double>(follow.position(of: j)!) }
             let legs = Skirt.Legs(pelvis: at("pelvis"), hips: (at("thigh_l"), at("thigh_r")),
