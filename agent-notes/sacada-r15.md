@@ -1,0 +1,84 @@
+# sacada-r15 notes (round 15, 2026-12-08)
+
+Queue: DG-179 chest overlaps (sacada m2, sanguchito m3), DG-187 sanguchito exit, DG-185 ocho family T5 rows.
+Owned: scripts/content/author_steps_sacada.py, open_embrace.py, tango.parada/sacada/sanguchito JSON, their rows in
+OwnFeetClearance, OpenEmbraceDistance, StraightStep, SacadaFamily, ClearanceMargin tests.
+
+## 2026-12-08: start (HEAD 767594c)
+
+author_steps_sacada.py reproduces tango.parada, tango.sacada and tango.sanguchito byte for byte (cmp on a scratch
+generation). Probe: DerivedData/sacada-r15-probe/ProbeS15.swift (export only; chest gap per 0.05 beat as
+OpenEmbraceDistanceTests.gap, flat and grounded legs, own feet rows under 0.01 by worstDrawn), reading JSON from a
+STEPS dir so candidates need no rebuild. Candidate generator: DerivedData/sacada-r15-probe/gen.py (env overrides).
+
+## 2026-12-08: research (sources read)
+
+Exact quotes read from the raw page text (downloaded HTML, tags stripped):
+- Tanguito class notes 29 Apr 2015, https://tanguito.co.uk/blog/tango-class-video-notes-29042015/
+  - Beginners, followers: "After the leader sandwiches your foot, don't move until you feel he's "calling you forward".
+    Then, make sure you sandwich his foot too, before going over. Your heels and knees should be together, weight
+    should be on the left leg. When going over his foot, first point your foot, and lift your leg keeping your knee
+    away from him (for modesty, style and safety!). When stepping, make sure you step close to him."
+  - Beginners, leaders: "At the sandwich, try and close your heels to create a nice-looking, tidy sandwich."
+  - Intermediates, leaders: "At the sandwich, when you go back with your right leg, try and step a bit in a diagonal /
+    back direction to lead the follower to sandwich you with her left leg, hence doing a back cross."
+  - Intermediates, followers: "Try and back cross as tidily as possible, with his foot in between yours."
+- tangostudent, https://tangostudent.blogspot.com/2018/05/back-sacadas-for-leaders-and-followers.html
+  - "The Leader's embrace opens." "Leader creates space with the embrace so the Follower can remain on axis as she
+    rotates." "The Follower's left arm slides around the Leader's back so she enables closeness as the Leader does his
+    sacada." "Leader can "cheat to win" by stepping diagonally (do back cross step instead of back open step) when he
+    sacadas" (back sacadas, not our forward ocho sacada).
+Read through WebFetch (a small model extraction; fredosaurus.com refuses a plain download, mod_security), so to be
+checked before they are cited as exact:
+- https://fredosaurus.com/tango/sacada/: "The W should make as large a Front Cross as the lead allows. It looks
+  better and leaves room for the leader's foot." "MR should be pulled back enough to leave room for WL to come thru."
+  "The foot of the leg receiving the sacada must be in the process of leaving the floor so that it has no weight on it."
+- https://fredosaurus.com/tango/pasada/: "Most frequently the follower steps over the leader's foot to be in front of
+  the leader." "The follower's pasada step should be around the leader, not directly forward."
+- https://fredosaurus.com/?p=28: "MRin Parada WLout > ML Sanguchito WL > MR BCross > WR Pasada." (also returned by a
+  separate search summary).
+- https://fredosaurus.com/?p=137: "The follower's right is led to a stepover/pasada."
+- Parada: no page read gives her chest or a dissociation amount (fredosaurus parada, p=28). Sacada exit: no pivot
+  amount on any page read ("If the sacada is on the follower's outside, a front boleo typically follows.").
+
+## 2026-12-08: DG-179 chest overlaps measured and cleared
+
+Probe on HEAD (export sacada-r15-0): sacada settles m2 -0.020, open part least -0.027 at 5.50 (beats 5.05 to 6.45
+overlap); sanguchito m3 settles 0.001, frames 5.70 to 5.95 at -0.006. Outside the tested open parts (recorded, not in
+scope): sanguchito m0 settles -0.043 (her chest at 190 in the close hold, 0.30 to 3.10) and m6 -0.069 (her pasada,
+9.45 to 11.95, while the embrace closes); the close hold itself reads -0.005 everywhere.
+
+Sacada levers (settled m2, least over beats 2 to 8):
+| change | m2 | least | note |
+|---|---|---|---|
+| her chest 70 or 80 (toward him) | -0.030, -0.029 | | worse: her chest ellipse sits 0.0566 ahead of her hips |
+| his chest -95/-90 | 0.003 | -0.009 | |
+| his chest -105/-100 | 0.011 | -0.005 | |
+| + her chest 130 | 0.024 | 0.007 | her chest off him, rejected |
+| her R2 radius 0.45 or 0.48 | no change | | open_embrace resets her weighted foot to OPEN_APART |
+| his landing 0.095 short (was 0.06) | -0.038 | | worse |
+| her cross at 0.50 apart (apart {1: 0.50}) alone | -0.008 | -0.012 | m1 0.143 |
+| 0.50 + his chest -90, -95, -100, -105 | 0.009, 0.015, 0.020, 0.023 | 0.004, 0.008, 0.012, 0.015 | |
+| 0.52 | | | the lean starts at 0.503: m1 reads 0.076 |
+His chest -95 kept on movement 3 put his right hand 0.053 in front of her back at 6.97
+(openFiguresHoldTheOpenEmbrace 0.035); -70 there passes. Chosen: cross 0.50, chest -100 then -70, SACADA_A5 re-solved
+48.5 to 51.2 (StraightStepTests: 48.5 reads 2.68 deg off on the new marks).
+
+Sanguchito levers (settled m3, least over beats 4 to 9):
+| change | m3 | least | note |
+|---|---|---|---|
+| his chest 55 to 70 in the sandwich | 0.005 to 0.006 | 0.0015 to 0.0033 | saturates |
+| her back step 0.46 from his left (m1) | 0.020 | | his hand 0.037 in front of her back at 4.06 (fails, as content-r14 found) |
+| 0.45 | 0.014 | 0.011 | same hand failure, 0.0369 |
+| his left at 260, 265, 270, 280 deg round her ankle (255 before), chest 60 | 0.015, 0.026, 0.035, 0.052 | 0.012, 0.022, 0.022, 0.022 | 270 adds own feet follower 5 (0.009 into); 280 more |
+| 265, chest 45 kept | 0.021 | 0.0145 | grounded legs 0.0809 (0.0726 before); own feet follower 5 clears (0.001 before) |
+Chosen: SAND_IN (265, 0.12), chest unchanged; SAND_LA6 re-solved 292 to 302 for the moved pasada mark.
+
+Test: OpenEmbraceDistanceTests contact poses take T12's contact floor (gap at least 0, "floor 0 at contact beats")
+instead of withKnownIssue on the band, and the frame check holds every frame. Falsified: HEAD's sacada and sanguchito
+JSON with the new test fails (sacada m2 -0.0204 at a contact pose; sacada frames 5.05 to 6.45 down to -0.027; sanguchito
+frames 5.70 to 5.95 down to -0.0058); the new JSON passes.
+Gate (clean export of HEAD bb664df plus DerivedData/sacada-r15-dg179.patch, kit slot held): 327 tests, 0 failures,
+0 skipped, 73 known issues; own feet 53 held. App unit suite (test slot): 329 tests, exit 0.
+Settled after: sacada m0 0.111, m1 0.143, m2 0.020, m3 0.147, m4 0.144, least 0.0121 at 5.50; sanguchito m1 0.079,
+m2 0.072, m3 0.021, m4 0.054, m5 0.054, least 0.0145 at 5.80.

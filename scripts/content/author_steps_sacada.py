@@ -156,7 +156,23 @@ def heading(frm, to):
 # lands pointing the same way; facing him again then takes a 131.5 deg pivot on the left. 48.5 is 86.5 deg off her chest
 # (135), inside T4's 105. Straight, her free foot no longer passes through her standing foot (OwnFeetClearanceTests;
 # measured 2026-12-08, agent-notes/content-r14.md). None keeps 90.
-SACADA_A5 = 48.5
+SACADA_A5 = 51.2
+
+# DG-179: his weight on the sacada step stands where her left was leaving, so the model, which puts each pelvis over
+# its weighted foot, brought the chests 0.020 m into each other there (OpenEmbraceDistanceTests, upright). Two sourced
+# levers clear it. Her front cross on movement 1 is longer: "The W should make as large a Front Cross as the lead
+# allows. It looks better and leaves room for the leader's foot" (fredosaurus.com/tango/sacada/), and the embrace
+# opens for the sacada ("The Leader's embrace opens", tangostudent.blogspot.com, 2018/05, back sacadas), so her
+# right lands SACADA_CROSS_APART from his standing left instead of OPEN_APART. And his chest turns further toward her
+# while he stands on the sacada step (the embrace faces the partner; his feet point straight ahead, so the turn is
+# dissociation, inside T4's 60 plus 45 from his feet). Measured 2026-12-08 (agent-notes/sacada-r15.md): with the longer
+# cross and his chest at -75 the step still settles -0.008 m; -90 gives 0.009, -95 0.015, -100 0.020, and every frame
+# of the open part then keeps at least 0.012. As he rocks back (movement 3) his chest returns to -70: kept at -95 there,
+# his right hand sat 0.053 m in front of her back at beat 6.97 (HumanRigTests.openFiguresHoldTheOpenEmbrace, 3.5 cm).
+# 0.50 rather than more: from 0.503 apart the open lean starts (SequenceEmbrace) and at 0.52 the chests read 0.076.
+# The longer cross moves her right, so SACADA_A5 above is solved again for it (48.5 at OPEN_APART, 51.2 here).
+SACADA_CROSS_APART = 0.50
+SACADA_LEAD_CHEST = (-100, -70)
 
 
 def sacada():
@@ -188,8 +204,8 @@ def sacada():
     f3 = foll(lc[0], lc[1], R2[0], R2[1], "right", torso=110, a=a3, pivot=a3 - a2)
     l1 = lead(-0.06, 0, park[0], park[1], "left", torso=10)
     l2 = lead(-0.06, 0, park[0], park[1], "left", torso=-55)
-    l3 = lead(-0.06, 0, land[0], land[1], "right", torso=-75, ra=ha)
-    l4 = lead(-0.06, 0, land[0], land[1], "left", torso=-70, ra=ha)
+    l3 = lead(-0.06, 0, land[0], land[1], "right", torso=SACADA_LEAD_CHEST[0], ra=ha)
+    l4 = lead(-0.06, 0, land[0], land[1], "left", torso=SACADA_LEAD_CHEST[1], ra=ha)
     l5 = lead(-0.06, 0, 0.06, 0, "left", torso=-60)
     E = (0.06, 0.35)
     # Her left steps along her line of dance (still facing his left) and her chest turns half way back to
@@ -218,7 +234,8 @@ def sacada():
         (2, LEAD0, f4, "Turn your chest to face her and invite her back in front of you",
          "Step forward with your left in front of him"),
         (2, LEAD0, f5, "Stay with her as she closes", "Pivot to face him and close your right foot with weight"),
-    ]), open_moves=[0, 1, 2, 3, 4], closer="follower", contacts=[(2, "leader", "right", "left")])
+    ]), open_moves=[0, 1, 2, 3, 4], closer="follower", contacts=[(2, "leader", "right", "left")],
+        apart={1: SACADA_CROSS_APART})
 
 
 def fw(a):
@@ -323,16 +340,27 @@ SAND_FT = 220
 # 3.5 cm). 0.46 still fails at beat 4.06; 0.44 passes and leaves the chests 0.052 to 0.077 m apart, in the lower
 # sourced reading (Tango-L, 1 to 2 in, open_embrace.py) rather than tangotopics' 4 to 6 in (main's ruling, 2026-12-08).
 SAND_APART = 0.44
+# DG-179: in the sandwich (movement 3) his weight stands on his left against the inside of her left foot, and with it
+# 0.12 m from her ankle along 255 degrees the chests came 0.006 m into each other as it arrived (beats 5.70 to 5.95)
+# and settled 0.001 apart (OpenEmbraceDistanceTests). Neither partner's chest can give the room: hers is at the arm
+# reach limit (SAND_FT) and turning his to 55 to 70 left 0.005 at most; her back step longer (0.45 or 0.46 from his
+# standing left) put his right hand 0.037 m in front of her back at beat 4.06. Placing his left 10 degrees further
+# round her foot (265), still against its inside and 0.12 m from her ankle, settles the sandwich 0.021 m apart, keeps
+# every frame of the open part 0.0145 m or more apart, and moves his right shin 0.0809 m from hers as he steps back
+# (0.0726 before). 262 gave 0.014 and 0.009; 270 put a new own feet row in (follower 5, 0.009 m into). The angle is a
+# measured placement, not a sourced one, as 255 was. Measured 2026-12-08 (agent-notes/sacada-r15.md).
+SAND_IN = (265, 0.12)
 
 # T5 (DG-138, research round 14): after the pivot her step runs straight back or forward in her hip frame, from the
 # collect point beside the standing ankle to the kept mark ("stepping back across the line from the pivoting foot" is
 # a named fault; Fredosaurus ?p=28, malevos lesson 3, FWF p.150). Her feet, (right at F0, left at F0, left at F1,
 # right at F1): her back step onto her right (F1) runs straight from 246.7, so her standing left pivots 66.7 deg
-# counterclockwise from facing him and her right lands pointing the same way. Her left at F5 and F6, 292: her pasada
-# over his foot runs straight forward. F0 is the T10 stance above, both feet at 180, so it carries no pivot
-# (measured 2026-12-08, agent-notes/content2-r14.md).
+# counterclockwise from facing him and her right lands pointing the same way. Her left at F5 and F6, 302: her pasada
+# over his foot runs straight forward (292 until his left moved to SAND_IN's 265 for DG-179, which moves the pasada's
+# mark). F0 is the T10 stance above, both feet at 180, so it carries no pivot (measured 2026-12-08,
+# agent-notes/content2-r14.md).
 SAND_FEET = (180, 180, 246.7, 246.7)
-SAND_LA6 = 292
+SAND_LA6 = 302
 
 
 def sanguchito():
@@ -344,7 +372,7 @@ def sanguchito():
     a = 270                                   # her feet turn a quarter turn, toward his right
     R2 = add(L1, fw(a), -SAND_BACK)           # her right steps back and takes the weight
     O = add(L1, unit(SAND_OUT_DIR), SANDWICH_OUT)   # his right against the outside of her left foot
-    I = add(L1, unit(255), 0.12)              # his left against the inside of it
+    I = add(L1, unit(SAND_IN[0]), SAND_IN[1])  # his left against the inside of it
     hr = SAND_HR                              # his right toe turned in toward her foot; his hips stay under his chest
     hl = w180(heading(I, L1) + HL_TURN)
     B = add(add(O, fw(45), -SANDWICH_BACK), rt(45), -SANDWICH_BACK_SIDE)    # his right steps back on a diagonal

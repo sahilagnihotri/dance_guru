@@ -34,13 +34,15 @@ struct OpenEmbraceDistanceTests {
         "tango.lesson.embrace.open": [0, 1, 2, 3, 4],
     ]
 
-    /// Settled poses where his weight stands against her foot, so his body comes into her space and the model,
-    /// which puts the pelvis over the weighted foot, brings the chests together: the sacada step and the
-    /// sanguchito's sandwich, his weight on the outside and then the inside of her left foot. Measured upright
-    /// (2026-12-08, agent-notes/content-r14.md, with body-r14's lean): sacada movement 2, chests overlapping 0.020 m;
-    /// sanguchito movement 3, overlapping 0.015 m. Sanguchito movement 2 (his weight outside her foot) reads 0.045 m,
-    /// inside its band. Her back step on movement 1
-    /// sets both sandwich distances, and moving it out far enough for movement 2 puts movement 1 over the band. DEFER(DG-179), main's ruling Q2.
+    /// Settled poses where his weight stands against her foot, so his body comes into her space: the sacada step and
+    /// the sanguchito's sandwich, his weight on the inside of her left foot. They take T12's contact floor instead of
+    /// the band: the chests come close but never overlap (research T12, agent-notes/research-r14.md: "floor 0 at
+    /// contact beats"; "The Follower's left arm slides around the Leader's back so she enables closeness as the Leader
+    /// does his sacada", tangostudent.blogspot.com, 2018/05). Until round 15 both overlapped and were known issues
+    /// (sacada movement 2, -0.020 m; sanguchito movement 3, -0.006 m mid step). Her longer front cross and his chest
+    /// turned toward her (sacada) and her longer back step (sanguchito) now leave them 0.020 m apart
+    /// (scripts/content/author_steps_sacada.py, SACADA_CROSS_APART, SACADA_LEAD_CHEST, SAND_BACK_APART;
+    /// agent-notes/sacada-r15.md).
     static let contact: Set<String> = ["tango.sacada 2", "tango.sanguchito 3"]
 
     /// The chest ellipse (`HumanRig.chest`) at seven heights from 0.30 m below the shoulders to the shoulders, each
@@ -109,9 +111,7 @@ struct OpenEmbraceDistanceTests {
             let g = gap(seq, atBeat: beat)
             print("OPEN-GAP \(id) movement \(k) beat \(beat): \(String(format: "%.4f", g)) m")
             if Self.contact.contains("\(id) \(k)") {
-                withKnownIssue("DG-179: his weight against her foot brings the chests together") {
-                    #expect((Self.bands[id] ?? Self.band).contains(g), "\(id) movement \(k) beat \(beat): chests \(g) m apart")
-                }
+                #expect(g >= 0, "\(id) movement \(k) beat \(beat): chests overlap \(g) m at a contact pose")
             } else {
                 #expect((Self.bands[id] ?? Self.band).contains(g), "\(id) movement \(k) beat \(beat): chests \(g) m apart")
             }
@@ -120,8 +120,7 @@ struct OpenEmbraceDistanceTests {
 
     /// Between the first and the last settled open pose the chests never overlap; real chests cannot. Mid step the
     /// gap breathes outside the band (her step leaves before his arrives, her ocho crosses in front of him on a
-    /// chord), so only its least and greatest values are printed, with their beats. The contact poses above are
-    /// held through the movements either side of them.
+    /// chord), so only its least and greatest values are printed, with their beats.
     @Test(arguments: settled.keys.sorted())
     func chestsNeverOverlapInTheOpenPart(_ id: String) throws {
         let step = try #require(CouplePoseSolverTests.library.first { $0.id == id }, "\(id) is not bundled")
@@ -134,15 +133,7 @@ struct OpenEmbraceDistanceTests {
             let g = gap(seq, atBeat: beat)
             if g < least.0 { least = (g, beat) }
             if g > most.0 { most = (g, beat) }
-            let k = step.movements.firstIndex { beat <= $0.endBeat + 1e-9 } ?? 0
-            let held = (k - 1...k + 1).contains { Self.contact.contains("\(id) \($0)") }
-            if held {
-                withKnownIssue("DG-179: his weight against her foot brings the chests together", isIntermittent: true) {
-                    #expect(g >= 0, "\(id) chests overlap \(g) m at beat \(beat)")
-                }
-            } else {
-                #expect(g >= 0, "\(id) chests overlap \(g) m at beat \(beat)")
-            }
+            #expect(g >= 0, "\(id) chests overlap \(g) m at beat \(beat)")
             beat += 0.05
         }
         print("OPEN-GAP-RANGE \(id) beats \(from) to \(to): least \(String(format: "%.4f", least.0)) at \(String(format: "%.2f", least.1)), most \(String(format: "%.4f", most.0)) at \(String(format: "%.2f", most.1))")
