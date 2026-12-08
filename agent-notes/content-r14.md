@@ -172,3 +172,17 @@ The pivots in place (parada F2 -140, sacada F2 -120, sanguchito F7 -80.9) carry 
 face his left or to face him, so under T5 they are exits (90) or stops, not ocho pivots.
 The ochos rows step at 5 to 30 deg (forward) and 104 to 114 deg (back) off the standing foot with 90 deg pivots.
 Those rows are listed in T5 as shod rows only.
+
+## 2026-12-08: T5 sanguchito landed, a1d90f5
+
+F1 standing left 270 to 248.8 (turn -21.2), landing right 248.8; F5/F6 left 292 (pasada straight forward). F0 kept
+(0.11 m step, no straight solution). StraightStepTests: on the previous content F1 reads 20.31 deg off, F6 8.31
+(fail); on a1d90f5 both within 0.5 (pass). Full kit on export content-r14-7: 326 tests, 0 failures, 0 skipped.
+OwnFeet holds 68; the sanguchito own feet rows F0, F1, F6, F7 stay held, so no row cleared.
+DG-171 fixture (CouplePoseSolverTests.moveAsideEndingOnItsMarkIsNotACrash) pinned to its old 270 angles, approved by
+solver-r14. Falsified: with the move aside switched off in the export (asideMove = .zero) it fails "the probe's
+follower 1 is moved aside"; restored, it passes.
+
+Main's T5 ruling: the infeasible rows keep their headings, filed by main as a DG-138 follow-up. Needed turns and
+angle from the chest (from the table above): parada F0 -134.0 turn, 146.5 from chest 192.5; parada F1 +148.3,
+115 from chest 153; parada F4 -24.3, 114 from chest 180; sacada F1 +26.4, 111 from chest 125.
