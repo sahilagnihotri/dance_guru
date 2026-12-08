@@ -69,3 +69,15 @@ eased with the weight shift between poses, passed to Dissociation.limited as a f
 - his foot (0.08, 0.12) at side landings: 0.0639 at 6.35; (0.07, 0.10): 0.0629 at 6.35; (0.08, 0.09): 0.0593 at 7.30;
 - hips at F1 and F2 or F1 and F3: 0.0634 at 6.40.
 Own feet unchanged from straight steps (follower 2 still held, 0.026).
+
+## vals.turn alone, export DerivedData/giro2-r14-3 (HEAD f30e601 line, his foot (0.07, 0.10), pin 0.0644)
+
+Kit: 325 tests, 1 failure, 128 known issues, 0 skipped. Own feet 61 held (HEAD 68; vals.turn follower 0 to 3 and 5 to
+7 out, none added, no leader row). CLEARANCE-EXEMPT vals.turn 0.0644 at 3.85. The failure is
+FeetMotionTests.freeFootPassesTheCollectPointAtSpeed, vals.turn follower m0, m3, m7 (leader rows pass at 0.122).
+Main allowed the test edit: "widest" over the pivot window only (frames where the standing foot turns more than
+0.01 deg a frame). With it m0 passes, m3 and m7 still fail. Frame trace of vals.turn m3 follower (100 frames):
+the +173.5 pivot runs over frames 1 to 30 (pivotEnds 0.3); her free foot is 0.164 m from the standing ankle at frame
+1, 0.140 at 15, 0.126 at 19, 0.080 at 31, 0.072 at 35, then steps out to 0.381. So about 120 deg of the pivot turn
+with the foot not yet collected: a real fault, which the test catches by its own words. latePivot (solver) returns
+nil here. Asked main whether to prototype a late pivot for these or hand it to the solver. vals.turn not landed.
