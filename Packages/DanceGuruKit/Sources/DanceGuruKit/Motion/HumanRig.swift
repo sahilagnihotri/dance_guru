@@ -591,7 +591,12 @@ extension HumanRetarget {
         let joined = joinedHands(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig,
                                  leaderShoulders: leaderShoulders, followerShoulders: followerShoulders)
         let ls = leaderShoulders ?? shoulders(leader, rig: leaderRig)
-        let followerBack = onBack(of: follower, rig: followerRig, below: openBladeBelow, blade: openBladeAngle,
+        // His hand goes from her shoulder blade at the close distance to the side of her rib cage as the chests
+        // open to the open embrace gap (T15).
+        let open = openness(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig)
+        let followerBack = onBack(of: follower, rig: followerRig,
+                                  below: openBladeBelow + (openRibBelow - openBladeBelow) * open,
+                                  blade: openBladeAngle + (openRibAngle - openBladeAngle) * open,
                                   from: ls.right, reach: leaderRig.upperArm + leaderRig.forearm)
         // His back arm goes round her (`slideRound`, DG-163, DG-176) before her hand is placed on it, so her
         // hand lies on the arm as drawn (DG-175: from the skeleton's shoulders his forearm passed 0.94 into
@@ -618,6 +623,7 @@ extension HumanRetarget {
         let fs = followerShoulders ?? shoulders(follower, rig: followerRig)
         let herReach = 0.97 * (followerRig.upperArm + followerRig.forearm)
         func miss(_ p: SIMD3<Double>) -> Double { simd_distance(p, fs.left) - herReach }
+        let openUpperArmFraction = 1 - openAboveElbow / leaderRig.upperArm
         var wrist = onArm(openUpperArmFraction)
         if miss(wrist) > 0 {
             var tries: [SIMD3<Double>] = []
@@ -733,8 +739,61 @@ extension HumanRetarget {
     static let ballroomUpperArmFraction = 0.2
 
     /// Open embrace drawing values: the blade angle and how far below the shoulder line the leader's hand
-    /// rests, and how far down the leader's upper arm the follower's hand rests, as a fraction of its length.
-    static let openBladeAngle = -60.0, openBladeBelow = 0.06, openUpperArmFraction = 0.35
+    /// rests on her shoulder blade at the close distance (Fredosaurus: his hand on her scapula,
+    /// https://fredosaurus.com/tango/embrace/; the angle and height are drawing values).
+    static let openBladeAngle = -60.0, openBladeBelow = 0.06
+    /// At the open embrace gap his hand is at the side of her rib cage, "about 6 inches under their armpit"
+    /// (https://tangotopics.com/topics-dictionary/open-embrace/, round 14 ruling T15): her side seam (-90
+    /// degrees round her back on his hand's side), 0.152 m below the armpit, and the armpit 0.096 m below the
+    /// shoulder line (ANSUR II female means, acromial height 1335.1 mm, axilla height 1239.0 mm,
+    /// https://tools.openlab.psu.edu/publicData/ANSUR_II_FEMALE_Public.csv), both scaled by 1.118 to the
+    /// follower rig as agent-notes/distance-research.md scales the hold: 0.278 m below her shoulder line. The
+    /// rig's shoulder line is taken as the acromion.
+    static let openRibAngle = -90.0, openRibBelow = (0.0961 + 0.1524) * 1.118
+    /// Her hand on his upper arm "slightly above elbow level" (FWF e-book p.166,
+    /// https://e-book.fwf.ac.at/api/object/o:2020/download), "on the leader's right biceps instead of the
+    /// shoulder blade" (https://tanguito.co.uk/blog/getting-the-frame-right-3/): T15 reads slightly above as
+    /// 0.05 to 0.10 m; the middle, 0.075 m above his elbow. Until round 14 a drawing value, 0.35 of the arm.
+    static let openAboveElbow = 0.075
+    /// The open embrace gap the arms open to: 5 inches, the middle of "about 4 to 6 inches"
+    /// (https://tangotopics.com/topics-dictionary/open-embrace/), content-r14's open figures' target.
+    public static let openChestGap = 0.127
+
+    /// How far the couple has opened from the close embrace toward the open one: the flat gap between their
+    /// chest ellipses (`chestGap`) as a fraction of `openChestGap`, eased, 0 with the chests touching and 1 at
+    /// the open embrace gap or wider.
+    static func openness(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig, followerRig: HumanRig) -> Double {
+        let t = min(max(chestGap(leader: leader, follower: follower, leaderRig: leaderRig, followerRig: followerRig)
+                        / openChestGap, 0), 1)
+        return t * t * (3 - 2 * t)
+    }
+
+    /// The closest flat distance between the two chest ellipses (`HumanRig.chest`, at the hips, each turned
+    /// with its chest), 0 where they touch or overlap: content-r13's and content-r14's chest gap.
+    public static func chestGap(leader: BodyPose, follower: BodyPose, leaderRig: HumanRig = .leader,
+                                followerRig: HumanRig = .follower) -> Double {
+        func ring(_ b: BodyPose, _ rig: HumanRig) -> [SIMD2<Double>] {
+            let fwd = forward(yaw: b.torsoYaw), right = simd_cross(fwd, SIMD3(0, 1, 0))
+            let c = (b.leftHip + b.rightHip) / 2 + fwd * rig.chest.forward
+            return (0..<120).map { i in
+                let a = Double(i) * 2 * .pi / 120
+                let p = c + right * (rig.chest.halfWidth * cos(a)) + fwd * (rig.chest.halfDepth * sin(a))
+                return SIMD2(p.x, p.z)
+            }
+        }
+        let a = ring(leader, leaderRig), b = ring(follower, followerRig)
+        // Overlapping rings: a point of one inside the other.
+        func inside(_ p: SIMD2<Double>, _ body: BodyPose, _ rig: HumanRig) -> Bool {
+            (chestDepth(SIMD3(p.x, (body.leftHip.y + body.rightHip.y) / 2 + rig.shoulderHeight - 0.1, p.y),
+                        of: body, rig: rig) ?? 2) < 1
+        }
+        if a.contains(where: { inside($0, follower, followerRig) }) || b.contains(where: { inside($0, leader, leaderRig) }) {
+            return 0
+        }
+        var m = Double.infinity
+        for p in a { for q in b { m = min(m, simd_distance(p, q)) } }
+        return m
+    }
     /// Upper arm bone to the skin, for resting a hand on it.
     static let upperArmRadius = 0.045
 

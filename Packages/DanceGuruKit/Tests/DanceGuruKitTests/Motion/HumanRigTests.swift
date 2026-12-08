@@ -29,11 +29,14 @@ struct HumanRigTests {
                  rightFoot: b.rightFoot + d, leftFootYaw: b.leftFootYaw, rightFootYaw: b.rightFootYaw)
     }
 
-    /// Every couple with the follower moved `extra` metres further from the leader, along the line between
-    /// their pelvises, as an open embrace stands.
-    /// Figures only: the lessons already stand at their own distance.
+    /// Every couple standing at the close distance (chests within 1 cm, `HumanRetarget.chestGap`) with the
+    /// follower moved `extra` metres further from the leader, along the line between their pelvises, as an
+    /// open embrace stands. Figures only: the lessons already stand at their own distance, and so do the open
+    /// figures' open frames (DG-179), which moved further would stand beyond any embrace danced.
     func apart(_ extra: Double) -> [(label: String, leader: BodyPose, follower: BodyPose, embrace: Embrace)] {
-        couples(lessons: false).map { label, l, f, e in
+        couples(lessons: false).filter {
+            HumanRetarget.chestGap(leader: fitted($0.leader, .leader), follower: fitted($0.follower, .follower)) < 0.01
+        }.map { label, l, f, e in
             var d = f.pelvis - l.pelvis
             d.y = 0
             return ("\(label) apart \(extra)", l, Self.shifted(f, by: simd_normalize(d) * extra), e)
@@ -331,15 +334,17 @@ struct HumanRigTests {
         apart(Self.openExtra).filter { $0.label.contains(" beat 0.0 ") }
     }
 
-    /// The open embrace: the follower's left hand rests on the outside of the leader's right upper arm,
-    /// below the shoulder, as the open embrace is taught; not on his back. Every frame, at the close distance
-    /// and at the lesson's. R9 (agent-notes/research-r13.md) says only "on his upper arm", so the hand may sit
-    /// anywhere from 0.15 of it (a hand at his shoulder is not on his arm) to the elbow; the old 0.7 was a
-    /// drawing bound. Where her arm cannot reach the drawn spot from her skeleton's shoulder, her hand slides
-    /// down his arm toward the elbow (measured 2026-12-07: up to about 0.75 in the lesson distance frames).
+    /// The open embrace: the follower's left hand rests on the outside of the leader's right upper arm, as the
+    /// open embrace is taught; not on his back. Every frame, at the close distance and at the lesson's. Round
+    /// 14 ruling T15 (agent-notes/research-r14.md): "the follower grasping the leader's upper arm slightly above
+    /// elbow level" (FWF e-book p.166), read as 0.05 to 0.10 m above his elbow, drawn at 0.075. Where her arm
+    /// cannot reach that spot from her skeleton's shoulder, her hand slides along his arm to the nearest
+    /// point she can reach, so the bound for every frame stays "on his upper arm" (0.15 of it to the elbow),
+    /// and most frames must hold the drawn spot.
     @Test func openEmbraceFollowerHandOnUpperArm() {
-        var most = 0.0
-        defer { print("OPEN-EMBRACE her hand at most \(most) of his upper arm") }
+        var most = 0.0, drawn = 0, total = 0
+        let above = (lo: 1 - 0.10 / HumanRig.leader.upperArm, hi: 1 - 0.05 / HumanRig.leader.upperArm)
+        defer { print("OPEN-EMBRACE her hand at most \(most) of his upper arm, \(drawn) of \(total) frames 0.05 to 0.10 m above his elbow") }
         for (label, lead, follow, _) in apart(Self.openExtra) + couples() {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
             let t = HumanRetarget.embrace(.open, leader: l, follower: f)
@@ -351,6 +356,8 @@ struct HumanRigTests {
             let closest = shoulder + bone * min(max(s, 0), 1)
             let off = simd_distance(t.followerLeft.hand, closest)
             most = max(most, s)
+            total += 1
+            drawn += s >= above.lo - 0.005 && s <= above.hi + 0.005 ? 1 : 0
             #expect(s >= 0.15 && s < 1, "follower's hand not on the upper arm (at \(s) of it) at \(label)")
             #expect(abs(off - 0.075) < 0.02, "follower's hand \(off) m off the arm at \(label)")
             let lRight = simd_cross(HumanRetarget.forward(yaw: l.torsoYaw), SIMD3(0, 1, 0))
@@ -358,27 +365,50 @@ struct HumanRigTests {
             let palm = t.followerLeft.palm ?? .zero
             #expect(simd_dot(palm, closest - t.followerLeft.hand) > 0.9 * off, "palm faces off the arm at \(label)")
         }
+        #expect(drawn * 10 > total * 9, "her hand 0.05 to 0.10 m above his elbow in only \(drawn) of \(total) frames")
     }
 
-    /// The open embrace at lesson distance: the leader's right hand on the follower's back, on her left
-    /// half, at shoulder blade height. The figures moved apart to that distance, and every frame of the open
-    /// embrace lesson itself.
-    @Test func openEmbraceLeaderHandOnShoulderBlade() {
+    /// The open embrace apart: the leader's right hand goes from her shoulder blade with the chests touching
+    /// (Fredosaurus, her scapula) to the side of her rib cage, "about 6 inches under their armpit"
+    /// (tangotopics), as the chests open to the open embrace gap (round 14 ruling T15,
+    /// `HumanRetarget.openRibBelow`). The figures moved apart from the close distance, and every frame of the
+    /// open embrace lesson itself, which stands at the open gap or wider: there the hand is at her side seam
+    /// (within 3 cm of her back's middle plane) at the sourced height (within 2 cm). Everywhere it stays on
+    /// her left half, never in front of her side, between her shoulder line and the rib height.
+    @Test func openEmbraceLeaderHandFromBladeToRibs() {
         let lesson = couples().filter { $0.label.hasPrefix("tango.lesson.embrace.open ") }
         #expect(lesson.count == 32)
         let frames = standingApart() + lesson
         #expect(frames.count >= 50)
+        var risen = 0, highest = 9.0
         for (label, lead, follow, _) in frames {
             let l = fitted(lead, .leader), f = fitted(follow, .follower)
             let t = HumanRetarget.embrace(.open, leader: l, follower: f)
             let centre = Self.chestMiddle(f, .follower)
             let ff = HumanRetarget.forward(yaw: f.torsoYaw), fRight = simd_cross(ff, SIMD3(0, 1, 0))
             let d = Self.unleaned(t.leaderRight.hand, f, .follower) - centre
-            #expect(simd_dot(d, ff) < -0.03, "leader's hand not on her back at \(label)")
-            #expect(simd_dot(d, fRight) < -0.05, "leader's hand not on her left side at \(label)")
             let below = HumanRig.follower.shoulderHeight - d.y
-            #expect(below > 0.03 && below < 0.25, "leader's hand \(below) m below her shoulders at \(label)")
+            #expect(simd_dot(d, ff) < 0.01, "leader's hand \(simd_dot(d, ff)) m in front of her side at \(label)")
+            #expect(simd_dot(d, fRight) < -0.05, "leader's hand not on her left side at \(label)")
+            #expect(below > 0.03 && below < HumanRetarget.openRibBelow + 0.02,
+                    "leader's hand \(below) m below her shoulders at \(label)")
+            if HumanRetarget.chestGap(leader: l, follower: f) >= HumanRetarget.openChestGap {
+                #expect(abs(simd_dot(d, ff)) < 0.03, "leader's hand \(simd_dot(d, ff)) m off her side seam at \(label)")
+                // The rib height where his arm reaches it; where it does not, the hand rides up her side
+                // (`onBack`), still between her shoulder blade and her ribs.
+                let rib = HumanRetarget.leaned(centre + SIMD3(0, HumanRig.follower.shoulderHeight - HumanRetarget.openRibBelow, 0)
+                                               - fRight * (HumanRig.follower.chest.halfWidth + HumanRetarget.handThickness),
+                                               f, rig: .follower)
+                let ls = HumanRetarget.shoulders(l, rig: .leader)
+                if simd_distance(ls.right, rib) <= 0.97 * (HumanRig.leader.upperArm + HumanRig.leader.forearm) {
+                    #expect(abs(below - HumanRetarget.openRibBelow) < 0.02, "leader's hand \(below) m below her shoulders, not at her ribs, at \(label)")
+                } else {
+                    risen += 1
+                    highest = min(highest, below)
+                }
+            }
         }
+        print("OPEN-EMBRACE his hand at her ribs out of reach in \(risen) frames, rode up to \(highest) m below her shoulders")
     }
 
     /// The figures danced in open embrace (ochos, ocho cortado), at their own distance in every frame:
