@@ -82,3 +82,31 @@ Gate (clean export of HEAD bb664df plus DerivedData/sacada-r15-dg179.patch, kit 
 0 skipped, 73 known issues; own feet 53 held. App unit suite (test slot): 329 tests, exit 0.
 Settled after: sacada m0 0.111, m1 0.143, m2 0.020, m3 0.147, m4 0.144, least 0.0121 at 5.50; sanguchito m1 0.079,
 m2 0.072, m3 0.021, m4 0.054, m5 0.054, least 0.0145 at 5.80.
+
+## 2026-12-08 DG-187 sanguchito exit: held, two rulings needed
+
+Probe ProbeS15, own feet rows under 0.01 m (negative is into the standing foot), legs flat and grounded, chest gap as she steps over (m6).
+
+| Candidate | Change | Own feet rows | Legs flat / grounded | m6 chest |
+|---|---|---|---|---|
+| HEAD | | L2 +0.002, L4 -0.041, F6 -0.034, F7 -0.017 | 0.0834 / 0.0809 | -0.041 |
+| E5/E7 | his right 0 at the sandwich, -20 landing back | F6 -0.034, F7 -0.017 | 0.0834 / 0.0607 | -0.041 |
+| E1, E4, E6 | his right 10 to 20, landing 0 to 10 | L4 +0.003 to +0.008, others stay | grounded 0.0600 | -0.041 |
+| D1 | her pasada with a collect | F6 +0.009 | 0.0088 (fails) | |
+| D2, D3 | pasada vias | F6 -0.020, -0.013 | 0.0834 | |
+| H1 to H6 | her left 265 to 275, right closed crossed behind it, pasada straight forward from there | F5 -0.024 at 270 | | -0.025 to +0.015 |
+| K3 (proposed) | his right 0 / -20; her left 280, right closed 0.11 back and 0.075 to the left of it, pasada 0.30 straight forward | F7 -0.035 only (L2, L4, F6 clear) | 0.0834 / 0.0607 | +0.043 |
+| N1 to N6 | her left steps forward and the pasada runs on her collect line (T5) | F7 -0.017 | 0.012 to 0.038 (fail) | -0.12 to -0.14 |
+
+K3 clears leader 2, leader 4 and follower 6, and the m6 chest overlap. Follower 7 (her pivot to face him) deepens from 0.017 to 0.035 m and stays held; four landing variants for her left did not move it (M0 to M3). The full kit on a clean 873c3e9 export with K3 ran 327 tests with 2 failures:
+
+1. StraightStepTests tango.sanguchito follower 6: 39.2 deg off straight from the collect point. In K3 the pasada starts from her crossed right, not from the collect point.
+2. SacadaFamilyTests sanguchitoSandwichesHerFootThenHersSandwichHis: "her right never closes beside his left foot", which wants her right within 0.18 m of his left ankle. In K3 it is 0.207 m away, beside his toes. Moving it nearer clips her own left heel (follower 5).
+
+Why T5 and the clearances conflict here: her standing left stands on his foot, 0.12 m along it, so the collect point 0.08 m from her ankle always lies on or beside his foot, near his shin. Any pasada that runs through the collect point crosses his foot there, and the legs come to 0.012 to 0.038 m (D1, N1 to N6), under the 0.06 m gate. Fredosaurus pasada (WebFetch, quote not yet checked): "The follower's pasada step should be around the leader, not directly forward."
+
+Rulings asked of main:
+- (a) take tango.sanguchito follower 6 out of the T5 rows, since the pasada starts from a crossed close and not from a pivot;
+- (b) let "beside his left foot" in SacadaFamilyTests mean within 0.21 m of his ankle, or measure from his foot rather than his ankle.
+
+The patch is kept at DerivedData/sacada-r15-dg187-k3.patch (generator, JSON, throughToday). Nothing of it is in the tree.
