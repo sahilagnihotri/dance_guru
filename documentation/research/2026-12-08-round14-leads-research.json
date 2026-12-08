@@ -1,0 +1,933 @@
+{
+ "synth": {
+  "rulings": [
+   {
+    "id": "U1",
+    "case": "(1) giro.left F1 side step, beats 3.9 to 4.2: her trailing left leg passes 0.113 m (plan) from his right ankle, thigh on his shin; partner legs 0.010 to 0.013, needs about 5 cm",
+    "ruling": "In the giro side step her hips, body and head face him. This is the only giro-specific source for the side step (tangoe14, mirrored: their giro is a giro to the right by the Tango-L 2009 convention, and giro.left opens with the right). So her hips at the F1 landing face him. They should not follow the 306.7 step heading. The trailing-leg school (TangoBreath 'let your free leg lag', Fredosaurus front ocho 'others trail the free foot') is a sourced style, but it is about the back pivot and the front ocho, not the giro side step, so tangoe14 wins here. tangoe14 also orders it: weight onto the new foot, then collect, then pivot. That is collect-before-pivot, which solver-r14 already measured at 0.014 for giro.left, so collecting alone does not clear. Opening the circle is ruled out. tangoe14 says 'not closer or further away', Fredosaurus says 'don't step away', and Curious Tanguero puts the side step before the back step (F1) a bit CLOSER to him, which is the wrong way. A second sourced lever is his free right foot. He stands on one leg through the giro (Tangology), and Wikipedia's molinete has 'the leader pivots so that the foot stays behind the body and the follower stays close'. Fredosaurus 'Cross MR behind ML' is only for the Cruzada > Giro cw entry, the other direction, so it is not cited for giro.left.",
+    "change": "(a) Content plus body: add a per-pose flag (e.g. a 'hips' or pelvisToward field written by straight_steps for kind == 'side' landings: giro.left F1 and F3, giro.right F2 and F4 mirrored). It sets the pelvis target to square on him, still limited by PELVIS_FROM_FOOT 45 from the standing foot, so with feet at 306.7 the pelvis sits near 351.7. Do NOT make 'pelvis 45 toward the chest' global: that broke ochos.forward (0.041), sanguchito and 39 tests. (b) Content, optional second step: in giro() at the side-step beats, set his free right foot beside his standing left at his collectGap (0.081) and behind his body line, instead of the hold spacing at (-0.18, 0). His left (axis) does not move, so GiroAxisTests and T1 stand. The marks for her are unchanged.",
+    "clears": "Hips square: the global 45-toward-chest try measured 0.0615 at this beat. Scoped to side steps it should give about the same, which is over the 0.06 hard gate but under the 0.072 margin, so it needs a DG-143 margin entry. In plan the hip-to-foot line moves from 0.113 to about 0.143 m from his ankle (HEAD's hips). Adding his right foot collected to (-0.14, 0) gives plan 0.145 m with today's hips and 0.178 m with square hips. My estimate, not run: that likely clears 0.06 and may reach 0.072.",
+    "numbers": "plan hip-to-foot line to his right ankle: 0.113 (now), 0.143 (hips square, HEAD), 0.145 (his right at (-0.14,0), hips now), 0.178 (both); measured 0.0615 with global pelvis-45 rule; collect-before-pivot 0.014",
+    "sources": [
+     "https://tangoe14.co.uk/teaching-notes-giro/",
+     "https://fredosaurus.com/tango/giro/",
+     "https://mailman.mit.edu/pipermail/tango-l/2009-May/010108.html",
+     "https://thecurioustanguero.com/why-the-two-side-steps-of-the-argentine-tango-giro-are-not-the-same/",
+     "https://en.wikipedia.org/wiki/Figures_of_Argentine_tango",
+     "https://tangology101.com/main.cfm/id/2384",
+     "https://tangobreath.github.io/walking-in-a-circle"
+    ],
+    "confidence": "medium for hips facing him at the side step (direct giro source, but mirrored). Low-medium for moving his free foot (molinete source, no distance). The clearance figures are estimates apart from the measured 0.0615."
+   },
+   {
+    "id": "U2",
+    "case": "(2) giro.right F3 landing, beat 6.97: her left hand 0.048 m in front of his chest (gate 0.035); her shoulder 0.458 to 0.509 m in front of his chest plane against a reach of 0.474; chest 29 to 34 deg off square under the T4 60/45 clamp",
+    "ruling": "There is no giro-specific hand rule (negative result, Fredosaurus giro). The flank is sourced as a FAULT ('Chicken Arm', tangotopics), so her hand does not move to his flank. The gate stays as main ruled. What the sources allow is more chest dissociation. Fredosaurus says 'keeping their chest facing the leader as much as possible', and Yang's close-embrace molinete asks a 'high degree of dissociation' with the torso connected to his. T4's 60 deg cap is a golf figure (Myers), and the 45 deg pelvis amount is unsourced. So at giro landings her chest may come square to him, up to the existing 90 deg chest-to-pelvis hard invariant. For the hand: the arms open and close by sliding, never floating off (Fredosaurus embrace). Novitz's modified close embrace has the hand 'behind the right arm and under the shoulder'. It is a static style choice and not giro-specific, but it is a sourced target higher than the blade. Melina Sedo's lower placement (toward his right kidney) is also sourced, but it lengthens the reach, so it is not used. Naveira and Spatz describe the LEADER changing or relaxing the embrace to make space (Spatz only for CCW). They give no hand placement.",
+    "change": "Body (HumanRetarget/PoseDetail): for follower poses in giro figures, raise the chest-from-pelvis target from CHEST_FROM_PELVIS 60 to as far as square on him, never over the 90 deg invariant. Mirror this in author_steps.chest_toward for giro() via a per-call cap, and keep 60 elsewhere. Hand: in HumanRetarget.onBack for her left hand, when the blade is out of reach (roundTheSide), take a higher target behind his right upper arm, under the shoulder (Novitz), instead of below: 0.08. Do not move to the flank. BackHandTests keeps the 0.035 gate.",
+    "clears": "Measured: a square chest gives 0.0352 against 0.035, short by 0.2 mm. Estimate, not run: raising the hand target about 5 cm (below 0.08 to about 0.03) shortens the reach by about 0.5 cm (shoulder to hand about 0.477 to 0.471 m at a horizontal 0.47). Square plus the higher target should land about 0.030 to 0.032, under 0.035 by a hair. Narrow, so it must be measured.",
+    "numbers": "square chest 0.0352 vs gate 0.035; flank best 0.044; reach 0.474 (0.489 straight); shoulder 0.458 to 0.509 ahead, needs about 1.5 cm nearer; Tangotopics flank spot about 0.152 m below the armpit (fault)",
+    "sources": [
+     "https://fredosaurus.com/tango/giro/",
+     "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html",
+     "https://fredosaurus.com/tango/embrace/",
+     "https://mailman.mit.edu/pipermail/tango-l/2007-April/003593.html",
+     "https://tangotopics.com/tango-contortion/",
+     "https://mailman.mit.edu/pipermail/tango-l/2007-April/003588.html",
+     "https://mailman.mit.edu/pipermail/tango-l/2007-July/004509.html",
+     "https://mailman.mit.edu/pipermail/tango-l/2006-June/001021.html"
+    ],
+    "confidence": "medium that a square chest is allowed in the giro (qualitative sources, no angle). Low for Novitz's hand spot (a static style, not a giro rule). Low that the pair clears, because the margin is millimetres."
+   },
+   {
+    "id": "U3",
+    "case": "(3) media.luna F2 forward left, beats 2.0 to 2.6: free foot collects 0.08 m beside her standing right on the side toward him; collect point 0.178 m from his right ankle, 0.270 from his left; legs 0.006 (0.008 collected), needs about 5 cm",
+    "ruling": "The collect stays on her own free side and touching. Fredosaurus has ankles close and feet passing close, Tanguito has heels together for the whole pivot, the lexicon has the feet side by side, and Solis has the foot travelling next to her sagittal line. No source puts the collect on the far side, away from him: that would be a cross, which R1 forbids. Lead (ii) gains almost nothing. collectGap 0.08 is already the centreline gap of TOUCHING ankles (ANSUR follower 0.075 scaled), so 'heels together' allows at most about 0.005 less. The design note's 'up to 0.04' would put one ankle inside the other. Lead (i), a larger circle, is not sourced for this step. Kakarigi's varying distance is for a giro where both partners circle a shared axis, and Fredosaurus 'don't step away', tangoe14 and Tangology 'not away or into him' go against it. Yang's 0.15 to 0.30 circle contains 0.178, and Yang accepts leg contact, but T18 keeps the 0.06 gate, so Yang does not loosen it. The sourced lever is HIS free right foot. In the app the media luna leader stays on his left and pivots, his right is unweighted (Tangology: on one leg), and Wikipedia's molinete has his free 'foot stays behind the body'. Fredosaurus leader footwork has 'one foot around behind ... then swivel', and an enrosque coils the free leg behind the standing leg (red-daisy, Tejas). The lapiz option is excluded because its large arcs would add to the clash.",
+    "change": "Content, author_steps.media_luna(): at the beats of her forward steps (F2, and F5 coming back if it shares the geometry), author his right foot mark next to his standing left and behind his body line, an enrosque or collect behind. Do not keep it at the hold spacing of 0.12 at (-0.18, 0) turned with him. His left (axis), her marks, collectGap and her collect side all stay. Cite Wikipedia molinete and Fredosaurus leader footwork in the comment. Do not reduce COLLECT_GAP below 0.075.",
+    "clears": "Plan, computed from the design-note positions. Collecting his right to 0.08 beside his left moves the collect-to-his-right-ankle distance from 0.178 to 0.205 (+2.7 cm), short of the design note's 0.23. With his right behind his left, away from her, it is about 0.27 to 0.28 (estimate), which clears the 0.23 target. Not run. A smaller collectGap is worth at most 0.5 cm.",
+    "numbers": "collect to his right ankle 0.178 now, 0.205 with his right collected at 0.08, about 0.27 to 0.28 behind his left; target about 0.23; collectGap floor about 0.075 (touching)",
+    "sources": [
+     "https://fredosaurus.com/tango/giro/",
+     "https://tanguito.co.uk/blog/tango-class-video-notes-11022015/",
+     "https://escuelatangoba.com/marcelosolis/argentine-tango-followers-technique-11-pivot-forward-step-and-collect/",
+     "https://www.argentinetangosoutheast.co.uk/tango-lexicon.html",
+     "https://en.wikipedia.org/wiki/Figures_of_Argentine_tango",
+     "https://tangology101.com/main.cfm/id/2384",
+     "https://red-daisy-tpf5.squarespace.com/blog/enrosque-planeo-lapiz",
+     "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html"
+    ],
+    "confidence": "medium-high that her collect stays touching on her own side. Low-medium for his foot behind his body (a molinete source, no distance). The clearance is a plan estimate, not run."
+   },
+   {
+    "id": "U4",
+    "case": "(4) vals.turn F6 forward left, beats 12.0 to 13.0: collect point 0.224 m from his right ankle; legs 0.052 swept (needs about 1 cm), 0.008 collected (needs about 5 cm)",
+    "ruling": "Same as U3 for her feet: she collects touching on her own side, no far-side collect, and collectGap does not go below about 0.075. Keep the swept pass (Stermitz on Tango-L: 'passing by close, not collecting' 95% of the time, and pass-by-while-pivoting is the default in walking and ochos). It is sourced, and it is already within 1 cm. The fully collected pivot is a tested school (Tanguito) but costs 4 cm more here. The vals-specific geometry stays unsourced (T18). The lever is again his free right foot, collected beside or behind his standing left.",
+    "change": "Content, giro() as called for vals.turn: at F6 (and the matching forward steps F2 if they share the geometry), put his free right foot beside his left at his collectGap, behind his body line. Keep FootPath's swept pass for this movement. Do not apply collect-before-pivot. Her marks and collectGap stay.",
+    "clears": "Plan: collecting his right takes collect-to-his-right-ankle from 0.224 to 0.237 (+1.3 cm). With the swept path at 0.052 that is about the 1 cm needed, so it likely clears 0.06 but may sit under the 0.072 margin. With his right behind his left the gain is larger (estimate about +4 cm). Not run.",
+    "numbers": "0.224 now, 0.237 his right collected at 0.08; legs 0.052 swept; Stermitz 95%",
+    "sources": [
+     "https://mailman.mit.edu/pipermail/tango-l/2008-January/006521.html",
+     "https://fredosaurus.com/tango/giro/",
+     "https://escuelatangoba.com/marcelosolis/argentine-tango-followers-technique-11-pivot-forward-step-and-collect/",
+     "https://en.wikipedia.org/wiki/Figures_of_Argentine_tango",
+     "https://tangology101.com/main.cfm/id/2384"
+    ],
+    "confidence": "medium for keeping the swept pass. Low-medium for his foot. The clearance is an estimate."
+   },
+   {
+    "id": "U5",
+    "case": "(5) DG-182 into the cruzada (cruzada F2, salida.cruzada F5, basic8 F4): a floor route crosses the standing foot; round the toe gives shins 0.046 to 0.051 m from his (0.06 hard); over the instep needs about 3.5 cm ball lift against a 1.5 cm brush",
+    "ruling": "The sourced entry shape: her left lands ball first with the heel UP, the left knee bent and in front of the right knee, and the left calf FIRMLY PRESSED against the right shin. The ball touches 'well in back of the ball of the right foot' (Christopher on Tango-L, 2007). Ladas has 'lift our heel by bending our knee to get past the other knee, no height change', thighs together and feet like an 'A'. Floor contact is sourced for the LANDING and weight transfer ('W slides foot transferring weight to it', Fredosaurus; 'caresses the floor into place', Alex, superslow cross only), not for passing the standing foot. So: (a) contact between her own legs (calf on shin) is allowed during the entry at depth 0, extending R1 and T7's cruzada contact from the end position to the entry. (b) The heel lift is sourced but has no amount. (c) No source gives a ball or toe lift in cm. The 1.5 cm brush and the Frontiers 10 to 20 mm minimum toe clearance are walking figures, not a cross. A ball passing over the standing forefoot in contact with its top (gap 0, depth 0, as T7 allows) is the reading that fits 'touching allowed, never interpenetration'. Its height is the standing foot's own surface, not an authored lift, and it needs a teacher's check. The round-the-toe route is not sourced (Christopher's ball lands behind the standing ball) and it fails the partner shin gate, so it is rejected.",
+    "change": "Solver (CouplePoseSolver/FootPath, crossRoute for kind 'into the cruzada' only, the three rows): collect at the standing ankle (R1). Then pitch the free foot heel-up (ball down, knee forward of the standing knee) and pass it over the standing forefoot as near the toes as the mark allows, with the ball tracking the standing foot's top surface (contact allowed, depth 0), then slide to the mark as weight comes. OwnFeetClearanceTests and the own-leg check: allow contact (gap 0, depth 0) for her calf on shin and her sole on the standing foot's top in these three movements only, with the Christopher citation, the same way the cruzada end position is exempted. Content: check each crossed mark against 'ball well in back of the ball of the right foot'. If the ball lands ahead of the standing ball (marks 0.03 to 0.07 ahead), moving the mark back shortens the pass over the forefoot.",
+    "clears": "Own feet: clears by construction (depth 0), but the ball rises up to about 3.5 cm at the standing ball, less nearer the toes (not measured). That exceeds the 1.5 cm brush, and no source covers it. Partner legs: this path stays over her own standing foot and never goes ahead of the toe, so his-shin distance should stay near the landing pose's rather than the 0.046 to 0.051 of the round-the-toe route. Estimate, not run.",
+    "numbers": "needed lift about 3.5 cm at the standing ball; brush 1.5 cm (app); walking toe clearance 10 to 20 mm (Frontiers, walking only); cross travel half of 2 to 3 ft, about 0.30 to 0.46 m (Alex, forum estimate)",
+    "sources": [
+     "https://mailman.mit.edu/pipermail/tango-l/2007-August/004789.html",
+     "https://tangostudent.blogspot.com/2024/06/cross-explored-intermediate.html",
+     "https://tangostudent.blogspot.com/2011/10/feet-all-levels.html",
+     "https://fredosaurus.com/?p=83",
+     "https://mailman.mit.edu/pipermail/tango-l/2008-March/007581.html",
+     "https://mailman.mit.edu/pipermail/tango-l/2007-November/005541.html",
+     "https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2021.612064/full"
+    ],
+    "confidence": "medium for heel up, knee across and calf-on-shin contact (one forum post plus Ladas class notes). Low for the ball riding over the standing foot: no source gives its height, so it needs a teacher's or Sahil's ruling before landing."
+   }
+  ],
+  "no_source": [
+   "A collect gap in cm, or any gap below touching ankles: 'heels together' and 'ankles close' give no number, and collectGap 0.08 already equals touching (ANSUR 0.075 scaled). The design note's 'up to 0.04 m' gain would interpenetrate.",
+   "A collect on the side away from him (counter-rotated collect, lead iii): no source. Solis puts it next to her sagittal line, and a far-side collect is a cross.",
+   "A larger circle during the media luna or vals.turn forward steps (lead i): T16 and Nussbaum cover only giros, Kakarigi only the giro with a shared axis. Fredosaurus, tangoe14 and Tangology say do not step away.",
+   "A giro-specific rule for her left hand when her chest is turned off him (lead v): none found. The flank is sourced as a fault (tangotopics), and Novitz and Sedo give static style placements only.",
+   "A tango cap in degrees for chest-to-pelvis dissociation, and the 45 deg pelvis-from-foot amount: 'as much as possible' (Fredosaurus) and 'high degree' (Yang) give no angle.",
+   "How far the leader's free foot sits behind or beside his standing foot in a giro, media luna or vals turn: Wikipedia says only 'behind the body', with no distance.",
+   "Any hip-turn tolerance for the giro side step: tangoe14 says 'facing their partner', with no degrees.",
+   "The ball or toe lift height in cm for passing the standing foot into the cruzada: only the heel lift is sourced, with no amount. The 10 to 20 mm minimum toe clearance is walking biomechanics.",
+   "A tango partner shin-to-shin clearance below 0.06 m: Yang accepts leg contact in a close-embrace molinete but gives no number, so 0.06 (R9, T18) stays an unsourced floor.",
+   "Any vals-specific turn geometry (T18) and the media luna and vals counter pivots (T3)."
+  ]
+ },
+ "kept": [
+  {
+   "lead": "collect-gap-in-pivot",
+   "claims": [
+    {
+     "claim": "In a back ocho the follower collects and keeps her heels together for the whole pivot, with no weight change. This is a 'touching or near touching' instruction, given without a number.",
+     "url": "https://tanguito.co.uk/blog/tango-class-video-notes-11022015/",
+     "quote": "Collect your feet and keep the heels together during the whole pivot.",
+     "applies_to": "Lead ii, pivot gap in ochos. Supports a heel gap near 0 during the pivot itself (blocks 3 and 4: the 0.08 m collect gap is wider than this teaching).",
+     "verdict": "confirmed",
+     "note": "Fetched 200. Exact sentence present under 'Top tips, Beginners & Improvers: Backward ocho', Followers paragraph (class theme: backward and forward ocho combinations). No number given. It is a back ocho tip; applying it to forward steps in media luna and vals.turn (blocks 3, 4) is an extrapolation."
+    },
+    {
+     "claim": "The same class notes forbid a weight change during the pivot, so both feet stay together under one axis while she turns.",
+     "url": "https://tanguito.co.uk/blog/tango-class-video-notes-11022015/",
+     "quote": "Do not change weight during the pivots.",
+     "applies_to": "Lead ii, pivot in ochos",
+     "verdict": "confirmed",
+     "note": "Exact sentence present, immediately before the heels-together sentence, same backward ocho follower tips. 'One axis' is the claim's gloss, not page text."
+    },
+    {
+     "claim": "In the giro, Fredosaurus says the follower pivots with her ankles close together, and her feet pass close together at the collect.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Pivots should be made with the ankles close together.",
+     "applies_to": "Lead ii, giro/molinete pivots (blocks 1 and 2: giro.left F1, giro.right F3)",
+     "verdict": "confirmed",
+     "note": "First plain curl got HTTP 406; refetched with browser headers, 200. Sentence present under 'Follower technique issues around ... Ankles close.' No number."
+    },
+    {
+     "claim": "Giro lesson 1 follower technique: the feet pass close together, which is the collect.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Feet should pass close together (collect).",
+     "applies_to": "Lead ii, giro collect",
+     "verdict": "confirmed",
+     "note": "Exact sentence present in the giro follower technique list (after timing SSQQ note), alongside 'stay on balls of feet' and 'dissociate to keep chest facing leader'."
+    },
+    {
+     "claim": "In a linear molinete the follower passes her feet close to each other and pivots.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "followers should be sure to pass their feet close to each other and pivot in tango style.",
+     "applies_to": "Lead ii, molinete",
+     "verdict": "confirmed",
+     "note": "Present, in the paragraph on the linear form ('usually called a grapevine in English'), i.e. the linear molinete."
+    },
+    {
+     "claim": "In the front ocho the follower keeps her feet and legs together as she pivots, and brings the free foot in immediately after the step.",
+     "url": "https://fredosaurus.com/tango/front-ocho/",
+     "quote": "Followers should keep their feet and legs together as they pivot.",
+     "applies_to": "Lead ii, front ocho pivot (relevant to media luna F2 and vals.turn F6 forward steps)",
+     "verdict": "confirmed",
+     "note": "Present under 'Pivot with legs together.' Followed by 'the free foot should immediately be brought next to the working leg. As dancers get better, they may make other choices.' That last caveat softens it as a beginner rule."
+    },
+    {
+     "claim": "How close the free foot stays is a style choice. Some followers close the ankles at once, while others trail the free foot and turn the upper body, then the hips, then the legs and feet. This is the only source found that accepts a trailing, uncollected free foot during the pivot.",
+     "url": "https://fredosaurus.com/tango/front-ocho/",
+     "quote": "It's a style issue: some bring their ankles together immediately.",
+     "applies_to": "Lead ii. Relevant to block 1 (giro.left F1 trailing left leg): trailing is a sourced style, but the 'ankles together immediately' style would pull the trailing leg in toward her own standing leg, away from his ankle",
+     "verdict": "confirmed",
+     "note": "Present after the question 'How close should the free foot be?' on the front ocho page. 'Only source found' is a search claim, not checkable here. Context is front ocho, not giro side step; applying to giro.left F1 is an extrapolation."
+    },
+    {
+     "claim": "The trailing alternative is described in this same Fredosaurus passage.",
+     "url": "https://fredosaurus.com/tango/front-ocho/",
+     "quote": "Others trail the free foot, turning the upper body first, then hips, then legs and feet.",
+     "applies_to": "Lead ii, block 1 trailing leg",
+     "verdict": "confirmed",
+     "note": "Exact sentence present, directly after the style-issue sentence."
+    },
+    {
+     "claim": "In the front ocho, the follower's free leg, knees and ankles should be close. This covers knees as well as ankles, so the thighs and shins are also close.",
+     "url": "https://fredosaurus.com/tango/front-ocho/",
+     "quote": "Follower's free leg, knees, ankles should be close.",
+     "applies_to": "Lead ii. Knee and shin proximity matters for blocks 1, 3 and 4 (thigh or shin clash with his leg)",
+     "verdict": "confirmed",
+     "note": "Present in the front ocho 'Follower technique' list. Thighs and shins are the claim's inference from 'free leg, knees'. Closeness is to her own leg; says nothing about distance from his leg."
+    },
+    {
+     "claim": "Back ocho page: the follower pivots with her legs together. Her free leg, knees and ankles come back and stay close to the pivoting leg.",
+     "url": "https://fredosaurus.com/?p=28",
+     "quote": "Follower\u2019s free leg, knees, ankles should return and remain close to pivoting leg.",
+     "applies_to": "Lead ii, back ocho pivot",
+     "verdict": "confirmed",
+     "note": "?p=28 redirects to https://fredosaurus.com/tango/back-ocho/ (200 with browser headers). Sentence present in the back ocho technique list."
+    },
+    {
+     "claim": "The same back ocho page says the follower keeps her feet and legs together as she pivots, staying on the balls of her feet. The heel warning on this page is about heels touching the floor, not each other.",
+     "url": "https://fredosaurus.com/?p=28",
+     "quote": "Followers must keep their feet and legs together as they pivot.",
+     "applies_to": "Lead ii",
+     "verdict": "confirmed",
+     "note": "Quote present under 'Pivot with legs together', followed by 'the free foot must immediately be brought next to the working leg'. Heel line reads 'Weight on the balls of the feet. If the heels touch, pivoting will be difficult.' The floor reading is the natural one given the preceding sentence but the page does not say 'floor' explicitly."
+    },
+    {
+     "claim": "In the calesita the follower pivots on the spot with her feet together.",
+     "url": "https://www.argentinetangosoutheast.co.uk/tango-lexicon.html",
+     "quote": "The follower pivots on the spot, feet together, as the leader walks around her.",
+     "applies_to": "Lead ii, sustained pivot on one spot",
+     "verdict": "confirmed",
+     "note": "Exact text in the 'calesita' lexicon entry."
+    },
+    {
+     "claim": "Lexicon definition: collection brings the two feet together side by side, and the free foot should pass through the collected position.",
+     "url": "https://www.argentinetangosoutheast.co.uk/tango-lexicon.html",
+     "quote": "Collection is the bringing together of the two feet, side by side.",
+     "applies_to": "Lead ii, collect definition (side by side, no gap given)",
+     "verdict": "confirmed",
+     "note": "Exact text in 'collection / collecting the feet'. Entry continues: followers do not transfer weight when collected, free leg hangs loose with foot touching the floor; 'We prefer passing the feet ... you pass your feet between steps.' No gap number."
+    },
+    {
+     "claim": "Walking versus pivot, from Tango-L (Tom Stermitz): in walking the feet mostly pass by close rather than truly collect. He uses 'pivot' for the point where the feet are collected. So the pivot is where the gap is smallest, and in walking the feet only pass close.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-January/006521.html",
+     "quote": "95% of the time they are passing by close, not \"collecting\".",
+     "applies_to": "Lead ii, the walking versus pivot comparison: the gap shrinks to collected at the pivot",
+     "number": "95%",
+     "verdict": "weakened",
+     "note": "Quote and 95% are Stermitz's and present. But the 'pivot = collected point' definition is NOT his: it is a quoted line from 'Tango For Her' that he rebuts ('You are describing a staccato form of pivoting'). He says that for walking AND ochos the default is 'pass-by-while-pivoting', not 'snap to the collect, pivot'. So the post argues against a collected pivot, not for the gap being smallest at the pivot."
+    },
+    {
+     "claim": "A second Tango-L reply in the thread says the feet are collected together at a single instant during the pivot, not for the whole pivot. This conflicts with the tanguito 'whole pivot' instruction.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-January/006522.html",
+     "quote": "At a point in time, during the pivot, you can see the feet collected together.",
+     "applies_to": "Lead ii. Timing: a collected instant inside the pivot, not necessarily held",
+     "verdict": "confirmed",
+     "note": "Present, by 'Tango For Her' (tangopeer at yahoo), not a teacher (she says 'I didn't get this from a teacher'). Continues 'It's just a point in time as I describe 5 positions in a step.' Low authority mailing list post."
+    },
+    {
+     "claim": "Tangobreath describes the collect between steps as the ankles meeting and sticking together, which is touching. It also says that at best the feet only slightly stick as they pass.",
+     "url": "https://tangobreath.github.io/thinking-about-collection-is-bad-for-your-tango",
+     "quote": "Followers speedily bring their free foot to their weighted foot, where their ankles stick together like magnets.",
+     "applies_to": "Lead ii, collect gap: touching ankles",
+     "verdict": "weakened",
+     "note": "Quote present, but the article (titled 'thinking about collection is bad for your tango') lists this as a BAD habit created by teaching beginners to collect, not as recommended technique. The 'only a slight sticking of the feet as they pass' line refers to leaders lurching. Cannot be cited as support for touching ankles; if anything it argues for pass-by-close."
+    },
+    {
+     "claim": "Harold and Meredith Sears, as quoted on an ocho blog, describe brushing the knees and ankles together as the feet pass. That means contact at both the knee and the ankle.",
+     "url": "https://red-daisy-tpf5.squarespace.com/blog/all-you-need-to-know-about-ochos",
+     "quote": "With each step we collect the free foot and brush the knees and ankles together",
+     "applies_to": "Lead ii, ochos: knee and ankle contact (secondary quote of the Sears article)",
+     "verdict": "confirmed",
+     "note": "Present, continuing 'as they pass in a smooth, slinky, level glide'. Secondary source; page links haroldsears.com/dance/articles/argentinetango.html. The quote sits in a general Argentine tango section ('Little Rise and Fall') about every step, not ochos specifically."
+    },
+    {
+     "claim": "Marcelo Solis (Escuela de Tango BA): during the pivot into a forward step the back foot turns first, keeps its inside edge on the floor, and travels next to her sagittal line into the collect position. That puts the collect at her midline, not out to the side.",
+     "url": "https://escuelatangoba.com/marcelosolis/argentine-tango-followers-technique-11-pivot-forward-step-and-collect/",
+     "quote": "and then, makes it travel next to your sagittal line, to the",
+     "applies_to": "Lead ii. Blocks 3 and 4: the free foot collects at her sagittal line, not 0.08 m to the side toward him",
+     "verdict": "confirmed",
+     "note": "Present: '...turns your back foot, first, inside edge in contact with the floor, and then, makes it travel next to your sagittal line, to the \"collect/inside edge position\".' Text says 'next to' the sagittal line, i.e. adjacent to midline; no distance given."
+    },
+    {
+     "claim": "Marcelo Solis, backward ocho: the legs come together and then the movement reverses.",
+     "url": "https://escuelatangoba.com/marcelosolis/argentine-tango-followers-technique-14-backward-ocho/",
+     "quote": "Once you get your legs together, reverse your movement,",
+     "applies_to": "Lead ii, back ocho",
+     "verdict": "confirmed",
+     "note": "Present, continuing 'bringing your free of weight leg back to the starting point in which it was behind you.' No distance given."
+    }
+   ]
+  },
+  {
+   "lead": "collect-side",
+   "claims": [
+    {
+     "claim": "Follower steps in the giro go AROUND the leader, not away from him. This is listed as a follower technique issue, separate from ankles-close pivots.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Around. Steps should be around the leader; don't step away.",
+     "applies_to": "Lead iii: no source tells her to step or shift her hips away from him to clear his feet. Leads (3) and (4) cannot get their 5 cm by moving her body outward.",
+     "verdict": "confirmed",
+     "note": "The quote is verbatim under 'Follower technique issues', next to a separate 'Ankles close.' item. Curl's default user agent gets a mod_security 406, so a browser UA was used. The page speaks of steps, not hips; the applies_to extension to hip shift is an inference."
+    },
+    {
+     "claim": "Her pivots are made with her ankles close together. During the step her feet pass close together (a collect). So the free foot collects next to the standing ankle and does not pass well wide of it.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Ankles close. Pivots should be made with the ankles close together. / Feet should pass close together (collect).",
+     "applies_to": "Lead iii, blocks (3) media luna F2 and (4) vals.turn F6: the collect point should sit at the standing ankle, so the 0.08 m lateral offset toward him has no source and could be cut toward zero.",
+     "verdict": "confirmed",
+     "note": "Both sentences are verbatim but come from two places on the page. 'Ankles close' is in the Follower technique issues list and 'Feet should pass close together (collect).' is in the later Follower Technique summary. Neither gives a distance. 'Cut toward zero' is an inference."
+    },
+    {
+     "claim": "Marcelo Solis, follower technique 11 (pivot, forward step and collect): the trailing foot is turned by torso torsion. It travels next to her sagittal line, on its inside edge, into the 'collect/inside edge position'. So the collect is under her own midline and not offset toward the leader.",
+     "url": "https://escuelatangoba.com/marcelosolis/tag/classes/page/123/",
+     "quote": "turns your back foot, first, inside edge in contact with the floor, and then, makes it travel next to your sagittal line, to the \"collect/inside edge position\".",
+     "applies_to": "Lead iii, blocks (3) and (4): put the collect point on her sagittal line (at her standing ankle, inside edge), not 0.08 m to the side toward him.",
+     "verdict": "confirmed",
+     "note": "Verbatim in the post 'Argentine Tango follower's technique 11: Pivot, forward step and collect'. The context is tango: 'your torso is already rotating towards the center of the couple'. The text says 'next to' the sagittal line, not 'on' it, so 'under her own midline' is a slight overreach. It gives no number."
+    },
+    {
+     "claim": "The side pivot should be big enough that the next back step goes straight back and around the leader. This puts the rotation in her pivot, not in the line of the step.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Side Pivot far enough for a step straight back and around leader.",
+     "applies_to": "Leads (1) giro.left F1 and (2): her rotation is set by the pivot on the standing foot before the step.",
+     "verdict": "confirmed",
+     "note": "Verbatim in the Follower Technique summary. The page also has 'Big pivot. The follower needs to do a substantial pivot following one of the side steps ... positions the follower to do the back step.'"
+    },
+    {
+     "claim": "In the giro the follower keeps her chest facing the leader as much as possible, through dissociation.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Dissociation. Followers must dissociate, keeping their chest facing the leader as much as possible.",
+     "applies_to": "Block (2) giro.right F3: supports a chest close to square on him. The 29 to 34 deg off square is a defect to reduce, not an allowed pose.",
+     "verdict": "confirmed",
+     "note": "Verbatim. It is repeated as 'Dissociate to keep chest facing leader as much as possible.' 'As much as possible' sets no angle limit, so calling 29 to 34 deg a defect is an inference."
+    },
+    {
+     "claim": "The leader may cross his right foot behind his left at the giro entry to make room for the follower and to swivel into the turn.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Cross MR behind ML to make room for W and facilitate a swivel to turn in the Giro.",
+     "applies_to": "Lead iii, leader's feet: a sourced way to clear his right foot or ankle from her path (block (1) giro.left F1 trailing leg vs his right ankle). This means moving HIS foot, not hers.",
+     "verdict": "confirmed",
+     "note": "Verbatim, but the context is narrower than the claim: it is one of two tips for the specific entry 'Cruzada > Giro cw'. It is not general giro entry advice, and it is for the clockwise direction. Check that this matches the giro.left direction before relying on it for block (1). The leader footwork section also gives a general version: 'place one foot around behind ... the other in the direction of the turn and then swivel'."
+    },
+    {
+     "claim": "Enrosque: the leader pivots on his supporting foot and hooks or coils the working leg behind or around the supporting leg. Lapiz: he draws on the floor with the free foot while turning on the supporting foot. Both keep his free foot close to his own standing leg, or put it on a controlled arc.",
+     "url": "https://red-daisy-tpf5.squarespace.com/blog/enrosque-planeo-lapiz",
+     "quote": "the leader pivots on their supporting foot, hooking or coiling the working leg behind ... with the toe or inside edge of the working foot, while turning or waiting on the supporting foot",
+     "applies_to": "Lead iii, leader's feet: an enrosque option tucks his free (right) foot behind his left. That clears space near her collect point in blocks (3) and (4) if his right ankle is the free one.",
+     "verdict": "confirmed",
+     "note": "Both pieces are present, quoting Tango Argentino de Tejas. The ellipsis hides 'behind or around in front of the supporting leg', so the enrosque can also coil in front. The page also says a lapiz may be 'large sweeping arcs that precede the follower as they move around the leader'. That conflicts with the claim that the lapiz keeps his foot close, and a large lapiz would add to the clash. Only the enrosque-behind option supports the applies_to."
+    },
+    {
+     "claim": "Tango-L (Dubravko Kakarigi): the common axis of rotation in the molinete usually coincides with the man's stationary leg and that side of his body. It can move with his free-leg action and with how close the woman circles.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-March/003224.html",
+     "quote": "the common axes of rotation usually coincides with man's stationary leg and that side of his body",
+     "applies_to": "Lead iii: the centre of her circle is his standing leg, not the midpoint of his feet. Check that the solver's giro centre sits on his standing ankle.",
+     "verdict": "weakened",
+     "note": "Curl got an empty reply (rc 52). The page was read through WebFetch, which confirmed the phrase, including 'and that side of his body', in Kakarigi's text. But the same message sets the molinete AGAINST the giro: 'In case of a \"giro,\" the common axes of rotation is between the two and they both circle around it.' So the standing-leg centre holds for the molinete (man rotating in place), not for a giro where both partners circle. The applies_to puts the giro centre on his standing ankle, which this source contradicts for the giro. The 'can move with his free-leg action' part was not checked."
+    },
+    {
+     "claim": "Molinete foot placement (Paul Yang blog, 2017, building on Paz and Hart's Gotta Tango). Stepping too far from the man's foot to avoid touching his leg is called a common mistake. She should trace a circle around his foot of radius six inches to one foot.",
+     "url": "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html",
+     "number": "radius 6 in to 1 ft (0.15 to 0.30 m) from his foot",
+     "quote": "She should imagine a circle around his foot, with a radius of six inches to one foot.",
+     "applies_to": "Lead iii, blocks (3) and (4): a step circle of 0.15 to 0.30 m around his foot. Current collect-to-his-ankle distances of 0.178 and 0.224 m are inside that band, so another 5 cm (0.228 and 0.274 m) would still fit. The blog also warns against stepping too far out. WebFetch could not return the full paragraph verbatim; only this sentence was quoted.",
+     "verdict": "confirmed",
+     "note": "Verbatim, in a post dated March 18, 2017 that opens by citing Paz and Hart's Gotta Tango (1998). Full paragraph: 'A common mistake is stepping too far from the man's foot to avoid contact with his leg. Yet leg contact is not something to fear, it helps keep the movement compact and sensual. ... She should imagine a circle around his foot, with a radius of six inches to one foot. As she moves, her steps should trace this circle.' Caveats: the context is close embrace with a leaning posture. The circle is where her STEPS land, not her collect point. The text also treats leg contact with him as acceptable, which weakens treating any shin contact as a hard block. The 6 in to 1 ft band is from this blogger and the page does not credit it to Paz and Hart."
+    },
+    {
+     "claim": "Same blog: stepping too far outward creates unnecessary distance, and stepping too close disrupts the leaning posture as the turn completes.",
+     "url": "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html",
+     "quote": "Stepping too far outward creates unnecessary distance ... while stepping too close disrupts the leaning posture as the turn completes.",
+     "applies_to": "Lead iii: limits any outward shift. A few cm inside the 0.15 to 0.30 m band is acceptable, a body move away from him is not.",
+     "verdict": "confirmed",
+     "note": "Verbatim. The ellipsis only removes '(see 6:20 to 8:00 in the video below)'. The context is a close-embrace leaning molinete."
+    },
+    {
+     "claim": "Tangology101 molinete tip: the man is on one leg for three steps of her molinete. She steps around him, not away, extending her free leg under her elbow each step, and moves neither away from him nor into him.",
+     "url": "https://tangology101.com/main.cfm/id/2384",
+     "quote": "Since the man is on one leg for 3 steps of your molinete, he cannot support you or help you with your balance. ... Step 'around' him and not away from him by extending your free leg under your elbow on each step. ... You exercise excellent molinete technique by not moving away from him or into him",
+     "applies_to": "Lead iii: the leader stands on one leg during the giro, so his free foot can be tucked or moved. Her body stays at constant distance, so her hips are not moved away. Steps run on a line under her elbow.",
+     "verdict": "confirmed",
+     "note": "All three sentences are present as 'Molinete tip 2 for women', but the quote has them out of order. On the page, 'You exercise excellent molinete technique by not moving away from him or into him thus disrupting his balance.' comes BEFORE 'Step \"around\" him...'. The page gives balance as the reason. It does not say his free foot can be tucked; that is an inference."
+    },
+    {
+     "claim": "Tangobreath: let the free (trailing) leg lag behind and then catch up as you swirl in onto your line of gravity. Hips stay in line with the extension of the free leg, and the leader can be on either foot.",
+     "url": "https://tangobreath.github.io/walking-in-a-circle",
+     "quote": "Let your free leg lag behind and then catch up as you swirl in upon the center of your line of gravity. ... Keep your hips in line with the extension of your free leg. ... The leader can be on either foot, it doesn't matter.",
+     "applies_to": "Lead iii: the free foot comes in to her own centre line (collect under her), not beside toward him. The leader's choice of standing foot is free, which supports picking his standing foot to clear blocks (1), (3) and (4).",
+     "verdict": "confirmed",
+     "note": "All three sentences are verbatim, from different parts of a 'walking in a circle' practice page. The lag-behind sentence is about a forward pivot in that exercise. The hips sentence is in a solo circle-walking drill on the corners of a square. 'Either foot' describes a snapshot of the leader while the follower steps forward around him. The source does not state that the collect lands on her centre line rather than toward him; that is an inference."
+    },
+    {
+     "claim": "Tango-L (Laurence Moseley): in the molinete the lady walks round the man with no swivel away from him.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-March/003224.html",
+     "quote": "the molinete involves the lady in walking round the man with no such swivel away from the man",
+     "applies_to": "Lead iii: no source supports moving her hips or body away from him before the step.",
+     "verdict": "weakened",
+     "note": "Read through WebFetch only (curl got an empty reply), which confirmed both phrases. But Moseley's sentence contrasts the molinete with the GIRO, which he describes as a grapevine where 'on the behind step the lady swivels away from the man'. So this same source DOES describe a swivel away from him in the giro (on the back step). The applies_to claim that 'no source supports' it is contradicted for the giro. It holds only for his 'molinete', meaning forward walking round him."
+    },
+    {
+     "claim": "Tango-L (2007): during the front step of the giro the follower naturally tends to turn her hips away and then pivot back toward her partner. The advice is not to pivot her hips away.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004813.html",
+     "quote": "her natural tendency during her front step of the giro ... turn her hips away and then pivot back toward her partner ... to not pivot her hips away from her partner",
+     "applies_to": "Lead iii and block (2): turning her hips away on the front step is described as a tendency to correct, not technique.",
+     "verdict": "weakened",
+     "note": "Words verbatim, but the correction targets the CROSS, not the giro front step. Full text: 'her natural tendency during her front step of the giro and the first time she's invited to a cross (whether it's the ocho cortado or a led 8CB) will be to turn her hips away and then pivot back toward her partner. So, what she needs to learn for the cross is to not pivot her hips away from her partner and to remain on one foot'. For the giro front step it is only described as a natural tendency. The page does not call it wrong for the giro. It bears more on DG-182 (the cruzada) than on block (2)."
+    },
+    {
+     "claim": "Tanguito class notes: in close-embrace pivots she steps close to the leader so as not to pull him off axis.",
+     "url": "https://tanguito.co.uk/blog/class-video-notes-15072015/",
+     "quote": "Step close to the leader in order not to pull him of axis.",
+     "applies_to": "Lead iii: argues against a large outward body shift.",
+     "verdict": "confirmed",
+     "note": "Verbatim, including the 'of axis' typo, under 'Intermediates: Pivot in close embrace'. It is the Followers line. In the same section, the advice to leaders is to place their axis a bit backwards to keep the close embrace. It is a close-embrace pivot drill and not specifically the giro."
+    }
+   ]
+  },
+  {
+   "lead": "trailing-leg",
+   "claims": [
+    {
+     "claim": "In the giro side step the follower's hips, body and head face the leader (an open side step with the hips toward him, not turned to the step line).",
+     "url": "https://tangoe14.co.uk/teaching-notes-giro/",
+     "quote": "At the end of the forward step the follower has been led to collect, and is now pivoted so that they can take a side step with their left foot. As they take the side step; their hips, body and head should be facing their partner.",
+     "applies_to": "Lead iv, giro.left F1: hips stay facing him through the side step (supports HEAD-like hip placement rather than hips at the step heading)",
+     "verdict": "confirmed",
+     "note": "Refetched (HTTP 200), verbatim under the 'Side step' heading. Caveat: this page's giro has her forward step with the RIGHT foot round his right side and the side step with the LEFT foot, i.e. a giro to the right by the tango-l convention (claim 17). Applying it to giro.left F1 means mirroring. It is the side step AFTER the forward step (before the back step)."
+    },
+    {
+     "claim": "After the side step she transfers weight, then collects the trailing foot, and only then pivots for the back step (collect before pivot).",
+     "url": "https://tangoe14.co.uk/teaching-notes-giro/",
+     "quote": "After the follower has transferred weight onto their left foot, they then collect, and is ready to pivot back clockwise.",
+     "applies_to": "Lead iv: trailing foot collects (drags in to the standing foot) before the pivot that follows the side step",
+     "verdict": "confirmed",
+     "note": "Verbatim, directly after the side step paragraph. Same mirror caveat as above (left foot, pivot clockwise)."
+    },
+    {
+     "claim": "The hips turn about 270 deg in total into the back step but the foot pivot is only about 180 deg, provided the side step was truly sideways (not diagonal or forward).",
+     "number": "270 deg hips, 180 deg foot pivot",
+     "url": "https://tangoe14.co.uk/teaching-notes-giro/",
+     "quote": "The follower's hips are almost expected to do a three-quarters turn or 270 degrees, but the pivot on the ball of their left foot is in fact only about 180 degrees if they have correctly stepped sideways on the 'side' step. So one of the things to check to make that 'back' step easier is to make sure the 'side' step is done properly, and the follower is not cheating by doing a sloppy mixed side/ diagonal/ forward step. In Giro s diagonal steps are very rarely danced.",
+     "applies_to": "Lead iv and T3: side step lands with hips square to him; the large turn happens in the pivot after the collect",
+     "verdict": "confirmed",
+     "note": "Full quote present verbatim (including 'In Giro s'). Numbers 270 and 180 confirmed. Mirror caveat for giro.left."
+    },
+    {
+     "claim": "After the forward step she brings the free foot neatly to the standing foot without a weight change and is then pivoted on that axis.",
+     "number": "180 deg",
+     "url": "https://tangoe14.co.uk/teaching-notes-giro/",
+     "quote": "Then they bring their left foot neatly up to their right foot. The follower 'collects' their feet together. They do not change weight, but keeps their weight all this time on the ball of their right foot. The follower is on an axis which runs vertically through their centre of gravity and their supporting foot. So, they can be pivoted clockwise or 180 degrees on that axis.",
+     "applies_to": "Lead iv and lead ii: collect is feet together, then pivot",
+     "verdict": "confirmed",
+     "note": "Verbatim (page uses curly quotes around collects). Note the text says 'clockwise or 180 degrees', which reads as 'up to 180', not a fixed 180. The collect is described only as 'neatly up to' the standing foot. No lateral gap figure is given."
+    },
+    {
+     "claim": "Side steps must stay around the leader at constant distance.",
+     "url": "https://tangoe14.co.uk/teaching-notes-giro/",
+     "quote": "As with the forward step, the side step must be around the leader, being careful not to get closer or further away.",
+     "applies_to": "T1 hold circle; conflicts with Curious Tanguero's away/closer side steps",
+     "verdict": "confirmed",
+     "note": "Verbatim. The forward step paragraph also says 'maintain the same distance from the leader, and not gradually move out and away ... unless led to do so'."
+    },
+    {
+     "claim": "The side step before the forward step goes a bit away from the leader so her hips have space to pass.",
+     "url": "https://thecurioustanguero.com/why-the-two-side-steps-of-the-argentine-tango-giro-are-not-the-same/",
+     "quote": "The side step in a giro before the forward step is a side backward step for the follower. In other words, it is a side step that goes a bit away from the leader. The reason this happens is because if you step with the foot pointing a bit away from the leader, your hips have space to pass easily while you are doing the front step.",
+     "applies_to": "Lead iv / lead i: if giro.left F1 is the side step before a forward step, a sourced 'a bit away' offset (no number given)",
+     "verdict": "confirmed",
+     "note": "Direct curl with a browser user agent returned HTTP 200 this time; quote verbatim in the page text. No distance figure given. Directly contradicts tangoe14's 'not to get closer or further away'."
+    },
+    {
+     "claim": "The side step before the back step goes a bit closer to the leader, closing the hip for the back-step pivot.",
+     "url": "https://thecurioustanguero.com/why-the-two-side-steps-of-the-argentine-tango-giro-are-not-the-same/",
+     "quote": "The side step in giro before the back step is a side forward step (so a side step that goes a bit closer to the leader). This makes the pivot to that preceeds the back step easier.",
+     "applies_to": "Lead iv: if giro.left F1 precedes the back step, this source points closer (tighter), the wrong way for the 5 cm clearance",
+     "verdict": "confirmed",
+     "note": "Verbatim (typo 'preceeds' is on the page). The secondary line is also there: 'Each side steps goal is to get closer to the center of the circle. Always think: I need to get closer, I need to get closer. You close the hip with each side step, to do easier the back step.' That line is in a solo drill (partner/chair/ball doing back step, side step, ...)."
+    },
+    {
+     "claim": "Molinete steps are pure forward, back and side steps on a square aligned to the walls; hips stay square to the walls and in line with the extension of the free leg; the side step is called the open step.",
+     "url": "https://tangobreath.github.io/walking-in-a-circle",
+     "quote": "It consists of a front (cross) step, a side (open) step, a back (cross) step, and two pivots. ... Keep your hips in line with the extension of your free leg. These are forward, back and side steps only! Step on the corners of an imaginary square which is aligned with the walls of the room. This will make it easy to keep track of where your hips are pointing. Your hips should be square with the walls.",
+     "applies_to": "Lead iv: 'side (open) step' wording; hips in line with the free leg's extension",
+     "verdict": "confirmed",
+     "note": "Each segment found verbatim (ellipsis joins separate passages). Hips square to the walls in a solo/walls framing. That is not the same as hips square to the leader."
+    },
+    {
+     "claim": "The trailing (free) leg lags behind and stays extended to hold the hips before the pivot, then catches up as she spirals in; she pivots only once fully centred on the new foot.",
+     "url": "https://tangobreath.github.io/walking-in-a-circle",
+     "quote": "Do not pivot until you are completely centered around your line of gravity on your new foot. Let your free leg lag behind and then catch up as you swirl in upon the center of your line of gravity . ... It is especially important to let your trailing leg lag in the back pivot. Use your extended foot keep your hips from collapsing before the pivot begins, and let it trail behind adding inertia as you spiral inward around your center.",
+     "applies_to": "Lead iv: opposite school to tangoe14 (trailing leg stays extended into the pivot, not collected first)",
+     "verdict": "confirmed",
+     "note": "All segments verbatim. 'Especially important' refers to the BACK pivot specifically, so it is a weaker counter to collect-before-pivot after the side step."
+    },
+    {
+     "claim": "Free leg should lag as long as possible; it is not used for momentum.",
+     "url": "https://tangobreath.github.io/walking-in-a-circle",
+     "quote": "Another problem is trying to use the free leg for momentum. Let your free leg lag behind as long as you can, let the spiral in your core drive your pivots.",
+     "applies_to": "Lead iv",
+     "verdict": "confirmed",
+     "note": "Verbatim."
+    },
+    {
+     "claim": "Pivots are made with ankles close; feet pass close together; chest kept facing the leader by dissociation; the side pivot must go far enough for a straight back step.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Ankles close. Pivots should be made with the ankles close together.",
+     "applies_to": "Lead iv and lead ii; same page: 'Dissociate to keep chest facing leader as much as possible.' and 'Side Pivot far enough for a step straight back and around leader.'",
+     "verdict": "confirmed",
+     "note": "Quote verbatim under 'Follower technique issues'. Also on the page: 'Feet should pass close together (collect).', 'Dissociate to keep chest facing leader as much as possible.', 'Side Pivot far enough for a step straight back and around leader.', and 'Around. Steps should be around the leader; don't step away.' No numbers given."
+    },
+    {
+     "claim": "In a walk-around drill the follower's step is directed toward the leader with upper body toward him, then she sets the foot down and closes with no weight change.",
+     "url": "https://blog.neunmalsechs.de/tango-argentino/tango-unterrichtsvideos/giros-turns-media-luna-and-mulinette/",
+     "quote": "The step is directed (turned) towards the leader, the upper body is turned towards the leader. The leader keeps opening the shoulder with the upper body now following, but the lower body dissociated as long as possible. Follower: Set the foot down and close (no weight change).",
+     "applies_to": "Lead iv: close (collect) after the step, feet and body toward him; a simple walk drill, not the full giro",
+     "verdict": "confirmed",
+     "note": "Verbatim, under 'Simple Turning Moves: 360\u00b0 simple walk around the leader to the left'. The step is her left foot to his right side. As applies_to says, it is a walk-around drill, not a giro side step."
+    },
+    {
+     "claim": "In the giro she crosses with one leg and opens with the other (side step called opening).",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2009-May/010108.html",
+     "quote": "When she is executing a giro to the left she always crosses witht the left leg and opens with the right one.",
+     "applies_to": "Lead iv terminology; giro.left side step is with the right",
+     "verdict": "confirmed",
+     "note": "Verbatim (typo 'witht' on page). It is a tango-l mailing list post, so an opinion, not a teacher's note. It also says that for a giro to the right she crosses with the right and opens with the left. By that convention tangoe14's giro is a giro to the right."
+    },
+    {
+     "claim": "Class note: keep hips close to the partner, long steps, do not step away.",
+     "url": "https://tangostudent.blogspot.com/2012/05/universal-tango-technique-for-both.html",
+     "quote": "We were to try to keep our hips close to each other and take longs steps and not step away from each other.",
+     "applies_to": "Lead iv / lead i (argues against moving her away)",
+     "verdict": "weakened",
+     "note": "Quote is verbatim, but it is under 'Exercise 4b: Simple back ochos in partnership', not the giro exercise. Exercise 3 (the molinete/giro) only says 'It is important to pivot a lot on the side step after the forward step.' So it is weak evidence for giro side step distance."
+    }
+   ]
+  },
+  {
+   "lead": "giro-distance",
+   "claims": [
+    {
+     "claim": "Close-embrace teacher gives molinete radius 6 in to 1 ft around his foot; wider is a common mistake; closer spoils the lean; leg contact accepted.",
+     "url": "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html",
+     "quote": "She should imagine a circle around his foot, with a radius of six inches to one foot.",
+     "number": "radius 6 in to 1 ft (0.152 to 0.305 m) from his foot",
+     "applies_to": "lead i, (1), (2), (3), (4): sets the radius for her feet around his standing foot in the giro",
+     "verdict": "confirmed",
+     "note": "Fetched 200. Exact sentence present in the molinete section, followed by 'As she moves, her steps should trace this circle.' Context is close embrace in a leaning posture. Caution: this is a blog by one milonguero-style teacher, not a measured study. The radius is to his foot (the pivot foot), not to his ankle centre."
+    },
+    {
+     "claim": "Same source names both limits and says stepping wide to avoid his leg is a common mistake, so leg contact is accepted.",
+     "url": "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html",
+     "quote": "Stepping too far outward creates unnecessary distance ... while stepping too close disrupts the leaning posture as the turn completes. | A common mistake is stepping too far from the man's foot to avoid contact with his leg.",
+     "applies_to": "lead i, (1): the source tolerates leg contact and gives no reason to widen beyond about 0.30 m",
+     "verdict": "confirmed",
+     "note": "Both sentences present verbatim. The elided part is '(see 6:20\u20138:00 in the video below)'. The page goes on: 'Yet leg contact is not something to fear, it helps keep the movement compact and sensual', which makes the contact point stronger than the claim does."
+    },
+    {
+     "claim": "Close-embrace molinete keeps torsos connected while her hips rotate on their own (high dissociation, leaning posture); steps forward, side, back, side.",
+     "url": "https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html",
+     "quote": "This figure asks the woman to revolve around the man with four steps: forward, side, backward, side. | the figure requires a high degree of dissociation while dancing in close embrace and in a leaning posture.",
+     "applies_to": "lead (2): her chest stays with him and her hips turn, so the chest-to-pelvis twist is expected",
+     "verdict": "confirmed",
+     "note": "Both present. The page also defines dissociation as 'the ability to rotate her hips independently while keeping her torso connected to his'. It gives no angle, so the 60/45 deg limits are not sourced here."
+    },
+    {
+     "claim": "Tango-L (Martin Nussbaum, quoted): the V embrace is opened a little further in a giro so the woman keeps her own axis. Qualitative.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-January/006679.html",
+     "quote": "The v embrace also allows the woman to maintain her separate axis more, especially if it is opened a little further in a giro.",
+     "applies_to": "lead i, (2): a source supports a slightly wider V (hips further apart) during the giro",
+     "verdict": "confirmed",
+     "note": "Present in a post sent by Tom Stermitz (28 Jan 2008). The line is inside a quoted block introduced by 'Nussbaum, Martin wrote:', so the attribution to Nussbaum holds. The same block continues: 'I am sure we will see a lot of posts disagreeing with this'. That is one forum opinion, and it gives no number."
+    },
+    {
+     "claim": "Partners' distance is not constant through the giro rotation (Tango-L, Dubravko Kakarigi).",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-March/003206.html",
+     "quote": "the distance between them may very quite a bit at different point of rotation",
+     "applies_to": "lead i: supports varying the embrace distance per step of the giro",
+     "verdict": "confirmed",
+     "note": "Present verbatim, typo 'very' included. Author is Dubravko Kakarigi, 15 Mar 2007. The sentence is about a giro where both partners circle a shared axis between them, not one where he stays as the centre. So it fits the general point but is weaker for a giro where he pivots in place."
+    },
+    {
+     "claim": "Class notes for a turn going close to open: follower lets left arm go, leader opens right arm and moves axis back, she steps long and around him.",
+     "url": "http://tangostudent.blogspot.com/2012/",
+     "quote": "The Follower needs to let her left arm go, to let the embrace open up. | The opening up of his right arm/hand and his axis moving back tells the Follower that he wants the embrace to open up. | Follower should step long and around the Leader.",
+     "applies_to": "lead i (embrace opens in the turn by the leader moving his axis back) and the left-hand question (her left arm releases or loosens)",
+     "verdict": "confirmed",
+     "note": "All three quotes present on the 2012 archive page. Context: a class on going from close to open embrace. The notes say the first transition comes after her left forward step of the turn, and they drilled it with a side step. These are student class notes, not a teacher's text, and 'turn' covers molinete, hiro and turn together."
+    },
+    {
+     "claim": "In a related transition her left arm slides across his shoulder blade, mirroring his right arm; the open side (his left) does not move.",
+     "url": "https://tango-space.com/3-things-know-going-close-open-embrace/",
+     "quote": "She does the same thing with her left arm: she moves it across his shoulderblade.",
+     "applies_to": "left-hand question: her left hand slides across his back or shoulder blade when the embrace changes",
+     "verdict": "confirmed",
+     "note": "Present, along with 'the left arm, the open side of the embrace does not move'. The page also says they stay chest to chest during the signal and open only when he invites it. It is about the general close-to-open change, not about the giro."
+    },
+    {
+     "claim": "Tanguito: in open embrace her left hand rests on his right biceps, not the shoulder blade; open embrace is close embrace opened a bit.",
+     "url": "https://tanguito.co.uk/blog/getting-the-frame-right-3/",
+     "quote": "the follower's hand rests on the leader's right biceps instead of the shoulder blade | The open embrace is similar to the close embrace, simply a bit more 'open' allowing more space between partners.",
+     "applies_to": "left-hand question: if the giro opens, her hand moves from his shoulder blade toward his biceps",
+     "verdict": "confirmed",
+     "note": "Both present verbatim. This describes the static frame, not the giro. Applying it to the giro is an inference."
+    },
+    {
+     "claim": "Tango-L (Eero Olli) on the circular front cross used in most giros: her feet may cross the circle but her centre stays on it; chest stays with leader, hip turns; opening the abrazo is a follower fault, not a technique.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-September/009153.html",
+     "quote": "her centre (the weight of the body) must follow the circle | Keep your chest with the leader, turn your hip to the direction of the step",
+     "applies_to": "lead (2) giro.right F3 forward landing: her chest stays square to him and her hip turns; her body centre stays on the circle and does not cut toward his chest",
+     "verdict": "weakened",
+     "note": "Both quotes present (Eero Olli, 24 Sep 2008). But the post is about the forward cross of a front ocho in close embrace done with the 'circular system of movement (used in most giros)'. It is not about the giro's own forward step. The post itself says 'in giro we both follow the circle, in front ocho the woman's walk is through the circle'. It also does not call opening the abrazo a fault in general. It says 'If the couple must open their abrazo to do the front ocho, one possible reason is that the follower does not know how to move her torso in the line of the circle.' So the transfer to the giro F3 is an inference, and the 'fault, not technique' wording overstates it."
+    },
+    {
+     "claim": "Same post: the torso crossing the circle is a common error; needing to open the abrazo points to this; hips going forward is a common close-embrace mistake.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-September/009153.html",
+     "quote": "Most importantly, their torso also crosses the circle, when it should not. | it is a very common mistake to let hip go forward",
+     "applies_to": "lead (2): her forward step stays on the circle at constant radius, neither closer to his chest nor opening the embrace",
+     "verdict": "weakened",
+     "note": "Quotes present verbatim. The context is the front ocho forward cross in close embrace, not the giro forward step. The hip remark refers to the right hip rotating forward on a crossed right step, and the post's advice is 'pulling your right hip one centimeter back'. Nothing in it sets a constant radius for a giro forward step."
+    },
+    {
+     "claim": "Fredosaurus giro notes: step around the leader, not away; feet pass close together; dissociate to keep chest facing leader.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Steps should be around the leader; don't step away. | Feet should pass close together (collect). | Dissociate to keep chest facing leader as much as possible.",
+     "applies_to": "lead i, (2), (3), (4): no widening of the circle; she collects through",
+     "verdict": "confirmed",
+     "note": "curl got HTTP 406, but WebFetch got the page and found all three sentences verbatim. 'As much as possible' means the source expects the chest not to stay fully square, which fits a chest 29 to 34 deg off square. 'Collect' supports collecting through but sets no collect width."
+    },
+    {
+     "claim": "Class notes on the molinete or turn ask partners to keep hips close, take long steps, not step away.",
+     "url": "https://tangostudent.blogspot.com/2012/05/universal-tango-technique-for-both.html",
+     "quote": "We were to try to keep our hips close to each other and take longs steps and not step away from each other.",
+     "applies_to": "lead i: against opening the circle",
+     "verdict": "weakened",
+     "note": "Quote present, but it sits in Exercise 4b, back ochos in partnership, not in the molinete. A later molinete pattern on the same page has a related but different line, 'Our goal was to keep our hips close to our partner', which comes after an enrosque exercise. So the support for the turn is indirect."
+    },
+    {
+     "claim": "Wikipedia: V-shape close embrace has chests closer than hips; open embrace can have as much space as desired; in the molinete the leader pivots so his foot stays behind his body and the follower stays close.",
+     "url": "https://en.wikipedia.org/wiki/Figures_of_Argentine_tango",
+     "quote": "The dancers' chests are closer to each other than their hips | there can be as much space as desired between the partners | so that the foot stays behind the body and the follower stays close",
+     "applies_to": "lead i: V geometry (hips further apart than chests) is the sourced shape; open distance is unbounded",
+     "verdict": "confirmed",
+     "note": "All three present. The open-embrace sentence goes on: 'but there should always be complete contact along the embracing arms'. So the distance is unbounded only within arm contact, and her reach still limits it."
+    },
+    {
+     "claim": "Fredosaurus embrace: a flexible embrace opens when a move needs room then closes; her closed-side (left) arm stays connected; in a looser form it floats off his arm.",
+     "url": "https://fredosaurus.com/tango/embrace/",
+     "quote": "Open when necessary for a move, and close up again. | dance close embrace where appropriate and open up for moves that need extra space.",
+     "applies_to": "lead i: general support for opening only where a step needs space (for example F1 or F3 only)",
+     "verdict": "weakened",
+     "note": "Fetched with WebFetch after curl got 406. Both quoted sentences are present (the second as part of a longer sentence in the 'Flexible embrace' paragraph). The arm part of the claim is wrong. The page lists 'Follower's left arm floats off the leader's arm. Makes following/leading difficult.' under Common follower problems, so floating off is a fault, not an accepted looser form. Elsewhere it wants the closed-side arm 'firmly connected to the leader'."
+    },
+    {
+     "claim": "Tangobreath: the molinete is how the leader opens and closes space around his partner. Qualitative.",
+     "url": "https://tangobreath.github.io/walking-in-a-circle",
+     "quote": "The molinette is the key to how a leader opens and closes space around his partner.",
+     "applies_to": "lead i",
+     "verdict": "confirmed",
+     "note": "Present verbatim, spelled 'molinette'. Qualitative, no numbers. Nearby text speaks of his movement around her axis 'creating and closing space around her'."
+    }
+   ]
+  },
+  {
+   "lead": "hand-in-giro",
+   "claims": [
+    {
+     "claim": "No source I read says that in close embrace giros her left hand slides from his back to his shoulder, flank or upper arm when her chest cannot stay square. Fredosaurus's giro page names no arm or hand change at all. It says her chest stays toward him 'as much as possible', which admits it can turn off square, but gives no arm rule for when it does.",
+     "url": "https://fredosaurus.com/tango/giro/",
+     "quote": "Followers must dissociate, keeping their chest facing the leader as much as possible.",
+     "applies_to": "Lead v (giro.right F3 hands gate): negative result. There is no giro-specific arm rule to cite.",
+     "verdict": "confirmed",
+     "note": "Fetched through WebFetch (curl got HTTP 406). The quote is there word for word, and a second line says 'Dissociate to keep chest facing leader as much as possible.' I found no hand or arm placement rule. The only arm mentions are video captions ('interesting underarm action' in a half giro with sacada, and 'judging from the arm position'). The page also says that for close embrace 'the molinete/giro can be modified so that each front ocho becomes a cross.' That is a footwork modification, not an arm one, and it may matter for lead v."
+    },
+    {
+     "claim": "Fredosaurus says both partners open and close the embrace by sliding their arms. This is a general rule, not tied to giros or to her left arm. It also lists her left arm floating off his arm as a fault, so contact must be kept while it slides.",
+     "url": "https://fredosaurus.com/tango/embrace/",
+     "quote": "Open and close the embrace by sliding your arms.",
+     "applies_to": "Lead v: general support for the hand sliding while keeping contact. Second quote from the same page: 'Follower's left arm floats off the leader's arm.' (listed under common follower problems)",
+     "verdict": "confirmed",
+     "note": "Fetched through WebFetch (curl got HTTP 406). Both quotes are there word for word. The sliding line is under 'Close embrace lesson'. The 'floats off' line is under 'Common follower problems'. Neither mentions giros."
+    },
+    {
+     "claim": "Naveira, as reported by Carol Shepherd on Tango-L, says that in close embrace the leader must change the embrace to make space for her in giros and front ochos, then go back. Shepherd calls close embrace a 'variable embrace'.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-July/004509.html",
+     "quote": "you have to change and make the space for the woman, and then you change and go back.",
+     "applies_to": "Lead v: the embrace may change locally during a giro.",
+     "verdict": "confirmed",
+     "note": "All three quotes are there word for word, in Carol Shepherd's post of 24 Jul 2007 reporting a CITA class with Naveira. The context is front ochos and giro in close embrace. She also writes that 'at some point the space inside of the right arm for a front ocho is either big enough for the follow, or it's not.' The post says nothing about where her hand goes."
+    },
+    {
+     "claim": "Jake Spatz (TangoDC, Tango-L 2006) says CCW molinetes are led partly by relaxing the embrace on that side so she can move into the space.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2006-June/001021.html",
+     "quote": "and relaxing the embrace on that side so that the follower can move into that space.",
+     "applies_to": "Lead v: support for a looser embrace arm during giros. No hand placement given.",
+     "verdict": "confirmed",
+     "note": "The quote is there word for word, from spatz at tangoDC.com, 27 Jun 2006. The full sentence is: 'CCW molinetes may be led by the leader rotating his torso, using a contact lead in the hand to \"draw\" (i.e., open space for) his follower, and relaxing the embrace on that side...' So it covers CCW turns only, and it is the leader who relaxes. The post also says that in apilado the same thing 'is largely (though not entirely) happening in the torso'. No hand placement is given."
+    },
+    {
+     "claim": "Manuel on Tango-L says the embrace can be relaxed and made variable for some figures. He also says the apilado (fully close) embrace is not variable at all.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-July/004518.html",
+     "quote": "One can relax the embrace and make it variable in order to dance some figures.",
+     "applies_to": "Lead v: general support only.",
+     "verdict": "confirmed",
+     "note": "The quote is there word for word (Manuel, white95r, 24 Jul 2007). He also writes 'In the Apilado style, it is not variable at all.' A more useful line from the same post: 'any turn requiring more than 3 steps to either direction is much easier to perform if the embrace is loosened.'"
+    },
+    {
+     "claim": "Melina Sedo (Tango-L 2007) switches between two left arm placements: high across his back to about his left armpit, or nearly vertically down his back with the hand near his right kidney. She uses the lower one for more freedom of movement. It moves the hand down his back, not to his shoulder or flank.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-April/003588.html",
+     "quote": "Just recently we changed some of our movements and found new ones in which I wanted to move a little more freely. So I changed the position of the arm.",
+     "applies_to": "Lead v: the hand drops lower on his back for freedom of movement, not to the flank.",
+     "verdict": "confirmed",
+     "note": "The quote is there word for word. Marisa's quoted text gives both placements ('just about to his left armpit', 'hand ends up somewhere around his right kidney'). Melina says 'I change betweeen the two embraces' and 'sometimes the connection is more important and sometimes the freedom of movement. It depends on the music and our mood.' She switches by music and mood, not by figure. She names no giro or turn, and she says the high wrap left her 'slightly out of my axis'."
+    },
+    {
+     "claim": "Deby Novitz (Tango-L 2007) describes a modified close embrace in which her left hand rests behind his right arm, under the shoulder, and calls it good when the man is much taller.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-April/003593.html",
+     "quote": "The other is to do a modified version where the left hand rests behind the right arm and under the shoulder.",
+     "applies_to": "Lead v: a candidate fallback hand target. Not tied to giros.",
+     "verdict": "confirmed",
+     "note": "Both quotes are there word for word. It is a static style choice, not tied to any figure. She adds that it needs good balance: 'you will not be able to dance' without it."
+    },
+    {
+     "claim": "Tangotopics describes her left hand on the side of his ribcage, about 6 in below his armpit, with the elbow out at 90 deg, names it 'Chicken Arm' and presents it as a FAULT in close embrace.",
+     "url": "https://tangotopics.com/tango-contortion/",
+     "number": "about 6 in (0.152 m) below his armpit; elbow 90 deg",
+     "quote": "The Follower will create a loop with their left arm, placing their left hand on the ribcage of the Lead's right side about 6 inches down from their armpit, and then bend their elbow out at a 90 degree angle",
+     "applies_to": "Lead v: evidence against a flank placement.",
+     "verdict": "confirmed",
+     "note": "The quote is there word for word (curly apostrophes on the page). It is listed as one of the follower's 3 areas of 'Contortion', so it is a fault. The page goes on: 'then they'll raise their left shoulder above their right, thereby curving their spine'. 'their armpit' is ambiguous, but it most likely means the Lead's. The free text never mentions giros."
+    },
+    {
+     "claim": "A 2015 Tango-L post describes a follower (Maria) whose arm sits below his bicep with the elbow up. Some leaders reposition her arm back up onto the shoulder. This is a static placement, not a giro rule.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2015-June/013391.html",
+     "quote": "Maria has her arm in the \"new fashion\", elbow up, spread fingers down, arm connected below the leader's bicep.",
+     "applies_to": "Lead v: upper arm placements exist as style choices. Weak, and not about giros.",
+     "verdict": "confirmed",
+     "note": "The quote is there word for word (Lois Donnay, 6 Jun 2015). The repositioning is in the poster's words: Ricardo 'appears' to move her arm back up onto his shoulder, and Lois says she does the same. It is a style complaint, not technique, and has nothing to do with giros."
+    }
+   ]
+  },
+  {
+   "lead": "cruzada-entry",
+   "claims": [
+    {
+     "claim": "In the cruzada the follower's left foot lands ball first with the heel UP, the ball well back of the ball of the right foot, left knee bent in front of the right knee, left calf firmly pressed against the right shin; heel goes down as the knee straightens to take weight. Calf on shin contact between her own legs is part of the position.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004789.html",
+     "verdict": "confirmed",
+     "quote": "the ball of the followers left foot would touch ground well in back of the ball of the right foot ... with the heel up, the left knee bent and lined up in front of the right knee ... the left calf firmly pressed against the right shin ... the follower's left knee straightens to take the weight, and the heel will go down to help support the weight",
+     "applies_to": "DG-182 landing and entry: heel lifted, ball on floor, her own legs touch (calf on shin)",
+     "note": "Fetched via curl (200). Text present verbatim (gaps are ', ' joins, not omitted content). Author 'Christopher' (ceverett), Tango-L Sat 25 Aug 2007, subject 'Leading Cross(es)'. Preceded by 'In the context of the cross, the follower should maintain the same habits.' Also says the calf stays pressed on the shin while weight transfers. It is one forum post giving the writer's own taught method (from Mimi Santapa and Florencia Taccetti), not a universal standard."
+    },
+    {
+     "claim": "Contrast: beginners put the crossing foot down flat, ball and heel together, making the weight change instant; heel-up landing is the taught form.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-August/004789.html",
+     "verdict": "confirmed",
+     "quote": "beginning followers usually end up puttin the left foot down flat, ball and heel at the same time",
+     "applies_to": "DG-182: author her left heel lifted at the cross landing, not flat",
+     "note": "Verbatim, including the typo 'puttin'. Followed by 'which makes the change of weight pretty much instantaneous.' 'The taught form' is this one author's view, set against what he says is usually taught to beginners."
+    },
+    {
+     "claim": "Homer and Cristina Ladas crossing exercise: heel lifted by bending the knee to get past the other knee, no height change; also done crossing in front.",
+     "url": "https://tangostudent.blogspot.com/2024/06/cross-explored-intermediate.html",
+     "verdict": "confirmed",
+     "quote": "Cross behind to walk forward. Lift our heel by bending our knee to get past the other knee. Do not change height or bop up and down, ... We also did this exercise the opposite way: Cross in front to walk back.",
+     "applies_to": "DG-182: sourced heel lift (knee bend) for the crossing leg passing the standing leg; no cm",
+     "note": "Verbatim. Student's class notes from Homer & Cristina Ladas, Tucson Tango Festival, 21 Apr 2024. It is an individual exercise, not the partnered cruzada. It gives no number."
+    },
+    {
+     "claim": "Ladas feet notes: crossed feet form an 'A', thighs together, feet caress the floor; on the forward cross step heels are picked up with no height change.",
+     "url": "https://tangostudent.blogspot.com/2011/10/feet-all-levels.html",
+     "verdict": "confirmed",
+     "quote": "When we cross behind or cross forward, our feet should look like an \u201cA\u201d. On the forward cross step, we bend the receiving knees without height change, picking up our heels and using our whole leg. We should keep our thighs together and caress the floor with our feet.",
+     "applies_to": "DG-182: floor contact with the heel lifted; toes close in the cross; thighs together",
+     "note": "All three sentences are present, but on the page the 'forward cross step' sentence comes BEFORE 'thighs together ... caress the floor'. The submitted quote has them in the wrong order with an ellipsis; corrected quote above. Ladas, Northampton MA, 21 Oct 2011. Context is crossed walking ('cross behind or cross forward') in a feet class, not specifically the follower's cruzada. 'Toes closer than heels' is a reading of the 'A' shape, not stated."
+    },
+    {
+     "claim": "The left foot caresses the floor into place going into the cross; its travel is about half a normal step (2 to 3 ft); a fast pop belongs only to the superfast cross.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2008-March/007581.html",
+     "verdict": "confirmed",
+     "quote": "with the leader leading the rate of travel of her left foot - to the music - as it caresses the floor into place. ... the normal travel distance of her left foot (from first placement to second placement) is between two and three feet ... When being led to the cross, that \"normal\" travel distance is cut in half",
+     "number": "half of 2 to 3 ft, about 0.30 to 0.46 m",
+     "applies_to": "DG-182: floor contact (brush) during entry",
+     "note": "Verbatim, by Alex (tangofuego.us), 31 Mar 2008. Caveat: 'caresses the floor into place' appears in the sentence about leading the 'superslow' cross. It is not stated for every cross. The fast 'pop' quote is present: 'only applicable in the superfast cross'. The 2 to 3 ft figure is a forum estimate, not a measurement."
+    },
+    {
+     "claim": "Resting stance in the cross: instep of the right (back) foot angled against the heel of the left (front) foot.",
+     "url": "https://mailman.mit.edu/pipermail/tango-l/2007-November/005541.html",
+     "verdict": "confirmed",
+     "quote": "As for a stance, I prefer a position with the instep of my right leg angled against the heel of my left leg.",
+     "applies_to": "DG-182 end position (T7)",
+     "note": "Verbatim. Trini de Pittsburgh quoted by Alex, 23 Nov 2007, 'The Cross :: revisited'. She says 'leg', not 'foot', and gives it as a personal preference ('I prefer')."
+    },
+    {
+     "claim": "Cruzada entry: the follower slides the foot and transfers weight onto it; end position left in front of right, weight on left.",
+     "url": "https://fredosaurus.com/?p=83",
+     "verdict": "confirmed",
+     "quote": "W slides foot transferring weight to it.",
+     "applies_to": "DG-182 floor slide into the cross (T7)",
+     "note": "curl got HTTP 406. WebFetch got the page ('Cruzada, Fred Swartz') and quoted the sentence verbatim. The page summary says weight on the left foot with the right locked behind it, which matches. The text was read through WebFetch's model, not raw HTML. No path or height detail."
+    },
+    {
+     "claim": "Feet stay close to the floor and may appear to slide (silently); feet/ankles pass close to each other on each step.",
+     "url": "https://fredosaurus.com/?p=145",
+     "verdict": "confirmed",
+     "quote": "Altho feet should be close to the floor and even appear to slide on the floor ... The feet/ankles should pass close to each other when taking a step.",
+     "applies_to": "DG-182 low path; no number",
+     "note": "Through WebFetch (curl 406). Page 'Walking, Fred Swartz'. The full first sentence ends 'they should not make any sliding sound.' Applies to tango walking in general."
+    },
+    {
+     "claim": "Front ochos: follower's free leg, knees and ankles close; bringing ankles together immediately is a style choice.",
+     "url": "https://fredosaurus.com/?p=101",
+     "verdict": "confirmed",
+     "quote": "Follower's free leg, knees, ankles should be close. ... It's a style issue: some bring their ankles together immediately.",
+     "applies_to": "DG-182 and R1: how soon the free foot collects is style",
+     "note": "Through WebFetch (curl 406). Page 'Front Ocho, Fred Swartz'. Both sentences quoted verbatim. Context checked only as far as front ochos; I did not confirm the 'from the cross' framing."
+    },
+    {
+     "claim": "In collection the follower's free leg hangs loose with the foot touching the floor.",
+     "url": "https://www.argentinetangosoutheast.co.uk/tango-lexicon.html",
+     "verdict": "confirmed",
+     "quote": "let your free leg hang loose, foot touching the floor.",
+     "applies_to": "DG-182 junta: free foot on the floor (lift 0)",
+     "note": "Verbatim under 'collection / collecting the feet': 'Followers: do not transfer your weight ... leave your weight fully on your standing leg and let your free leg hang loose, foot touching the floor.' The entry covers collection in general, not the moment before the cross in particular."
+    },
+    {
+     "claim": "Round-dance Argentine tango: knees and ankles brush together as they pass in a level glide; woman's cross in the basic is XLIF.",
+     "url": "https://rounddancing.net/dance/figures/tangoArg.html",
+     "verdict": "confirmed",
+     "quote": "brush the knees and ankles together as they pass in a smooth, slinky, level glide.",
+     "applies_to": "DG-182 brush/glide; weak source (round dancing)",
+     "note": "Verbatim, preceded by 'With each step you collect the free foot and'. XLIF appears ('woman XLIFR' in the left foot basic; 'woman XLIF of R' in a variation). The literal words 'cross L in front of R' are not on the page, only the abbreviation. The source is choreographed round dancing, as flagged."
+    },
+    {
+     "claim": "Junta: each step begins and ends with ankles and knees close; the free foot's big toe stays on the floor and shaves it.",
+     "url": "https://sites.google.com/site/stevenjoannatango/home/argentine-tango-dance-body-mechanic",
+     "verdict": "weakened",
+     "quote": "Junta [Juntar] - to join, each step begins and ends with ankles and knees close to preserve balance and elegance",
+     "applies_to": "DG-182: floor contact with the big toe; no cm",
+     "note": "Both fragments are on the page, but they are NOT one passage. The Junta line is a glossary entry. 'to shave the floor like a cutting blade forward continuously' belongs to a separate description of a forward stride: 'using the big toe of the free hanging leg to shave the floor ...'. That is a generic forward walk, not junta or the follower's cross. Joining them with an ellipsis makes it look as though the junta entry says the toe shaves the floor. Each part holds up only on its own."
+    },
+    {
+     "claim": "Tanguito followers' note for the cross: torso first, then bring the free leg in to cross, then transfer weight to the front leg immediately.",
+     "url": "https://www.tanguito.co.uk/?p=20351",
+     "verdict": "confirmed",
+     "quote": "For the cross, you should first respond to the lead with your torso, hence closing your dissociation. Then bring your free leg in to cross. At the cross, immediately transfer your weight to your front leg, freeing your back leg to exit.",
+     "applies_to": "DG-182 order: torso first, then leg; no height",
+     "note": "Verbatim, with the torso-first sentence directly before it. Says nothing about height or path."
+    },
+    {
+     "claim": "Adults' median minimum toe clearance in normal walking is 10 to 20 mm.",
+     "url": "https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2021.612064/full",
+     "verdict": "confirmed",
+     "quote": "During normal walking (for adults) the median MTC was between 10 and 20 mm (5).",
+     "number": "10 to 20 mm",
+     "applies_to": "DG-182: walking bound for a ball/toe lift; 3.5 cm unsourced",
+     "note": "Verbatim. It is cited background (their ref 5), not this study's own result. Their own subjects gave 24.10 mm pretest and 18.95 mm post-test, and the elderly figure is below about 12.9 mm. This is walking biomechanics, not tango. I did not check the author list."
+    }
+   ]
+  }
+ ],
+ "failed": [
+  {
+   "lead": "collect-gap-in-pivot",
+   "failed": [
+    "No source found gives a centimetre figure for the gap between the follower's feet, ankles or heels during a pivot. Every source is qualitative: 'heels together', 'ankles close together', 'feet and legs together', 'ankles stick together like magnets', 'brush the knees and ankles together'. On this evidence the gap is touching or nearly touching, about 0 to 2 cm (my inference, not a sourced number).",
+    "The sources conflict on timing. tanguito says the heels stay together for the WHOLE pivot. Tango-L 006522 says the feet are collected only at one instant during the pivot. Fredosaurus calls it a style issue, with some followers trailing the free foot.",
+    "https://www.buymeacoffee.com/p/726689?l=de (Tango Space article on heels and ankles in pivots): WebFetch returned HTTP 403, so it was not quoted.",
+    "Laguna 2021, the biomechanical analysis of tango walking on ria.ua.pt, measures ankle distance. WebFetch could not decode the PDF, and curl failed on a self-signed certificate in the proxy chain, so no figures were read. It covers walking, not pivots.",
+    "Spanish searches ('tobillos juntos', 'talones juntos', 'pies juntos' with pivote) found no Spanish teaching page with relevant text.",
+    "Searches found no source on thighs or knees touching specifically in the giro or molinete. Fredosaurus 'knees, ankles should be close' (ocho) is the nearest.",
+    "https://bingweb.binghamton.edu/~gmckee/TangoTechnique.htm and Tango-L 006573: fetched, but nothing on foot distance in the pivot.",
+    "https://escuelatangoba.com/marcelosolis/argentine-tango-followers-technique-9-pivot-3/: only the definition of a pivot, nothing on foot distance."
+   ],
+   "refuted": 1
+  },
+  {
+   "lead": "collect-side",
+   "failed": [
+    "https://tangoandchaos.org/chapt_2secrets/15turntip (ECONNREFUSED)",
+    "https://www.tangomeet.com/carolina-bonaventura/individual-technique-tango-technique-for-followers-and-leaders/category/ocho,giro (404)",
+    "https://escuelatangoba.com/marcelosolis/author/admin/page/154/ (technique 10 'pivot and forward step' text not on that archive page)",
+    "https://www.tanguito.co.uk/?p=22594 (no technique detail)",
+    "https://red-daisy-tpf5.squarespace.com/blog/tango-turns-all-you-need-to-know-about-giro (nothing on feet or distance)",
+    "https://sites.google.com/site/argentinetangoinfairbanks/the-giro (no technique)",
+    "Spanish searches: no Spanish teaching source found that describes the follower's free-foot path or distance in the giro",
+    "No source found on whether the free foot passes in front of or behind the standing foot in the molinete forward step, or on media luna or vals-turn collect specifically",
+    "Reddit r/tango: no thread found on follower and leader foot clashes in the giro"
+   ],
+   "refuted": 1
+  },
+  {
+   "lead": "trailing-leg",
+   "failed": [
+    "https://www.fredosaurus.com/dance/tango/moves/molinete.html (404)",
+    "https://www.buymeacoffee.com/p/938876 (403; search snippet said ankles closed during pivots, not verified)",
+    "https://mastango.org/the-molinete-or-giro-and-the-media-luna/ (timeout; search snippet claimed the pivot after the side step is 180 deg, not verified)",
+    "https://thecurioustanguero.com/... direct curl blocked by Mod_Security (WebFetch summary used for the quotes above; quotes are from WebFetch's extraction, re-check before landing)",
+    "https://www.learningtango.com/Syllabus/Index.html (404; search snippet said hips perpendicular to travel in side steps, not verified)",
+    "http://users.skynet.be/fa550465/content/tango/structure/giro-molinete.html (empty)",
+    "https://escuelatangoba.com/marcelosolis/... follower technique page (no matching text extracted)",
+    "https://www.layuega.com/giros.htm (no matching text)",
+    "No Howcast transcript or YouTube description for the giro side step found",
+    "No source gives a numeric offset for the 'a bit away' side step or a numeric trailing-leg position; no FWF/Naveira/Castro passage on the trailing leg found",
+    "Summary: sources split. tangoe14, tangoinprogress and neunmalsechs say hips (and feet) face him on the side step and the hip turn comes in the pivot afterwards; tangoe14 and Tanguito collect before the pivot; tangobreath instead keeps the trailing leg extended, lagging into the pivot. Curious Tanguero alone gives a direction for moving the side step away (only before a forward step); before a back step it says closer."
+   ],
+   "refuted": 5
+  },
+  {
+   "lead": "giro-distance",
+   "failed": [
+    "tangoandchaos.org (www, draft, chapt_6school/3womansarm, 33embrace): connection refused",
+    "users.skynet.be Tango Secrets giro-molinete page: timeout",
+    "mastango.org molinete and media luna page: timeout",
+    "tangotopics.com follower molinete: paywalled, no relevant text",
+    "tango-l 2006-July/001100: does not contain the 'space her body could not occupy' passage the search snippet attributed to it",
+    "tango-l 2007-July/004522, 2007-March/003233, 2008-June/008526, 2008-January/006462: no embrace-distance or arm statements for giros",
+    "fredosaurus ?p=94: no giro shoulder-dissociation text",
+    "bingweb.binghamton.edu TangoTechnique: nothing giro-specific",
+    "en.wikipedia.org Close_embrace: no V or giro text",
+    "No source found giving a centimetre number for opening the embrace in the giro, or a specific statement that her left hand slides to his shoulder or arm during the giro itself (only for close-to-open transitions). Not searched: YouTube or Howcast descriptions, FWF e-book, Naveira, Castro."
+   ],
+   "refuted": 0
+  },
+  {
+   "lead": "hand-in-giro",
+   "failed": [
+    "https://tangoandchaos.org/chapt_6school/3womansarm (and the .htm form): ECONNREFUSED from WebFetch, curl returned 'Bad Gateway'. The site is down. The key 'arm down onto his right shoulder' passage is unverified.",
+    "https://www.tangoandchaos.org/chapt_6school/33embrace.htm: ECONNREFUSED. A search snippet says 'A giro ... forces them to open the embrace and create some space between them', but this is unverified.",
+    "https://draft.tangoandchaos.org/pages/06/06_33_embrace: ECONNREFUSED",
+    "https://tangoandchaos.org/chapt_6school/31outsidelines2: ECONNREFUSED",
+    "https://web.archive.org (Tango and Chaos mirror): blocked for WebFetch",
+    "https://tangomeet.com/sebastian-arce-mariana-montes/it-is-all-around-us-turns: HTTP 404",
+    "https://tangotopics.com/tango-contortion/: rest of article is members only; the giro part, if any, was not read",
+    "https://en.wikipedia.org/wiki/Close_embrace and Figures_of_Argentine_tango: nothing on the arm in turns. A search summary claimed 'enrosques easier with flexibility in the embrace', but the page does not contain 'flexibility'. Treat that as a search engine fabrication.",
+    "https://www.tanguito.co.uk/?p=22594, https://www.argentinetangosoutheast.co.uk/tango-lexicon.html, https://bingweb.binghamton.edu/~gmckee/TangoTechnique.htm, Tango-L 2007-July/004593, 2007-July/004516, 2007-July/004522, 2008-March/007335, 2008-October/009185, 2010-September/011759: read, nothing on her hand moving during giros",
+    "Spanish searches (brazo izquierdo, abrazo, giro, elastico/se abre): no relevant teaching source found",
+    "reddit r/tango: no thread surfaced in searches"
+   ],
+   "refuted": 1
+  },
+  {
+   "lead": "cruzada-entry",
+   "failed": [
+    "SYNTHESIS: no source gives a height in cm for the follower's foot going into the cruzada. Every source that describes the path keeps the foot on or near the floor ('caresses the floor into place', 'slides foot', 'caress the floor', 'close to the floor'). The only lift that is sourced is the HEEL, raised by bending the knee (Ladas: 'Lift our heel by bending our knee to get past the other knee'; Christopher: lands ball first, 'heel up'). Her own legs touch in the cross (calf on shin, thighs together, right instep against left heel). No source describes the foot passing over the standing instep in the air or going round the toe. A route with the ball of the foot on the floor, the heel lifted, the knee bent past the standing knee, and contact between her own legs fits the sources. A 3.5 cm lift of the whole foot is not sourced. The only nearby number is from walking: a 1 to 2 cm toe clearance (Frontiers 2021).",
+    "tangoandchaos.org (chapt_3search/14women, 16women, chapt_6school/25walkingrevisited) and draft.tangoandchaos.org: the connection was refused (ECONNREFUSED). Search snippets say her ankles 'brush' and 'slow as they pass', but I could not read or quote the pages.",
+    "web.archive.org: WebFetch cannot fetch from it, so the archived copy of tangoandchaos could not be used either.",
+    "tangology101.com 'The Structure of Tango Part I' PDF: the text streams are compressed and unreadable through WebFetch, and the sandbox refused to copy the saved file.",
+    "Howcast cross and cross system videos (Diego Blanco, Ana Padr\u00f3n): no transcript found. Miriam Leonardo 'TANGO CRUZADA 3 common mistakes' and Tango Space 'Perfecting your tango cross': only catalogue listings on fredosaurus ?p=83. The YouTube search page gave no results to WebFetch.",
+    "Winter 1992 MTC 1.29 cm: the Springer/BioMed Central (s12984-015-0052-2) and PMC pages redirected to logins or a browser check, and the core.ac.uk PDF returned 403. Seen only in search snippets and not verified.",
+    "Pages fetched with no detail on the foot path: escuelatangoba salida cruzada (Solis), escuelatangoba forward ocho, yangningyuan 'why women fail to do cruzada', Tango-L 2008-April 007632, 007686, 007648, 2007-August 004790, 004834, 2007-November 005467, 005543, 2008-March 007284, 2008-November 009384, 2008-February 006853, so-tango 'To Cross or Not to Cross', web.mit.edu class V notes, the wonderhowto cross page, tangostudent 2012 universal technique (only A and V shape wording), and tanguito ?p=23646.",
+    "tanguito ?p=20362 describes a different cross, a left-leg cross led by a sacada ('you should feel the leader's thigh gently displacing your leg to create the cross'). It does not apply to the standard cruzada.",
+    "The Human Kinetics 'six fundamental leg motions of the tango' URL returned a storefront page with no content.",
+    "Spanish searches: I found no Spanish teaching text on the foot path. La Gaceta 2009 ('Para la mujer, cruzar el pie izquierdo por delante del derecho (trabada)', meaning 'For the woman, cross the left foot in front of the right (locked)') was seen only in a search snippet and not fetched."
+   ],
+   "refuted": 0
+  }
+ ]
+}
