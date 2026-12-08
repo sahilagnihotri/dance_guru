@@ -3,6 +3,7 @@ The JSON files are the source of truth; rerun this only when changing these figu
 import json, math, os, sys
 
 import foot_routes
+import open_embrace
 
 def r3(v):
     v = round(v, 3)
@@ -142,7 +143,10 @@ def ochos(back, style="tango", beats=2):
             lead(llx, lly, lrx, lry, weights_l[i], torso=torso[i]),
             foll(flx, fly, frx, fry, weights_f[i], torso=180, a=fa[i], pivot=piv[i]),
             cues[i][0], cues[i][1]))
-    return step(idv, style, "intermediate", name, "open", notes, moves)
+    # Open embrace distance (DG-179): the first two ochos open it, and the dancer walking forward closes it on the
+    # third, him in the back ochos and her in the forward ones.
+    return open_embrace.apply(step(idv, style, "intermediate", name, "open", notes, moves),
+                              open_moves=[0, 1], closer="leader" if back else "follower")
 
 # Steps per full giro and their lengths (DG-60). Four steps of 90 degrees is the textbook molinete (Fredosaurus,
 # Tango E14, Katrin and Jorge, Tanguito, Wartluft, in documentation/research/2026-12-03-tango-geometry-research.json).
@@ -725,12 +729,19 @@ def ocho_cortado():
 
     start = {"leader": p(f(-0.06, 0, 0), f(0.06, 0, 0), "left", 0),
              "follower": p(f(0.06, 0.35, 180), f(-0.06, 0.35, 180), "right", 180)}
-    return step("tango.ocho.cortado", "tango", "intermediate", "Ocho cortado", "open",
+    # Close embrace (DG-179, research T13): the cut returns both dancers to the feet they started on, so the figure
+    # cannot stand open past its first step, and danced upright at the open distance it either crowds her feet or
+    # his legs. Fredosaurus (?p=118): it "can be done in either open or close embrace"; Dymek keeps chest contact.
+    return step("tango.ocho.cortado", "tango", "intermediate", "Ocho cortado", "close",
         ["A cut ocho: the follower starts a forward ocho, the leader stops it, and the follower turns back square before the couple walks on and closes.",
          "The cut is the pause and reversal on count 2. The follower's chest stays toward the leader while the hips pivot, as in a normal ocho.",
          "Choice made: this is the most commonly taught outline, a forward ocho step, a stop that squares the couple, then a walk and close. Teachers differ on the exact feet and on what follows the cut, so a teacher should check it."],
+        # Her chest in the cut stays square to his, which has turned -15: "The follower's chest stays toward the leader
+        # while the hips pivot" (the note below; Fredosaurus ?p=28), 30 deg off her feet at 135, inside the T4 60. Square
+        # to the room (180) put her left shoulder 0.12 to 0.16 m to his left, out of reach of his right shoulder blade
+        # (HumanRigTests.handsRestOnThePartnersBack at 1.81 to 2.32; measured 2026-12-08, agent-notes/content-r14.md).
         [(2, p(f(-0.06, 0, 0), f(0.06, -0.3, 0), "right", -15),
-          p(f(-0.1, 0.05, 135), f(-0.06, 0.35, 135), "left", 180, -45),
+          p(f(-0.1, 0.05, 135), f(-0.06, 0.35, 135), "left", 165, -45),
           "Step back with your right, turning your chest to the right", "Pivot and step forward with your left"),
          (2, p(f(-0.06, 0, 0), f(0.06, -0.3, 0), "left", 0),
           p(f(-0.1, 0.05, 180), f(-0.06, 0.35, 180), "right", 180, 45),

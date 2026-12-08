@@ -20,21 +20,10 @@ WALK = [
     "The figures do not show the chest moving ahead of the feet, the follower's small delay or the lifted heel, so follow the cues and these notes for those.",
 ]
 
-# DG-44 ruling (agent-notes/research-argentine.md, low confidence, so notes only): a chest surface gap of 0.03 to
-# 0.10 m, never more than 0.15 m (Tango-L 2007-07/004443; fredosaurus.com/tango/embrace). The 0.52 m spacing and
-# the lean stay as they are; the drawn chest gap has not been measured against that band. The first four notes are
-# the ones the lesson had (StepTechniqueTests.openLessonNoteNamesTheReachLimit checks the fourth).
-OPEN = [
-    "In the open embrace the torsos do not touch. The connection travels through the arms and the facing of the chests.",
-    "Common faults: the leader lifting his right shoulder, the follower's left arm floating off the leader's arm, and a limp arm on the joined hands side.",
-    "Where teachers differ: the follower's left hand may rest on the leader's upper arm, on his shoulder, or behind it. This lesson draws it on the outside of the upper arm near the shoulder.",
-    "These figures stand 0.52 m apart, foot centre to foot centre, 17 cm further apart than in the close embrace lesson. Each leans a little forward from the hips, chest toward the partner and hips back, which is what lets the arms reach across: standing upright, these figures could stand only about 0.43 m apart with his hand still on her shoulder blade. The distance and the amount of lean are a drawing choice, not a teacher's measurement. Ask your teacher to confirm how much space to leave and how much to lean.",
-    "How open is open: one teacher keeps one to two inches (3 to 5 cm) between the chests and shows a 6 inch space as what tango is not (Tango-L). Aim for a small gap between the chests, a few centimetres, and never as much as 15 cm. No source gives a lean angle.",
-]
+# The open embrace lesson's notes and distance moved to author_lesson_open.py (DG-179).
 
 NOTES = {
     "tango/tango.lesson.walk": WALK,
-    "tango/tango.lesson.embrace.open": OPEN,
 }
 
 

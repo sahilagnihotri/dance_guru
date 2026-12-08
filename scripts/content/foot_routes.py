@@ -52,7 +52,7 @@ ROUTES = {
     # 3): with his count 3 right one track out (DG-62) his left lands on the right's line, so it passes on the
     # inside lane (0.001 m centreline to centreline straight, clear with the lane; legs 0.0736 m either way).
     "tango.basic8": {("leader", 3): {}, ("leader", 4): {}},
-    "tango.sacada": {("follower", 1): {}},
+    "tango.sacada": {("follower", 1): {"beside": True}},
     "tango.ocho.cortado": {("follower", 2): {}},
     # Not routed, DEFER(DG-138):
     # - tango.sacada follower 5: the lane passes his right leg at 0.027 to 0.054 m (0.072 m margin), every shape tried.

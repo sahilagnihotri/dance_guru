@@ -1013,9 +1013,8 @@ struct HumanRigTests {
     /// lesson stand at most the sourced band apart: at the close distance a lean would bring the chests
     /// closer than the close embrace itself, and at the open embrace gap each partner is over their own
     /// axis (round 14 ruling T14, `Embrace.leanRoom`). Until round 14 the open lesson leaned 10 deg at
-    /// 0.52 m apart; it is left out here until it moves into the band (content-r14, DG-179), and that commit
-    /// takes it off `leaningLesson`.
-    static let leaningLesson: Set<String> = ["tango.lesson.embrace.open"]
+    /// 0.52 m apart; it now stands 0.48 m apart, in the band (DG-179), so no step is left out.
+    static let leaningLesson: Set<String> = []
     @Test func everyStepStandsUpright() {
         var checked = 0, openArms = 0
         for step in CouplePoseSolverTests.library where !Self.leaningLesson.contains(step.id) {

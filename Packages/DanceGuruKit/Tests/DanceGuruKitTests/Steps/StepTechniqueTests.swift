@@ -156,22 +156,22 @@ struct StepTechniqueTests {
         }
     }
 
-    /// The open embrace stands only a little further apart than the close one, because the figures' arms reach
-    /// no further with the leader's hand still on her shoulder blade. The note must say so plainly, give the
-    /// distance the data actually uses, and not pass that limit off as a teacher's choice.
-    @Test func openLessonNoteNamesTheReachLimit() throws {
+    /// The open embrace lesson stands at the open figures' distance, which gives the sourced chest gap of 4 to 6
+    /// inches (tangotopics; research R9 and T12, DG-179). The notes give the distance the data uses and how much
+    /// further apart than close embrace it is, cite the band and the Tango-L minority view, and ask a teacher to
+    /// confirm. No source gives a lean, so the note must not claim one.
+    @Test func openLessonNoteGivesTheSourcedDistance() throws {
         let step = try Self.bundled("tango.lesson.embrace.open")
         let apart = step.start.follower.left.pos.y - step.start.leader.left.pos.y
         let distance = String(format: "%.2f m", apart)
         let note = try #require(step.teachingNotes.first { $0.contains(distance) }, "no note gives the \(distance) distance")
-        #expect(!note.hasPrefix("Where teachers differ"), "the distance is a limit of the figures, not a teacher's choice")
-        #expect(note.contains("arms") && note.contains("reach"), "the note must name the figures' reach as the limit")
-        // The distance rests on the figures' forward lean (DG-44), and both are a drawing choice to check.
-        #expect(note.contains("lean"), "the note must say the figures lean to reach across")
-        #expect(note.contains("teacher") && note.contains("confirm"), "the note must ask a teacher to confirm the distance")
         let close = try Self.bundled("tango.lesson.embrace.close")
         let extra = Int(((apart - (close.start.follower.left.pos.y - close.start.leader.left.pos.y)) * 100).rounded())
         #expect(note.contains("\(extra) cm"), "the note must say how much further apart than close embrace (\(extra) cm)")
+        #expect(!step.teachingNotes.contains { $0.contains("lean") }, "no source gives a lean in open embrace (T14)")
+        let band = try #require(step.teachingNotes.first { $0.contains("4 to 6 inches") }, "no note gives the sourced band")
+        #expect(band.contains("tangotopics") && band.contains("Tango-L"), "the band note must cite both views")
+        #expect(band.contains("teacher") && band.contains("confirm"), "the note must ask a teacher to confirm the space")
     }
 
     /// Every lesson movement tells each role something different, and the notes say where teachers differ.

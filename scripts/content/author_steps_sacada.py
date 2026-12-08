@@ -8,6 +8,7 @@ counterclockwise. A foot facing angle a points along (-sin a, cos a); the dancer
 import json, math, os, sys
 
 import foot_routes
+import open_embrace
 
 
 def r3(v):
@@ -126,7 +127,9 @@ def parada():
         "The pasada is her step past his foot: she steps forward with her left over or around it, then turns to face him and closes her right.",
         "In this version the leader stays in place and lets her ocho around him, so his feet stay out of her way.",
     ]
-    return step("tango.parada", "beginner", "Parada with pasada", "open", notes, [
+    # Open embrace distance (DG-179): her ochos and the stop are danced at the open distance, his parada foot rests
+    # against her right where it now stands, and her pasada closes the embrace.
+    return open_embrace.apply(step("tango.parada", "beginner", "Parada with pasada", "open", notes, [
         (2, l1, f1, "Turn your chest left and draw your right foot back, weight stays on your left",
          "Pivot and step forward with your left around his left side"),
         (2, l2, f2, "Turn your chest right to lead her across",
@@ -139,7 +142,7 @@ def parada():
          "Step forward with your left past his foot"),
         (2, LEAD0, FOLL0, "Bring your right foot home beside your left, no weight",
          "Pivot to face him and close your right foot with weight"),
-    ])
+    ]), open_moves=[0, 1, 2, 3], closer="follower", contacts=[(3, "leader", "right", "right")])
 
 
 def heading(frm, to):
@@ -191,7 +194,9 @@ def sacada():
         "She does not react to the sacada. His step simply leaves her room to pivot to face his left and collect.",
         "He rocks back onto his left and closes his right, which opens the space again; she steps forward with her left to his front and closes her right to finish facing him.",
     ]
-    return step("tango.sacada", "intermediate", "Sacada", "open", notes, [
+    # Open embrace distance (DG-179): her ochos open it, his sacada step lands against where her left now stands,
+    # and her step back in front of him closes it.
+    return open_embrace.apply(step("tango.sacada", "intermediate", "Sacada", "open", notes, [
         (2, l1, f1, "Turn your chest a little left, weight stays on your left",
          "Change weight onto your left and pivot toward his right"),
         (2, l2, f2, "Turn your chest right to lead her across",
@@ -203,7 +208,7 @@ def sacada():
         (2, LEAD0, f4, "Turn your chest to face her and invite her back in front of you",
          "Step forward with your left in front of him"),
         (2, LEAD0, f5, "Stay with her as she closes", "Pivot to face him and close your right foot with weight"),
-    ])
+    ]), open_moves=[0, 1, 2, 3, 4], closer="follower", contacts=[(2, "leader", "right", "left")])
 
 
 def fw(a):
@@ -281,6 +286,14 @@ SAND_L1, SAND_BACK = (0.0, 0.30), 0.30
 # (measured 2026-12-07, agent-notes/content-r13.md): 5 degrees short of square.
 SAND_FT = 220
 
+# Weighted feet apart in the sanguchito's open movements (DG-179).
+# 0.44 throughout (measured 2026-12-08, agent-notes/content-r14.md): her chest cannot turn further toward him
+# (SAND_FT above is the arm reach limit, and the T4 clamp holds it within 60 degrees of her pelvis), so at
+# OPEN_APART his right hand rides 3.8 to 7.0 cm round the front of her back (HumanRigTests.handsRestOnThePartnersBack,
+# 3.5 cm). 0.46 still fails at beat 4.06; 0.44 passes and leaves the chests 0.052 to 0.077 m apart, in the lower
+# sourced reading (Tango-L, 1 to 2 in, open_embrace.py) rather than tangotopics' 4 to 6 in (main's ruling, 2026-12-08).
+SAND_APART = 0.44
+
 
 def sanguchito():
     # Sanguchito from a back ocho (Fredosaurus, taste4tango, Wartluft, Tanguito): his feet close on both
@@ -339,7 +352,10 @@ def sanguchito():
         "She can pause there to decorate. He pauses, his chest still, and lets her step forward with her right over his left foot when she is ready.",
         "The embrace opens during the figure to give her room. She ends by pivoting to face him and collecting; some teachers finish with a forward ocho instead.",
     ]
-    return step("tango.sanguchito", "beginner", "Sanguchito", "open", notes, [
+    # Open embrace distance (DG-179): her back step opens it; his feet close round her left where it stands, hers
+    # round his left, and his step in front of her closes it. Every open movement stands SAND_APART, nearer than
+    # OPEN_APART because her chest stays turned from him (see SAND_APART).
+    return open_embrace.apply(step("tango.sanguchito", "beginner", "Sanguchito", "open", notes, [
         (2, l1, f1, "Hold the embrace, weight stays on your left",
          "Pivot and step back with your left"),
         (2, l2, f2, "Lead her back step with your chest, weight stays on your left",
@@ -359,7 +375,9 @@ def sanguchito():
         (2, l8, f8, "Bring your left back toward your right and take your weight onto it",
          "Pivot on your right to face him and collect your left"),
         (2, l9, f8, "Close your right beside your left, no weight", "Wait on your right"),
-    ])
+    ]), open_moves=[1, 2, 3, 4, 5, 6], closer="leader", apart=SAND_APART,
+        contacts=[(2, "leader", "right", "left"), (3, "leader", "left", "left"), (5, "follower", "right", "left"),
+                  (6, "follower", "right", "left")])
 
 
 FIGURES = [parada, sacada, sanguchito]

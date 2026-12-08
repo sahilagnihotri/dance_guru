@@ -5,7 +5,7 @@
   "style": "tango",
   "level": "intermediate",
   "name": "Ocho cortado",
-  "embrace": "open",
+  "embrace": "close",
   "reviewed": false,
   "teaching_notes": [
     "A cut ocho: the follower starts a forward ocho, the leader stops it, and the follower turns back square before the couple walks on and closes.",
@@ -19,7 +19,7 @@
   "movements": [
     {"start_beat": 0, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, -0.3], "angle": 0}, "weight": "right", "torso": -15, "pivot": 0},
-     "follower": {"left": {"pos": [-0.1, 0.05], "angle": 135}, "right": {"pos": [-0.06, 0.35], "angle": 135}, "weight": "left", "torso": 180, "pivot": -45},
+     "follower": {"left": {"pos": [-0.1, 0.05], "angle": 135}, "right": {"pos": [-0.06, 0.35], "angle": 135}, "weight": "left", "torso": 165, "pivot": -45},
      "cue": {"leader": "Step back with your right, turning your chest to the right", "follower": "Pivot and step forward with your left"}},
     {"start_beat": 2, "beats": 2,
      "leader":   {"left": {"pos": [-0.06, 0], "angle": 0}, "right": {"pos": [0.06, -0.3], "angle": 0}, "weight": "left", "torso": 0, "pivot": 0},
