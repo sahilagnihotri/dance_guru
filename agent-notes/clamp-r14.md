@@ -126,3 +126,21 @@ keeping the place nearest round his back, before the old give (toward her should
   passes.
 - Correction to my earlier note: "no hand target rule can pass" held only at the 0.97 drawing limit; straightening
   the arm to 0.995 and lowering the hand to her shoulder height brings it in.
+
+## Item 3: ocho.cortado hands row (close, T13), measured, no fix possible in the arm targets
+
+Export DerivedData/clamp-r14-13 (HEAD 8abffad plus DerivedData/content-r14-open.patch via patch -p1), probe
+ProbeBackHand over beats 1.60 to 2.44, his frame from his chest middle:
+- Both leans 0. Her chest -180, his -13 to -15. Her left shoulder sits only 0.336 to 0.341 m in front of his chest,
+  but 0.123 to 0.158 m to his LEFT (in the giro.right case she was 0.5 m in front, 0.165 to his right). 1.39 m up.
+- onTheSide does fire (her arm 0.486 of 0.489) and puts the hand on his right flank at front 0.026 to 0.055, over
+  0.035 from about 1.66 to 2.38. It searches only his right side (the blade's side, never across his spine, the
+  DG-96 rule), because her hand's place in the close embrace is his right shoulder blade.
+- Geometry with the leader rig's chest (half width 0.2205, half depth 0.1444, 0.0169 forward), at her shoulder's
+  height, worst frame: every point of his right side at or behind 0.035 in front is at least 0.506 m from her
+  shoulder (88 deg: 0.523; 92 deg: 0.515; 96 deg: 0.506 at front 0.037), more than her straight arm (0.489). So no
+  arm target on his right side passes the gate, even fully straight. His left flank is in easy reach (0.33 to 0.39)
+  but her left hand on his left side is not a close embrace hold.
+- Cause: where her body stands. With the open embrace marks kept (HEAD's), labelled close, her chest is square to
+  the room while his turns 15 deg, and her left shoulder comes round to his left of centre, so her left arm has to
+  cross in front of him to reach his right side. It is content (marks or the label), not the arm rule.
