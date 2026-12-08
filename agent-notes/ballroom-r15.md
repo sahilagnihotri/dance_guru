@@ -99,3 +99,8 @@ Exports: ballroom-r15-h1 (HEAD 1e4b582 plus content-r13-probe/shod.patch), ballr
 - five.step F1 shod (0.002 into the foot at beat 1.60): FIVE_VIA[1] follower (-0.17, 0.12) clears it, 0.004 shod at
   1.62 and 0.005 bare at 1.01; five.step legs 0.083 shod, 0.085 bare. Falsified by the shod run at (-0.14, 0.12): 0.002
   into the foot.
+- ORT shod legs, bounded try on HEAD b2e9feb (exports ballroom-r15-h1 shod, h2 bare), F2_OFFSET (side, ahead), shod:
+  (-0.09, 0.0) legs 0.049 at 1.60; (-0.03, 0.0) 0.057 at 1.30 (left shins); (-0.06, -0.03) 0.050 at 1.60;
+  (-0.06, 0.03) 0.062 at 1.60 but her shod level 0.067, and (-0.06, 0.04) bare was 0.050 against the 0.045 bare
+  limit. His level stays 0.012 throughout. Landed value (-0.06, 0.0): shod 0.057. No offset gives 0.06 shod with her
+  bare level inside its pin. Her step 2 timing is not a content knob here (Q, staccato action). Held under DG-69.
