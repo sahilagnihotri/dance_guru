@@ -158,7 +158,76 @@ GIRO_STEPS, GIRO_BEATS = 4, [2, 2, 2, 1, 1]
 
 HOLD_RADIUS = math.hypot(0.06, 0.35)  # his standing left foot to her centre in the hold, 0.355 m
 
-def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=None, far_side_room=0.0, direction="left"):
+# DG-138, rulings T2 to T4 (agent-notes/research-r14.md). In a molinete she collects her free foot beside her standing
+# ankle, pivots, and steps straight out from there (R1; Fredosaurus "free foot immediately brought next to the working
+# leg", https://fredosaurus.com/?p=28; Solis "move the free foot forward aligned with your lower sagittal plane",
+# https://escuelatangoba.com/marcelosolis/argentine-tango-followers-technique-12-forward-ocho/). So each of her feet
+# takes the heading of the step that put weight on it, measured from the collect point to the landing mark, and not
+# 180 + phi, which pointed both feet at him and made every step a cross in her own frame.
+COLLECT_GAP = 0.08  # BodyDimensions.collectGap: one ankle breadth (ANSUR II, R1), the collect point's centreline
+# T4: the pelvis turns at most 45 degrees from the standing foot toward the chest (unsourced amount) and the chest at
+# most 60 from the pelvis (Myers 2008, elite golfers' torso to pelvis separation 45.6 to 61.8 deg). Whatever is left
+# turns her chest off facing him ("chest facing the leader as much as possible", https://fredosaurus.com/tango/giro/).
+PELVIS_FROM_FOOT, CHEST_FROM_PELVIS = 45.0, 60.0
+
+def wrap180(d):
+    return (d + 180) % 360 - 180
+
+def step_heading(stand, mark, kind, moving, near):
+    """The heading of a straight step from the collect point to `mark`, wound to the value nearest `near`.
+    The collect point is `stand` plus COLLECT_GAP on the free foot's side, so in the step's own frame the mark lies
+    COLLECT_GAP to that side and ahead (forward) or behind (back) of the standing ankle, or square to its side
+    (side). Frame: forward is (-sin a, cos a), right is (cos a, sin a), as the app reads a foot's angle."""
+    vx, vy = mark[0] - stand[0], mark[1] - stand[1]
+    beta = math.degrees(math.atan2(vy, vx))  # the world angle of the standing ankle to the mark
+    s = 1 if moving == "right" else -1
+    if kind == "side":
+        h = beta if s > 0 else beta - 180
+    else:
+        off = math.degrees(math.acos(s * COLLECT_GAP / math.hypot(vx, vy)))
+        h = beta - off if kind == "forward" else beta + off
+    return min((h + 360 * n for n in range(-4, 5)), key=lambda c: abs(c - near))
+
+def chest_toward(heading, target):
+    """Her pose torso: `target` (square to him), turned back toward the feet' `heading` by as much as the T4 clamp
+    asks (PELVIS_FROM_FOOT + CHEST_FROM_PELVIS at most from the feet)."""
+    cap = PELVIS_FROM_FOOT + CHEST_FROM_PELVIS
+    return heading + max(-cap, min(cap, wrap180(target - heading)))
+
+def straight_steps(start, moves, kinds, turns):
+    """Re-author her poses in `moves` (tuples (beats, leader, follower, cue l, cue f)) with straight steps (T2), the
+    pivots that follow from them with the turn's sign (T3) and her chest square to him as far as T4 allows.
+    `kinds[i]` is "forward", "back", "side" or None (no travel: a weight change or the close), `turns[i]` the sign
+    of the hold's turn on that movement, used to wind the heading the turn's way. A movement with no travel keeps
+    her heading; the last (the close) keeps its authored feet, square to him as in the hold, and its pivot is the
+    exit turn to face him. Marks never move (T1). The pivots are main's geometry from sourced cues, not a quote: the
+    giro's +180, +180, 0, 0 (Fredosaurus 'front+pivot, side+pivot, back, side'; FWF book p.150 'pivot of around 90
+    degrees' against the partner); the small counter pivots after the back and side steps, and every vals.turn and
+    media luna pivot amount, are unsourced (T3)."""
+    feet = {"left": tuple(start["left"]["pos"]), "right": tuple(start["right"]["pos"])}
+    h = start["left"]["angle"]
+    out = []
+    for i, (beats, L, F, cl, cf) in enumerate(moves):
+        moving = F["weight"]
+        standing = "right" if moving == "left" else "left"
+        mark = tuple(F[moving]["pos"])
+        if i == len(moves) - 1:
+            F = dict(F, pivot=r3(F[standing]["angle"] - h))
+        else:
+            if kinds[i] is not None:
+                nh = step_heading(feet[standing], mark, kinds[i], moving, h + 90 * turns[i])
+                assert math.hypot(mark[0] - feet[moving][0], mark[1] - feet[moving][1]) > 0.01, (i, "no travel")
+            else:
+                nh = h
+            F = pose({"pos": F["left"]["pos"], "angle": r3(nh)}, {"pos": F["right"]["pos"], "angle": r3(nh)},
+                     moving, chest_toward(nh, F["torso"]), pivot=nh - h)
+            h = nh
+        feet[moving] = mark
+        out.append((beats, L, F, cl, cf))
+    return out
+
+def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=None, far_side_room=0.0, direction="left",
+         straight=False):
     """Follower walks once around the leader, counterclockwise (to the leader's left) or, with
     `direction="right"`, clockwise (to the leader's right, the closed side of the embrace).
     The leader stays on his left foot (x -0.06) and turns on it, the right foot following; that standing
@@ -185,7 +254,8 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=N
     and end stay in the hold. How much room the far side needs depends on the embrace, the leader, his
     footwork and the tempo; 0 is the taught ideal of equal steps on a round circle.
     The last travelling step lands her right on its start mark and her left closes beside it without
-    weight, so she ends on her right, as the hold starts."""
+    weight, so she ends on her right, as the hold starts.
+    `straight` re-authors her feet, pivots and chest with `straight_steps` (DG-138, T2 to T4); the marks stay."""
     assert steps_per_turn in (4, 8), "sources give 4 or 8 steps per turn (6 would break the cycle)"
     assert direction in ("left", "right")
     first = first or ("forward" if direction == "left" else "back")
@@ -222,7 +292,7 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=N
     other = "back" if first == "forward" else "forward"
     side = "Side step with your"
     words = [cross[first], side, cross[other], side] if direction == "left" else [side, cross[first], side, cross[other]]
-    moves = []
+    moves, kinds = [], []
     prev = 0
     for k in range(1, steps_per_turn + 1):
         phi = sign * step_deg * k
@@ -237,6 +307,7 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=N
         F = pose(fl, fr, moving, 180 + phi, pivot=phi - prev)
         moves.append((lengths[k-1], L, F, "Stay on your left and turn your chest, letting your right foot follow",
                       f"{words[(k-1) % 4]} {moving}"))
+        kinds.append(words[(k-1) % 4].split()[0].lower())
         prev = phi
     turn = sign * 360
     L = pose(foot(ax, ay, turn), lfoot_r(turn), "left", turn)
@@ -245,6 +316,8 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=N
     F = pose(fl, fr, "right", 180 + turn)
     moves.append((lengths[-1], L, F, "Finish facing your partner, weight still on your left",
                   "Close your left foot to your right without weight"))
+    if straight:
+        moves = straight_steps(FOLL0, moves, kinds + [None], [sign] * len(moves))
     return step(idv, style, "intermediate", name, "close", notes, moves)
 
 def hold_turned(phi):
@@ -260,7 +333,7 @@ def hold_turned(phi):
         feet.append(foot(x, y, a))
     return feet
 
-def media_luna():
+def media_luna(straight=False):
     """Half a giro there and back (Dance Central's media luna; documentation/research/2026-12-03-new-steps-research.json,
     ochos-traspie-etc, 4b). Her left is free in the hold, so she goes to his left first: back left, side right
     across in front of him, forward left round to his left side, a half turn. Then she comes back the same way on
@@ -275,7 +348,7 @@ def media_luna():
         (0, "right", 1, "Finish facing your partner, weight still on your left", "Quick: forward with your right, back in front of your partner"),
     ]
     fl, fr = FOLL0["left"], FOLL0["right"]
-    moves = []
+    moves, turns = [], []
     prev = 0
     for phi, moving, beats, cl, cf in path:
         ll, lr, nl, nr = hold_turned(phi)
@@ -286,8 +359,15 @@ def media_luna():
         fl = {"pos": fl["pos"], "angle": r3(180 + phi)}
         fr = {"pos": fr["pos"], "angle": r3(180 + phi)}
         moves.append((beats, pose(ll, lr, "left", phi, pivot=phi - prev), pose(fl, fr, moving, 180 + phi, pivot=phi - prev), cl, cf))
+        turns.append(1 if phi > prev else -1)
         prev = phi
     moves.append((1, LEAD0, FOLL0, "Stay on your left", "Quick: close your left foot to your right without weight"))
+    if straight:
+        # DG-138 (T2 to T4): straight steps from the collect point. Coming back, her right's "back" step lands on the
+        # mark it already stands on (both are the hold turned 120 degrees), so it is a weight change without travel;
+        # a pre-existing authoring question for DG-4, kept without a source to change it.
+        kinds = ["back", "side", "forward", None, "side", "forward", None]
+        moves = straight_steps(FOLL0, moves, kinds, turns + [-1])
     notes = [
         "Media luna means half moon. The follower walks half way round the leader and back. Going, she steps back with her left, sideways with her right across in front of him, and forward with her left round to his left side. Coming back she does the same on the other feet: back with her right, side with her left, forward with her right, and closes her left.",
         "The leader turns in place on his left foot, his axis, turning his chest to the left and then back to the right, and keeps her in front of him. She circles his standing foot at the same distance all the way.",
