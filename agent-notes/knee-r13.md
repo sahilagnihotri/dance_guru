@@ -33,3 +33,47 @@ change 1 (agent-notes/body-r12.md, "DG-117 change 1"): `StyleAction.standingSink
 solver's `tallest()` cap and `PoseDetail.grounded(leader:...)`'s standing target by the sink (scaled to each
 dancer's legs), so the relaxation holds for both partners throughout. The probe reads the sink from
 DerivedData/knee-r13-sink.txt. Nothing in the tree.
+
+### Results (kit, swift-testing xml, 311 tests in 46 suites, 0 skipped every run)
+
+Baseline (sink 0) fails 3 issues that are main's uncommitted DG-175 / DG-178 diff, not this try:
+joinedHandsMeetPalmToPalm (0.109 to 1.010 between the shoulders), SacadaFamilyTests.holdSitsBetweenThemOnTheOpenSide
+sanguchito (known issue not recorded, along 0.172 to 1.010). 93 known issues. They repeat in every row below
+and are left out of the "new failures" column.
+
+| sink (m) | ballroom pause pelvis (solver) | pause knees from straight | solver walks pelvis low to high | new failures |
+|---|---|---|---|---|
+| 0 | 0.9473 | 15.8 to 16.8 deg | 0.8626 to 0.9491 | none (grounding jump 3.18 deg, gate 4) |
+| 0.0025 | 0.9456 | 17.2 to 18.3 | not printed | ballroomGroundingNeverJumps mannequin 8.18 deg (seed 5 follower right, beat 29.58) |
+| 0.005 | 0.9438 | 18.7 to 19.7 | 0.8626 to 0.9447 | grounding jump 8.89 deg (mannequin and human, seed 5 follower right, beat 29.56); sideStepKeepsRoomOverTheMargin 0.0759; ORT 0.0686 under the 0.072 margin (figureKeepsRoom..., everyFigureClearsTheMarginOrIsExempt) |
+| 0.010 | 0.9397 | 21.7 to 22.7 | 0.8626 to 0.9400 | grounding jump 10.1 to 10.8 deg; partnersLegsNeverMeet ORT 0.056, rock.turn 0.049, side.step 0.057 (thighs across sides, under the 0.06 floor); ballroomOnlyTheRightThighsComeCloser 0.049; exemptFiguresHoldTheirMeasuredGap rock.turn 0.0491 against 0.0649; margin tests |
+
+Drawn pelvis range (FEET-LEVEL, larger of mannequin and human), against the 0.02 target:
+
+| row | pin | sink 0 | 0.0025 | 0.005 | 0.010 |
+|---|---|---|---|---|---|
+| five.step F | 0.062 | 0.062 | 0.059 | 0.057 | 0.052 |
+| side.step F | 0.060 | 0.055 | 0.053 | 0.050 | 0.045 |
+| rock.turn F | 0.059 | 0.054 | 0.052 | 0.049 | 0.044 |
+| five.step L | 0.045 | 0.045 | 0.042 | 0.040 | 0.035 |
+| walks F | 0.041 | 0.043 | 0.040 | 0.038 | 0.033 |
+| ORT F | 0.042 | 0.037 | 0.035 | 0.032 | 0.027 |
+| walks L | 0.042 | 0.035 | 0.032 | 0.030 | 0.025 |
+| promenade L | 0.042 | 0.034 | 0.032 | 0.029 | 0.025 |
+| rock.turn L | 0.038 | 0.034 | 0.031 | 0.029 | 0.024 |
+| side.step L | 0.037 | 0.033 | 0.030 | 0.028 | 0.024 |
+| promenade F | 0.038 | 0.029 | 0.026 | 0.024 | 0.022 |
+
+### Finding
+
+- The relaxation takes off the TOP of the range only, about 1 mm of bob per mm of sink: the lows are set by reach
+  (solver walks low 0.8626 m at every sink; her stretched front leg 0.30 m ahead, body-r12), which a knee
+  relaxation cannot touch. So bringing every row under 0.02 needs about 4.2 cm of sink (five.step F) and walks F
+  alone about 2.3 cm, i.e. knees near 35 to 40 deg from straight, which is not "slightly relaxed".
+- Already at 2.5 mm (1.5 deg more knee) ballroomGroundingNeverJumps fails (8.2 deg against 4); at 5 mm the
+  leg margins go; at 1 cm partnersLegsNeverMeet fails in ORT, rock turn and side step. Same mechanism as
+  body-r12's change 1 (bent knees come forward into the partner, the pair grounding's shared pitch fraction
+  collapses).
+- No sink passes the gates, and none reaches the level target, so nothing is committed. Stride stays 0.30
+  (R3), no pin or bound raised. The source search gave no amount anyway.
+- What is left for DG-117 is the reach low itself (stride length or her trailing foot timing), not the stance.
