@@ -990,9 +990,9 @@ struct HumanRigTests {
         #expect(nearest >= 0.50)
     }
 
-    /// Only the open embrace lesson leans. Close and V stand upright, and so do the ochos and the ocho
-    /// cortado, which are danced in open arms but stand at the close distance, where a lean would bring the
-    /// chests closer than the close embrace itself (`Embrace.leanRoom`).
+    /// Only the open embrace lesson leans. Close and V stand upright, and so do the open figures: at the
+    /// close distance a lean would bring the chests closer than the close embrace itself, and at the open
+    /// embrace gap each partner is over their own axis (round 14 ruling T14, `Embrace.leanRoom`).
     @Test func everyOtherStepStandsUpright() {
         var checked = 0, openArms = 0
         for step in CouplePoseSolverTests.library where step.id != "tango.lesson.embrace.open" {
@@ -1011,17 +1011,20 @@ struct HumanRigTests {
         #expect(checked > 2000)
     }
 
-    /// The lean has room only as the bodies stand apart: none at the close distance, all of it from the
-    /// open lesson's, and no jump between.
+    /// The lean has room only as the bodies stand apart: none at the close distance or anywhere in the
+    /// sourced open embrace band (chest gap up to 0.15 m, 0.503 m apart, T14), all of it at the open lesson's
+    /// 0.52 m, and no jump between. The ramp is 17 mm, so the eased room rises at most 0.088 a millimetre;
+    /// a switch would jump by 1. (Until round 14 the ramp was 30 mm, bound 0.05.)
     @Test func leanRoomGrowsSmoothlyWithDistance() {
         #expect(Embrace.leanRoom(apart: 0.35) == 0)
+        #expect(Embrace.leanRoom(apart: 0.35 + 0.15) == 0)
         #expect(Embrace.leanRoom(apart: Embrace.leanFrom) == 0)
         #expect(Embrace.leanRoom(apart: Embrace.leanFull) == 1)
         #expect(Embrace.leanRoom(apart: 0.52) == 1)
         var last = 0.0, d = 0.40
         while d < 0.55 {
             let r = Embrace.leanRoom(apart: d)
-            #expect(r >= last && r - last < 0.05, "room jumps from \(last) to \(r) at \(d) m")
+            #expect(r >= last && r - last < 0.1, "room jumps from \(last) to \(r) at \(d) m")
             last = r
             d += 0.001
         }

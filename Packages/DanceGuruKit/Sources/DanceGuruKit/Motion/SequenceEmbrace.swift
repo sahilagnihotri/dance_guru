@@ -21,12 +21,22 @@ extension Embrace {
     /// close embrace itself (measured 2026-12-02: the ochos at 0.35 m leaned 10 degrees put the shoulders
     /// 0.21 m apart against 0.31 m upright), so figures danced in open arms at the close distance stand
     /// upright, and a couple that stands as far apart as the open embrace lesson leans fully.
+    ///
+    /// The open figures open to the open embrace gap (DG-179) and are danced upright there: "each partner is
+    /// over their own axis" in open embrace (round 14 ruling T14, agent-notes/research-r14.md, Wikipedia,
+    /// Figures of Argentine tango), and his hand at her side (T15) reaches without a lean. So no lean until
+    /// the bodies stand beyond the sourced band's widest gap: `leanFrom` is the close hold's 0.35 m apart
+    /// plus 0.15 m ("about 4 to 6 inches", https://tangotopics.com/topics-dictionary/open-embrace/) plus the
+    /// close hold's 0.003 m chest overlap, as content-r14 builds the open distance (scripts/content/
+    /// open_embrace.py). Until round 14 the lean began at 0.47 m, inside the band, and switched on and off
+    /// within the open figures at up to 93 degrees a beat (agent-notes/body-r14.md). `leanFull` is where the
+    /// open embrace lesson stands, which keeps its unsourced drawing lean.
     public static func leanRoom(apart: Double) -> Double {
         let t = min(max((apart - leanFrom) / (leanFull - leanFrom), 0), 1)
         return t * t * (3 - 2 * t)
     }
 
-    public static let leanFrom = 0.47, leanFull = 0.50
+    public static let leanFrom = 0.35 + 0.15 + 0.003, leanFull = 0.52
 
     /// How far the pelvis moves back, in metres, under a chest leaning `lean` degrees, so the body's weight
     /// stays over the feet. A drawing estimate: the upper body's centre of mass sits a little above the base
