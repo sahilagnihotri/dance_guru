@@ -40,3 +40,30 @@ exit 0; HumanFigureTests.sceneDrawsEachLessonsEmbrace passes (DG-186 fixed at 0f
 Falsified: HEAD's sanguchito JSON with the new held list fails follower 0 (0.033 m into, beat 1.32) and follower 1
 (0.032 m into, beat 2.25); the T10 JSON passes. Fixture without the pin fails "the probe's follower 1 is moved aside".
 Note: sanguchito follower 7 reads 0.017 m into on HEAD content too (the table records 0.010); not changed by T10.
+
+## 2026-12-08: T11 measured on top of T10 (export content2-r14-3, env toggles in its generator copy)
+
+Probe: DerivedData/content2-r14-3/.../Steps/ProbeC2.swift (export only), OwnFeetClearanceTests.worstDrawn for every
+sanguchito row under 0.01 and ClearanceMarginTests.minimum, one line. T10 baseline: leader 2 -0.023 (beat 4.33),
+leader 3 -0.023 (5.98), leader 4 -0.042 (6.74), follower 6 -0.034 (9.54), follower 7 -0.017 (10.74); legs 0.0746.
+
+| change | own feet | legs (gate 0.072 margin, 0.06 rule) | other |
+|---|---|---|---|
+| all four T11 items at once | leader 2, follower 6 clear | 0.012 at 9.65 (her right collecting over his left foot) | FeetMotion collect turning (L3), pitch snap |
+| L2 via removed | leader 2 clears | 0.065 at 4.70 | none |
+| L2 via (0.06, 0.12) or (0.16, 0.08) | leader 2 stays -0.022 | 0.075 | the via route goes through the collect point; his right turning toward 105 clips his left |
+| L2 via removed, his right's mark at 40 deg round her foot | leader 2 clears | 0.0720 (at the margin) | |
+| L2 via removed, mark at 35 deg (was 45) | leader 2 clears | 0.0789 | full kit otherwise green |
+| + L4 via removed | leader 4 stays -0.041 | 0.071 | |
+| + L4 via (0.09, -0.06) | leader 4 stays -0.041 | 0.0789 | |
+| + his right at 30 then 0 after the back step | leader 4 stays -0.036, new leader 7 -0.021 | 0.049 | fails the 0.06 rule |
+| + his right at 60 at the sandwich (was 105) | leader 3 clears (+0.005) | 0.0789 | 321 other tests green |
+| + L3 collect on (with 60) | leader 3 -0.034 | 0.0506 at 5.70, his left shin to her left shin | fails the 0.06 rule |
+
+Floor plan at the sandwich (T10 marks, his mark at 35): his right at 105 lies across his own left (centreline gap
+0.000, 0.013 to her left); 90: 0.000; 75: 0.021; 60: 0.051 (0.103 to her left); 45: 0.077. So leader 3 is a static
+overlap of his own feet, not a route: the collect cannot fix it, the angle does.
+Leader 4: at the collect point beside his standing left, his right's yaw is between its start and end angles and its
+toe points across his left foot; no via or end angle tried clears it inside the legs gate. Held.
+F6: her right collecting beside her own left lands on his left foot (it lies between her feet by design), legs 0.012.
+Collect false is right there; held.
