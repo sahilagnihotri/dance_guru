@@ -83,3 +83,21 @@ start (-0.586, 0) in the start frame, end one collect gap out behind or ahead, s
 - giro.left F2 and giro.right F1: the back steps after the +-188 to 194 deg pivots.
 - giro.right F4 and media luna F6: the closes, with the exit pivot to face him (+53 and -125) on the standing right.
 Next: measure the refusal reason per row on the export, after solver-r14's collect order lands.
+
+## Generator commit 6c9f8d4 (inert)
+
+straight_steps, step_heading and chest_toward are in author_steps.py, with a straight= flag on giro() and media_luna(),
+all off. All 26 figures regenerate byte-identical to HEAD. With the four flags on, the output is byte-identical to the
+probed JSON. This frees the file for content-r14. Each landing commit flips one flag and regenerates.
+
+## Export 2 (DerivedData/giro-r14-2): HEAD plus all four figures, plus the test (kit slot 2)
+
+316 tests, 100 failures, 0 skipped.
+- vals.turn own feet: 7 of 8 held rows clear (F0, F1, F2, F3, F5, F6, F7); F4 is still held. Across the four figures:
+  17 rows cleared, 5 still held (giro.left F2, giro.right F1 and F4, media.luna F6, vals.turn F4), none added.
+- GiroStraightStepTests passes on all four figures. Falsified: on export 1, where vals.turn was HEAD's JSON, the same
+  test failed with 10 issues on vals.turn only.
+- vals.turn new blockers: partnersLegsNeverMeet 0.052 m at beat 12.70, his right shin to her left shin, in F6 (forward
+  left after the -83.5 pivot, beats 12 to 15). This is the same pattern as media luna F2 (a forward step after a side
+  step with a large counter pivot), so likely the solver's pivot before collect (not probed yet). Margin 0.0520.
+  HumanRetarget hips/chest invariants: 10 plus 10 more (vals beats 5.2 to 5.8 and 13.9 to 15.1).
