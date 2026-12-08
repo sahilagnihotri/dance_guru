@@ -1035,21 +1035,33 @@ public struct CouplePoseSolver: Sendable {
     /// The ways the foot is tried by, in the standing foot's frame: in to the collect point beside the standing ankle,
     /// wider by up to 2 cm, and, where a mark lies nearly in line ahead of the standing toe or behind its heel, by a
     /// point beside that toe or heel first, so the free foot's heel clears the standing toe (or its toe the standing
-    /// heel) before it comes into line.
+    /// heel) before it comes into line. That point beside the toe or heel is tried level with it and then
+    /// `besideRouteBeyond` further out.
     static func besideRouteKnots(start: SIMD2<Double>, end: SIMD2<Double>, side: Double, collectGap: Double) -> [[SIMD2<Double>]] {
         var all: [[SIMD2<Double>]] = []
         let clearAhead = footAhead + footBack, clearBehind = -(footBack + footAhead)
         func inLine(_ p: SIMD2<Double>) -> Bool { besideRouteInLine(p, collectGap: collectGap) }
-        for wider in besideRouteWider {
-            let x = side * (collectGap + wider)
-            var knots = [SIMD2(x, 0.0)]
-            all.append(knots)
-            if inLine(start) { knots.insert(SIMD2(x, start.y > 0 ? clearAhead : clearBehind), at: 0) }
-            if inLine(end) { knots.append(SIMD2(x, end.y > 0 ? clearAhead : clearBehind)) }
-            if knots.count > 1 { all.append(knots) }
+        for beyond in besideRouteBeyond {
+            for wider in besideRouteWider {
+                let x = side * (collectGap + wider)
+                var knots = [SIMD2(x, 0.0)]
+                if beyond == 0 { all.append(knots) }
+                if inLine(start) { knots.insert(SIMD2(x, start.y > 0 ? clearAhead + beyond : clearBehind - beyond), at: 0) }
+                if inLine(end) { knots.append(SIMD2(x, end.y > 0 ? clearAhead + beyond : clearBehind - beyond)) }
+                if knots.count > 1 { all.append(knots) }
+            }
         }
         return all
     }
+
+    /// How much further out than the standing toe or heel the point beside it may be (DG-184). The ballroom walks
+    /// lengthened by round 14's ruling T8 (at least 0.297 m ankle to ankle in line, agent-notes/research-r14.md) put
+    /// the free foot in line past the standing toe or heel, and with the point level with it no row of theirs
+    /// clears (agent-notes/solver-r14.md); 0.03 m further clears six OwnFeetClearanceTests rows on the open reverse
+    /// turn's and the closed promenade's first two steps (with [0] they pass 0.017 to 0.032 m into the standing foot). A 0.06 m step also cleared side.step leader 3 but moved his pelvis
+    /// 0.071 m (FeetMotionTests pins 0.037) and brought the figure under its margin (0.073 m, ClearanceMarginTests),
+    /// so it is not tried (agent-notes/ballroom-r15.md).
+    static let besideRouteBeyond: [Double] = [0, 0.03]
 
     /// Whether a mark, in the standing foot's frame, lies nearly in line with it (under `collectGap` off its line,
     /// T6's 0.08 m band) and beyond its toe or heel by a whole foot, so a foot there overlaps no part of it.

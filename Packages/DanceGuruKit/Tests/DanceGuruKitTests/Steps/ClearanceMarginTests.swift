@@ -22,8 +22,7 @@ struct ClearanceMarginTests {
     /// The rule plus the room the foot path change needs.
     static let margined = LegClearanceTests.minimumClearance + 0.012
 
-    static let tight = ["ballroom.tango.open.reverse.turn", "ballroom.tango.side.step", "tango.sanguchito",
-                        "tango.ochos.forward"]
+    static let tight = ["ballroom.tango.side.step", "tango.sanguchito", "tango.ochos.forward"]
 
     /// The closest leg approach over one bundled step on its own, sampled every 0.05 beat after refit, the way
     /// LegClearanceTests samples it, and the beat and bone pair where it happens.
@@ -87,8 +86,16 @@ struct ClearanceMarginTests {
     /// step), measured 2026-12-08 with straight steps and his free right collected behind his standing left at her
     /// side-step landings (ruling U4: Wikipedia molinete; Fredosaurus leader footwork; agent-notes/giro2-r14.md). His
     /// free foot cannot move his standing shin, and the marks are T1's.
+    ///
+    /// DG-184 adds the open reverse turn (0.0660 m at beat 1.20, his left shin to her left shin; it was on `tight`),
+    /// measured 2026-12-08 (agent-notes/ballroom-r15.md). The pinch is static, beats 0.75 to 1.20, both standing: his
+    /// left has walked forward in CBMP 0.232 m, the shortest walk ruling T8 allows ("Tango walk, big step. Don't cut it
+    /// short", https://www.dancecentral.info/ballroom/international-style/tango/tango-technique), and stands 0.06 m
+    /// across and 0.03 m behind her standing left ankle, as in the rock turn above. Only his step length moves it: at
+    /// 0.30 m, in a probe, the figure came to 0.058 m and his pelvis moved 0.033 m against its 0.014 pin.
     static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649, "tango.ocho.cortado": 0.0612,
-                                           "tango.giro.right": 0.0662, "tango.giro.left": 0.0629, "vals.turn": 0.0644]
+                                           "tango.giro.right": 0.0662, "tango.giro.left": 0.0629, "vals.turn": 0.0644,
+                                           "ballroom.tango.open.reverse.turn": 0.0660]
 
     @Test func exemptFiguresHoldTheirMeasuredGap() throws {
         for (id, pinned) in Self.exempt.sorted(by: { $0.key < $1.key }) {

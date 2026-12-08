@@ -464,7 +464,7 @@ def _ort_steps_1_2(c, C, A):
     # CBMP puts the moving foot on the standing foot's line: his left lands straight in front of his right, her
     # right straight behind her left, each STEP1_CROSS past that line toward the other side.
     l1 = add(c.m["right"], (STEP1_FORWARD + CLOSE_BACK, fw(0)), (STEP1_CROSS, rt(0)))
-    f1 = add(c.f["left"], (-STEP1_BACK - CLOSE_BACK, fw(180)), (-STEP1_CROSS, rt(180)))
+    f1 = add(c.f["left"], (-STEP1_BACK - CLOSE_BACK, fw(180)), (-STEP1_FCROSS, rt(180)))
     c.move(Q, l1, a=0, torso=20, follower_angle=180, follower_torso=200, follower_to=f1,
            cue=("Left foot forward across your body, start turning left", "Right foot back across your body, start turning left"))
     # 2 Q: RF to side, a quarter turn between 1 and 2, backing DW. Lady LF to side and slightly forward, 3/8 turn,
@@ -530,7 +530,10 @@ ORT_FRAMES = [0, 30, 90, 135]
 ORT_TRAVEL = [(0.06, (0, 1)), (0.06, (0, 1)), (0.16, fw(-45))]
 BACK4, FINISH_MIX, L4_FRAME = 0.22, 0.7, 160
 IN_LINE_AHEAD, L4_AHEAD = 0.32, 0.40
-L2_OFFSET, F2_OFFSET = (0.0, -0.04), (-0.06, 0.04)
+# DG-184: her step 2 sits 0.04 m nearer her standing right than it did (F2_OFFSET was (-0.06, 0.04)). With the T8
+# step 1 her pelvis dropped 0.050 m between steps 2 and 3 (FeetMotionTests pins 0.042), the feet that far apart;
+# here 0.039 m. Unsourced, like the offset it replaces: the chart says only "LF to side & slightly fwd".
+L2_OFFSET, F2_OFFSET = (0.0, -0.04), (-0.06, 0.0)
 # Step 3 pairs her right foot with his left in this frame, and step 4 her left with his right in L4_FRAME:
 # his feet point 135 on both, and she stands a little round to his left of his foot, so the pair is far enough
 # apart on 4 for the 135 degrees both turn on 5. IN_LINE_AHEAD and L4_AHEAD are how far ahead of his foot.
@@ -549,8 +552,19 @@ IN_LINE_FRAME = 150
 # either way.
 ORT5_VIA_FROM_LEFT = (0.28, 0.0)
 # Step 1: how far his left lands in front of where it started, how far her right lands behind where it
-# started, and how far each crosses past the standing foot's line (0 is on the line).
-STEP1_FORWARD, STEP1_BACK, STEP1_CROSS = 0.145, 0.23, 0.0
+# started, and how far his and hers cross past the standing foot's line (0 is on the line).
+# DG-138, round 14 ruling T8 (agent-notes/research-r14.md): step 1 is a walk in CBMP, on the standing foot's line
+# ("placed on the line of the right foot", https://delta.dance/2021/11/complex-simplicity-of-tango/), and a tango walk
+# is a big step ("Don't cut it short", https://www.dancecentral.info/ballroom/international-style/tango/tango-technique).
+# On the line it must be at least 0.297 m ankle to ankle so heel and toe do not overlap (0.295 left her heel 1 mm
+# under the 0.046 m own feet gap). With the feet closed CLOSE_BACK apart that is 0.232 m from where each starts, for
+# him (was 0.145, 0.21 ankle to ankle, under a foot) and for her (was 0.23, 0.295).
+# DG-184: her right goes 0.04 m across her left foot's line, still CBMP, which is "on or across" the standing foot's
+# line (de Boer, http://dance.djurredeboer.nl/standard/tango/side_step.html; agent-notes/research-r14.md T8). On the
+# line her free left on step 2 passed 0.032 m into her standing right at beat 1.48 (OwnFeetClearanceTests, ORT follower
+# 1); across, it passes 0.004 m clear. The 0.04 is unsourced. His stays on the line. His left lands beside her
+# standing left, legs 0.066 m apart at beat 1.20, under the 0.072 margin (ClearanceMarginTests).
+STEP1_FORWARD, STEP1_BACK, STEP1_CROSS, STEP1_FCROSS = 0.232, 0.232, 0.0, 0.04
 
 
 def open_reverse_turn_outside(c, centres, frames):

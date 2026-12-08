@@ -203,21 +203,21 @@ struct OwnFeetClearanceTests {
     /// the collect point beside her standing right (agent-notes/content-r14.md). T10 took out tango.sanguchito follower 0
     /// and 1: her feet now stand apart before her back step instead of overlapping in line (agent-notes/content2-r14.md).
     /// T11 took out tango.sanguchito leader 2 (his right steps out by the beside route, no via) and leader 3 (his right
-    /// turned in to 50, no longer across his own left foot).
+    /// turned in to 50, no longer across his own left foot). DG-184 (round 15) took out the open reverse turn's leader 0
+    /// and follower 0 and 1: the T8 walk is long enough to step in line clear of the standing foot, the route's point
+    /// beside the standing toe or heel may lie 0.03 m past it (`CouplePoseSolver.besideRouteBeyond`), and her step 1
+    /// goes 0.04 m across her line, which clears follower 1 (agent-notes/ballroom-r15.md).
     static let throughToday: [String: Double] = [
         "ballroom.tango.back.corte leader 2": 0.037, // beat 3.54 sole 0.022 up, free foot pitched 4.9, deepest -0.044 along it
         "ballroom.tango.back.corte leader 3": 0.033, // beat 4.86 sole 0.023 up, free foot pitched 0.0, deepest -0.050 along it
         "ballroom.tango.back.corte follower 1": 0.022, // beat 2.52 sole 0.023 up, free foot pitched -9.5, deepest -0.050 along it
         "ballroom.tango.back.corte follower 2": 0.033, // beat 3.45 sole 0.024 up, free foot pitched -10.8, deepest 0.081 along it
         "ballroom.tango.five.step follower 7": 0.028, // beat 9.47 sole 0.025 up, free foot pitched -5.7, deepest 0.069 along it
-        "ballroom.tango.open.reverse.turn leader 0": 0.018, // beat 0.56 sole 0.020 up, free foot pitched 10.9, deepest -0.050 along it
         "ballroom.tango.open.reverse.turn leader 1": 0.038, // beat 1.41 sole 0.022 up, free foot pitched -16.8, deepest 0.119 along it
         "ballroom.tango.open.reverse.turn leader 2": 0.042, // beat 3.09 sole 0.021 up, free foot pitched -10.3, deepest 0.069 along it
         "ballroom.tango.open.reverse.turn leader 3": 0.036, // beat 4.39 sole 0.020 up, free foot pitched 6.7, deepest -0.050 along it
         "ballroom.tango.open.reverse.turn leader 4": 0.037, // beat 5.51 sole 0.024 up, free foot pitched 6.1, deepest -0.038 along it
         "ballroom.tango.open.reverse.turn leader 5": 0.030, // beat 6.89 sole 0.024 up, free foot pitched -6.3, deepest -0.050 along it
-        "ballroom.tango.open.reverse.turn follower 0": 0.021, // beat 0.56 sole 0.020 up, free foot pitched -10.9, deepest 0.169 along it
-        "ballroom.tango.open.reverse.turn follower 1": 0.034, // beat 1.47 sole 0.025 up, free foot pitched 7.7, deepest -0.050 along it
         "ballroom.tango.open.reverse.turn follower 3": 0.030, // beat 4.54 sole 0.022 up, free foot pitched 4.9, deepest -0.050 along it
         "ballroom.tango.open.reverse.turn follower 4": 0.033, // beat 5.37 sole 0.017 up, free foot pitched -9.8, deepest 0.081 along it
         "ballroom.tango.promenade leader 0": 0.021, // beat 0.58 sole 0.017 up, free foot pitched 11.6, deepest -0.050 along it
