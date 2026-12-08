@@ -67,3 +67,17 @@ Leader 4: at the collect point beside his standing left, his right's yaw is betw
 toe points across his left foot; no via or end angle tried clears it inside the legs gate. Held.
 F6: her right collecting beside her own left lands on his left foot (it lies between her feet by design), legs 0.012.
 Collect false is right there; held.
+
+## 2026-12-08: T11 gated (export content2-r14-4 = HEAD 370bdfa + t10 + t10-fixture + t11 patches)
+
+Patches ready to land, in DerivedData: content2-r14-t10.patch (generator, sanguchito JSON, own feet rows),
+content2-r14-t10-fixture.patch (CouplePoseSolverTests, DG-171 fixture pins her m0 right at 225; waiting on main),
+content2-r14-t11.patch (on top of T10).
+T11 as landed in the patch: SANDWICH_OUT_VIA None, SAND_OUT_DIR 35 (his right's mark round her left, was 45),
+SAND_HR 60 (his right at the sandwich, was 105); collect false kept on L3 and F5/F6; SANDWICH_VIA kept.
+Kit (kit slot held): 318 tests with the eight noisy known issue tests skipped, then those eight alone: 326 in all,
+0 failures, 0 skipped. Own feet 63 held (leader 2 and 3 out). Legs 0.0789 at beat 4.75 (probe), over the 0.072 margin.
+App unit suite (test slot): 329 tests, exit 0.
+Falsified: T10's sanguchito JSON with the T11 held list fails leader 2 (0.023 m into, beat 4.32) and leader 3
+(0.023 m into, beat 5.98); T11's JSON passes.
+Held, with numbers above: leader 4 (0.041 to 0.042 m into in every try) and follower 6 (collect on gives legs 0.012).
