@@ -105,3 +105,53 @@ m5 of tango.media.luna, leader m0 to m7 of vals.turn, follower m0 of tango.media
 changed figure: giro.left 0.0638, giro.right 0.0675, media luna 0.092, vals.turn 0.0644 (all over the 0.06 rule, the
 exempt ones at or over their pins). solver-r14's worse legs came from holding her foot collected through the pivot on
 the old marks; this rest only times a foot that is already collected at the start.
+
+## 2026-12-08: DG-69 giro shod rows (T16), prototype
+
+HEAD 581ecfb+ (e1c0c97), shod overlay content-r13-probe/shod.patch (exports luna-r15-5 shod, luna-r15-4 bare).
+Shod baseline: giro.left 0.0457 at 7.30 (his right shin, her left shin, her close: the straight chord from her
+back cross at (0.29, -0.12) to the hold mark (0.06, 0.35) passes his right leg); giro.right 0.0502 at 6.15 (his
+left shin to her right thigh, her last cross behind).
+
+Opening alone (radius HOLD_RADIUS + d, giro() eases out and back), worst legs shod / bare:
+
+| d | giro.left | giro.right |
+|---|---|---|
+| 0 | 0.0457 / 0.0638 | 0.0502 / 0.0675 |
+| 0.02 | 0.0485 / 0.0678 | 0.0598 / 0.0784 |
+| 0.03 | 0.0500 / 0.0689 | 0.0541 / 0.0711 |
+| 0.04 | 0.0516 / 0.0704 | 0.0658 / 0.0846 |
+| 0.05 | 0.0535 / 0.0723 | 0.0698 / 0.0886 |
+
+giro.left needs its close routed: via a point on her circle halfway round from where the left leaves to where it
+lands, then her collect point (T2). The circle point's radius and angle hardly matter (0.37 to 0.43 m, 15 to 40
+deg all give the same numbers); the collect point alone does not do it (0.0599 shod at d 0.04). With the close
+route, shod / bare:
+
+| d | giro.left | giro.right |
+|---|---|---|
+| 0 | 0.0571 / 0.0638 | 0.0502 / 0.0675 |
+| 0.02 | 0.0669 / 0.0766 | 0.0598 / 0.0784 |
+| 0.025 | 0.0652 / 0.0717 | 0.0502 / 0.0672 |
+| 0.03 | 0.0708 / 0.0786 | 0.0541 / 0.0711 |
+| 0.035 | 0.0728 / 0.0818 | 0.0589 / 0.0760 |
+| 0.0375 | 0.0737 / 0.0831 | 0.0609 / 0.0779 |
+| 0.04 | 0.0747 / 0.0856 | 0.0658 / 0.0846 |
+| 0.0425 | 0.0756 / 0.0867 | 0.0667 / 0.0855 |
+| 0.05 | 0.0790 / 0.0913 | 0.0698 / 0.0886 |
+
+giro.right is not monotonic below 0.04 (its worst moves between 6.20 and 2.25). 0.0375 clears it shod by 0.9 mm,
+0.04 is the first round value that clears with room and stays clear above it. Candidate: GIRO_OPEN 0.04 (inside
+T16's 0.02 to 0.05), giro.left close routed (close_round()), giro.right opening only.
+
+Prototype luna-r15-6 (patch DerivedData/luna-r15-giro.patch, against 581ecfb files; author_steps.py byte for byte
+on HEAD first): GiroAxisTests now checks one opening per figure, the same at every landing within 0.005 m, along
+the line out to her centre (0.04 for the tango giros, 0 for vals.turn), and the hold distance on the hold marks.
+New GiroStraightStepTests.giroLeftCloseWalksRoundHerCircle. Bare kit: 329 tests, 0 failures, 0 skipped. Shod kit:
+giro.left 0.0747, giro.right 0.0658, no giro row fails; shod failures are the others' rows (ORT, cortado, own feet
+five.step F1, cortado F0, sacada F1 F5, media.luna F5, levels).
+Falsified: the new GiroAxisTests on HEAD's giro JSON fails 6 issues (movements 0 to 2 of both giros, want 0.04);
+the old GiroAxisTests on the new JSON fails 8.
+Both giros now clear 0.072 bare (0.0856, 0.0846), so their exempt pins in ClearanceMarginTests can go; without the
+pin, giro.left's margin then also guards the close route (0.0704 bare without it).
+New shod row (not a giro): tango.media.luna follower 5, own feet 0.004 at 6.65, shod only, also on HEAD.
