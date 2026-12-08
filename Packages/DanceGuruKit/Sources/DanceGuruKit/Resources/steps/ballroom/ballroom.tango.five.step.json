@@ -29,7 +29,7 @@
      "leader":   {"left": {"pos": [0.01, 0.145], "angle": 90}, "right": {"pos": [0.252, 0.227], "angle": 90}, "weight": "right", "torso": 60, "pivot": 90},
      "follower": {"left": {"pos": [0.143, 0.534], "angle": 270}, "right": {"pos": [0.07, 0.465], "angle": 270}, "weight": "left", "torso": 240, "pivot": 90},
      "cue": {"leader": "Right foot to the side and a little back, turning a quarter left", "follower": "Left foot to the side, turning a quarter left"},
-     "via": {"follower": [[0.21, 0.345]]},
+     "via": {"follower": [[0.24, 0.345]]},
      "collect": {"leader": true, "follower": false}},
     {"start_beat": 2, "beats": 1,
      "leader":   {"left": {"pos": [0.552, 0.227], "angle": 90}, "right": {"pos": [0.252, 0.227], "angle": 90}, "weight": "left", "torso": 70, "pivot": 0.0},

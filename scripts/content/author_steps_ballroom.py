@@ -822,8 +822,11 @@ FIVE_PROM1 = 0.12
 FIVE_FPAIRED = True
 FIVE_ACROSS = (-0.06, 0.32)
 _NO_COLLECT = {"leader": False, "follower": False}
+# DG-69: her step 2 via point is 0.03 m further out than it was (-0.14, 0.12): in the court shoe and sandal overlay
+# (DerivedData/content-r13-probe/shod.patch) her left passed 0.002 m into her standing right at beat 1.60; at -0.17 it
+# clears by 0.004 m shod and 0.005 m bare (agent-notes/ballroom-r15.md). A clearance route, unsourced like the rest.
 FIVE_VIA = {
-    1: {"follower": [(-0.14, 0.12)]},
+    1: {"follower": [(-0.17, 0.12)]},
     2: {"leader": [(-0.08, -0.27)]},
     3: {"leader": [(0.08, 0.27), (0.08, -0.27)]},
     6: {"leader": [(0.10, 0.0), (0.08, 0.32)], "follower": [(-0.05, 0.30)]},
