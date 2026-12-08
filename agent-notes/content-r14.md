@@ -219,3 +219,33 @@ DG-69 rows, shod:
 
 Under T16 the giros still fail shod, so the FWF-cited elastic opening of giro() (gap 0.025 to 0.05) is the next
 step. giro() belongs to giro2-r14. The sanguchito at 0.44 is still 0.001 under the margin shod.
+
+## Handover for content2-r14 (T10, T11 on tango.sanguchito)
+
+Generator: sanguchito() in scripts/content/author_steps_sacada.py. Regenerate with
+`python3 author_steps_sacada.py <dir> tango.sanguchito` into a scratch dir, then copy only that JSON.
+
+Sandwich anchors (moving any of these re-tunes the whole figure):
+- SAND_L1 (0.0, 0.30): her left after the back ocho. His O (outside, along unit(45) by SANDWICH_OUT 0.128) and
+  I (inside, along unit(255) by 0.12) are built from it, and so is her back step R2 (SAND_BACK 0.30 along fw(270)).
+- His right steps back to B (SANDWICH_BACK 0.35, SANDWICH_BACK_SIDE 0.05); HL_TURN, SANDWICH_VIA and
+  SANDWICH_OUT_VIA route his feet; her close C and pasada P are built from I and his left's heading hl.
+- SAND_FT 220: her chest. It is the arm reach limit (225 misses by 1.9 cm, HumanRigTests.armsReach...).
+- SAND_APART 0.44: the open distance (main's ruling: band 0.025 to 0.1016 for this figure only, chosen by his
+  right hand's reach, HumanRigTests.handsRestOnThePartnersBack; 0.46 fails at beat 4.06).
+- SAND_FEET (225, 270, 248.8, 248.8) and SAND_LA6 292: T5 straight steps (StraightStepTests rows 1 and 6).
+  CouplePoseSolverTests.moveAsideEndingOnItsMarkIsNotACrash pins its own angles to 270, so it no longer follows these.
+
+What T10 and T11 must keep: partner legs at least 0.06 (bare today 0.0600025 at beat 6.15, his right shin to her
+left shin, exactly at the floor); content margin 0.072 (bare 0.075 at 6.50; shod 0.0708, DG-69); arm reach 1 cm;
+hand behind her back 3.5 cm; chest band above; StraightStepTests within 0.5 deg; open_embrace.apply with
+open_moves [1..6], closer leader, the four named contacts; OwnFeet held count only shrinks, a row counts as
+clear only if clear at floor level too (the test measures floor slides).
+
+Known issues in the figure today:
+- OpenEmbraceDistanceTests contact "tango.sanguchito 3" (chests overlap 0.015, DEFER(DG-179)).
+- OwnFeetClearanceTests.throughToday: sanguchito leader 2, 3, 4 and follower 0, 1, 6, 7 (DEFER(DG-138)).
+- Shod margin 0.0708 under 0.072 (DG-69).
+T10 geometry: at F1 start her left sits 0.078 m along her right's line, 0.007 to its side (overlapping in line);
+the angles are already 45 apart. T11 rows: F6 and L3 collect false, L2 and L4 vias (research T11, low confidence).
+Probes: DerivedData/content-r14-probe/t5.py and t5solve.py.
