@@ -99,3 +99,37 @@ Falsified:
 - T4 dissociation clamp: landed by clamp-r14 (ec5c604), not done here.
 - Waiting on content-r14: the sanguchito open part (his hand 3.8 to 7.0 cm in front of her back at 5 frames on
   their patch), and the lesson if it moves into the band (leanFull 0.52 and the lesson lean tests follow it).
+
+## 2026-12-08 lean tests moved off the lesson (3133dd8), DG-180 shin (eba8a90)
+
+Lean tests (3133dd8, HumanRigTests only):
+- ocho.cortado out of the open figures superset (T13). The lesson lean tests now lean a synthetic couple: the
+  open lesson with the follower moved to 0.53 m apart (`leaningCouple()`), full open lean in every frame, worst
+  hand miss 0.0000 m, pelvises at least 0.565 m apart; shoulder 0.0637 m forward for a 10 deg lean.
+- everyStepStandsUpright skips `leaningLesson`, which content-r14's landing empties once the lesson stands at
+  0.48 m (their working tree already carries that line).
+- New leanIsContinuousInEveryStep: every bundled step plus the leaning couple, both roles, 0.01 beat steps,
+  bound 0.2 deg. On HEAD: worst 0.0 deg. On content's 06:29 patch: sanguchito 1.02 deg at beat 9.16 (its
+  movement 4 still at 0.52 apart); with 0.47 / 0.50 lean constants 0.99 deg at beat 9.31. Content's move of the
+  sanguchito to 0.44 clears it.
+- Gates: HEAD export 320 tests, before the leaningLesson set 128 failures all the lesson's 10 deg lean (expected);
+  with the set, HumanRigTests 34 passed, 1 known issue (DG-176). Content patch: 323 tests, 23 failures, all
+  sanguchito rows content is fixing.
+
+DG-180 shin tab (eba8a90; Skirt.swift released to me):
+- Measured the bundled meshes in the bind pose (scratch probe in an export): her shin vertex extents from the
+  bone, tenths 0.05 to 0.95: front 0.016 to 0.054 (0.021 to 0.023 at 0.25 to 0.45), back up to 0.112, side up to
+  0.070. His: front 0.036 to 0.062, back up to 0.106, side up to 0.077. The round 0.115 stood 0.098 m (her) and
+  0.076 m (him) proud of the mesh in front. Source: the bundled mesh, as for the thigh profiles; no ANSUR column
+  was needed (the CSV has calf circumference, no calf depth).
+- Rendered the classic dress and no dress from her side, tango.pause beat 0, on HEAD and with the fix
+  (DerivedData/body-r14-renders, cmp-side.png and zoom3.png): the bare leg has no tab; HEAD's skirt has a hard
+  dark notch at the front just below the knee; the fix leaves the front edge continuous, a soft shadow at the
+  knee where the thigh capsule ends (round 0.08 at the knee). Final look stays Sahil's (DG-154).
+- Fix: shin as a circle of `shinProfile` about a centre `shinBack` behind the bone, away from the toes
+  (Legs.toes: app from ball joints, kit from foot yaw; nil keeps a round shin of radius plus offset).
+- Test: HumanFigureTests.shinCapsulesFollowTheCalf (both roles): 0 shin vertices outside from 0.1 to 0.9, front
+  at most 0.018 / 0.017 m proud from 0.1 to 0.6 (bound 0.02). Falsified with the old round profile: fails at
+  0.098 / 0.076 proud. skirtCapsulesHoldHerLegs now checks the thighs only.
+- Gates: kit on HEAD 11daf90 plus Skirt.swift 322 passed, 0 failed, 0 skipped. App unit suite on e7cf47c plus the
+  three files: exit 0, 329 tests counted from the xcresult (no failures listed).
