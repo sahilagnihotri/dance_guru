@@ -127,3 +127,12 @@ Falsified (export DerivedData/giro2-r14-9):
   the pivot). Windowed: pass.
 - HEAD vals JSON: herFeetFollowTheStepLine fails on every vals step; own feet: exactly the 7 removed rows fail.
 - HEAD HumanRetargetTests with the new vals: "vals.turn declares a chest to pelvis cap of 90".
+
+## vals.turn landed: ddd8ad2
+
+Gate export DerivedData/giro2-r14-10 (HEAD bfe37db, after content2-r14's 63a027f): kit 327 tests, 0 failures, 114
+known issues, 0 skipped; own feet 55 held (HEAD 62); FEET-PIVOT late 0; collected pivots 14, none failing. App unit
+suite on DerivedData/giro2-r14-8 (HEAD 208aa3c plus the same files): exit 0.
+Still held under DG-181: tango.media.luna. With straight steps and his free foot collected behind him at any
+offset tried, the worst is his STANDING left shin to her left shin, 0.0129 m at beat 2.55 (straight steps alone
+0.0057 at 2.30, his right shin). His free foot cannot move it and the marks are T1's; no lever in the rulings.
