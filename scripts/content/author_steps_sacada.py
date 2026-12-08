@@ -113,15 +113,16 @@ PARADA_F4 = (65.7, 170.7)
 # (HumanRig's shod overlay) the step forward out of the pivot clipped the standing foot as it left: parada F4 0.001 m
 # into at beat 6.73 and sacada F5 0.010 m at 8.73. 0.10 m out clears both shod, and the bare kit is unchanged (329, 0
 # failed, 62 known). Both steps still land straight from the collect point (T5, StraightStepTests). The 0.10 is unsourced
-# tuning (agent-notes/sacada-r15.md, 2026-12-08). Sacada F1 (0.006 m shod) passes by foot_routes.py's lane, not here.
-BESIDE_VIA = {"parada4": (0.10, 0.0), "sacada5": (0.10, 0.0)}
+# tuning (agent-notes/sacada-r15.md, 2026-12-08). Sacada F1, her free right beside her standing left, takes 0.12 m:
+# straight from SACADA_A1 it was 0.013 m into shod (0.006 by the old lane), 0.003 at 0.10, clear at 0.12.
+BESIDE_VIA = {"parada4": (0.10, 0.0), "sacada5": (0.10, 0.0), "sacada1": (0.12, 0.0)}
 
 
-def beside_via(key, S, a):
+def beside_via(key, S, a, free="left"):
     v = BESIDE_VIA.get(key)
     if v is None:
         return {}
-    P = add(add(S, rt(a), -v[0]), fw(a), v[1])
+    P = add(add(S, rt(a), v[0] if free == "right" else -v[0]), fw(a), v[1])
     return {"via": {"follower": [[r3(P[0]), r3(P[1])]]}, "collect": {"follower": False}}
 
 
@@ -190,8 +191,16 @@ def heading(frm, to):
 # (135), inside T4's 105. Straight, her free foot no longer passes through her standing foot (OwnFeetClearanceTests;
 # measured 2026-12-08, agent-notes/content-r14.md). None keeps 90.
 SACADA_A5 = 51.2
-SACADA_A1 = 210
-SACADA_T1 = 125
+# DG-185 (round 15): her step forward across him on F1 runs straight from the collect point beside her standing left
+# (T5): her left lands and stands at 238.7 instead of 210, and her chest is 133.7, as near him as T4's 105 from her
+# feet allows ("Follower dissociates more and keeps chest toward the leader as much as possible", fredosaurus.com/?p=28;
+# 125 before was 113.7 off her feet). His chest on F1 turns -45 rather than -55: at -55 his right hand was 0.047 to
+# 0.051 m in front of her back at beats 3.87 to 4.26 (HumanRigTests, 0.035 allowed), -65 made it 0.073, -45 and -35
+# keep it on her back. -45 is the nearest to the old value that holds; the sources give no number for his turn.
+# Measured 2026-12-08 (agent-notes/sacada-r15.md).
+SACADA_A1 = 238.7
+SACADA_T1 = 133.7
+SACADA_L2 = -45
 
 # DG-179: his weight on the sacada step stands where her left was leaving, so the model, which puts each pelvis over
 # its weighted foot, brought the chests 0.020 m into each other there (OpenEmbraceDistanceTests, upright). Two sourced
@@ -222,8 +231,7 @@ def sacada():
     # Measured 2026-12-05 (agent-notes/content-r12.md). Unsourced sizes.
     R2 = around(-70, 0.41)
     park = (0.08, -0.15)
-    # Her feet turn 30 degrees toward the step, a little short of its line (about 48), so her hips do not
-    # swing a full quarter turn past her chest when she pivots back to face his left.
+    # Her feet turn toward the step, along its line from the collect point (SACADA_A1).
     a2 = SACADA_A1
     f1 = foll(L1[0], L1[1], -0.06, 0.35, "left", torso=180, la=a2, ra=180, pivot=a2 - 180)
     f2 = foll(L1[0], L1[1], R2[0], R2[1], "right", torso=SACADA_T1, a=a2)
@@ -238,7 +246,7 @@ def sacada():
     lc = (R2[0], R2[1] - 0.12)
     f3 = foll(lc[0], lc[1], R2[0], R2[1], "right", torso=110, a=a3, pivot=a3 - a2)
     l1 = lead(-0.06, 0, park[0], park[1], "left", torso=10)
-    l2 = lead(-0.06, 0, park[0], park[1], "left", torso=-55)
+    l2 = lead(-0.06, 0, park[0], park[1], "left", torso=SACADA_L2)
     l3 = lead(-0.06, 0, land[0], land[1], "right", torso=SACADA_LEAD_CHEST[0], ra=ha)
     l4 = lead(-0.06, 0, land[0], land[1], "left", torso=SACADA_LEAD_CHEST[1], ra=ha)
     l5 = lead(-0.06, 0, 0.06, 0, "left", torso=-60)
@@ -261,7 +269,7 @@ def sacada():
         (2, l1, f1, "Turn your chest a little left, weight stays on your left",
          "Change weight onto your left and pivot toward his right"),
         (2, l2, f2, "Turn your chest right to lead her across",
-         "Step forward with your right across in front of him"),
+         "Step forward with your right across in front of him", beside_via("sacada1", L1, a2, "right")),
         (2, l3, f3, "Step forward with your right into the space her left foot is leaving",
          "Pivot on your right to face his left and collect your left"),
         (1, l4, f3, "Rock back onto your left", "Wait on your right"),

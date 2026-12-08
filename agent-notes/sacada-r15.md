@@ -177,3 +177,21 @@ Fix: her free left passes one via point 0.10 m out beside her standing right ank
 - Bare full kit on f47e9c3 plus this: 329 tests, 0 failed, 0 skipped, 62 known.
 - App unit suite: passed. xcodebuild printed two empty "SwiftCompile failed with exit code 0" lines, then ran the tests, and the command exited 0.
 - Falsified (shod): HEAD's JSON fails parada F4 at 0.001 and sacada F5 at 0.010, from the first shod run above. The bare kit has no test that sees it; only the shod overlay does.
+
+## 2026-12-08 DG-185 part 2 and DG-69: sacada F1 straight, and clear in heels
+
+Main granted the foot_routes.py edit. I removed the ROUTES entry for tango.sacada follower 1 (the beside lane) and left a comment in its place.
+
+- F1, her right steps forward across him: standing left 238.7, was 210 (t5solve). Her chest is 133.7, was 125: 105 from her feet, "as much as possible" (?p=28).
+- His hand: with his chest at -55 on F1, his right hand sat 0.047 to 0.051 m in front of her back at beats 3.87 to 4.26 (HumanRigTests, 0.035 allowed). At -65 it was 0.073. At -45 and -35 the hand stays on her back. I landed -45, the nearest to the old value.
+- Shod: straight with no via, F1 was 0.013 m into her standing foot, against 0.006 by the old lane. A via 0.10 m out left 0.003; at 0.12 m it clears (BESIDE_VIA sacada1).
+
+Bare gate on a clean 747045f export plus these files: kit 329 tests, 0 failed, 0 skipped, 62 known. Own feet held 42. The app unit suite passed. HEAD has since moved only in TODO.md and Fixed.md (f1908b2).
+
+Shod own feet in my figures: none left. The shod full kit's remaining failures are ORT legs, the five.step level, giro.right margin and cortado F0, none of them mine.
+
+Falsified: with HEAD's sacada JSON, StraightStepTests sacada 1 is 27.4 deg off.
+
+Left in DG-185:
+- parada F1 is held (main's ruling);
+- parada F0 becomes a back-ocho parada (main's ruling), next.
