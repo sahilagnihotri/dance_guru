@@ -109,3 +109,5 @@ stop, so nobody has seen them pass.
 DG-133 CloudKit deploy, DG-22 TestFlight, device checks, on screen looks (DG-154, now including the skirt
 slit's thin light seam line), DG-77, DG-142, DG-3 recordings, and a design round for DG-138 own feet and
 DG-179 embrace distance.
+
+- xcodebuild -only-testing with a test function name runs 0 tests in this project; filter by suite (e.g. -only-testing:DanceGuruTests/HumanFigureTests) and read the count with the xcresult recipe above.
