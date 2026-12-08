@@ -32,3 +32,15 @@ Measured (filtered kit: partner legs, own feet, margins, level, grounding):
   forward left a bit wide toward her right elbow and with a little contra action, giving her his right side
   (woman back R). Then he closes right to left" (https://rounddancing.net/dance/articles/onefigure/tanpromlink.html),
   no length. No source found that gives a number for either link step or for her foot relative to his.
+- The route's side branches (start or end in line, side from the other mark) are what break back.corte (0.041):
+  with them off (T6's own branch only, plus the beyond knots) back.corte is 0.079 and 8 rows clear. The 0.06
+  beyond knot is what clears side.step L3 and breaks its level (0.071, pin 0.037) and its margin plus 0.01
+  (0.073): with beyond [0, 0.03] side.step is back to HEAD (0.092, level 0.033) and 7 rows clear: ORT L0, F0, F1,
+  promenade L0, L1, F0, F1. back.corte L2 and side.step L3 stay held.
+- Promenade level: placing link 2 from where link 1 actually lands (de Boer progressive_link.html note 2: "step 2
+  ... moves against LOD in relation to the placement of the LF") instead of from the 0.13 point: promenade leader
+  level 0.082 to 0.034 (pin 0.042), grounding jump 4.67 to 3.17 deg (the seed 7 jump was the promenade's). The
+  walks are unchanged (their link 1 is 0.13, so the same point). Promenade legs 0.066 at beat 0.75, the same static
+  pinch as the ORT (his left lands beside her standing left): under the 0.072 margin, needs a DG-143 exemption.
+- ORT follower level 0.050 against its 0.042 pin (route-only on HEAD marks 0.037): her pelvis bottoms 0.887 at beat
+  2.40 (late step 2 into step 3), from 0.937.
