@@ -56,3 +56,22 @@ Tried for m0: via points at the collect point before and after the pivot: own fe
 foot at beat 0.63; after only: 0.034 at 0.60 (the standing toe sweeps 125 deg by t 0.3 across the free side).
 Asked main (2026-12-08): the 0.25 is not touched; options (a) solver: besideRoute rests the foot at its collect knot
 while the standing foot pivots, (b) hold.
+
+## Prototype (export only, solver not landed): a collected pivot rests at its collect knot
+
+CouplePoseSolver.BesideRoute gets `rest (until, knot)`: where the route is a collected pivot
+(collectedThroughPivot), the free foot starts within collectedWithin of the standing ankle and the pivot starts at 0
+(no collectedPivot late start), the route clock runs start to the collect knot with a smoothstep ending at the pivot's
+end (`until`, the first sample where the standing yaw is within 0.01 deg of its last), then knot to end with a
+smoothstep. So the foot is collected, rides the pivot, comes to rest as the pivot ends, and steps out (R1, "collect,
+pivot, then step out", main's 2026-12-05 ruling the test encodes).
+- First form (every collected pivot route): media luna m0 passes, vals.turn m3 and m7 follower fail (widest 0.137 over
+  0.125): collectedPivot's own pass ran with pivotStarts 0 and took the rested route.
+- With pivotStarts 0 only: the same vals.turn rows fail. With the start within collectedWithin as well: 0 failures.
+- It changes 24 movements, all giro family: every leader pivot in giro.left, giro.right, media.luna and vals.turn
+  (his free foot collected through his pivot), and her first back step in media.luna m0 and vals.turn m0.
+- Kit (export with my content, the prototype and the probes): 330 tests, 0 failures, 0 skipped, 105 known issues
+  (HEAD 110); own feet 564 movements, 48 held (HEAD 53: media luna follower 0, 1, 2, 4, 5). giro.left legs 0.0638 at 6.35
+  (pinned 0.0629), giro.right 0.0675, vals.turn 0.0644, media luna 0.092 at 2.25. BACK-HAND tango.media.luna worst
+  0.0086 m in front at beat 6.929, arm 0.970 of reach (HEAD's media luna -0.0640): under the 0.035 gate, noted because
+  her chest at the end now turns with the straight steps.
