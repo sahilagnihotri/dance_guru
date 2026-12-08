@@ -108,3 +108,21 @@ from his chest middle (HumanRigTests.chestMiddle, unleaned), "front" = along his
   changed. Not kept.
 - Her chest yaw is not the lever: giro-r14 measured 0.0352 with her chest authored square, so the hand misses even
   facing him; the shoulder's depth comes from where her body stands at the F3 landing.
+
+## Item 2 landed: a7c45c1, her back hand stays on his side
+
+Main asked for an arm rule after all. Rule (HumanRetarget.onTheSide, her left hand in the close embrace only, via
+onBack roundTheSide: true): when his back is out of reach at the 0.97 drawing limit, her arm straightens to 0.995
+of its length and the hand slides on round his side up to 120 deg and up or down by up to 0.15 m (0.01 m steps),
+keeping the place nearest round his back, before the old give (toward her shoulder) applies. Amounts unsourced.
+- HEAD 6139118 plus the rule and test (DerivedData/clamp-r14-12): 320 tests, 0 failures, 0 skipped, 90 known
+  issues. Between that run and the commit only notes landed (724c510), HumanRig.swift unchanged.
+- HEAD df51c0d plus the rule plus giro-r14-5's giro.right JSON (clamp-r14-11): 320 tests, 2 failures, 0 skipped;
+  handsRestOnThePartnersBack passes; the 2 are own feet giro.right 2 and 3 no longer recorded (content's).
+  Probe: worst front 0.020 at 6.95 to 7.05, the hand at about 95 deg on his flank, 0.486 of 0.489 reach.
+- Test BackHandTests.backHandStaysOnHisSideWhenHerShoulderIsInFront: her shoulder 0.48, 0.496, 0.505 m in front
+  of his chest (tango.walk beat 0 leader), hand under 0.035 in front, within reach, on his body. Falsified: rule
+  off, fails at 0.042 (shoulder 0.505); the 0.48 and 0.496 rows pass either way on this leader pose. Restored,
+  passes.
+- Correction to my earlier note: "no hand target rule can pass" held only at the 0.97 drawing limit; straightening
+  the arm to 0.995 and lowering the hand to her shoulder height brings it in.
