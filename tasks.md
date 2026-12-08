@@ -3,7 +3,12 @@
 Last Updated: 2026-12-08
 
 ## CURRENT
-Round 14 closed 2026-12-08 on dcdbd73; every R14 worker released, nothing in flight. Rows below are the round's record.
+Round 15 running (2026-12-08): rows R15-*. Round 14 closed on dcdbd73; its rows below are the record.
+
+| R15-L | DG-181 media luna straight steps | author_steps.py media_luna() only; tango.media.luna.json; its test rows; agent-notes/luna-r15.md | luna-r15 (Opus) | in-progress | DG-181 |
+| R15-B | DG-184 ballroom in-line marks and route | author_steps_ballroom.py; ballroom JSON; CouplePoseSolver.swift, FootPath (solver, this round); ballroom test rows; agent-notes/ballroom-r15.md | ballroom-r15 (Opus) | in-progress | DG-184 |
+| R15-S | DG-179 overlaps, then DG-187, then DG-185 | author_steps_sacada.py, open_embrace.py; parada, sacada, sanguchito JSON; their test rows; agent-notes/sacada-r15.md | sacada-r15 (Opus) | in-progress | DG-179, DG-187, DG-185 |
+| R15-H | DG-69 heels: shod rerun, body and shoe fixes, then default on (main's word) | HumanFigure.swift, shoe/FootShape code, HumanRig.swift, HumanRetarget, Dissociation.swift, SequenceEmbrace; FootShapeHeelTests and body tests; agent-notes/heels-r15.md | heels-r15 (Opus) | in-progress | DG-69 |
 
 | ID | Goal | Owned paths | Owner | Status | Closes |
 |----|------|-------------|-------|--------|--------|

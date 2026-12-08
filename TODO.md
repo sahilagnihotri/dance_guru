@@ -3,6 +3,9 @@
 Last Updated: 2026-12-08
 Live version: none (nothing built yet)
 
+## 2026-12-08: round 15 running
+Sahil: "Do all these" for DG-181 media luna, DG-184 ballroom walks, DG-185 ocho family, DG-187 sanguchito, DG-179 overlaps, DG-69 heels. Workers (common rules agent-notes/brief-r15-common.md): luna-r15 (DG-181), ballroom-r15 (DG-184, owns the solver), sacada-r15 (DG-179 overlaps, DG-187, DG-185), heels-r15 (DG-69). Dispatch in tasks.md.
+
 ## 2026-12-08: round 14 closed
 Closed on dcdbd73: kit 327 of 327, 0 skipped, 110 known (own feet held 53, from 73); app unit 329, exit 0; UI suites exit 0 (on 93474e7; dcdbd73 changes only giro content and kit tests). Held items below each carry their numbers; next free ID DG-188. Handover: HANDOVER.md.
 
