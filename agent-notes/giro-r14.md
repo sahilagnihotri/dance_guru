@@ -210,3 +210,58 @@ construction), outside T6's band of under 0.08, so T6 adds nothing; the 17 clear
 not routed: giro.left F2, giro.right F1 and F4, media.luna F6, vals.turn F4.
 So none of the four figures can land under the current rulings. Main asked to rule: hold all four under DG-181
 (proposed) or a sourced change to the marks.
+
+## Design note for the next design round: what geometry would let the straight steps land. DEFER(DG-181)
+
+State kept: the helper is in author_steps.py at 6c9f8d4, flags off. The patches stay in DerivedData: giro-r14.patch
+(JSON for the four figures plus GiroStraightStepTests; apply with `patch -p1` in an export), giro-r14-generator.diff,
+and giro-r14-ownfeet-{giro.right,media.luna,vals.turn}.patch (14 rows). GiroStraightStepTests lands only with its
+content. Straight steps alone clear 17 own feet rows; they are blocked by partner legs and one hand gate.
+
+Floor plan positions at each blocked beat (metres, plan x right and y forward of the start hold; his axis, the
+standing left, at (-0.06, 0); computed from the straight-step JSON):
+
+1. giro.left, end of F1 (side step), beats 3.9 to 4.2, legs 0.010 (0.013 with the T4 clamp). Her right stands
+   at (-0.06, -0.35) behind him, and her left trails on its F0 mark (-0.41, 0.12), 0.586 m away. Her feet head 306.7,
+   so her left hip (plan, 0.09 off the pelvis) sits at (-0.114, -0.278), against (-0.150, -0.350) with HEAD's 360
+   heading. Her hip to foot line passes his right ankle (-0.18, 0) at 0.113 m in plan (0.143 with HEAD's hips), and the
+   thigh meets his right shin. Needed: about 5 cm more at the thigh. In plan that is her left hip back to about
+   HEAD's place, or the trailing foot off his right side. Opening the circle (T16) gives only 0.016 to 0.039 for d
+   0.01 to 0.06.
+2. giro.right, F3 landing, beat 6.97, hands gate. Her chest is turned 29 to 34 deg off square (T4 clamp). Her left
+   shoulder stands 0.458 to 0.509 m in front of his chest plane from 6.60 to 7.30; her reach is 0.474 at the 0.97
+   drawing limit (clamp-r14). Needed: her shoulder about 3 cm nearer his chest plane at that landing, or her chest
+   nearer square there. The landing is her right's own hold mark, so neither the eased radius (0.33, 0.32, 0.30:
+   legs 0.020, 0.044, 0.031) nor the chest (square gives 0.0352 against 0.035) reaches it.
+3. media.luna F2 (forward left), beats 2.0 to 2.6, legs 0.006 (0.008 with collect before pivot). Her standing
+   right is at (-0.363, -0.175) and his feet at the hold turned 120 to 180. The collect point after the -54.6 pivot is
+   (-0.292, -0.138), 0.178 m from his right ankle and 0.270 from his left. Before the pivot it is (-0.353, -0.096),
+   about 0.31 from both. The clash is her left shin against his right shin at the collect. Needed: about 5 cm more
+   shin room. As an estimate, not run: the collect after the pivot about 0.23 m or more from his right ankle.
+4. vals.turn F6 (forward left), beats 12.0 to 13.0, legs 0.052 (0.008 with collect before pivot). Her standing
+   right is at (0.290, 0.000) and his torso 270 to 315. The collect point after the -83.5 pivot is (0.216, 0.031),
+   0.224 m from his right ankle; before the pivot it is (0.251, -0.070), about 0.32 from both. Needed: about 1 cm
+   with the swept path today, about 5 cm with a collected pivot (estimate, not run).
+
+Sourced rules that collide here:
+- T1 (Fredosaurus square, TangoBreath corners, MIT equidistant; GiroAxisTests): her marks stay on the hold circle at
+  0.355, and every travelling step lands a foot 180 deg round him. In the media luna and vals.turn forward steps
+  this puts her standing foot at the side of his right foot when she collects.
+- T2 and R1 (collect beside the standing ankle, collectGap 0.08 from ANSUR, then a straight step): the collect point
+  lies 0.08 on the free side, here the side toward his feet in all three leg cases.
+- T3 pivots of -54.6 (media luna) and -83.5 (vals) turn that side further toward him; they follow from T1 and T2.
+- T4 (chest within 60 of the pelvis, pelvis at most 45 toward the chest, Myers): caps the chest at 105 from the
+  feet. That leaves giro.right's chest off square, which costs the hand its reach.
+- T17 (Yang, radius 0.15 to 0.30): points inward, which makes all of the above tighter. That is why HOLD_RADIUS
+  0.355 stands.
+- Hard gates: partner legs 0.06 and the 0.072 margin (an unsourced floor, R9), and the hands-on-his-back 0.035.
+Leads for the next round, each needing a source before any edit:
+- (i) A larger circle only during the media luna and vals forward steps. T16's opening is sourced only for the
+  giros, and measured on giro.left it does not clear.
+- (ii) A smaller collect gap during the pivot (heels together, Tanguito, FWF "ankles close"). Fewer than 0.08 m
+  between centrelines moves the collect point away from him by up to about 0.04, which is short of the 5 cm alone.
+- (iii) Her collect on the side away from him for those steps (a counter-rotated collect). Needs a technique source.
+- (iv) For giro.left F1, a sourced rule for a trailing side-step leg (hip not turned to the feet before the next
+  pivot).
+- (v) For giro.right, her hand on his flank when her chest is turned off him (main has ruled out loosening the gate
+  for this round).
