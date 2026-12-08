@@ -184,3 +184,22 @@ Rebuilt on 9782da9 (the first F5 patch was diffed across heels-r15's ee4d788 and
 hand in export luna-r15-12, only tango.media.luna.json regenerates differently). Bare kit 329 tests, 0 failures,
 0 skipped. Shod (luna-r15-13): own feet rows failing are cortado F0, sacada F1, sacada F5 only; media luna F5 clear.
 App unit suite exit 0. Falsified: movement 5's case fails on the old JSON (no authored route).
+
+## 2026-12-08: cortado F0 shod, free foot heading through the pivot (bounded solver probe, not landed)
+
+Exports luna-r15-14 (bare) and luna-r15-15 (shod) on 50bc043, CouplePoseSolver only. Rule A: the free foot's
+heading relative to the standing foot goes from its start mark's to its end mark's (smoothstep of the foot clock),
+so it turns with the standing foot's pivot instead of lerping its own marks (T2, feet together through the pivot).
+Applied to moveYaw and to besidePlan's freeAt; routes keep their own yaw.
+- All styles. Shod own feet: cortado F0 and sacada F5 clear, only sacada F1 left (0.006). Bare kit 8 failing issues:
+  vals.turn legs 0.008 at 3.75 (his right shin, her left shin; pin 0.0644), ORT legs 0.030 at 5.45, back.corte
+  0.036 at 3.55, ballroom right-thighs check 0.030, the margin list, rockTurnFirstStepMovesAsideSmoothly (aside 0).
+- Argentine styles only (ballroom keeps the lerp; the rule's source is Argentine tango technique): bare kit 2
+  failing issues, both vals.turn legs 0.0084 at 3.75. Media luna legs unchanged (0.091).
+- Why vals.turn breaks: his movement 2 (beats 3 to 6) has his free right start 0.1 m from his standing left at the
+  same relative heading it ends at (0 deg), so rule A turns it the whole 45 deg with his early pivot (done by 0.3)
+  while it is still on its start mark, swinging his shin into hers. The rule as written does not ask for "collected":
+  it follows the pivot from the start. A gated form (follow only the part of the pivot that happens while the free
+  ankle is within collectedWithin 0.125, an existing bound, returning to the marks' heading by the end) is the
+  next thing to try; his start at 0.1 m is inside 0.125, so it may well break vals.turn the same way.
+Held. No fitted threshold tried.
