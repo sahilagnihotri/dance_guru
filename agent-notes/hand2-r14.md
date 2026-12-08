@@ -69,3 +69,32 @@ the patched author_steps.py matches the tree byte for byte.
 - App unit suite (DanceGuruTests, 329 tests): 1 failure, HumanFigureTests.sceneDrawsEachLessonsEmbrace
   ("simd_distance(hand, closeTarget) > 0.05", one of the three embrace cases). Pre-existing: the same failure on a
   pristine f187a1c export (DerivedData/hand2-r14-head, xcb-hand2-r14-head). Not this change.
+
+## 2026-12-08 HumanFigureTests.sceneDrawsEachLessonsEmbrace (app), bisected and fixed
+
+The app suite was run as HumanFigureTests only, through test-slot.sh, on exports of each commit:
+- 18eb961^ passes, 18eb961 (T15) passes, 2451f51 (T14) passes.
+- b74a1c6^ passes, and b74a1c6 (DG-179 content: the open lesson stands upright at the open distance) FAILS. The
+  breaking commit is b74a1c6.
+
+Instrumented on HEAD (LESSON-HANDS print), open lesson, beat 3:
+- Both hands are drawn on their open targets, 1.3e-7 m from them. So the app does not misplace them.
+- Her left hand is 0.177 m from the close target.
+- His right hand is 0.029 m from the close target. At the upright open distance, his close embrace target lies within
+  0.03 of the T15 rib side target. The kit shows the same, 0.0098 m.
+- In the close lesson the two close computations differ by 0.034 m for his hand, because only one of them is given
+  the figure's shoulders. That is noise of the same size.
+
+Verdict: the test encoded the old geometry, and the app is right.
+
+Fix:
+- The "clearly away from the close target" check (still 0.05) now reads her left hand only, the hand that tells the
+  embraces apart.
+- His hand is still held to within 0.02 of its open target.
+
+Falsified: with the scene sabotaged to always draw the close embrace (CoupleView), HumanFigureTests fails, on both
+the 0.02 target check and her 0.05 check. Restored, it passes.
+- Note: `-only-testing:DanceGuruTests/HumanFigureTests/sceneDrawsEachLessonsEmbrace` runs 0 tests, so filter by
+  suite.
+
+App suite, HEAD 2b392b0 plus the fix: xcodebuild exit 0, 329 tests (xcresult testsCount), no failures.

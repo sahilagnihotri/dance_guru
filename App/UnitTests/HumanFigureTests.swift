@@ -257,12 +257,17 @@ struct HumanFigureTests {
         let want = HumanRetarget.embrace(step.embrace, leader: l, follower: f, leaderRig: lead.rig, followerRig: follow.rig,
                                          leaderShoulders: lead.shoulders(for: l), followerShoulders: follow.shoulders(for: f))
         let close = HumanRetarget.embrace(.close, leader: l, follower: f, leaderRig: lead.rig, followerRig: follow.rig)
-        for (figure, joint, target, closeTarget) in [(follow, "hand_l", want.followerLeft.hand, close.followerLeft.hand),
-                                                     (lead, "hand_r", want.leaderRight.hand, close.leaderRight.hand)] {
+        // Which hands tell the open embrace from the close one. Her left hand does: on his upper arm in the open
+        // embrace, on his back in the close one (0.18 m apart). His right hand no longer does: since the open lesson
+        // stands upright at the open distance (DG-179, b74a1c6) his close embrace target at that distance lies
+        // 0.03 m from the open one at her rib side (T15), so the check reads her hand only, never a wider margin.
+        for (figure, joint, target, closeTarget, tells) in [
+            (follow, "hand_l", want.followerLeft.hand, close.followerLeft.hand, true),
+            (lead, "hand_r", want.leaderRight.hand, close.leaderRight.hand, false)] {
             let hand = SIMD3<Double>(try #require(figure.position(of: joint)))
             #expect(simd_distance(hand, target) < 0.02,
                     "\(figure.role) \(joint) is \(simd_distance(hand, target)) m from the \(step.embrace) target in \(step.id)")
-            if step.embrace == .open {
+            if step.embrace == .open && tells {
                 #expect(simd_distance(hand, closeTarget) > 0.05,
                         "\(figure.role) \(joint) is only \(simd_distance(hand, closeTarget)) m from the close embrace target")
             }
