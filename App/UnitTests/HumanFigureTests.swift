@@ -332,9 +332,9 @@ struct HumanFigureTests {
     /// The skirt keeps clear of capsules, not of the mesh, so the capsules must hold the real legs, hers and,
     /// since the skirt clears his too (DG-169), the leader's. In the
     /// bind pose each body vertex is given to the nearest bone (legs, arms, spine); along each thigh (10 to 90
-    /// percent of the way from hip to knee) and the top half of each shin, in tenths, the farthest vertex from
-    /// the bone's axis must be within the smallest radius `Skirt` gives that tenth (`thighProfile`,
-    /// `shinProfile`, which were measured here).
+    /// percent of the way from hip to knee), in tenths, the farthest vertex from the bone's axis must be within
+    /// the smallest radius `Skirt` gives that tenth (`thighProfile`, which was measured here). The shins are
+    /// not round about the bone; `shinCapsulesFollowTheCalf` holds them.
     @Test(arguments: [Role.follower, .leader])
     func skirtCapsulesHoldHerLegs(role: Role) async throws {
         let follow = try await figure(role)
@@ -353,9 +353,7 @@ struct HumanFigureTests {
         }
         var report: [String] = [], failed = false
         let thigh = role == .leader ? Skirt.leaderThighProfile : Skirt.thighProfile
-        let shin = role == .leader ? Skirt.leaderShinProfile : Skirt.shinProfile
-        for (bone, profile, upTo) in [("thigh_l", thigh, 0.9), ("thigh_r", thigh, 0.9),
-                                      ("calf_l", shin, 0.5), ("calf_r", shin, 0.5)] {
+        for (bone, profile, upTo) in [("thigh_l", thigh, 0.9), ("thigh_r", thigh, 0.9)] {
             let me = try #require(bones.firstIndex { $0.name == bone })
             var band = [Double](repeating: 0, count: 10)
             for p in points {
@@ -379,6 +377,60 @@ struct HumanFigureTests {
         print("SKIRT-CAPSULES \(role) points \(points.count): " + report.joined(separator: "; "))
         #expect(points.count > 1000)
         #expect(!failed, "\(report)")
+    }
+
+    /// Each shin's capsule holds the calf behind the bone and stays close to the shin bone in front (DG-180):
+    /// every body vertex nearest a shin, from 0.1 to 0.9 of the way down it, lies inside its circle of
+    /// `shinProfile` about the centre `shinBack` behind the bone (away from the toes), and from 0.1 to 0.6,
+    /// where the skirt's hem and his legs meet it, the circle stands at most 2 cm in front of the mesh. The
+    /// round 0.115 m it replaced stood 0.09 m proud of her shin bone, a ridge down the front of the skirt.
+    @Test(arguments: [Role.follower, .leader])
+    func shinCapsulesFollowTheCalf(role: Role) async throws {
+        let f = try await figure(role)
+        let contents = try #require(f.model.model?.mesh.contents)
+        var points: [SIMD3<Double>] = []
+        for model in contents.models {
+            for part in model.parts { points += part.positions.elements.map { SIMD3<Double>(HumanFigure.turn.act($0)) } }
+        }
+        func rest(_ j: String) throws -> SIMD3<Double> { SIMD3<Double>(try #require(f.restPosition(of: j))) }
+        var bones: [(name: String, a: SIMD3<Double>, b: SIMD3<Double>)] = []
+        for (a, b) in [("pelvis", "spine_01"), ("spine_01", "spine_02"), ("thigh_l", "calf_l"), ("calf_l", "foot_l"),
+                       ("thigh_r", "calf_r"), ("calf_r", "foot_r"), ("foot_l", "ball_l"), ("foot_r", "ball_r")] {
+            bones.append((a, try rest(a), try rest(b)))
+        }
+        let shin = role == .leader ? Skirt.leaderShinProfile : Skirt.shinProfile
+        let offset = role == .leader ? Skirt.leaderShinBack : Skirt.shinBack
+        var report: [String] = [], outside = 0, proud = 0.0
+        for (bone, ball) in [("calf_l", "ball_l"), ("calf_r", "ball_r")] {
+            let me = try #require(bones.firstIndex { $0.name == bone })
+            let (a, b) = (bones[me].a, bones[me].b)
+            let axis = simd_normalize(b - a), toes = try rest(ball) - b
+            let front = simd_normalize(toes - axis * simd_dot(toes, axis))
+            var worst = [Double](repeating: -1, count: 10), meshFront = [Double](repeating: 0, count: 10)
+            for p in points {
+                let near = bones.indices.min { simd_length(p - Skirt.closest(p, bones[$0].a, bones[$0].b).0)
+                    < simd_length(p - Skirt.closest(p, bones[$1].a, bones[$1].b).0) }!
+                guard near == me else { continue }
+                let (q, t) = Skirt.closest(p, a, b)
+                guard t > 0.1, t < 0.9 else { continue }
+                let k = min(Int(t * 10), 9)
+                let gap = simd_length(p - q + front * Skirt.radius(offset, t)) - Skirt.radius(shin, t)
+                worst[k] = max(worst[k], gap)
+                if gap > 0 { outside += 1 }
+                meshFront[k] = max(meshFront[k], simd_dot(p - q, front))
+            }
+            var line = bone
+            for k in 1..<9 {
+                let t = (Double(k) + 0.5) / 10
+                let capsuleFront = Skirt.radius(shin, t) - Skirt.radius(offset, t)
+                if k < 6 { proud = max(proud, capsuleFront - meshFront[k]) }
+                line += String(format: " %.2f: out %.4f, front %.3f over %.3f", t, worst[k], capsuleFront, meshFront[k])
+            }
+            report.append(line)
+        }
+        print("SHIN-CAPSULES \(role): vertices outside \(outside), proud in front at most \(proud) m; " + report.joined(separator: "; "))
+        #expect(outside == 0, "\(report)")
+        #expect(proud <= 0.02, "\(report)")
     }
 
     /// The grounding stands each foot on its heel and ball (`FootShape`, DG-69): the default 0.05 m back and

@@ -274,7 +274,8 @@ final class HumanFigure: DancerFigure {
         guard lastPosition.count == index.count else { return nil }
         func at(_ joint: String) -> SIMD3<Double> { SIMD3<Double>(position(of: joint) ?? .zero) }
         return Skirt.Legs(pelvis: at("pelvis"), hips: (at("thigh_l"), at("thigh_r")), knees: (at("calf_l"), at("calf_r")),
-                          ankles: (at("foot_l"), at("foot_r")), role: role)
+                          ankles: (at("foot_l"), at("foot_r")), role: role,
+                          toes: (at("ball_l") - at("foot_l"), at("ball_r") - at("foot_r")))
     }
 
     private func shapeSkirt() {

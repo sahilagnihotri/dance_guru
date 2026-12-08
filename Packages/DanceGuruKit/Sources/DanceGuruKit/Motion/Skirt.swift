@@ -34,14 +34,26 @@ public struct Skirt: Sendable {
     public static let waistRadius = 0.15, hemRadius = 0.30
     /// Leg radii along each bone, (fraction from its top joint, metres), straight lines between: the measured
     /// farthest vertex in each tenth was thigh 0.132, 0.133, 0.129, 0.123, 0.115, 0.105, 0.088, 0.075 from
-    /// 0.1 to 0.9, shin 0.089, 0.110, 0.113, 0.111 from 0.1 to 0.5 (the calf behind the bone).
+    /// 0.1 to 0.9.
     public static let thighProfile: [(t: Double, r: Double)] = [(0, 0.136), (0.4, 0.134), (0.7, 0.108), (1, 0.08)]
-    public static let shinProfile: [(t: Double, r: Double)] = [(0, 0.092), (0.2, 0.115), (1, 0.115)]
+    /// The shin is not round about its bone: the calf is behind it and the shin bone is just under the skin in
+    /// front (DG-180). Measured on the bundled follower's mesh in its bind pose (HumanFigureTests
+    /// shinCapsulesFollowTheCalf, 2026-12-08), the farthest vertex in each tenth from 0.05 to 0.95 lies in
+    /// front of the bone 0.039, 0.026, 0.021, 0.022, 0.023, 0.017, 0.016, 0.018, 0.023, 0.054, behind it 0.081,
+    /// 0.088, 0.109, 0.112, 0.110, 0.098, 0.082, 0.069, 0.058, 0.048, and to the side 0.058, 0.056, 0.066,
+    /// 0.070, 0.070, 0.056, 0.045, 0.034, 0.037, 0.042. So each shin is a circle of `shinProfile`'s radius
+    /// about a centre `shinBack` behind the bone, away from the toes. The round 0.115 it replaces stood
+    /// 0.09 m proud of her shin bone and pushed the cloth out in a ridge down her front.
+    public static let shinProfile: [(t: Double, r: Double)] = [(0, 0.064), (0.2, 0.073), (0.5, 0.077), (1, 0.062)]
+    public static let shinBack: [(t: Double, r: Double)] = [(0, 0.02), (0.2, 0.04), (0.5, 0.045), (1, 0)]
     /// The leader's legs, measured the same way (HumanFigureTests.skirtCapsulesHoldHerLegs for the leader,
-    /// 2026-12-05): thigh 0.127, 0.128, 0.125, 0.118, 0.106, 0.099, 0.094, 0.091 from 0.1 to 0.9, shin 0.091,
-    /// 0.108, 0.113, 0.102 from 0.1 to 0.5.
+    /// 2026-12-05): thigh 0.127, 0.128, 0.125, 0.118, 0.106, 0.099, 0.094, 0.091 from 0.1 to 0.9. His shin
+    /// (2026-12-08) in front 0.062, 0.049, 0.046, 0.046, 0.043, 0.039, 0.036, 0.036, 0.041, 0.055, behind
+    /// 0.086, 0.091, 0.103, 0.106, 0.095, 0.081, 0.072, 0.065, 0.056, 0.043, to the side 0.060, 0.064, 0.077,
+    /// 0.076, 0.072, 0.065, 0.058, 0.050, 0.044, 0.038.
     public static let leaderThighProfile: [(t: Double, r: Double)] = [(0, 0.132), (0.4, 0.13), (0.7, 0.108), (1, 0.092)]
-    public static let leaderShinProfile: [(t: Double, r: Double)] = [(0, 0.095), (0.2, 0.115), (1, 0.115)]
+    public static let leaderShinProfile: [(t: Double, r: Double)] = [(0, 0.078), (0.2, 0.087), (0.4, 0.088), (1, 0.062)]
+    public static let leaderShinBack: [(t: Double, r: Double)] = [(0, 0.012), (0.2, 0.028), (0.4, 0.034), (1, 0)]
     /// How far the march out from the ring's centre moves a vertex each try, metres; the last step is then
     /// halved six times, keeping the clear end, so a vertex settles within 0.3 mm of the nearest clear point.
     static let marchStep = 0.02
@@ -63,29 +75,50 @@ public struct Skirt: Sendable {
         public var ankles: (left: SIMD3<Double>, right: SIMD3<Double>)
         /// Whose legs these are: the radii differ (`thighProfile`, `leaderThighProfile`).
         public var role: Role
+        /// Where each foot's toes point, which sets the calf behind each shin (`shinBack`). Without it each
+        /// shin is taken round, as wide as the calf reaches behind the bone.
+        public var toes: (left: SIMD3<Double>, right: SIMD3<Double>)?
 
         public init(pelvis: SIMD3<Double>, hips: (left: SIMD3<Double>, right: SIMD3<Double>),
                     knees: (left: SIMD3<Double>, right: SIMD3<Double>),
-                    ankles: (left: SIMD3<Double>, right: SIMD3<Double>), role: Role = .follower) {
+                    ankles: (left: SIMD3<Double>, right: SIMD3<Double>), role: Role = .follower,
+                    toes: (left: SIMD3<Double>, right: SIMD3<Double>)? = nil) {
             self.pelvis = pelvis
             self.hips = hips
             self.knees = knees
             self.ankles = ankles
             self.role = role
+            self.toes = toes
         }
 
         /// The legs of a solved or refitted pose.
         public init(_ pose: BodyPose, role: Role = .follower) {
             self.init(pelvis: pose.pelvis, hips: (pose.leftHip, pose.rightHip), knees: (pose.leftKnee, pose.rightKnee),
-                      ankles: (pose.leftFoot, pose.rightFoot), role: role)
+                      ankles: (pose.leftFoot, pose.rightFoot), role: role,
+                      toes: (HumanRetarget.forward(yaw: pose.leftFootYaw), HumanRetarget.forward(yaw: pose.rightFootYaw)))
         }
 
-        /// Each leg's bones with their radius profiles: left thigh, left shin, right thigh, right shin.
-        var capsules: [(a: SIMD3<Double>, b: SIMD3<Double>, profile: [(t: Double, r: Double)])] {
+        /// Each leg's bones with their radius profiles: left thigh, left shin, right thigh, right shin. A shin's
+        /// circles sit `back` times its `offset` profile behind the bone; a thigh's are round it.
+        var capsules: [(a: SIMD3<Double>, b: SIMD3<Double>, profile: [(t: Double, r: Double)],
+                        back: SIMD3<Double>, offset: [(t: Double, r: Double)])] {
             let thigh = role == .leader ? Skirt.leaderThighProfile : Skirt.thighProfile
-            let shin = role == .leader ? Skirt.leaderShinProfile : Skirt.shinProfile
-            return [(hips.left, knees.left, thigh), (knees.left, ankles.left, shin),
-                    (hips.right, knees.right, thigh), (knees.right, ankles.right, shin)]
+            var shin = role == .leader ? Skirt.leaderShinProfile : Skirt.shinProfile
+            var offset = role == .leader ? Skirt.leaderShinBack : Skirt.shinBack
+            let none: [(t: Double, r: Double)] = [(0, 0)]
+            func back(_ knee: SIMD3<Double>, _ ankle: SIMD3<Double>, _ toes: SIMD3<Double>?) -> SIMD3<Double> {
+                guard let toes else { return .zero }
+                let axis = simd_normalize(ankle - knee)
+                let across = toes - axis * simd_dot(toes, axis)
+                return simd_length(across) > 1e-6 ? -simd_normalize(across) : .zero
+            }
+            let backs = (back(knees.left, ankles.left, toes?.left), back(knees.right, ankles.right, toes?.right))
+            if toes == nil {
+                shin = shin.map { ($0.t, $0.r + Skirt.radius(offset, $0.t)) }
+                offset = none
+            }
+            return [(hips.left, knees.left, thigh, .zero, none), (knees.left, ankles.left, shin, backs.0, offset),
+                    (hips.right, knees.right, thigh, .zero, none), (knees.right, ankles.right, shin, backs.1, offset)]
         }
     }
 
@@ -327,7 +360,7 @@ public struct Skirt: Sendable {
         var best = (gap: Double.infinity, segment: -1)
         for (i, c) in legs.capsules.enumerated() {
             let (q, t) = closest(p, c.a, c.b)
-            let gap = simd_length(p - q) - radius(c.profile, t)
+            let gap = simd_length(p - q - c.back * radius(c.offset, t)) - radius(c.profile, t)
             if gap < best.gap { best = (gap, i) }
         }
         return best
