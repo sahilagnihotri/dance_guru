@@ -2,6 +2,8 @@
 
 ## 2026-12-08 (round 15)
 
+- DG-185 sacada F1 and its DG-69 shod row (b0c0eba, sacada-r15): foot_routes.py's sacada follower 1 ROUTES entry removed; her standing left 238.7 and chest 133.7, as near him as T4 allows; his chest on F1 -55 to -45 (at -55 his hand sat 0.047 to 0.051 in front of her back against 0.035); one via 0.12 m beside her standing left clears it shod (0.013 straight, 0.006 by the old lane). Falsified: HEAD's JSON 27.4 deg off. Worker gate bare: kit 329, 0 failed, 0 skipped, 62 known; app passed. sacada-r15's figures have no shod failures left.
+
 - DG-69 sacada F5 and parada F4 in heels (747045f, sacada-r15): her free left passes one point 0.10 m beside her standing right instead of the 0.08 collect point (unsourced tuning; both steps still land straight, T5). Shod: no failures left in parada, sacada or sanguchito apart from sacada F1. Falsified in the shod overlay only (HEAD's JSON fails parada F4, a 0.001 shod row new since f47e9c3, and sacada F5); no bare test sees it. Worker gate bare: kit 329, 0 failed, 0 skipped, 62 known; app passed.
 
 - DG-185 parada F4 pasada straight from the collect point (f47e9c3, sacada-r15): her standing right 65.7, chest 170.7, as near him as T4's 105 allows (fredosaurus ?p=28 "Follower dissociates more and keeps chest toward the leader as much as possible"); also clears own feet parada follower 4 (held 43 to 42). Falsified: HEAD's JSON 22.6 deg off and 0.030 into her own foot. Worker gate on 558356b: kit 329, 0 failed, 0 skipped, 62 known; app passed.
