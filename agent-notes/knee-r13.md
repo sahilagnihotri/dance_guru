@@ -69,7 +69,8 @@ Drawn pelvis range (FEET-LEVEL, larger of mannequin and human), against the 0.02
 - The relaxation takes off the TOP of the range only, about 1 mm of bob per mm of sink: the lows are set by reach
   (solver walks low 0.8626 m at every sink; her stretched front leg 0.30 m ahead, body-r12), which a knee
   relaxation cannot touch. So bringing every row under 0.02 needs about 4.2 cm of sink (five.step F) and walks F
-  alone about 2.3 cm, i.e. knees near 35 to 40 deg from straight, which is not "slightly relaxed".
+  alone about 2.3 cm: knees about 29 deg from straight at 2.3 cm (body-r12 measured 27.5 to 28.5 at 2 cm) and
+  further at 4.2 cm (not measured), against 16 to 17 today; that is not "slightly relaxed".
 - Already at 2.5 mm (1.5 deg more knee) ballroomGroundingNeverJumps fails (8.2 deg against 4); at 5 mm the
   leg margins go; at 1 cm partnersLegsNeverMeet fails in ORT, rock turn and side step. Same mechanism as
   body-r12's change 1 (bent knees come forward into the partner, the pair grounding's shared pitch fraction
