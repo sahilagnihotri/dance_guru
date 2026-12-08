@@ -32,15 +32,23 @@ enum Dissociation {
 
     /// The pelvis and chest yaws, degrees, after the limits: `hips` as the feet put the pelvis, `chest` as the step
     /// turns the chest. The pelvis turns toward the chest only as far as the twist passes `chestFromPelvis`, at most
-    /// `pelvisTowardChest`; the chest then comes back to within `chestFromPelvis` of the pelvis.
+    /// `pelvisTowardChest`; the chest then comes back to within `chestFromPelvis` of the pelvis. `toward` asks the
+    /// pelvis that far toward the chest whatever the twist (`DancerPose.pelvisTowardChest`), never past the chest and
+    /// still at most `pelvisTowardChest`; 0, the default, changes nothing.
     static func limited(hips: Double, chest: Double,
-                        chestFromPelvis: Double = chestFromPelvis, pelvisTowardChest: Double = pelvisTowardChest)
+                        chestFromPelvis: Double = chestFromPelvis, pelvisTowardChest: Double = pelvisTowardChest,
+                        toward: Double = 0)
         -> (hips: Double, chest: Double) {
         let split = CouplePoseSolver.wrap(chest - hips)
         let twist = abs(split), way: Double = split < 0 ? -1 : 1
         // The pelvis takes the twist past the cap, from none to `pelvisTowardChest`, rounded at both ends.
         let past = -CouplePoseSolver.softMin(-(twist - chestFromPelvis), 0, width: ease)
-        let turn = CouplePoseSolver.softMin(past, pelvisTowardChest, width: ease)
+        var turn = CouplePoseSolver.softMin(past, pelvisTowardChest, width: ease)
+        if toward > 0 {
+            let asked = CouplePoseSolver.softMin(toward, twist, width: ease)
+            turn = CouplePoseSolver.softMin(-CouplePoseSolver.softMin(-turn, -asked, width: ease), pelvisTowardChest,
+                                            width: ease)
+        }
         let left = CouplePoseSolver.softMin(twist - turn, chestFromPelvis, width: ease)
         let newHips = hips + way * turn
         return (CouplePoseSolver.wrap(newHips), CouplePoseSolver.wrap(newHips + way * left))

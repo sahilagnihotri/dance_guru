@@ -179,6 +179,22 @@ PELVIS_FROM_FOOT, CHEST_FROM_PELVIS = 45.0, 60.0
 # (https://yangningyuan.blogspot.com/2017/03/dancing-around-man.html). T4's 60 is a golf figure. The step carries it as
 # "chest_from_pelvis" (Step.chestFromPelvis) so the solver's clamp allows it too. Only the straight-step giro uses it.
 GIRO_CHEST = 90.0
+# DG-181, rulings U1, U3 and U4 (agent-notes/research-r14.md, round 14 leads research). In the molinete the leader
+# stands on one leg (Tangology) and his free foot "stays behind the body"
+# (https://en.wikipedia.org/wiki/Figures_of_Argentine_tango, molinete; Fredosaurus leader footwork,
+# https://fredosaurus.com/tango/giro/), so his free right is collected beside and behind his standing left, not left at
+# the hold spacing, while she crosses in front of him. HIS_COLLECT is that place in his frame (metres to his right,
+# metres behind): 0.07 across and 0.10 behind, 0.122 m from his standing ankle, inside
+# CouplePoseSolver.collectedWithin (0.125), so his foot stays collected through his pivots. Both numbers are unsourced
+# (no source gives a distance); measured on 2026-12-08 (agent-notes/giro2-r14.md). It is set at her side-step
+# landings, so his foot is already out of the way when her next step crosses in front of him; set only at her forward
+# steps it is still travelling when her leg passes (vals.turn 0.050 m).
+HIS_COLLECT = (0.07, 0.10)
+# U1: at the giro side-step landing her hips face him (tangoe14 giro teaching notes, mirrored for the giro to the left):
+# her feet stay on the step line (T2) and her pelvis turns from them toward her chest by HIPS_TOWARD, the T4 most a
+# pelvis turns from the standing foot (DancerPose.pelvisTowardChest; the amount is unsourced). Only at the landings a
+# figure names, never global: turning the pelvis 45 toward the chest everywhere broke 39 tests (clamp-r14).
+HIPS_TOWARD = 45.0
 
 def wrap180(d):
     return (d + 180) % 360 - 180
@@ -204,7 +220,7 @@ def chest_toward(heading, target, chest_from_pelvis=CHEST_FROM_PELVIS):
     cap = PELVIS_FROM_FOOT + chest_from_pelvis
     return heading + max(-cap, min(cap, wrap180(target - heading)))
 
-def straight_steps(start, moves, kinds, turns, chest_from_pelvis=CHEST_FROM_PELVIS):
+def straight_steps(start, moves, kinds, turns, chest_from_pelvis=CHEST_FROM_PELVIS, hips_at=()):
     """Re-author her poses in `moves` (tuples (beats, leader, follower, cue l, cue f)) with straight steps (T2), the
     pivots that follow from them with the turn's sign (T3) and her chest square to him as far as T4 allows.
     `kinds[i]` is "forward", "back", "side" or None (no travel: a weight change or the close), `turns[i]` the sign
@@ -231,13 +247,16 @@ def straight_steps(start, moves, kinds, turns, chest_from_pelvis=CHEST_FROM_PELV
                 nh = h
             F = pose({"pos": F["left"]["pos"], "angle": r3(nh)}, {"pos": F["right"]["pos"], "angle": r3(nh)},
                      moving, chest_toward(nh, F["torso"], chest_from_pelvis), pivot=nh - h)
+            if i in hips_at:
+                assert kinds[i] == "side", (i, "U1 turns her hips toward him at side-step landings only")
+                F["pelvis_toward_chest"] = HIPS_TOWARD
             h = nh
         feet[moving] = mark
         out.append((beats, L, F, cl, cf))
     return out
 
 def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=None, far_side_room=0.0, direction="left",
-         straight=False):
+         straight=False, his_collect=False, hips_at=()):
     """Follower walks once around the leader, counterclockwise (to the leader's left) or, with
     `direction="right"`, clockwise (to the leader's right, the closed side of the embrace).
     The leader stays on his left foot (x -0.06) and turns on it, the right foot following; that standing
@@ -265,7 +284,9 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=N
     footwork and the tempo; 0 is the taught ideal of equal steps on a round circle.
     The last travelling step lands her right on its start mark and her left closes beside it without
     weight, so she ends on her right, as the hold starts.
-    `straight` re-authors her feet, pivots and chest with `straight_steps` (DG-138, T2 to T4); the marks stay."""
+    `straight` re-authors her feet, pivots and chest with `straight_steps` (DG-138, T2 to T4); the marks stay.
+    `his_collect` puts his free right at HIS_COLLECT at her side-step landings (U1, U4), and `hips_at` names the
+    movements whose side-step landing turns her pelvis toward him (U1); both need `straight`."""
     assert steps_per_turn in (4, 8), "sources give 4 or 8 steps per turn (6 would break the cycle)"
     assert direction in ("left", "right")
     first = first or ("forward" if direction == "left" else "back")
@@ -313,11 +334,17 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=N
             fr = ffoot(phi, "right")
         fl = {"pos": fl["pos"], "angle": r3(180 + phi)}
         fr = {"pos": fr["pos"], "angle": r3(180 + phi)}
-        L = pose(foot(ax, ay, phi), lfoot_r(phi), "left", phi, pivot=phi - prev)
+        kind = words[(k-1) % 4].split()[0].lower()
+        if his_collect and kind == "side":
+            hx, hy = rot(HIS_COLLECT[0], -HIS_COLLECT[1], phi)
+            his_right = foot(ax + hx, ay + hy, phi)
+        else:
+            his_right = lfoot_r(phi)
+        L = pose(foot(ax, ay, phi), his_right, "left", phi, pivot=phi - prev)
         F = pose(fl, fr, moving, 180 + phi, pivot=phi - prev)
         moves.append((lengths[k-1], L, F, "Stay on your left and turn your chest, letting your right foot follow",
                       f"{words[(k-1) % 4]} {moving}"))
-        kinds.append(words[(k-1) % 4].split()[0].lower())
+        kinds.append(kind)
         prev = phi
     turn = sign * 360
     L = pose(foot(ax, ay, turn), lfoot_r(turn), "left", turn)
@@ -327,7 +354,9 @@ def giro(idv, style, name, notes, *, steps_per_turn, beats, radius=None, first=N
     moves.append((lengths[-1], L, F, "Finish facing your partner, weight still on your left",
                   "Close your left foot to your right without weight"))
     if straight:
-        moves = straight_steps(FOLL0, moves, kinds + [None], [sign] * len(moves), chest_from_pelvis=GIRO_CHEST)
+        moves = straight_steps(FOLL0, moves, kinds + [None], [sign] * len(moves), chest_from_pelvis=GIRO_CHEST,
+                               hips_at=hips_at)
+    assert straight or not (his_collect or hips_at)
     s = step(idv, style, "intermediate", name, "close", notes, moves)
     if straight:
         s["chest_from_pelvis"] = GIRO_CHEST
@@ -773,16 +802,19 @@ steps = [
     ("tango", cruzada()),
     ("tango", ochos(back=True)),
     ("tango", ochos(back=False)),
-    # giro.left keeps its feet pointed at him: with straight steps (straight=True) her trailing left thigh passes his
-    # right shin at 0.010 m at the end of the side step, under the 0.06 m partner legs rule. DEFER(DG-181)
+    # giro.left: with straight steps alone her trailing left thigh passed his right shin at 0.013 m at the end of the
+    # first side step. His free right collected behind (U1) and her hips toward him at that landing (U1, hips_at=(1,))
+    # keep the legs 0.06 m apart or more (agent-notes/giro2-r14.md).
     ("tango", giro("tango.giro.left", "tango", "Giro to the left",
                    ["The follower walks around the leader in the molinete cycle: forward, side, back, side. Her left foot crosses in front of her, her right opens to the side, her left crosses behind her, her right opens to the side again.",
                     "The leader turns in place on his left foot, his axis, and keeps the follower in front. She circles his standing foot, not the middle of the couple, and stays the same distance from it all the way round.",
+                    "The leader stands on one leg: his free right foot stays collected beside and a little behind his left while she crosses in front of him. At the end of her first side step her hips face him while her feet point along the step.",
                     "One turn is one cycle, four steps of a quarter turn each, as teachers describe the giro.",
                     "Choice made: she circles at the distance of the hold, 0.355 m from his standing foot to the middle of her feet. The only figure a source gives is 0.15 to 0.30 m foot to foot in close embrace; at 0.30 m her legs pass 0.040 m from his right leg in this app's figures, under the app's 0.06 m rule. The app's leg clearance rule and the hold set this radius, not a source.",
                     "One step on each of four counts. Her last step lands on count 4 and her left foot closes beside it, without weight, in the second half of that count.",
                     "No extra room on the far side of the turn. How much wider the far side is depends on the embrace, the leader, his footwork and the tempo."],
-                   steps_per_turn=GIRO_STEPS, beats=GIRO_BEATS, radius=None)),
+                   steps_per_turn=GIRO_STEPS, beats=GIRO_BEATS, radius=None, straight=True, his_collect=True,
+                   hips_at=(1,))),
     ("tango", giro("tango.giro.right", "tango", "Giro to the right",
                    ["The follower walks around the leader to his right, clockwise, toward the closed side of the embrace, in the molinete cycle: side, back, side, forward. Her left foot opens to the side, her right crosses behind her, her left opens to the side again, her right crosses in front of her.",
                     "The leader turns in place on his left foot, his axis, turning his chest to the right a little ahead of her, and keeps the follower in front. She circles his standing foot at the same distance all the way round. He finishes with his weight still on his left.",

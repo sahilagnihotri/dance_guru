@@ -234,10 +234,10 @@ struct OwnFeetClearanceTests {
         "tango.basic8 follower 4": 0.028, // beat 9.45 sole 0.006 up, free foot pitched -14.9, deepest 0.000 along it
         "tango.basic8 follower 6": 0.031, // beat 13.02 sole 0.010 up, free foot pitched 2.4, deepest -0.050 along it
         "tango.cruzada follower 2": 0.034, // beat 5.48 sole 0.005 up, free foot pitched -11.7, deepest -0.050 along it
-        "tango.giro.left follower 0": 0.024, // beat 0.71 sole 0.008 up, free foot pitched -6.9, deepest -0.050 along it
-        "tango.giro.left follower 1": 0.027, // beat 2.80 sole 0.009 up, free foot pitched -3.7, deepest -0.050 along it
+        // DG-181: straight steps took out tango.giro.left follower 0, 1 and 3, once his free foot collected behind him
+        // and her hips facing him at the first side landing kept the partners' legs apart (ruling U1,
+        // agent-notes/giro2-r14.md).
         "tango.giro.left follower 2": 0.035, // beat 5.11 sole 0.010 up, free foot pitched -10.8, deepest -0.050 along it
-        "tango.giro.left follower 3": 0.028, // beat 6.40 sole 0.009 up, free foot pitched -3.7, deepest -0.050 along it
         "tango.giro.right follower 1": 0.030, // beat 3.12 sole 0.010 up, free foot pitched -12.6, deepest -0.044 along it
         "tango.giro.right follower 4": 0.033, // beat 7.66 sole 0.008 up, free foot pitched 0.4, deepest -0.044 along it
         "tango.media.luna follower 0": 0.028, // beat 0.40 sole 0.009 up, free foot pitched -8.2, deepest -0.050 along it

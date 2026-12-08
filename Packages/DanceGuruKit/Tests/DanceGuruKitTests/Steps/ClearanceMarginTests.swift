@@ -76,8 +76,14 @@ struct ClearanceMarginTests {
     /// close embrace giro "leg contact is not something to fear" and stepping wide to avoid his leg is "a common
     /// mistake" (Paul Yang, quoted in documentation/research/2026-12-03-tango-geometry-research.json), so the
     /// margin gives way there while the 0.06 m rule still holds.
+    ///
+    /// DG-181 adds the giro to the left (0.0629 m at beat 6.35, his right thigh to her right thigh as her second side
+    /// step lands), measured 2026-12-08 with straight steps, his free right collected behind his standing left at her
+    /// side-step landings and her hips toward him at the first (ruling U1: Wikipedia molinete, "foot stays behind the
+    /// body"; tangoe14 giro teaching notes; agent-notes/giro2-r14.md). It does not move with his free foot (0.0629 to
+    /// 0.0645 over nine places), and the marks are T1's.
     static let exempt: [String: Double] = ["ballroom.tango.rock.turn": 0.0649, "tango.ocho.cortado": 0.0612,
-                                           "tango.giro.right": 0.0662]
+                                           "tango.giro.right": 0.0662, "tango.giro.left": 0.0629]
 
     @Test func exemptFiguresHoldTheirMeasuredGap() throws {
         for (id, pinned) in Self.exempt.sorted(by: { $0.key < $1.key }) {

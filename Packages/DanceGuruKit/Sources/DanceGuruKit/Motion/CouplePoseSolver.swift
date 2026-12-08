@@ -392,8 +392,10 @@ public struct CouplePoseSolver: Sendable {
         let feetHipYaw = (moving == .left ? Self.meanAngle(moveYaw, standHipYaw)
                                           : Self.meanAngle(standHipYaw, moveYaw)) ?? stepTorso
         // Past a 60 deg twist the pelvis turns toward the chest and the chest gives way (DG-138, T4, `Dissociation`).
+        // A pose may ask its pelvis toward the chest whatever the twist (`DancerPose.pelvisTowardChest`, U1).
+        let toward = Self.lerp(from.pelvisTowardChest ?? 0, to.pelvisTowardChest ?? 0, shift)
         let (hipYaw, torso) = Dissociation.limited(hips: feetHipYaw, chest: stepTorso,
-                                                     chestFromPelvis: chestFromPelvis)
+                                                     chestFromPelvis: chestFromPelvis, toward: toward)
         // Hips back under a leaning chest: the floor plan's forward for a yaw is (-sin, cos).
         let facing = SIMD2(-sin(torso * .pi / 180), cos(torso * .pi / 180))
         let pelvisFloor = overFeet - facing * Embrace.hipsBack(lean: lean)

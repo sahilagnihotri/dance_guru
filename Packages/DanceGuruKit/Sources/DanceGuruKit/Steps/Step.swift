@@ -40,13 +40,20 @@ public struct DancerPose: Codable, Equatable, Sendable {
     public var torso: Double
     /// Degrees the standing foot turned to reach this pose. 0 when there is no pivot.
     public var pivot: Double
+    /// Degrees the pelvis turns from where the feet put it toward the chest at this pose, whatever the twist, at most
+    /// `Dissociation.pelvisTowardChest`; nil is none (`Dissociation.limited`, `toward`). Eased in and out with the
+    /// weight shift of the movements into and out of the pose. tango.giro.left sets 45 at its first side-step landing,
+    /// where her hips face him (round 14 ruling U1, tangoe14 giro teaching notes, DG-181).
+    public var pelvisTowardChest: Double?
 
-    public init(left: FootPlacement, right: FootPlacement, weight: Foot, torso: Double, pivot: Double) {
+    public init(left: FootPlacement, right: FootPlacement, weight: Foot, torso: Double, pivot: Double,
+                pelvisTowardChest: Double? = nil) {
         self.left = left
         self.right = right
         self.weight = weight
         self.torso = torso
         self.pivot = pivot
+        self.pelvisTowardChest = pelvisTowardChest
     }
 
     public func placement(_ foot: Foot) -> FootPlacement {
