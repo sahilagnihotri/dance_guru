@@ -1,0 +1,60 @@
+# giro-r14 notes (round 14, 2026-12-08)
+
+DG-138, rulings T1 to T4 (agent-notes/research-r14.md) for her feet in tango.giro.left, tango.giro.right,
+tango.media.luna and vals.turn.
+
+## Probe (measured before any edit)
+
+Probe: a Python script in the session scratchpad (giro/probe.py) that imports the generator. Each step line runs from
+the collect point (standing ankle plus collectGap 0.08 m on the free foot's side) to the landing mark. The heading is
+solved so the mark lies one collect gap to the free side and ahead (forward) or behind (back), or square to the side
+(side). It is wound toward the turn (nearest to the last heading plus 90 times the turn's sign).
+
+Hand check (T2, unit square, gap 0, feet on the corners (0,1), (-1,0), (0,-1), (1,0)): world headings 135, 315, 495,
+495. Reproduced.
+
+With gap 0 the probe gives content-r13's numbers exactly (giro.left -56.7, 183.4, 176.6, 3.4; vals.turn 96, -36,
+-54, 144, 126; media luna 106, -24, -36), so it measures the same geometry. With the sourced gap 0.08, pivots per
+travelling step:
+- giro.left: -67.7 (entry), +194.4, +187.7, -7.6; after the entry they sum to +374.4. The close pivots +53.3 to face him.
+- giro.right: -53.3, -194.4, +14.4, +7.7.
+- media.luna: +124.7, -42.2, -54.6 going; then +54.6, +42.2 coming back; the close pivots -124.7. F3 ("back with
+  your right") lands on the mark the right already stands on (both are the hold turned 120), so it is a weight change
+  without travel. This is pre-existing.
+- vals.turn: +125.5, -64.9, -83.5, +173.5, +154.9, -64.9, -83.5, +173.5.
+Signs match T3 everywhere. The magnitudes are near T3's round figures for the giro and further off for vals.turn
+(155 and 173 against 135; -65 and -83 against -45) and the media luna (-42 and -55 against -30). The collect gap adds
+11 to 30 deg.
+
+Start and end sides: read in the START frame (before the pivot, as collect then pivot and besideRoute read it),
+every start is on the free foot's own side or in line beyond the toe or heel. Read in the end frame, every end is on
+its own side, one collect gap out. Two T2 sub-claims do not hold as written. Read in the END frame, a back step's
+start lies across (the left foot 0.586 m to her right after the 180 deg pivot). And side step starts lie in line
+behind the heel or ahead of the toe, not only behind.
+
+Chest to feet split with the chest square to his chest (180 + phi, the generator's hold convention), after straight
+steps: giro.left F0 157.7, F1 and F3 53.3, F2 -44.3; giro.right F1 67.7, F3 -134.3; media luna F0 -64.7, F2 +152.1,
+F5 -124.7; vals.turn forward steps 157.9, back -80.5, side 29.4. Under the T4 clamp of 45 + 60 = 105, her chest turns
+off square by giro.left F0 52.7, vals.turn F2 and F6 52.9, media luna F2 47.1, giro.right F3 29.3, media luna F5 19.7.
+Every other row needs no clamp. (My first message to main measured toward his axis from her centre instead: 104.4,
+113.3, 126.3. Corrected.)
+
+## Export 1 (DerivedData/giro-r14-1): HEAD plus giro pair and media luna JSON, plus the new test
+
+316 tests, 82 failures, 0 skipped.
+- Own feet: 10 held rows come clear (giro.left F0, F1, F3; giro.right F2, F3; media.luna F0, F1, F2, F4, F5). Still
+  held: giro.left F2, giro.right F1 and F4, media.luna F6.
+- New GiroStraightStepTests: the three re-authored figures pass. vals.turn on its HEAD JSON fails with 10 issues,
+  which previews the falsification.
+- Blockers, none fixable by content (the marks are HEAD's):
+  - partnersLegsNeverMeet giro.left 0.010 m at beat 4.15. Probe (ProbeGiroR14 in the export): static at the end of
+    F1, beats 3.9 to 4.2. Her pelvis follows her feet to -53.3 while her chest is near 0, so her left hip sits about
+    0.07 m nearer him and her left thigh passes his right shin. Needs the T4 pelvis turn toward the chest (body-r14).
+  - partnersLegsNeverMeet media.luna 0.006 m at 2.30 (F2): the beside route turns the still-extended free left with
+    the -54.6 pivot, so it sweeps over his feet. Her free foot passes (-0.063, 0.02), on his standing foot, at 2.50.
+    Needs collect before pivot (R1 order) in the solver (solver-r14).
+  - HumanRetarget pelvisAndChestFaceTheRightWay 28 and mirrorKeepsLeftOnTheLeft 28: the pelvis passes 90 from the
+    chest during the +194 pivots. Body clamp.
+  - HumanRigTests.handsRestOnThePartnersBack giro.right beats 6.97 to 7.23. Body arms.
+  - FeetMotionTests.freeFootPassesTheCollectPointAtSpeed media.luna m0 follower 0.254. Solver.
+Nothing landed: JSON waits on body-r14's clamp and solver-r14's collect order.
