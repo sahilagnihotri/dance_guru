@@ -137,3 +137,13 @@ in movement 0:
 Source for 165: the figure's own note ("The follower's chest stays toward the leader while the hips pivot") and
 Fredosaurus ?p=28. Her feet are at 135, so the chest is 30 deg off the pelvis, inside the T4 60.
 Waiting on giro-r14's author_steps.py commit before editing.
+
+## 2026-12-08: DG-179 landed, b74a1c6
+
+Gate: clean export of HEAD 70003da (body-r14's leaning pose swap) plus the DG-179 patch (patch -p1, every file
+compared with cmp), kit slot held: 325 tests, 0 failures, 0 skipped (xunit). Only notes and tasks commits landed
+between the gate and the commit. author_steps.py and author_steps_sacada.py reproduce every committed JSON.
+giro-r14's 28a5d46 hunk was taken into the working file first, so the commit does not revert it.
+Sanguchito at 0.44 under main's ruling (T12 lower range 0.025 to 0.1016). Cortado close, her chest 165 in
+movement 0 (main approved). author_steps.py handed to hand2-r14, then giro2-r14.
+Next: T5, T10, T11 in author_steps_sacada.py, one commit per figure; then the T16 shod rerun.
