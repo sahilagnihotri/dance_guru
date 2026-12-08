@@ -101,3 +101,9 @@ probed JSON. This frees the file for content-r14. Each landing commit flips one 
   left after the -83.5 pivot, beats 12 to 15). This is the same pattern as media luna F2 (a forward step after a side
   step with a large counter pivot), so likely the solver's pivot before collect (not probed yet). Margin 0.0520.
   HumanRetarget hips/chest invariants: 10 plus 10 more (vals beats 5.2 to 5.8 and 13.9 to 15.1).
+
+vals.turn F6 probed (export 2, ProbeGiroR14, beats 11.9 to 13.3): her free left foot turns with the standing foot's
+-83.5 pivot (both yaws 60.6 down to -9.0 over beats 12.0 to 13.0). It arcs from floor (0.103, -0.332) through
+(-0.013, -0.094) at 12.70, past his right and left shins (legs 0.052 at 12.65 to 12.70), instead of going to the collect
+point beside her standing right at (0.29, 0). Same mechanism as media luna F2: the pivot runs before the collect.
+Solver (solver-r14).
