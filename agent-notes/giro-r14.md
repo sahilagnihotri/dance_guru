@@ -167,3 +167,13 @@ hand is on his back (-0.064) through beat 6.45 every time; only beats 6.71 to 7.
 - F3 chest 90 from the feet (earlier, on clamp-r14-6): 3 frames fail.
 No chest angle the clamp allows clears it, so it goes to body-r14 (the arm target for her back hand when her chest is
 turned off him).
+
+## Ready for landing (2026-12-08)
+
+Main's ruling (a): clamp-r14 writes the arm rule for her back hand when her chest is off him; giro.right waits for it.
+No known issue on a hand gate. Row removals for OwnFeetClearanceTests.throughToday are prepared as patches against
+2a964cc. They go in only with each figure's JSON, because without it the rows would become real failures:
+DerivedData/giro-r14-ownfeet-giro.right.patch (F2, F3), -media.luna.patch (F0, F1, F2, F4, F5) and -vals.turn.patch
+(F0, F1, F2, F3, F5, F6, F7). Each landing also extends the round 14 sentence in the list's doc comment. Before
+removing a row, recheck it on the landing export under the floor slide measure (d6039f5): giro.right F2 and F3 were
+rechecked on 2a964cc; media luna and vals.turn rows were last measured before d6039f5.
